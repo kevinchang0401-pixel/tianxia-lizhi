@@ -1,0 +1,2534 @@
+{
+ "version": "v7.1",
+ "stage": 2,
+ "scope": "戰國篇",
+ "base": "相對於 v7/ 的 ../assets/，不複製大檔",
+ "portrait_sources": {
+  "水墨新圖": "Gemini 水墨暖燈新立繪（CMD-209B/210B）",
+  "立繪v2": "Gemini 立繪定裝 v2（CMD-199）",
+  "戰國立身錄卡": "動漫風立身錄卡，依專長配給，非本人專屬"
+ },
+ "people": [
+  {
+   "id": "nobunaga",
+   "name": "織田信長",
+   "tag": "霸",
+   "at": "尾張",
+   "portrait": {
+    "status": "有",
+    "source": "水墨新圖",
+    "key": "nobunaga",
+    "full": "../assets/art2/p/nobunaga.webp"
+   },
+   "anim": {
+    "status": "有",
+    "idle": "../assets/art2/anim/nobunaga_idle.webp",
+    "atk": "../assets/art2/anim/nobunaga_atk.webp",
+    "frames": {
+     "idle": 16,
+     "atk": 20
+    },
+    "frame_size": [
+     134,
+     200
+    ]
+   }
+  },
+  {
+   "id": "hideyoshi",
+   "name": "豐臣秀吉",
+   "tag": "商",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "hideyoshi",
+    "full": "../assets/art2/p/hideyoshi.webp",
+    "bust": "../assets/art2/p/hideyoshi_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "ieyasu",
+   "name": "德川家康",
+   "tag": "謀",
+   "at": "三河",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "ieyasu",
+    "full": "../assets/art2/p/ieyasu.webp",
+    "bust": "../assets/art2/p/ieyasu_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "shingen",
+   "name": "武田信玄",
+   "tag": "謀",
+   "at": "甲斐",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "shingen",
+    "full": "../assets/art2/p/shingen.webp",
+    "bust": "../assets/art2/p/shingen_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "kenshin",
+   "name": "上杉謙信",
+   "tag": "武",
+   "at": "越後",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "kenshin",
+    "full": "../assets/art2/p/kenshin.webp",
+    "bust": "../assets/art2/p/kenshin_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "masamune",
+   "name": "伊達政宗",
+   "tag": "霸",
+   "at": "陸奧",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "masamune",
+    "full": "../assets/art2/p/masamune.webp",
+    "bust": "../assets/art2/p/masamune_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "yukimura",
+   "name": "真田幸村",
+   "tag": "武",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "水墨新圖",
+    "key": "yukimura",
+    "full": "../assets/art2/p/yukimura.webp"
+   },
+   "anim": {
+    "status": "有",
+    "idle": "../assets/art2/anim/yukimura_idle.webp",
+    "atk": "../assets/art2/anim/yukimura_atk.webp",
+    "frames": {
+     "idle": 16,
+     "atk": 20
+    },
+    "frame_size": [
+     134,
+     200
+    ]
+   }
+  },
+  {
+   "id": "tadakatsu",
+   "name": "本多忠勝",
+   "tag": "武",
+   "at": "三河",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "tadakatsu",
+    "full": "../assets/art2/p/tadakatsu.webp",
+    "bust": "../assets/art2/p/tadakatsu_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "rikyu",
+   "name": "千利休",
+   "tag": "茶",
+   "at": "攝津",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "rikyu",
+    "full": "../assets/art2/p/rikyu.webp",
+    "bust": "../assets/art2/p/rikyu_bust.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_akechi_mitsuhide",
+   "name": "明智光秀",
+   "tag": "謀",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_bamboo_fan",
+    "full": "../assets/art2/p/sg/bamboo_fan.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shibata_katsuie",
+   "name": "柴田勝家",
+   "tag": "劍",
+   "at": "越前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n3_04",
+    "full": "../assets/art2/p/sg/n3_04.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_niwa_nagahide",
+   "name": "丹羽長秀",
+   "tag": "仁",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_strategist_1210",
+    "full": "../assets/art2/p/sg/strategist_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_takigawa_kazumasu",
+   "name": "瀧川一益",
+   "tag": "影",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_hero",
+    "full": "../assets/art2/p/sg/hero.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_maeda_toshiie",
+   "name": "前田利家",
+   "tag": "劍",
+   "at": "加賀",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_x_toshiie",
+    "full": "../assets/art2/p/sg/x_toshiie.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_maeda_keiji",
+   "name": "前田慶次",
+   "tag": "劍",
+   "at": "加賀",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_00",
+    "full": "../assets/art2/p/sg/n2_00.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sassa_narimasa",
+   "name": "佐佐成政",
+   "tag": "劍",
+   "at": "越中",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_antler_spear",
+    "full": "../assets/art2/p/sg/n_antler_spear.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mori_yoshinari",
+   "name": "森可成",
+   "tag": "武",
+   "at": "美濃",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mori_ranmaru",
+   "name": "森蘭丸",
+   "tag": "武",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_x_ranmaru",
+    "full": "../assets/art2/p/sg/x_ranmaru.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ikeda_tsuneoki",
+   "name": "池田恆興",
+   "tag": "武",
+   "at": "美濃",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_saito_toshimitsu",
+   "name": "齋藤利三",
+   "tag": "武",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_gold_spear",
+    "full": "../assets/art2/p/sg/n_gold_spear.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_gamou_ujisato",
+   "name": "蒲生氏鄉",
+   "tag": "武",
+   "at": "陸奧",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_1211_43_02",
+    "full": "../assets/art2/p/sg/1211_43_02.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hosokawa_fujitaka",
+   "name": "細川藤孝",
+   "tag": "茶",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_ink_fan_strategist_1210_37",
+    "full": "../assets/art2/p/sg/ink_fan_strategist_1210_37.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hosokawa_tadaoki",
+   "name": "細川忠興",
+   "tag": "茶",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_scarlet_page",
+    "full": "../assets/art2/p/sg/n_scarlet_page.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kuki_yoshitaka",
+   "name": "九鬼嘉隆",
+   "tag": "海",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "kuki",
+    "full": "../assets/art2/p/kuki.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_matsunaga_hisahide",
+   "name": "松永久秀",
+   "tag": "茶",
+   "at": "大和",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_jade_fire_strategist_1211_39",
+    "full": "../assets/art2/p/sg/jade_fire_strategist_1211_39.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_murai_sadakatsu",
+   "name": "村井貞勝",
+   "tag": "商",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_oda_nobutada",
+   "name": "織田信忠",
+   "tag": "武",
+   "at": "美濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_violet_blades",
+    "full": "../assets/art2/p/sg/n_violet_blades.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_oichi",
+   "name": "阿市",
+   "tag": "茶",
+   "at": "近江",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kuroda_kanbei",
+   "name": "黑田官兵衛",
+   "tag": "謀",
+   "at": "播磨",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_jade_strategist_1210_34",
+    "full": "../assets/art2/p/sg/jade_strategist_1210_34.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_takenaka_hanbei",
+   "name": "竹中半兵衛",
+   "tag": "謀",
+   "at": "美濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_silver_fan",
+    "full": "../assets/art2/p/sg/n_silver_fan.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ishida_mitsunari",
+   "name": "石田三成",
+   "tag": "茶",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_strategist_1211_42",
+    "full": "../assets/art2/p/sg/strategist_1211_42.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kato_kiyomasa",
+   "name": "加藤清正",
+   "tag": "匠",
+   "at": "肥後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_01",
+    "full": "../assets/art2/p/sg/n2_01.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_fukushima_masanori",
+   "name": "福島正則",
+   "tag": "劍",
+   "at": "尾張",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kuroda_nagamasa",
+   "name": "黑田長政",
+   "tag": "武",
+   "at": "筑前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_02",
+    "full": "../assets/art2/p/sg/n2_02.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_otani_yoshitsugu",
+   "name": "大谷吉繼",
+   "tag": "謀",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_violet_sage",
+    "full": "../assets/art2/p/sg/n_violet_sage.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shima_sakon",
+   "name": "島左近",
+   "tag": "劍",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_akazonae",
+    "full": "../assets/art2/p/sg/akazonae.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_konishi_yukinaga",
+   "name": "小西行長",
+   "tag": "商",
+   "at": "肥後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_white_strategist_1210_36",
+    "full": "../assets/art2/p/sg/white_strategist_1210_36.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_toyotomi_hidenaga",
+   "name": "豐臣秀長",
+   "tag": "謀",
+   "at": "大和",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_page_1209",
+    "full": "../assets/art2/p/sg/page_1209.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ukita_hideie",
+   "name": "宇喜多秀家",
+   "tag": "霸",
+   "at": "備前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_white_thunder",
+    "full": "../assets/art2/p/sg/n_white_thunder.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hachisuka_koroku",
+   "name": "蜂須賀正勝",
+   "tag": "巫",
+   "at": "阿波",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_purple_fan_strat_1211_40",
+    "full": "../assets/art2/p/sg/purple_fan_strat_1211_40.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_todo_takatora",
+   "name": "藤堂高虎",
+   "tag": "匠",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_p_swordsman",
+    "full": "../assets/art2/p/sg/p_swordsman.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_goto_matabei",
+   "name": "後藤又兵衛",
+   "tag": "劍",
+   "at": "攝津",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_raijin_24",
+    "full": "../assets/art2/p/sg/raijin_24.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_chosokabe_morichika",
+   "name": "長宗我部盛親",
+   "tag": "武",
+   "at": "攝津",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_rival",
+    "full": "../assets/art2/p/sg/rival.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yodo_dono",
+   "name": "淀殿",
+   "tag": "茶",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sakakibara_yasumasa",
+   "name": "榊原康政",
+   "tag": "劍",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_03",
+    "full": "../assets/art2/p/sg/n2_03.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ii_naomasa",
+   "name": "井伊直政",
+   "tag": "劍",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_04",
+    "full": "../assets/art2/p/sg/n2_04.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sakai_tadatsugu",
+   "name": "酒井忠次",
+   "tag": "武",
+   "at": "三河",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_ronin_dual_261209_22",
+    "full": "../assets/art2/p/sg/ronin_dual_261209_22.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hattori_hanzo",
+   "name": "服部半藏",
+   "tag": "影",
+   "at": "武藏",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_shinobi",
+    "full": "../assets/art2/p/sg/shinobi.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_honda_masanobu",
+   "name": "本多正信",
+   "tag": "仁",
+   "at": "武藏",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_torii_mototada",
+   "name": "鳥居元忠",
+   "tag": "武",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_okubo_tadayo",
+   "name": "大久保忠世",
+   "tag": "武",
+   "at": "相模",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yagyu_munenori",
+   "name": "柳生宗矩",
+   "tag": "劍",
+   "at": "武藏",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_antler_lightning_1210_33",
+    "full": "../assets/art2/p/sg/antler_lightning_1210_33.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tokugawa_hidetada",
+   "name": "德川秀忠",
+   "tag": "仁",
+   "at": "武藏",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tenkai",
+   "name": "天海",
+   "tag": "巫",
+   "at": "武藏",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_chaya_shirojiro",
+   "name": "茶屋四郎次郎",
+   "tag": "商",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_okubo_nagayasu",
+   "name": "大久保長安",
+   "tag": "商",
+   "at": "武藏",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_koma_komatsuhime",
+   "name": "小松姬",
+   "tag": "劍",
+   "at": "上野",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_takeda_katsuyori",
+   "name": "武田勝賴",
+   "tag": "劍",
+   "at": "甲斐",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_shura",
+    "full": "../assets/art2/p/sg/shura.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sanada_masayuki",
+   "name": "真田昌幸",
+   "tag": "謀",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_bamboo_fan_1210",
+    "full": "../assets/art2/p/sg/bamboo_fan_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sanada_nobuyuki",
+   "name": "真田信之",
+   "tag": "武",
+   "at": "上野",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_05",
+    "full": "../assets/art2/p/sg/n2_05.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yamamoto_kansuke",
+   "name": "山本勘助",
+   "tag": "謀",
+   "at": "甲斐",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_darkgold_strat_1210",
+    "full": "../assets/art2/p/sg/darkgold_strat_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yamagata_masakage",
+   "name": "山縣昌景",
+   "tag": "劍",
+   "at": "甲斐",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_06",
+    "full": "../assets/art2/p/sg/n2_06.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_baba_nobuharu",
+   "name": "馬場信春",
+   "tag": "劍",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_07",
+    "full": "../assets/art2/p/sg/n2_07.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_naito_masatoyo",
+   "name": "內藤昌豐",
+   "tag": "武",
+   "at": "上野",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_antler_thunder_1210",
+    "full": "../assets/art2/p/sg/antler_thunder_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kosaka_masanobu",
+   "name": "高坂昌信",
+   "tag": "武",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_08",
+    "full": "../assets/art2/p/sg/n2_08.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_takeda_nobushige",
+   "name": "武田信繁",
+   "tag": "武",
+   "at": "甲斐",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_09",
+    "full": "../assets/art2/p/sg/n2_09.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mochiduki_chiyome",
+   "name": "望月千代女",
+   "tag": "影",
+   "at": "信濃",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sarutobi_sasuke",
+   "name": "猿飛佐助",
+   "tag": "影",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_archer",
+    "full": "../assets/art2/p/sg/archer.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_uesugi_kagekatsu",
+   "name": "上杉景勝",
+   "tag": "霸",
+   "at": "出羽",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_p_daimyo",
+    "full": "../assets/art2/p/sg/p_daimyo.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_naoe_kanetsugu",
+   "name": "直江兼續",
+   "tag": "謀",
+   "at": "出羽",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_mystic",
+    "full": "../assets/art2/p/sg/mystic.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kakizaki_kageie",
+   "name": "柿崎景家",
+   "tag": "劍",
+   "at": "信濃",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_usami_sadamitsu",
+   "name": "宇佐美定滿",
+   "tag": "謀",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_azure_fan",
+    "full": "../assets/art2/p/sg/n_azure_fan.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_amakas_kagemochi",
+   "name": "甘粕景持",
+   "tag": "武",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_silver_crescent",
+    "full": "../assets/art2/p/sg/silver_crescent.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kojima_yataro",
+   "name": "小島彌太郎",
+   "tag": "劍",
+   "at": "信濃",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_honjo_shigenaga",
+   "name": "本庄繁長",
+   "tag": "劍",
+   "at": "越後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_10",
+    "full": "../assets/art2/p/sg/n2_10.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kato_danzo",
+   "name": "加藤段藏",
+   "tag": "影",
+   "at": "信濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_cannon",
+    "full": "../assets/art2/p/sg/cannon.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_katakura_kojuro",
+   "name": "片倉小十郎",
+   "tag": "謀",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_genius_fan",
+    "full": "../assets/art2/p/sg/n_genius_fan.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_date_shigezane",
+   "name": "伊達成實",
+   "tag": "劍",
+   "at": "出羽",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_thunder",
+    "full": "../assets/art2/p/sg/thunder.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mogami_yoshiaki",
+   "name": "最上義光",
+   "tag": "霸",
+   "at": "出羽",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_shogun_blade",
+    "full": "../assets/art2/p/sg/shogun_blade.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sakebe_ashina",
+   "name": "蘆名盛氏",
+   "tag": "霸",
+   "at": "陸奧",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_shogun_lightning_1210_34",
+    "full": "../assets/art2/p/sg/shogun_lightning_1210_34.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tsugaru_tamenobu",
+   "name": "津輕為信",
+   "tag": "霸",
+   "at": "陸奧",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_thunder_cut_warlord_1211_39",
+    "full": "../assets/art2/p/sg/thunder_cut_warlord_1211_39.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_nanbu_harumasa",
+   "name": "南部晴政",
+   "tag": "武",
+   "at": "陸奧",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_thunder_niten_1211_41",
+    "full": "../assets/art2/p/sg/thunder_niten_1211_41.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_satake_yoshishige",
+   "name": "佐竹義重",
+   "tag": "劍",
+   "at": "常陸",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_11",
+    "full": "../assets/art2/p/sg/n2_11.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hasekura_tsunenaga",
+   "name": "支倉常長",
+   "tag": "巫",
+   "at": "陸奧",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hojo_ujiyasu",
+   "name": "北條氏康",
+   "tag": "霸",
+   "at": "相模",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_demon_king_1210_36",
+    "full": "../assets/art2/p/sg/demon_king_1210_36.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hojo_soun",
+   "name": "北條早雲",
+   "tag": "謀",
+   "at": "相模",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_dragon_fan_1210_33",
+    "full": "../assets/art2/p/sg/dragon_fan_1210_33.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hojo_tsunashige",
+   "name": "北條綱成",
+   "tag": "劍",
+   "at": "相模",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_azure_dual_ronin_1211_40",
+    "full": "../assets/art2/p/sg/azure_dual_ronin_1211_40.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hojo_ujimasa",
+   "name": "北條氏政",
+   "tag": "武",
+   "at": "相模",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_fuma_kotaro",
+   "name": "風魔小太郎",
+   "tag": "影",
+   "at": "相模",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_p_ninja",
+    "full": "../assets/art2/p/sg/p_ninja.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_imagawa_yoshimoto",
+   "name": "今川義元",
+   "tag": "霸",
+   "at": "駿河",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_12",
+    "full": "../assets/art2/p/sg/n2_12.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_taigen_sessai",
+   "name": "太原雪齋",
+   "tag": "巫",
+   "at": "駿河",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_star_strat_1210",
+    "full": "../assets/art2/p/sg/star_strat_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_asahina_yasutomo",
+   "name": "朝比奈泰朝",
+   "tag": "武",
+   "at": "遠江",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ii_naotora",
+   "name": "井伊直虎",
+   "tag": "巫",
+   "at": "遠江",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mori_motonari",
+   "name": "毛利元就",
+   "tag": "謀",
+   "at": "三河",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_emerald_fan_1210_35",
+    "full": "../assets/art2/p/sg/emerald_fan_1210_35.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kikkawa_motoharu",
+   "name": "吉川元春",
+   "tag": "劍",
+   "at": "出雲",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_azure_dualblade_1210_37",
+    "full": "../assets/art2/p/sg/azure_dualblade_1210_37.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kobayakawa_takakage",
+   "name": "小早川隆景",
+   "tag": "巫",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_monkwarrior_1211_42",
+    "full": "../assets/art2/p/sg/monkwarrior_1211_42.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_murakami_takeyoshi",
+   "name": "村上武吉",
+   "tag": "海",
+   "at": "伊予",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "murakami",
+    "full": "../assets/art2/p/murakami.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimizu_muneharu",
+   "name": "清水宗治",
+   "tag": "武",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_thunder_samurai_1210_38",
+    "full": "../assets/art2/p/sg/thunder_samurai_1210_38.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_amago_tsunehisa",
+   "name": "尼子經久",
+   "tag": "霸",
+   "at": "出雲",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_maou_crimson",
+    "full": "../assets/art2/p/sg/maou_crimson.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yamanaka_shikanosuke",
+   "name": "山中鹿之介",
+   "tag": "劍",
+   "at": "出雲",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_violet_raikiri_1210",
+    "full": "../assets/art2/p/sg/violet_raikiri_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ukita_naoie",
+   "name": "宇喜多直家",
+   "tag": "謀",
+   "at": "備前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_haori_fan",
+    "full": "../assets/art2/p/sg/n_haori_fan.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_chosokabe_motochika",
+   "name": "長宗我部元親",
+   "tag": "霸",
+   "at": "土佐",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_overlord",
+    "full": "../assets/art2/p/sg/n_overlord.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimazu_yoshihiro",
+   "name": "島津義弘",
+   "tag": "匠",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_x_smith",
+    "full": "../assets/art2/p/sg/x_smith.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimazu_yoshihisa",
+   "name": "島津義久",
+   "tag": "謀",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_ink_star",
+    "full": "../assets/art2/p/sg/n_ink_star.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimazu_toshihisa",
+   "name": "島津歲久",
+   "tag": "匠",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_13",
+    "full": "../assets/art2/p/sg/n2_13.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimazu_iehisa",
+   "name": "島津家久",
+   "tag": "匠",
+   "at": "薩摩",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_cannoneer",
+    "full": "../assets/art2/p/sg/cannoneer.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_otomo_sorin",
+   "name": "大友宗麟",
+   "tag": "仁",
+   "at": "豐後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_star_strat_1210_b",
+    "full": "../assets/art2/p/sg/star_strat_1210_b.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tachibana_dosetsu",
+   "name": "立花道雪",
+   "tag": "劍",
+   "at": "筑前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_berserker",
+    "full": "../assets/art2/p/sg/berserker.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tachibana_muneshige",
+   "name": "立花宗茂",
+   "tag": "劍",
+   "at": "筑前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_crescent",
+    "full": "../assets/art2/p/sg/crescent.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tachibana_ginchiyo",
+   "name": "立花誾千代",
+   "tag": "劍",
+   "at": "筑前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_onnamusha",
+    "full": "../assets/art2/p/sg/onnamusha.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ryuzoji_takanobu",
+   "name": "龍造寺隆信",
+   "tag": "霸",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_14",
+    "full": "../assets/art2/p/sg/n2_14.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_nabeshima_naoshige",
+   "name": "鍋島直茂",
+   "tag": "謀",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_jade_feather",
+    "full": "../assets/art2/p/sg/n_jade_feather.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_takahashi_shoun",
+   "name": "高橋紹運",
+   "tag": "劍",
+   "at": "筑前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_15",
+    "full": "../assets/art2/p/sg/n2_15.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_oishi_mori_terumoto",
+   "name": "毛利輝元",
+   "tag": "武",
+   "at": "安藝",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_saika_magoichi",
+   "name": "雜賀孫市",
+   "tag": "匠",
+   "at": "紀伊",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_gunner",
+    "full": "../assets/art2/p/sg/gunner.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kennyo",
+   "name": "本願寺顯如",
+   "tag": "巫",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimozuma_rairen",
+   "name": "下間賴廉",
+   "tag": "巫",
+   "at": "攝津",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_jade_gunbai",
+    "full": "../assets/art2/p/sg/n_jade_gunbai.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tsuda_kazunaga",
+   "name": "津田算長",
+   "tag": "匠",
+   "at": "紀伊",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_16",
+    "full": "../assets/art2/p/sg/n2_16.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sugi_nobou_myosan",
+   "name": "杉之坊明算",
+   "tag": "巫",
+   "at": "紀伊",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_star_strategist_1210_38",
+    "full": "../assets/art2/p/sg/star_strategist_1210_38.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_momochi_sandayu",
+   "name": "百地三太夫",
+   "tag": "影",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_cannoneer_1210",
+    "full": "../assets/art2/p/sg/cannoneer_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_fujibayashi_nagato",
+   "name": "藤林長門守",
+   "tag": "影",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_17",
+    "full": "../assets/art2/p/sg/n2_17.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ishikawa_goemon",
+   "name": "石川五右衛門",
+   "tag": "影",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "立繪v2",
+    "key": "bandit_jp",
+    "full": "../assets/art2/p/bandit_jp.webp"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_mochizuki_izumo",
+   "name": "望月出雲守",
+   "tag": "影",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n2_18",
+    "full": "../assets/art2/p/sg/n2_18.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sugitani_zenjubo",
+   "name": "杉谷善住坊",
+   "tag": "匠",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n3_00",
+    "full": "../assets/art2/p/sg/n3_00.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kamiizumi_nobutsuna",
+   "name": "上泉信綱",
+   "tag": "劍",
+   "at": "上野",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_kensei",
+    "full": "../assets/art2/p/sg/kensei.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tsukahara_bokuden",
+   "name": "塚原卜傳",
+   "tag": "劍",
+   "at": "常陸",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_crescent_flame_1210_35",
+    "full": "../assets/art2/p/sg/crescent_flame_1210_35.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_yagyu_sekishusai",
+   "name": "柳生石舟齋",
+   "tag": "劍",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_crescent_odachi_1210",
+    "full": "../assets/art2/p/sg/crescent_odachi_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_miyamoto_musashi",
+   "name": "宮本武藏",
+   "tag": "劍",
+   "at": "豐後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_1211_43_01",
+    "full": "../assets/art2/p/sg/1211_43_01.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_sasaki_kojiro",
+   "name": "佐佐木小次郎",
+   "tag": "劍",
+   "at": "豐後",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n3_01",
+    "full": "../assets/art2/p/sg/n3_01.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ito_ittosai",
+   "name": "伊藤一刀齋",
+   "tag": "劍",
+   "at": "相模",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_flame_ogre",
+    "full": "../assets/art2/p/sg/flame_ogre.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_hozoin_inei",
+   "name": "寶藏院胤榮",
+   "tag": "巫",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_emerald_fan_1211_41",
+    "full": "../assets/art2/p/sg/emerald_fan_1211_41.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_tsuda_sogyu",
+   "name": "津田宗及",
+   "tag": "茶",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_imai_sokyu",
+   "name": "今井宗久",
+   "tag": "商",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_shimat_soshitsu",
+   "name": "島井宗室",
+   "tag": "商",
+   "at": "筑前",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kamiya_sotan",
+   "name": "神屋宗湛",
+   "tag": "商",
+   "at": "筑前",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_suminokura_ryoi",
+   "name": "角倉了以",
+   "tag": "商",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ruson_sukezaemon",
+   "name": "呂宋助左衛門",
+   "tag": "商",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kano_eitoku",
+   "name": "狩野永德",
+   "tag": "茶",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_manase_dosan",
+   "name": "曲直瀨道三",
+   "tag": "茶",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_ashikaga_yoshiaki",
+   "name": "足利義昭",
+   "tag": "武",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_asai_nagamasa",
+   "name": "淺井長政",
+   "tag": "霸",
+   "at": "近江",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n3_02",
+    "full": "../assets/art2/p/sg/n3_02.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_asakura_yoshikage",
+   "name": "朝倉義景",
+   "tag": "武",
+   "at": "越前",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_asakura_soteki",
+   "name": "朝倉宗滴",
+   "tag": "劍",
+   "at": "越前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_goldhorn_odachi_1210",
+    "full": "../assets/art2/p/sg/goldhorn_odachi_1210.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_saito_dosan",
+   "name": "齋藤道三",
+   "tag": "霸",
+   "at": "美濃",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n_white_shogun",
+    "full": "../assets/art2/p/sg/n_white_shogun.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_miyoshi_nagayoshi",
+   "name": "三好長慶",
+   "tag": "霸",
+   "at": "山城",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_n3_03",
+    "full": "../assets/art2/p/sg/n3_03.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_wako_wangzhi",
+   "name": "王直",
+   "tag": "巫",
+   "at": "肥前",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_matsura_takanobu",
+   "name": "松浦隆信",
+   "tag": "巫",
+   "at": "肥前",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_strategist",
+    "full": "../assets/art2/p/sg/strategist.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_kuki_moritaka",
+   "name": "九鬼守隆",
+   "tag": "海",
+   "at": "伊勢",
+   "portrait": {
+    "status": "有",
+    "source": "戰國立身錄卡",
+    "key": "sg_admiral",
+    "full": "../assets/art2/p/sg/admiral.webp",
+    "note": "依專長配給的通用立繪，非本人專屬"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_izumo_no_okuni",
+   "name": "出雲阿國",
+   "tag": "茶",
+   "at": "山城",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  },
+  {
+   "id": "sk_luis_frois",
+   "name": "路易斯弗洛伊斯",
+   "tag": "商",
+   "at": "攝津",
+   "portrait": {
+    "status": "待確認"
+   },
+   "anim": {
+    "status": "待確認"
+   }
+  }
+ ],
+ "backgrounds": {
+  "城下町與場景（舊）": [
+   "../assets/bg/azuchi.jpg",
+   "../assets/bg/battle.jpg",
+   "../assets/bg/council.jpg",
+   "../assets/bg/cover_a.jpg",
+   "../assets/bg/cover_b.jpg",
+   "../assets/bg/cover_c.jpg",
+   "../assets/bg/dlg_hall.jpg",
+   "../assets/bg/dlg_port.jpg",
+   "../assets/bg/dlg_tea.jpg",
+   "../assets/bg/dlg_temple.jpg",
+   "../assets/bg/dlg_tent.jpg",
+   "../assets/bg/dlg_village.jpg",
+   "../assets/bg/dojo.jpg",
+   "../assets/bg/meditation.jpg",
+   "../assets/bg/ninja.jpg",
+   "../assets/bg/pirate.jpg",
+   "../assets/bg/sakai.jpg",
+   "../assets/bg/sanadamaru.jpg",
+   "../assets/bg/tac_bamboo.jpg",
+   "../assets/bg/tac_coast.jpg",
+   "../assets/bg/tac_mountain.jpg",
+   "../assets/bg/tac_shrine.jpg",
+   "../assets/bg/tac_snow.jpg",
+   "../assets/bg/tac_town.jpg",
+   "../assets/bg/tearoom.jpg",
+   "../assets/bg/town_bg.jpg",
+   "../assets/bg/world_bg.jpg"
+  ],
+  "城下町設施（新）": [
+   "../assets/art2/bg/bg_academy_cn.webp",
+   "../assets/art2/bg/bg_academy_jp.webp",
+   "../assets/art2/bg/bg_clinic_cn.webp",
+   "../assets/art2/bg/bg_clinic_jp.webp",
+   "../assets/art2/bg/bg_council_cn.webp",
+   "../assets/art2/bg/bg_council_jp.webp",
+   "../assets/art2/bg/bg_dojo_cn.webp",
+   "../assets/art2/bg/bg_dojo_jp.webp",
+   "../assets/art2/bg/bg_merchant_cn.webp",
+   "../assets/art2/bg/bg_merchant_jp.webp",
+   "../assets/art2/bg/bg_port_cn.webp",
+   "../assets/art2/bg/bg_port_jp.webp",
+   "../assets/art2/bg/bg_shrine_cn.webp",
+   "../assets/art2/bg/bg_shrine_jp.webp",
+   "../assets/art2/bg/bg_smithy_cn.webp",
+   "../assets/art2/bg/bg_smithy_jp.webp",
+   "../assets/art2/bg/bg_tavern_cn.webp",
+   "../assets/art2/bg/bg_tavern_jp.webp",
+   "../assets/art2/bg/bg_teahouse_cn.webp",
+   "../assets/art2/bg/bg_teahouse_jp.webp"
+  ],
+  "武道大會擂台": [
+   "../assets/art2/bg/budo_jianye.webp",
+   "../assets/art2/bg/budo_luoyang.webp",
+   "../assets/art2/bg/budo_owari.webp",
+   "../assets/art2/bg/budo_yamashiro.webp"
+  ],
+  "大地圖與據點": [
+   "../assets/wm/cn_branch.webp",
+   "../assets/wm/cn_camp.webp",
+   "../assets/wm/cn_main.webp",
+   "../assets/wm/hub_clinic.webp",
+   "../assets/wm/hub_dojo.webp",
+   "../assets/wm/hub_farm.webp",
+   "../assets/wm/hub_merchant.webp",
+   "../assets/wm/hub_navy.webp",
+   "../assets/wm/hub_ninja.webp",
+   "../assets/wm/hub_school.webp",
+   "../assets/wm/hub_temple.webp",
+   "../assets/wm/jp_branch.webp",
+   "../assets/wm/jp_fort.webp",
+   "../assets/wm/jp_main.webp",
+   "../assets/wm/mkt_cn.webp",
+   "../assets/wm/mkt_jp.webp",
+   "../assets/wm/poi_hj.webp",
+   "../assets/wm/poi_mtn.webp",
+   "../assets/wm/poi_navy.webp",
+   "../assets/wm/poi_pirate.webp",
+   "../assets/wm/port_cn.webp",
+   "../assets/wm/port_jp.webp"
+  ]
+ },
+ "keepers": {
+  "keeper_academy_cn": "../assets/art2/keeper/keeper_academy_cn.webp",
+  "keeper_academy_jp": "../assets/art2/keeper/keeper_academy_jp.webp",
+  "keeper_clinic_cn": "../assets/art2/keeper/keeper_clinic_cn.webp",
+  "keeper_clinic_jp": "../assets/art2/keeper/keeper_clinic_jp.webp",
+  "keeper_council_cn": "../assets/art2/keeper/keeper_council_cn.webp",
+  "keeper_council_jp": "../assets/art2/keeper/keeper_council_jp.webp",
+  "keeper_dojo_cn": "../assets/art2/keeper/keeper_dojo_cn.webp",
+  "keeper_dojo_jp": "../assets/art2/keeper/keeper_dojo_jp.webp",
+  "keeper_merchant_cn": "../assets/art2/keeper/keeper_merchant_cn.webp",
+  "keeper_merchant_jp": "../assets/art2/keeper/keeper_merchant_jp.webp",
+  "keeper_port_cn": "../assets/art2/keeper/keeper_port_cn.webp",
+  "keeper_port_jp": "../assets/art2/keeper/keeper_port_jp.webp",
+  "keeper_shrine_cn": "../assets/art2/keeper/keeper_shrine_cn.webp",
+  "keeper_shrine_jp": "../assets/art2/keeper/keeper_shrine_jp.webp",
+  "keeper_smithy_cn": "../assets/art2/keeper/keeper_smithy_cn.webp",
+  "keeper_smithy_jp": "../assets/art2/keeper/keeper_smithy_jp.webp",
+  "keeper_tavern_cn": "../assets/art2/keeper/keeper_tavern_cn.webp",
+  "keeper_tavern_jp": "../assets/art2/keeper/keeper_tavern_jp.webp",
+  "keeper_teahouse_cn": "../assets/art2/keeper/keeper_teahouse_cn.webp",
+  "keeper_teahouse_jp": "../assets/art2/keeper/keeper_teahouse_jp.webp"
+ },
+ "crests": {
+  "crest_endan": "../assets/art2/crest/crest_endan.webp",
+  "crest_genfu": "../assets/art2/crest/crest_genfu.webp",
+  "crest_hidou": "../assets/art2/crest/crest_hidou.webp",
+  "crest_sakuraho": "../assets/art2/crest/crest_sakuraho.webp",
+  "crest_shimokage": "../assets/art2/crest/crest_shimokage.webp",
+  "crest_shiodou": "../assets/art2/crest/crest_shiodou.webp",
+  "crest_tsukisuzu": "../assets/art2/crest/crest_tsukisuzu.webp"
+ },
+ "fx": {
+  "demonlord_entrance": {
+   "src": "../assets/art2/fx/demonlord_entrance.webp",
+   "frames": 18,
+   "frame_size": [
+    160,
+    240
+   ]
+  },
+  "demonlord_ult": {
+   "src": "../assets/art2/fx/demonlord_ult.webp",
+   "frames": 18,
+   "frame_size": [
+    160,
+    240
+   ]
+  },
+  "fx_fire": {
+   "src": "../assets/art2/fx/fx_fire.webp",
+   "frames": 18,
+   "frame_size": [
+    240,
+    240
+   ]
+  },
+  "fx_slash": {
+   "src": "../assets/art2/fx/fx_slash.webp",
+   "frames": 18,
+   "frame_size": [
+    240,
+    240
+   ]
+  },
+  "fx_talisman": {
+   "src": "../assets/art2/fx/fx_talisman.webp",
+   "frames": 18,
+   "frame_size": [
+    240,
+    240
+   ]
+  },
+  "fx_thunder": {
+   "src": "../assets/art2/fx/fx_thunder.webp",
+   "frames": 18,
+   "frame_size": [
+    240,
+    240
+   ]
+  }
+ },
+ "job_action_sets": [
+  "sanguo_archer",
+  "sanguo_general",
+  "sanguo_strategist",
+  "sanguo_swordsman",
+  "sengoku_ashigaru",
+  "sengoku_ninja",
+  "sengoku_samurai",
+  "sengoku_sohei",
+  "tomoshibi_doctor",
+  "tomoshibi_exorcist",
+  "tomoshibi_miko",
+  "tomoshibi_pirate"
+ ],
+ "audio": {
+  "bgm": "待確認",
+  "sfx": "待確認",
+  "note": "repo 目前沒有配樂與音效檔"
+ },
+ "cloud_pending": {
+  "待匯入立繪": [
+   "CMD-210B 第4批戰國 31～40：豐臣秀吉、德川家康、武田信玄、上杉謙信、伊達政宗、明智光秀、本多忠勝、石田三成、毛利元就、北條氏康（水墨新圖，Drive 01_美術圖片與立繪，尚未進 repo）",
+   "CMD-210B 第3批三國 21～30（孫策…荀彧）：屬三國，v7 戰國篇暫不用"
+  ],
+  "說明": "本單不匯入，等 kevin 或指揮Claude 指示"
+ },
+ "stats": {
+  "戰國人物": 150,
+  "有立繪": 114,
+  "立繪來源": {
+   "水墨新圖": 2,
+   "立繪v2": 10,
+   "戰國立身錄卡": 102,
+   "待確認": 36
+  },
+  "有動畫": 2,
+  "待確認立繪": [
+   "森可成",
+   "池田恆興",
+   "村井貞勝",
+   "阿市",
+   "福島正則",
+   "淀殿",
+   "本多正信",
+   "鳥居元忠",
+   "大久保忠世",
+   "德川秀忠",
+   "天海",
+   "茶屋四郎次郎",
+   "大久保長安",
+   "小松姬",
+   "望月千代女",
+   "柿崎景家",
+   "小島彌太郎",
+   "支倉常長",
+   "北條氏政",
+   "朝比奈泰朝",
+   "井伊直虎",
+   "毛利輝元",
+   "本願寺顯如",
+   "津田宗及",
+   "今井宗久",
+   "島井宗室",
+   "神屋宗湛",
+   "角倉了以",
+   "呂宋助左衛門",
+   "狩野永德",
+   "曲直瀨道三",
+   "足利義昭",
+   "朝倉義景",
+   "王直",
+   "出雲阿國",
+   "路易斯弗洛伊斯"
+  ],
+  "背景張數": {
+   "城下町與場景（舊）": 27,
+   "城下町設施（新）": 20,
+   "武道大會擂台": 4,
+   "大地圖與據點": 22
+  },
+  "掌櫃": 20,
+  "家紋": 7,
+  "特效": 6,
+  "其中通用配給（非本人專屬）": 102,
+  "本人專屬立繪": 12
+ }
+}

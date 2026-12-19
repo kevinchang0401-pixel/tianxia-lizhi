@@ -3,24 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>天下立志傳・戰國篇 v7.0</title>
-<link rel="stylesheet" href="css/main.css?v=700">
+<title>天下立志傳・戰國篇 v7.1</title>
+<link rel="stylesheet" href="css/main.css?v=701">
 </head>
 <body>
 <main id="app">
   <section id="title" class="screen active">
     <div class="title-box">
-      <h1>天下立志傳<span>戰國篇 v7.0</span></h1>
+      <h1>天下立志傳<span>戰國篇 v7.1</span></h1>
       <button id="btn-start" type="button">開始</button>
     </div>
   </section>
   <section id="main" class="screen">
     <div class="title-box">
-      <p class="done">階段 1 完成</p>
+      <p class="done">階段 2 完成</p>
+      <button id="btn-assets" type="button">素材檢視（開發用）</button>
       <button id="btn-back" type="button" class="sub">回標題</button>
     </div>
   </section>
+  <section id="assets" class="screen">
+    <div class="viewer">
+      <header>
+        <button id="btn-vback" type="button" class="sub">返回</button>
+        <h2>素材檢視（開發用）</h2>
+      </header>
+      <nav id="v-tabs"></nav>
+      <p id="v-sum"></p>
+      <div id="v-grid"></div>
+    </div>
+  </section>
 </main>
-<script src="js/main.js?v=700"></script>
+<script src="js/main.js?v=701"></script>
+<script src="js/viewer.js?v=701"></script>
 </body>
 </html>
