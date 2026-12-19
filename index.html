@@ -27,7 +27,7 @@ canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
 <script src="js/three.min.js"></script>
 <script>
 (function(){var files=["core", "map", "town", "battle_classic", "events", "ui", "battle_personal", "story", "sea", "taiko_core", "taiko_skills", "taiko_bonds", "taiko_budo", "taiko_council", "taiko_town", "taiko_battlecards", "taiko_crest", "taiko_mapzoom", "taiko_style", "taiko_yokai", "taiko_dex", "taiko_acts", "taiko_people_ext", "taiko_content", "taiko_looks", "taiko_grid", "taiko_siege", "taiko_autoevt", "taiko_walk", "taiko_bossfx", "taiko_home", "taiko_click", "taiko_art2"],src='',bad=null;
-for(var i=0;i<files.length;i++){var x=new XMLHttpRequest();x.open('GET','js/'+files[i]+'.js?v=694',false);try{x.send();}catch(e){bad=files[i];break;}
+for(var i=0;i<files.length;i++){var x=new XMLHttpRequest();x.open('GET','js/'+files[i]+'.js?v=6941',false);try{x.send();}catch(e){bad=files[i];break;}
  if(x.status!==200&&x.status!==0){bad=files[i];break;}src+=x.responseText+'\n';}
 if(bad){document.body.insertAdjacentHTML('beforeend','<pre style="color:#fff;padding:20px">載入失敗：js/'+bad+'.js</pre>');return;}
 var s=document.createElement('script');s.text='{\n'+src+'\n}\n//# sourceURL=tms-game.js';document.body.appendChild(s);})();

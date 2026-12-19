@@ -39,6 +39,9 @@ function a2Get(origSrc){const u=a2Map(origSrc);if(u===origSrc)return null;const 
 try{const _o=tkPicImg;tkPicImg=function(src){const e=a2Get(src);if(e){const r=a2Ready(e);if(r)return r;}return _o(src);};}catch(e){a2Err('tkPicImg',e);}
 // 2. artImg（對話、隊伍、名冊、格子戰資訊欄）
 try{const _o=artImg;artImg=function(k){if(!k)return null;const e=a2Get(`assets/art/${k}.jpg`);if(e){const r=a2Ready(e);if(r)return r;}return _o(k);};}catch(e){a2Err('artImg',e);}
+// 2b. artUrl（選人畫面、必殺技特寫）與 heroArtKey（保持回傳舊鍵，讓 artImg 走上面的改寫）
+try{const _au=artUrl;artUrl=function(id,g){return a2Map(_au(id,g));};
+ heroArtKey=function(h){const id=h&&h.def&&h.def.id;if(!id)return null;if(id==='lampM'&&h.job==='fushi')return 'lampM_onmyo';if(id==='lampF'&&h.job==='miko')return 'lampF_miko';return (typeof ARTK!=='undefined'&&ARTK[id])||null;};}catch(e){a2Err('artUrl',e);}
 // 3. 小框自動改用胸像（全身立繪塞進小圓框會看不到臉）
 try{const _o=tkCover;tkCover=function(img,x,y,w,h,fy){if(img&&img._bust&&Math.max(w,h)<=260){const b=a2Ready(img._bust);if(b)return _o(b,x,y,w,h,.08);}
  if(img&&img.src&&img.src.includes('/art2/')&&!img._bust&&h/w<1.2&&Math.max(w,h)<=260)fy=Math.min(fy??.3,.06);return _o(img,x,y,w,h,fy);};}catch(e){a2Err('tkCover',e);}
@@ -70,9 +73,11 @@ try{const _o=drawEnemy;drawEnemy=function(c,e,x,y,s,t,face=-1,noShadow){try{if(e
 // 8. 標題畫面：兩側輪播水墨立繪
 const A2_TITLE=(A2.m.ink||[]).filter(k=>k!=='boss_eclipse');
 try{const _o=titleDraw;titleDraw=function(){const r=_o.apply(this,arguments);try{if(!A2_TITLE.length)return r;const t=performance.now()/1000,per=6,n=A2_TITLE.length,i=Math.floor(t/per),f=(t%per)/per,al=Math.min(1,f*4,(1-f)*4);
-  const side=(j,x)=>{const k=A2_TITLE[(i*2+j)%n],e=a2Ready(a2Load(a2Url(A2.m.art[k])));if(!e)return;const h=H*.7,w=h*e.naturalWidth/e.naturalHeight;ctx.save();ctx.globalAlpha=al*.9;
-   const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);ctx.beginPath();rr(ctx,x-w/2,H-h-20,w,h,18);ctx.clip();ctx.drawImage(e,x-w/2,H-h-20,w,h);ctx.globalCompositeOperation='destination-out';
-   g.addColorStop(0,j?'rgba(0,0,0,.85)':'rgba(0,0,0,0)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,j?'rgba(0,0,0,0)':'rgba(0,0,0,.85)');ctx.fillStyle=g;ctx.fillRect(x-w/2,0,w,H);ctx.restore();};
+  const side=(j,x)=>{const k=A2_TITLE[(i*2+j)%n],e=a2Ready(a2Load(a2Url(A2.m.art[k])));if(!e)return;const h=Math.round(H*.7),w=Math.round(h*e.naturalWidth/e.naturalHeight);
+   const ck=k+'_'+j+'_'+h;let cv=A2.tc&&A2.tc[ck];if(!cv){A2.tc=A2.tc||{};cv=A2.tc[ck]=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');c.drawImage(e,0,0,w,h);c.globalCompositeOperation='destination-out';
+    const g=c.createLinearGradient(0,0,w,0),o=j?1:0;g.addColorStop(0,`rgba(0,0,0,${o?.95:.7})`);g.addColorStop(o?.45:.2,'rgba(0,0,0,0)');g.addColorStop(o?.8:.55,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${o?.7:.95})`);c.fillStyle=g;c.fillRect(0,0,w,h);
+    const gv=c.createLinearGradient(0,0,0,h);gv.addColorStop(0,'rgba(0,0,0,.95)');gv.addColorStop(.22,'rgba(0,0,0,0)');gv.addColorStop(.88,'rgba(0,0,0,0)');gv.addColorStop(1,'rgba(0,0,0,.7)');c.fillStyle=gv;c.fillRect(0,0,w,h);}
+   ctx.save();ctx.globalAlpha=al*.92;ctx.drawImage(cv,x-w/2,H-h-20);ctx.restore();};
   const w0=H*.7*2/3;side(0,w0/2+10);side(1,W-w0/2-10);}catch(e){a2Err('title',e);}return r;};}catch(e){a2Err('titleDraw',e);}
 // 9. 預載常用圖（避免第一次打開時空白）
 try{setTimeout(()=>{for(const k of A2_TITLE.slice(0,6))a2Load(a2Url(A2.m.art[k]));},800);}catch(e){}
