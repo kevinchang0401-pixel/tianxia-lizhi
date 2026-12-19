@@ -59,5 +59,11 @@ try{const _o=drawEnemy;drawEnemy=function(c,e,x,y,s,t,face=-1,noShadow){const r=
 try{if(typeof A2_TITLE!=='undefined'&&M3&&M3.hf)for(const k of M3.hf)if(M3.art[k]&&!A2_TITLE.includes(k))A2_TITLE.push(k);}catch(e){a3Err('title',e);}
 // ---- 7. 預載新動作組 ----
 try{setTimeout(()=>{for(const s of A3_ACT)for(const f of ['idle','attack'])if(typeof tkPicImg==='function')tkPicImg('assets/act/'+s+'_'+f+'.webp');for(let i=0;i<7;i++)a3CrestImg(i);},1500);}catch(e){}
+// ---- 8. 預覽（只在網址加 #a3=… 時動作）：duel:<人物id>:<會場>、fam:<0-6>、world、gen:<雜兵名片段> ----
+try{window.addEventListener('hashchange',()=>{const m=location.hash.match(/a3=([a-z]+)(?::([A-Za-z0-9_]+))?(?::([A-Za-z0-9_]+))?/);if(!m)return;setTimeout(()=>{try{const c=m[1],a=m[2],b=m[3];
+ if(c==='duel'){const f=TK_PEOPLE.find(p=>p.id===a)||TK_PEOPLE[2];tkBdDuel(f,{bg:b||'budo_luoyang',practice:true,title:'預覽'});}
+ else if(c==='gen'){const L=[].concat(TKBD_GEN.cn,TKBD_GEN.jp,TKBD_GEN.sea);const f=L.find(x=>x.art===a)||L[L.length-1];tkBdDuel(Object.assign({pow:5},f),{bg:b||'budo_owari',practice:true,title:'預覽'});}
+ else if(c==='fam'){G.overlay=null;openFamily(+a||0);}
+ else if(c==='world'){G.overlay={type:'worldall'};}}catch(e){a3Err('hash',e);console.error(e);}},300);});}catch(e){}
 window.__A3=A3;
 }
