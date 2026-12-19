@@ -6,7 +6,7 @@
 //   bg/budo_<會場>.webp、keeper/keeper_<設施>_<jp|cn>.webp、anim/<人物鍵>_<idle|atk>.webp（橫排序列）、fx/<名>.webp
 const A2={m:null,img:{},spr:{},bust:{},err:{}};
 function a2Err(k,e){if(!A2.err[k]){A2.err[k]=1;console.error('A2 '+k+' '+(e&&e.message||e));}}
-try{const x=new XMLHttpRequest();x.open('GET','assets/art2/manifest.json?v=694',false);x.send();
+try{const x=new XMLHttpRequest();x.open('GET','assets/art2/manifest.json?v=695',false);x.send();
  if(x.status===200||x.status===0)A2.m=JSON.parse(x.responseText);}catch(e){a2Err('load',e);}
 if(!A2.m)A2.m={art:{},hero:{},bg:{},keeper:{},anim:{}};
 // 人物中文名 → 人物鍵
