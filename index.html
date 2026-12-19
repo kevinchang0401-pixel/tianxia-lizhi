@@ -26,8 +26,8 @@ canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
 <div id="rot"><svg viewBox="0 0 64 64" fill="none" stroke="#f0b44c" stroke-width="4"><rect x="20" y="6" width="24" height="52" rx="5"/><circle cx="32" cy="50" r="2" fill="#f0b44c"/></svg><div>請將裝置轉為橫向遊玩</div><div style="font-weight:400;font-size:15px;opacity:.75">燈守之族：蝕月百鬼錄</div></div>
 <script src="js/three.min.js"></script>
 <script>
-(function(){var files=["core", "map", "town", "battle_classic", "events", "ui", "battle_personal", "story", "sea", "taiko_core", "taiko_skills", "taiko_bonds", "taiko_budo", "taiko_council", "taiko_town", "taiko_battlecards", "taiko_crest", "taiko_mapzoom", "taiko_style", "taiko_yokai", "taiko_dex", "taiko_acts", "taiko_people_ext", "taiko_content", "taiko_looks", "taiko_grid", "taiko_siege", "taiko_autoevt", "taiko_walk", "taiko_bossfx", "taiko_home", "taiko_click"],src='',bad=null;
-for(var i=0;i<files.length;i++){var x=new XMLHttpRequest();x.open('GET','js/'+files[i]+'.js?v=693',false);try{x.send();}catch(e){bad=files[i];break;}
+(function(){var files=["core", "map", "town", "battle_classic", "events", "ui", "battle_personal", "story", "sea", "taiko_core", "taiko_skills", "taiko_bonds", "taiko_budo", "taiko_council", "taiko_town", "taiko_battlecards", "taiko_crest", "taiko_mapzoom", "taiko_style", "taiko_yokai", "taiko_dex", "taiko_acts", "taiko_people_ext", "taiko_content", "taiko_looks", "taiko_grid", "taiko_siege", "taiko_autoevt", "taiko_walk", "taiko_bossfx", "taiko_home", "taiko_click", "taiko_art2"],src='',bad=null;
+for(var i=0;i<files.length;i++){var x=new XMLHttpRequest();x.open('GET','js/'+files[i]+'.js?v=694',false);try{x.send();}catch(e){bad=files[i];break;}
  if(x.status!==200&&x.status!==0){bad=files[i];break;}src+=x.responseText+'\n';}
 if(bad){document.body.insertAdjacentHTML('beforeend','<pre style="color:#fff;padding:20px">載入失敗：js/'+bad+'.js</pre>');return;}
 var s=document.createElement('script');s.text='{\n'+src+'\n}\n//# sourceURL=tms-game.js';document.body.appendChild(s);})();
