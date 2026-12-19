@@ -1,0 +1,888 @@
+{
+ "version": "6.62",
+ "count": 98,
+ "items": [
+  {
+   "id": "akane",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 177678,
+   "path": "assets/art/akane.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "aoi",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 153314,
+   "path": "assets/art/aoi.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_eclipse",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 68095,
+   "path": "assets/art/boss_eclipse.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_fox",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 69325,
+   "path": "assets/art/boss_fox.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_kaji",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 72755,
+   "path": "assets/art/boss_kaji.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_oni",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 56205,
+   "path": "assets/art/boss_oni.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_onmyoji",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 59726,
+   "path": "assets/art/boss_onmyoji.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "boss_umibozu",
+   "kind": "art",
+   "w": 480,
+   "h": 640,
+   "bytes": 71230,
+   "path": "assets/art/boss_umibozu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "caocao",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 143955,
+   "path": "assets/art/caocao.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_0",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 23947,
+   "path": "assets/art/castle_0.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_1",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 20657,
+   "path": "assets/art/castle_1.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_2",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 23164,
+   "path": "assets/art/castle_2.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_3",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 17133,
+   "path": "assets/art/castle_3.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_4",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 21513,
+   "path": "assets/art/castle_4.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_5",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 24133,
+   "path": "assets/art/castle_5.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "castle_6",
+   "kind": "art",
+   "w": 320,
+   "h": 320,
+   "bytes": 21984,
+   "path": "assets/art/castle_6.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "gen",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 169518,
+   "path": "assets/art/gen.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "gou",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 178455,
+   "path": "assets/art/gou.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "guanyu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 172828,
+   "path": "assets/art/guanyu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_kajiya",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 162843,
+   "path": "assets/art/head_kajiya.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_mochizuki",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 129430,
+   "path": "assets/art/head_mochizuki.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_sakuramori",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 179718,
+   "path": "assets/art/head_sakuramori.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_shiomi",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 169283,
+   "path": "assets/art/head_shiomi.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_sumizome",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 150958,
+   "path": "assets/art/head_sumizome.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "head_yukimi",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 149949,
+   "path": "assets/art/head_yukimi.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "hideyoshi",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 182587,
+   "path": "assets/art/hideyoshi.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "hou",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 168586,
+   "path": "assets/art/hou.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "ieyasu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 172223,
+   "path": "assets/art/ieyasu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "kagetsuki",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 141525,
+   "path": "assets/art/kagetsuki.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "kenshin",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 159367,
+   "path": "assets/art/kenshin.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "lampF",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 147300,
+   "path": "assets/art/lampF.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "lampF_miko",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 153804,
+   "path": "assets/art/lampF_miko.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "lampM",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 151871,
+   "path": "assets/art/lampM.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "lampM_onmyo",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 152855,
+   "path": "assets/art/lampM_onmyo.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "liubei",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 168529,
+   "path": "assets/art/liubei.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "lubu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 165854,
+   "path": "assets/art/lubu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "mai",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 181641,
+   "path": "assets/art/mai.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "masamune",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 146115,
+   "path": "assets/art/masamune.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "nobunaga",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 162331,
+   "path": "assets/art/nobunaga.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "rikyu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 103191,
+   "path": "assets/art/rikyu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "shingen",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 179791,
+   "path": "assets/art/shingen.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "souma",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 149757,
+   "path": "assets/art/souma.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "sunquan",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 176049,
+   "path": "assets/art/sunquan.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tadakatsu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 163142,
+   "path": "assets/art/tadakatsu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tetsu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 148463,
+   "path": "assets/art/tetsu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tomoba",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 163041,
+   "path": "assets/art/tomoba.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_archer",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 143079,
+   "path": "assets/art/unit_archer.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_bamboo",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 184187,
+   "path": "assets/art/unit_bamboo.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_cavalry",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 150466,
+   "path": "assets/art/unit_cavalry.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_fox",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 143807,
+   "path": "assets/art/unit_fox.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_gunner",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 143202,
+   "path": "assets/art/unit_gunner.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_monk",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 138708,
+   "path": "assets/art/unit_monk.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_ninja",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 128472,
+   "path": "assets/art/unit_ninja.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_oni",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 158117,
+   "path": "assets/art/unit_oni.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_spearman",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 138478,
+   "path": "assets/art/unit_spearman.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_tengu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 165796,
+   "path": "assets/art/unit_tengu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_umibozu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 159909,
+   "path": "assets/art/unit_umibozu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "unit_wraith",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 132298,
+   "path": "assets/art/unit_wraith.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "yukimura",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 186633,
+   "path": "assets/art/yukimura.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "zhaoyun",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 164816,
+   "path": "assets/art/zhaoyun.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "zhouyu",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 146860,
+   "path": "assets/art/zhouyu.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "zhuge",
+   "kind": "art",
+   "w": 768,
+   "h": 1024,
+   "bytes": 142585,
+   "path": "assets/art/zhuge.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_hall",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 166491,
+   "path": "assets/bg/dlg_hall.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_port",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 122249,
+   "path": "assets/bg/dlg_port.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_tea",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 166616,
+   "path": "assets/bg/dlg_tea.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_temple",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 163577,
+   "path": "assets/bg/dlg_temple.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_tent",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 165975,
+   "path": "assets/bg/dlg_tent.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "dlg_village",
+   "kind": "bg",
+   "w": 1280,
+   "h": 720,
+   "bytes": 208066,
+   "path": "assets/bg/dlg_village.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_bamboo",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 299831,
+   "path": "assets/bg/tac_bamboo.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_coast",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 284978,
+   "path": "assets/bg/tac_coast.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_mountain",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 287551,
+   "path": "assets/bg/tac_mountain.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_shrine",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 295471,
+   "path": "assets/bg/tac_shrine.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_snow",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 299575,
+   "path": "assets/bg/tac_snow.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "tac_town",
+   "kind": "bg",
+   "w": 1600,
+   "h": 1200,
+   "bytes": 291376,
+   "path": "assets/bg/tac_town.jpg",
+   "art_no": ""
+  },
+  {
+   "id": "sanguo_general_attack",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 15902,
+   "path": "assets/act/sanguo_general_attack.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sanguo_general_cast",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 16096,
+   "path": "assets/act/sanguo_general_cast.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sanguo_general_down",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 12166,
+   "path": "assets/act/sanguo_general_down.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sanguo_general_hit",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 19122,
+   "path": "assets/act/sanguo_general_hit.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sanguo_general_idle",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 14988,
+   "path": "assets/act/sanguo_general_idle.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sanguo_general_move",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 18658,
+   "path": "assets/act/sanguo_general_move.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_attack",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 16508,
+   "path": "assets/act/sengoku_ninja_attack.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_cast",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13534,
+   "path": "assets/act/sengoku_ninja_cast.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_down",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 14112,
+   "path": "assets/act/sengoku_ninja_down.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_hit",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13804,
+   "path": "assets/act/sengoku_ninja_hit.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_idle",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13840,
+   "path": "assets/act/sengoku_ninja_idle.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_ninja_move",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 18308,
+   "path": "assets/act/sengoku_ninja_move.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_attack",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 19104,
+   "path": "assets/act/sengoku_samurai_attack.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_cast",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 15280,
+   "path": "assets/act/sengoku_samurai_cast.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_down",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 17360,
+   "path": "assets/act/sengoku_samurai_down.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_hit",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 17610,
+   "path": "assets/act/sengoku_samurai_hit.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_idle",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 14736,
+   "path": "assets/act/sengoku_samurai_idle.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "sengoku_samurai_move",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 17482,
+   "path": "assets/act/sengoku_samurai_move.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_attack",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 20470,
+   "path": "assets/act/tomoshibi_exorcist_attack.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_cast",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13654,
+   "path": "assets/act/tomoshibi_exorcist_cast.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_down",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13682,
+   "path": "assets/act/tomoshibi_exorcist_down.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_hit",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 15218,
+   "path": "assets/act/tomoshibi_exorcist_hit.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_idle",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 13460,
+   "path": "assets/act/tomoshibi_exorcist_idle.webp",
+   "art_no": "ART_149-176"
+  },
+  {
+   "id": "tomoshibi_exorcist_move",
+   "kind": "act",
+   "w": 288,
+   "h": 384,
+   "bytes": 14958,
+   "path": "assets/act/tomoshibi_exorcist_move.webp",
+   "art_no": "ART_149-176"
+  }
+ ]
+}

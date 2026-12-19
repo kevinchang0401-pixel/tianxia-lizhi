@@ -1,0 +1,908 @@
+[
+ {
+  "id": "E-共生-C01",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "成都",
+   "min_beaten": 0
+  },
+  "text": [
+   "諸葛亮",
+   "蜀道難，糧道更難。",
+   "亮觀察山魈多年，牠們一足能負千斤。",
+   "若能與山魈立約，北伐之糧可無憂。",
+   "你願替亮走一趟劍閣山林嗎？"
+  ],
+  "choices": [
+   {
+    "t": "接下這趟差事",
+    "result": {
+     "exp": 40,
+     "affinity": {
+      "諸葛亮": 5
+     }
+    },
+    "flag": "COX_C1"
+   },
+   {
+    "t": "問丞相不怕山魈反噬？",
+    "result": {
+     "exp": 50
+    },
+    "flag": "COX_C1"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-C02",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "漢中",
+   "min_beaten": 0,
+   "requires": "COX_C1"
+  },
+  "text": [
+   "山魈族長・老榕",
+   "人類只會砍我們的樹。",
+   "要我們扛糧？拿什麼來換？",
+   "我們要漢水邊三座山，永不入斧。"
+  ],
+  "choices": [
+   {
+    "t": "代丞相應允三山禁伐",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "老榕": 5
+     }
+    },
+    "flag": "COX_C2"
+   },
+   {
+    "t": "以鹽與布另作交換",
+    "result": {
+     "gold": -100,
+     "affinity": {
+      "老榕": 8
+     }
+    },
+    "flag": "COX_C2"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-C03",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "江州",
+   "min_beaten": 0,
+   "requires": "COX_C2"
+  },
+  "text": [
+   "趙雲",
+   "山魈扛著木箱，走得比馬還穩。",
+   "軍中有人說這是妖術，要報給丞相。",
+   "子龍不懂妖術，只懂一件事——",
+   "牠們扛的糧，救了三千士卒的命。"
+  ],
+  "choices": [
+   {
+    "t": "替山魈在軍中說話",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "趙雲": 5
+     }
+    },
+    "flag": "COX_C3"
+   },
+   {
+    "t": "讓士卒與山魈同吃一鍋飯",
+    "result": {
+     "exp": 60,
+     "affinity": {
+      "老榕": 5
+     }
+    },
+    "flag": "COX_C3"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-C04",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "battle",
+   "at": "永安",
+   "min_beaten": 0,
+   "requires": "COX_C3"
+  },
+  "text": [
+   "蜀軍斥候",
+   "急報！糧隊在白帝城外遇襲！",
+   "是一頭饕餮，已吞了兩隻山魈！",
+   "牠身上纏著黑月的影子……"
+  ],
+  "choices": [
+   {
+    "t": "救下山魈與糧隊",
+    "result": {
+     "exp": 160,
+     "gold": 120,
+     "fame": 15
+    },
+    "flag": "COX_C4"
+   }
+  ],
+  "once": true,
+  "goal": "擊退偷襲糧隊的饕餮與蝕月眷屬"
+ },
+ {
+  "id": "E-共生-C05",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "成都",
+   "min_beaten": 0,
+   "requires": "COX_C4"
+  },
+  "text": [
+   "諸葛亮",
+   "糧道已通，山魈族長送來一面木牌。",
+   "上面寫著：人若守約，山亦守人。",
+   "後世若問木牛流馬是何物——",
+   "就說，是亮的一個小機關吧。"
+  ],
+  "choices": [
+   {
+    "t": "收下山魈木牌",
+    "result": {
+     "fame": 30,
+     "item": {
+      "山魈木牌": 1
+     },
+     "affinity": {
+      "諸葛亮": 10
+     }
+    },
+    "flag": "COX_C5"
+   },
+   {
+    "t": "請丞相把盟約刻在石上",
+    "result": {
+     "fame": 35,
+     "affinity": {
+      "老榕": 10
+     }
+    },
+    "flag": "COX_C5"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-D01",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "鄴",
+   "min_beaten": 0
+  },
+  "text": [
+   "曹操",
+   "銅雀臺新來一位舞姬，美得不似人間。",
+   "有人說她是畫皮，夜裡會脫下人皮。",
+   "孤不在乎她是什麼，只在乎她忠不忠。",
+   "你去替孤看看。"
+  ],
+  "choices": [
+   {
+    "t": "潛入銅雀臺查探",
+    "result": {
+     "exp": 40,
+     "affinity": {
+      "曹操": 5
+     }
+    },
+    "flag": "COX_D1"
+   },
+   {
+    "t": "勸曹公別以妖為棋",
+    "result": {
+     "fame": 10
+    },
+    "flag": "COX_D1"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-D02",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "許昌",
+   "min_beaten": 0,
+   "requires": "COX_D1"
+  },
+  "text": [
+   "畫皮姬・素娥",
+   "你看見了？我這張臉，是自己畫的。",
+   "我生前是被賣進宮的歌女，死在井裡。",
+   "化成妖，只為找出當年害我的人。",
+   "他就在許昌，是朝中的一位侍郎。"
+  ],
+  "choices": [
+   {
+    "t": "答應替她找出真兇",
+    "result": {
+     "fame": 10,
+     "affinity": {
+      "素娥": 5
+     }
+    },
+    "flag": "COX_D2"
+   },
+   {
+    "t": "勸她放下仇恨",
+    "result": {
+     "exp": 50,
+     "affinity": {
+      "素娥": 3
+     }
+    },
+    "flag": "COX_D2"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-D03",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "洛陽",
+   "min_beaten": 0,
+   "requires": "COX_D2"
+  },
+  "text": [
+   "望月紫苑",
+   "畫皮的人皮會乾裂，她撐不了多久。",
+   "我有一帖養皮藥，缺白馬寺的香灰。",
+   "你若真想幫她，就快去快回。"
+  ],
+  "choices": [
+   {
+    "t": "去白馬寺求香灰",
+    "result": {
+     "exp": 60,
+     "affinity": {
+      "望月紫苑": 5
+     }
+    },
+    "flag": "COX_D3"
+   },
+   {
+    "t": "出錢買下現成的藥材",
+    "result": {
+     "gold": -150,
+     "exp": 40
+    },
+    "flag": "COX_D3"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-D04",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "battle",
+   "at": "許昌",
+   "min_beaten": 0,
+   "requires": "COX_D3"
+  },
+  "text": [
+   "畫皮姬・素娥",
+   "侍郎養了一群殭屍看守私庫。",
+   "他把賣人的帳本藏在最深處。",
+   "今晚，我要他把欠的都還回來。"
+  ],
+  "choices": [
+   {
+    "t": "陪素娥闖入私庫",
+    "result": {
+     "exp": 160,
+     "gold": 150
+    },
+    "flag": "COX_D4"
+   },
+   {
+    "t": "取得帳本先交曹操",
+    "result": {
+     "exp": 160,
+     "fame": 20,
+     "affinity": {
+      "曹操": 5
+     }
+    },
+    "flag": "COX_D4"
+   }
+  ],
+  "once": true,
+  "goal": "闖入侍郎私庫，擊退看守的殭屍"
+ },
+ {
+  "id": "E-共生-D05",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "鄴",
+   "min_beaten": 0,
+   "requires": "COX_D4"
+  },
+  "text": [
+   "曹操",
+   "侍郎已下獄，帳本上的名字一個不漏。",
+   "素娥問孤，能否留在銅雀臺跳舞。",
+   "孤准了。人也好，妖也罷——",
+   "能為孤所用者，皆是孤的子民。"
+  ],
+  "choices": [
+   {
+    "t": "替素娥謝過曹公",
+    "result": {
+     "fame": 30,
+     "affinity": {
+      "素娥": 10,
+      "曹操": 5
+     }
+    },
+    "flag": "COX_D5"
+   },
+   {
+    "t": "提醒曹公：妖亦有心",
+    "result": {
+     "fame": 35,
+     "item": {
+      "銅雀舞扇": 1
+     }
+    },
+    "flag": "COX_D5"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-E01",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "建業",
+   "min_beaten": 0
+  },
+  "text": [
+   "周瑜",
+   "長江水族近來騷動，戰船屢屢擱淺。",
+   "漁民說，是河伯發怒了。",
+   "瑜要在江上練兵，不能與水神為敵。",
+   "你可願替我下江一探？"
+  ],
+  "choices": [
+   {
+    "t": "乘小舟下江查探",
+    "result": {
+     "exp": 40,
+     "affinity": {
+      "周瑜": 5
+     }
+    },
+    "flag": "COX_E1"
+   },
+   {
+    "t": "先備好祭品再去",
+    "result": {
+     "gold": -60,
+     "fame": 10
+    },
+    "flag": "COX_E1"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-E02",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "柴桑",
+   "min_beaten": 0,
+   "requires": "COX_E1"
+  },
+  "text": [
+   "水虎・阿潮",
+   "人類的鐵錨，把河伯的水宮砸穿了。",
+   "河伯要你們退出鄱陽，否則翻船。",
+   "聽說東邊島國，有河童替人撐渡船？",
+   "人和水族，也許能有別的做法。"
+  ],
+  "choices": [
+   {
+    "t": "請阿潮引見河伯",
+    "result": {
+     "fame": 10,
+     "affinity": {
+      "阿潮": 5
+     }
+    },
+    "flag": "COX_E2"
+   },
+   {
+    "t": "答應拔起水宮上的鐵錨",
+    "result": {
+     "exp": 60
+    },
+    "flag": "COX_E2"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-E03",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "吳",
+   "min_beaten": 0,
+   "requires": "COX_E2"
+  },
+  "text": [
+   "孫權",
+   "河伯要江東退兵？荒唐。",
+   "可公瑾說，水戰離不開水族。",
+   "孤可立約：江上不拋錨於水宮之上。",
+   "但水族也得助我江東水師。"
+  ],
+  "choices": [
+   {
+    "t": "替孫權擬下水約",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "孫權": 5
+     }
+    },
+    "flag": "COX_E3"
+   },
+   {
+    "t": "建議以祭祀代替條件",
+    "result": {
+     "exp": 60,
+     "affinity": {
+      "阿潮": 5
+     }
+    },
+    "flag": "COX_E3"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-E04",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "battle",
+   "at": "柴桑",
+   "min_beaten": 0,
+   "requires": "COX_E3"
+  },
+  "text": [
+   "水虎・阿潮",
+   "不好！黑月的影子鑽進了江底！",
+   "它們想弄翻盟約船，嫁禍給人類！",
+   "快上船，阿潮替你們開路！"
+  ],
+  "choices": [
+   {
+    "t": "護住盟約船",
+    "result": {
+     "exp": 160,
+     "gold": 120,
+     "fame": 15
+    },
+    "flag": "COX_E4"
+   }
+  ],
+  "once": true,
+  "goal": "護送盟約船，擊退作亂的蝕月水妖"
+ },
+ {
+  "id": "E-共生-E05",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "建業",
+   "min_beaten": 0,
+   "requires": "COX_E4"
+  },
+  "text": [
+   "周瑜",
+   "河伯收下盟約，還送來一陣東風。",
+   "瑜這才明白：天時，也可以是人和。",
+   "東邊島國的河童，聽說也想通商。",
+   "這條水路，就交給你去串起來吧。"
+  ],
+  "choices": [
+   {
+    "t": "收下河伯的水晶鱗",
+    "result": {
+     "fame": 30,
+     "item": {
+      "河伯水晶鱗": 1
+     },
+     "affinity": {
+      "周瑜": 10
+     }
+    },
+    "flag": "YK_PACT_KAPPA"
+   },
+   {
+    "t": "答應把水約帶去日本",
+    "result": {
+     "fame": 35,
+     "affinity": {
+      "阿潮": 10
+     }
+    },
+    "flag": "YK_PACT_KAPPA"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-E06",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "筑前",
+   "min_beaten": 0,
+   "requires": "YK_PACT_KAPPA"
+  },
+  "text": [
+   "河童渡守・三郎太",
+   "聽說你把江東的水約帶來了？",
+   "好！從今天起，我的渡船不收你錢。",
+   "博多的河童全家都要謝你。"
+  ],
+  "choices": [
+   {
+    "t": "與三郎太擊掌為約",
+    "result": {
+     "fame": 25,
+     "affinity": {
+      "河童": 10
+     }
+    },
+    "flag": "COX_E6"
+   },
+   {
+    "t": "請河童照顧博多漁民",
+    "result": {
+     "fame": 20,
+     "gold": 120
+    },
+    "flag": "COX_E6"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S01",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "山城",
+   "min_beaten": 0,
+   "requires": "YKM_FOX"
+  },
+  "text": [
+   "稻荷狐・小判屋",
+   "客官，又見面啦。",
+   "伏見的千本鳥居，每一座都是狐的帳本。",
+   "這是熟客才有的優惠，收好喔。"
+  ],
+  "choices": [
+   {
+    "t": "收下小判一枚",
+    "result": {
+     "gold": 120,
+     "affinity": {
+      "小判屋": 5
+     }
+    },
+    "flag": "COXS_01"
+   },
+   {
+    "t": "回贈一包油豆腐",
+    "result": {
+     "fame": 10,
+     "affinity": {
+      "小判屋": 10
+     }
+    },
+    "flag": "COXS_01"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S02",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "美濃",
+   "min_beaten": 0,
+   "requires": "YKM_KAPPA"
+  },
+  "text": [
+   "河童渡守・三郎太",
+   "長良川的鵜飼要開始了。",
+   "鸕鶿抓魚，人吃魚，河童看熱鬧。",
+   "要不要一起坐船看燈火？"
+  ],
+  "choices": [
+   {
+    "t": "一起看鵜飼燈火",
+    "result": {
+     "exp": 50,
+     "affinity": {
+      "河童": 5
+     }
+    },
+    "flag": "COXS_02"
+   },
+   {
+    "t": "幫漁夫收網",
+    "result": {
+     "gold": 80
+    },
+    "flag": "COXS_02"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S03",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "山城",
+   "min_beaten": 0,
+   "requires": "YKM_TENGU"
+  },
+  "text": [
+   "天狗隱者・鞍馬坊",
+   "鞍馬山的夜，是天狗的道場。",
+   "吾教你一招：心不動，刀自明。",
+   "這一招，當年那個牛若丸學了三年。"
+  ],
+  "choices": [
+   {
+    "t": "徹夜苦練",
+    "result": {
+     "exp": 90
+    },
+    "flag": "COXS_03"
+   },
+   {
+    "t": "與鞍馬坊對飲",
+    "result": {
+     "fame": 10,
+     "affinity": {
+      "鞍馬坊": 8
+     }
+    },
+    "flag": "COXS_03"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S04",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "尾張",
+   "min_beaten": 0,
+   "requires": "YKM_GHOST"
+  },
+  "text": [
+   "清洲的老婦",
+   "旅人，你是不是遇過一個迷路的幽魂？",
+   "那是我三十年前走失的兒子。",
+   "昨夜他托夢說，有人替他驅了妖。"
+  ],
+  "choices": [
+   {
+    "t": "告訴她兒子已安息",
+    "result": {
+     "fame": 20
+    },
+    "flag": "COXS_04"
+   },
+   {
+    "t": "陪她去寺裡點燈",
+    "result": {
+     "exp": 40,
+     "fame": 10
+    },
+    "flag": "COXS_04"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S05",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "許昌",
+   "min_beaten": 0,
+   "requires": "YKM_HUXIAN"
+  },
+  "text": [
+   "狐仙茶肆・胡三娘",
+   "又見面了，客官。",
+   "我那位在宮裡當女官的姊姊，",
+   "說許昌最近有人在暗地收買妖物。",
+   "這消息，送你。"
+  ],
+  "choices": [
+   {
+    "t": "記下這條情報",
+    "result": {
+     "exp": 60,
+     "affinity": {
+      "胡三娘": 5
+     }
+    },
+    "flag": "COXS_05"
+   },
+   {
+    "t": "付茶錢致謝",
+    "result": {
+     "gold": -30,
+     "fame": 10,
+     "affinity": {
+      "胡三娘": 8
+     }
+    },
+    "flag": "COXS_05"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S06",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "漢中",
+   "min_beaten": 0,
+   "requires": "YKM_SHANXIAO"
+  },
+  "text": [
+   "山魈樵夫・阿木",
+   "嘿！是你！阿木升官了！",
+   "族長說阿木是運糧隊的隊長。",
+   "以後走蜀道，報阿木的名字就行。"
+  ],
+  "choices": [
+   {
+    "t": "恭喜阿木",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "老榕": 3
+     }
+    },
+    "flag": "COXS_06"
+   },
+   {
+    "t": "跟阿木比扛柴",
+    "result": {
+     "exp": 70
+    },
+    "flag": "COXS_06"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S07",
+  "line": "共生",
+  "world": "燈守",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "燈守之里",
+   "min_beaten": 0,
+   "requires": "YKM_LAMP"
+  },
+  "text": [
+   "提燈小僧",
+   "燈守大人，小僧想拜燈婆為師！",
+   "小僧是妖，也能當燈守嗎？"
+  ],
+  "choices": [
+   {
+    "t": "替小僧向燈婆求情",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "燈婆": 3
+     }
+    },
+    "flag": "COXS_07"
+   },
+   {
+    "t": "先教小僧點一盞燈",
+    "result": {
+     "exp": 50
+    },
+    "flag": "COXS_07"
+   }
+  ],
+  "once": true
+ }
+]

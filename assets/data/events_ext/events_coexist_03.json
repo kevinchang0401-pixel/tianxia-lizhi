@@ -1,0 +1,889 @@
+[
+ {
+  "id": "E-共生-S08",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "尾張",
+   "min_beaten": 0,
+   "requires": "YK_KILL_1"
+  },
+  "text": [
+   "清洲的町人",
+   "聽說你在街道上打跑了妖魔？",
+   "清洲的商人總算敢上路了。",
+   "大家湊了點心意，請收下。"
+  ],
+  "choices": [
+   {
+    "t": "收下心意",
+    "result": {
+     "gold": 100,
+     "fame": 10
+    },
+    "flag": "COXS_08"
+   },
+   {
+    "t": "分給受驚的旅人",
+    "result": {
+     "fame": 20
+    },
+    "flag": "COXS_08"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S09",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "三河",
+   "min_beaten": 1,
+   "requires": "YK_KILL_3"
+  },
+  "text": [
+   "德川家康",
+   "三河的街道，妖魔少了三成。",
+   "是你做的吧？家康記下了。",
+   "街道安穩，百姓才能種田。",
+   "往後東海道的巡守，也拜託你了。"
+  ],
+  "choices": [
+   {
+    "t": "接下東海道巡守",
+    "result": {
+     "fame": 25,
+     "gold": 150,
+     "affinity": {
+      "德川家康": 5
+     }
+    },
+    "flag": "COXS_09"
+   },
+   {
+    "t": "只願做個旅人",
+    "result": {
+     "exp": 80
+    },
+    "flag": "COXS_09"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S10",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "駿河",
+   "min_beaten": 1,
+   "requires": "YK_KILL_8"
+  },
+  "text": [
+   "街道關所役人",
+   "你就是那個「斬妖旅人」？",
+   "駿河的關所決定，你免繳通行錢。",
+   "這面木牌，掛在腰上就行。"
+  ],
+  "choices": [
+   {
+    "t": "收下免稅木牌",
+    "result": {
+     "fame": 20,
+     "item": {
+      "斬妖通行牌": 1
+     }
+    },
+    "flag": "COXS_10"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S11",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "洛陽",
+   "min_beaten": 2,
+   "requires": "YK_KILL_15"
+  },
+  "text": [
+   "洛陽令",
+   "洛陽城外，妖魔不敢近十里。",
+   "聽說都是你的功勞。",
+   "朝廷賜你「鎮妖義士」之號。"
+  ],
+  "choices": [
+   {
+    "t": "拜謝受封",
+    "result": {
+     "fame": 40,
+     "gold": 200
+    },
+    "flag": "COXS_11"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S12",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "伊予",
+   "min_beaten": 0,
+   "requires": "YKK_ushioni"
+  },
+  "text": [
+   "宇和島的漁夫",
+   "你斬了牛鬼？真的假的！",
+   "牛鬼每年都來海邊吃牛。",
+   "我們祭典要扛牠的像遊行，你也來！"
+  ],
+  "choices": [
+   {
+    "t": "參加牛鬼祭",
+    "result": {
+     "fame": 20,
+     "exp": 40
+    },
+    "flag": "COXS_12"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S13",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "大和",
+   "min_beaten": 0,
+   "requires": "YKK_tsuchigumo"
+  },
+  "text": [
+   "葛城山的山伏",
+   "土蜘蛛是葛城山的古老一族。",
+   "牠們本不害人，是蝕月讓牠們發狂。",
+   "斬了也好，但別忘了牠們的來歷。"
+  ],
+  "choices": [
+   {
+    "t": "為土蜘蛛立塚",
+    "result": {
+     "fame": 20
+    },
+    "flag": "COXS_13"
+   },
+   {
+    "t": "向山伏請教古史",
+    "result": {
+     "exp": 70
+    },
+    "flag": "COXS_13"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S14",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "長沙",
+   "min_beaten": 0,
+   "requires": "YKK_jiangshi"
+  },
+  "text": [
+   "湘西趕屍人",
+   "那些殭屍，是我沒看好的客人。",
+   "牠們本該回鄉入土，被黑月攪亂了。",
+   "多謝你讓牠們停下。"
+  ],
+  "choices": [
+   {
+    "t": "幫忙送屍回鄉",
+    "result": {
+     "fame": 25
+    },
+    "flag": "COXS_14"
+   },
+   {
+    "t": "收下趕屍人的鎮魂鈴",
+    "result": {
+     "item": {
+      "鎮魂鈴": 1
+     }
+    },
+    "flag": "COXS_14"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S15",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "北海",
+   "min_beaten": 0,
+   "requires": "YKK_jiuwei"
+  },
+  "text": [
+   "青丘的說書人",
+   "九尾狐不全是壞的，客官。",
+   "青丘的狐，有的報恩，有的作亂。",
+   "你斬的那隻，是哪一種？"
+  ],
+  "choices": [
+   {
+    "t": "是作亂的那一種",
+    "result": {
+     "fame": 15
+    },
+    "flag": "COXS_15"
+   },
+   {
+    "t": "我也說不清……",
+    "result": {
+     "exp": 60
+    },
+    "flag": "COXS_15"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S16",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "天水",
+   "min_beaten": 0,
+   "requires": "YKK_taotie"
+  },
+  "text": [
+   "天水的牧人",
+   "那頭饕餮吃了我們三十頭羊！",
+   "你把牠打跑了？恩人吶！",
+   "這匹隴西小馬，送給你。"
+  ],
+  "choices": [
+   {
+    "t": "收下小馬",
+    "result": {
+     "fame": 15,
+     "item": {
+      "隴西小馬": 1
+     }
+    },
+    "flag": "COXS_16"
+   },
+   {
+    "t": "換成羊奶酒",
+    "result": {
+     "gold": 90
+    },
+    "flag": "COXS_16"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S17",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "筑前",
+   "min_beaten": 0,
+   "requires": "YKK_kappa"
+  },
+  "text": [
+   "博多的漁婦",
+   "你教訓了作亂的河童？",
+   "好河童幫人撐船，壞河童拖人下水。",
+   "分辨牠們，靠的是心，不是臉。"
+  ],
+  "choices": [
+   {
+    "t": "記住這句話",
+    "result": {
+     "exp": 50
+    },
+    "flag": "COXS_17"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S18",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "相模",
+   "min_beaten": 0,
+   "requires": "YKK_tengu"
+  },
+  "text": [
+   "大雄山的修驗者",
+   "鴉天狗是天狗中的小兵。",
+   "真正的大天狗，從不下山擋路。",
+   "你若遇見牠，記得低頭行禮。"
+  ],
+  "choices": [
+   {
+    "t": "向修驗者道謝",
+    "result": {
+     "exp": 50,
+     "fame": 5
+    },
+    "flag": "COXS_18"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S19",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "越前",
+   "min_beaten": 0,
+   "requires": "YKK_onibi"
+  },
+  "text": [
+   "一乘谷的燈籠匠",
+   "鬼火是燒不完的燈油。",
+   "我收集牠們的餘燼，做成不滅燈籠。",
+   "你下次打到，帶點火星來。"
+  ],
+  "choices": [
+   {
+    "t": "答應幫忙收集",
+    "result": {
+     "exp": 40,
+     "gold": 60
+    },
+    "flag": "COXS_19"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S20",
+  "line": "共生",
+  "world": "燈守",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "蝕月神殿",
+   "min_beaten": 0,
+   "requires": "YKK_shoku"
+  },
+  "text": [
+   "蝕月使者",
+   "你殺了我的眷屬，燈守。",
+   "每殺一個，蝕月就醒得更快。",
+   "你以為你在守護，其實在喚醒。"
+  ],
+  "choices": [
+   {
+    "t": "不為所動",
+    "result": {
+     "fame": 20,
+     "exp": 100
+    },
+    "flag": "COXS_20"
+   },
+   {
+    "t": "追問蝕月的真意",
+    "result": {
+     "exp": 120
+    },
+    "flag": "COXS_20"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S21",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "襄陽",
+   "min_beaten": 0,
+   "requires": "YKK_huapi"
+  },
+  "text": [
+   "襄陽的畫師",
+   "那張畫皮，是我年輕時畫的。",
+   "有人買了我的畫，拿去做了妖。",
+   "你替我毀了它……多謝。"
+  ],
+  "choices": [
+   {
+    "t": "安慰畫師",
+    "result": {
+     "fame": 15
+    },
+    "flag": "COXS_21"
+   },
+   {
+    "t": "請他畫一幅燈守像",
+    "result": {
+     "gold": -50,
+     "item": {
+      "燈守畫像": 1
+     }
+    },
+    "flag": "COXS_21"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S22",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "江陵",
+   "min_beaten": 0,
+   "requires": "YKK_shanxiao"
+  },
+  "text": [
+   "荊州的樵夫",
+   "獨腳的山魈搶了我的斧頭……",
+   "你替我搶回來了？謝謝！",
+   "其實那山魈，也只是想要斧頭砍柴。"
+  ],
+  "choices": [
+   {
+    "t": "分一把斧頭給山魈",
+    "result": {
+     "fame": 20
+    },
+    "flag": "COXS_22"
+   },
+   {
+    "t": "把斧頭還給樵夫",
+    "result": {
+     "gold": 50
+    },
+    "flag": "COXS_22"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-S23",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "常陸",
+   "min_beaten": 0,
+   "requires": "YKK_kitsune"
+  },
+  "text": [
+   "那須的旅僧",
+   "野狐裡，也有九尾的血脈。",
+   "北方的殺生石，最近又在冒煙。",
+   "你若北上，千萬小心。"
+  ],
+  "choices": [
+   {
+    "t": "謝過旅僧",
+    "result": {
+     "exp": 60
+    },
+    "flag": "COXS_23"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M01",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "播磨",
+   "min_beaten": 0
+  },
+  "text": [
+   "刑部姬",
+   "姬路城的天守，第五層住著我。",
+   "城主換了好幾代，我一直都在。",
+   "人類只要不爬上來，我就不嚇人。"
+  ],
+  "choices": [
+   {
+    "t": "答應守住天守的規矩",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "刑部姬": 5
+     }
+    },
+    "flag": "COXM_01"
+   },
+   {
+    "t": "請她指點城中暗道",
+    "result": {
+     "exp": 60
+    },
+    "flag": "COXM_01"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M02",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "出雲",
+   "min_beaten": 0
+  },
+  "text": [
+   "出雲大社的神官",
+   "神在月，八百萬神都來出雲。",
+   "今年，連妖怪也遞了帖子。",
+   "神明說：來者是客，入座吧。"
+  ],
+  "choices": [
+   {
+    "t": "一起參加神宴",
+    "result": {
+     "fame": 20,
+     "exp": 40
+    },
+    "flag": "COXM_02"
+   },
+   {
+    "t": "幫忙安排座次",
+    "result": {
+     "gold": 100
+    },
+    "flag": "COXM_02"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M03",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "陸奧",
+   "min_beaten": 0
+  },
+  "text": [
+   "伊達政宗",
+   "米澤的老宅裡，有個座敷童子。",
+   "它在哪家，哪家就興旺。",
+   "所以我把它請來了。如何，夠聰明吧？"
+  ],
+  "choices": [
+   {
+    "t": "稱讚政宗的眼光",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "伊達政宗": 5
+     }
+    },
+    "flag": "COXM_03"
+   },
+   {
+    "t": "提醒他別虧待童子",
+    "result": {
+     "exp": 50,
+     "affinity": {
+      "伊達政宗": 2
+     }
+    },
+    "flag": "COXM_03"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M04",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "北平",
+   "min_beaten": 0
+  },
+  "text": [
+   "劉備",
+   "我昨夜住的客棧，掌櫃是隻老狐。",
+   "它說亂世裡，人比妖還可怕。",
+   "我無言以對……你說，我該怎麼答？"
+  ],
+  "choices": [
+   {
+    "t": "答：所以要做仁義之人",
+    "result": {
+     "fame": 20,
+     "affinity": {
+      "劉備": 5
+     }
+    },
+    "flag": "COXM_04"
+   },
+   {
+    "t": "答：人妖都要吃飯",
+    "result": {
+     "exp": 50,
+     "affinity": {
+      "劉備": 3
+     }
+    },
+    "flag": "COXM_04"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M05",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "下邳",
+   "min_beaten": 0
+  },
+  "text": [
+   "呂布",
+   "聽說有匹妖馬，一夜能跑千里。",
+   "赤兔已經老了，我想去會會牠。",
+   "你敢跟來嗎？"
+  ],
+  "choices": [
+   {
+    "t": "陪呂布去馴妖馬",
+    "result": {
+     "exp": 80,
+     "affinity": {
+      "呂布": 5
+     }
+    },
+    "flag": "COXM_05"
+   },
+   {
+    "t": "勸他好好照顧赤兔",
+    "result": {
+     "fame": 15,
+     "affinity": {
+      "呂布": 2
+     }
+    },
+    "flag": "COXM_05"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M06",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "襄平",
+   "min_beaten": 0
+  },
+  "text": [
+   "遼東的獵戶",
+   "雪狐會在暴風雪裡替迷路的人引路。",
+   "我們從不獵雪狐，這是祖訓。",
+   "你若在雪裡迷路，就跟著白影走。"
+  ],
+  "choices": [
+   {
+    "t": "記下這條祖訓",
+    "result": {
+     "exp": 50
+    },
+    "flag": "COXM_06"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M07",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "番禺",
+   "min_beaten": 0
+  },
+  "text": [
+   "南海的鮫人",
+   "我們用眼淚換珍珠，你用什麼換？",
+   "聽說燈守的燈，能照亮海底。"
+  ],
+  "choices": [
+   {
+    "t": "以一盞燈交換珍珠",
+    "result": {
+     "gold": 200,
+     "fame": 5
+    },
+    "flag": "COXM_07"
+   },
+   {
+    "t": "只聽她唱一首歌",
+    "result": {
+     "exp": 60
+    },
+    "flag": "COXM_07"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M08",
+  "line": "共生",
+  "world": "三國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "武威",
+   "min_beaten": 0
+  },
+  "text": [
+   "西涼的商隊頭",
+   "沙漠裡的沙妖，最愛偷水。",
+   "我們每次出關，都留一囊水給牠。",
+   "牠吃飽了，就不會掀起沙暴。"
+  ],
+  "choices": [
+   {
+    "t": "學會這份規矩",
+    "result": {
+     "exp": 50
+    },
+    "flag": "COXM_08"
+   },
+   {
+    "t": "出錢多買幾囊水",
+    "result": {
+     "gold": -40,
+     "fame": 15
+    },
+    "flag": "COXM_08"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M09",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "安藝",
+   "min_beaten": 0
+  },
+  "text": [
+   "嚴島的巫女",
+   "海上的鳥居，是神與妖的分界線。",
+   "漲潮時，妖可以划船進來參拜。",
+   "退潮時，就輪到人走過去。"
+  ],
+  "choices": [
+   {
+    "t": "在退潮時參拜",
+    "result": {
+     "fame": 15,
+     "exp": 30
+    },
+    "flag": "COXM_09"
+   }
+  ],
+  "once": true
+ },
+ {
+  "id": "E-共生-M10",
+  "line": "共生",
+  "world": "戰國",
+  "ch": 1,
+  "trigger": {
+   "type": "visit",
+   "at": "攝津",
+   "min_beaten": 0
+  },
+  "text": [
+   "堺的南蠻商人",
+   "這是「妖怪除け」的十字架，很靈的！",
+   "……什麼？日本的妖怪不怕這個？",
+   "那、那便宜賣你好了。"
+  ],
+  "choices": [
+   {
+    "t": "買下當紀念品",
+    "result": {
+     "gold": -30,
+     "item": {
+      "南蠻十字架": 1
+     }
+    },
+    "flag": "COXM_10"
+   },
+   {
+    "t": "勸他改賣燈籠",
+    "result": {
+     "fame": 10,
+     "exp": 30
+    },
+    "flag": "COXM_10"
+   }
+  ],
+  "once": true
+ }
+]

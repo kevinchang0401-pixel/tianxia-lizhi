@@ -1,1 +1,5 @@
-# tianxia-lizhi
+# 天下立志傳
+
+原創和風回合制網頁遊戲（三國・戰國・除魔師），v6.92。
+
+打開 GitHub Pages 網址即可遊玩，電腦、iPhone、iPad 皆可（手機請橫向）。

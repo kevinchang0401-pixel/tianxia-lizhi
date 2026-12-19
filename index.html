@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>天下立志傳</title>
+<meta name="claude:search" content="原創和風回合制 RPG 網頁遊戲，3D 大地圖與橫式畫面，可在電腦、iPhone、iPad 遊玩。玩家帶領燈守小隊在 3D 城鎮與四座迷宮自由探索，碰到妖怪進入回合制戰鬥，使用屬性技能、奧義、武器防具與詞綴，升級、編成隊伍並擊敗頭目。卡通渲染的夜色燈籠場景，支援虛擬搖桿與鍵盤操作。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14101c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@900&text=剛千古大天太崩嵐巨影業樂海溟滄滅火燈界百砲破碎神穹結緋華萬落蒼裂轟金鎮雷霄靈靜燈守之族蝕月百鬼錄新的旅程繼續勝利全滅奧義終章完紅蓮一閃千波突天弓流星大地曼陀羅百裂龍拳崩回避" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0a0610;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0}
+canvas{display:block;touch-action:none;position:absolute;left:0;top:0}
+#gl{z-index:0}#c{z-index:1}
+#rot{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:#14101c;color:#f3e6c8;font:700 20px "Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;text-align:center;padding:24px;z-index:5}
+#rot svg{width:84px;height:84px;animation:r 2s ease-in-out infinite}
+@keyframes r{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:900px){#rot{display:flex}}
+@media (prefers-reduced-motion:reduce){#rot svg{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="c" aria-label="燈守之族遊戲畫面"></canvas>
+<div id="rot"><svg viewBox="0 0 64 64" fill="none" stroke="#f0b44c" stroke-width="4"><rect x="20" y="6" width="24" height="52" rx="5"/><circle cx="32" cy="50" r="2" fill="#f0b44c"/></svg><div>請將裝置轉為橫向遊玩</div><div style="font-weight:400;font-size:15px;opacity:.75">燈守之族：蝕月百鬼錄</div></div>
+<script src="js/three.min.js"></script>
+<script>
+(function(){var files=["core", "map", "town", "battle_classic", "events", "ui", "battle_personal", "story", "sea", "taiko_core", "taiko_skills", "taiko_bonds", "taiko_budo", "taiko_council", "taiko_town", "taiko_battlecards", "taiko_crest", "taiko_mapzoom", "taiko_style", "taiko_yokai", "taiko_dex", "taiko_acts", "taiko_people_ext", "taiko_content", "taiko_looks", "taiko_grid", "taiko_siege", "taiko_autoevt", "taiko_walk", "taiko_bossfx", "taiko_home"],src='',bad=null;
+for(var i=0;i<files.length;i++){var x=new XMLHttpRequest();x.open('GET','js/'+files[i]+'.js?v=692',false);try{x.send();}catch(e){bad=files[i];break;}
+ if(x.status!==200&&x.status!==0){bad=files[i];break;}src+=x.responseText+'\n';}
+if(bad){document.body.insertAdjacentHTML('beforeend','<pre style="color:#fff;padding:20px">載入失敗：js/'+bad+'.js</pre>');return;}
+var s=document.createElement('script');s.text='{\n'+src+'\n}\n//# sourceURL=tms-game.js';document.body.appendChild(s);})();
+</script>
+
+</body>
+</html>
