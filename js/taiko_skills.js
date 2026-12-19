@@ -96,11 +96,22 @@ function tkSkNewRound(o){const zw=tkSkZone(tkSkLv(o.sk));o.zw=zw;o.zx=tkRnd(Math
 function tkSkNeedle(o){const L=TK_TR.w,sp=tkSkSpeed(tkSkLv(o.sk));const q=((o.ph||0)+(G.t-o.t0)*sp)%(2*L);return q<L?q:2*L-q;}
 function tkSkStrike(o,pos){if(o.st!=='play'||o.fb)return;const x=pos!=null?pos:tkSkNeedle(o);const d=Math.abs(x-o.zx);const r=d<=o.zw*.18?2:d<=o.zw/2?1:0;
  o.res.push(r);o.fb={r,x,t:G.t};try{r?SFX.ok():SFX.sel();}catch(_){}}
-function tkSkFinish(o){const lv=tkSkLv(o.sk);const pts=o.res.reduce((a,r)=>a+(r===2?24:r===1?14:0),0);let ex=Math.round((15+pts)*(1+.2*lv));if(o.res.every(r=>r===2))ex=Math.round(ex*1.2);if(o.mid)ex*=2;
+function tkSkFinish(o){const lv=tkSkLv(o.sk);const pts=o.res.reduce((a,r)=>a+(r===2?24:r===1?14:0),0);let ex=Math.round((15+pts)*(1+.2*lv));if(o.res.every(r=>r===2))ex=Math.round(ex*1.2);if(o.mid)ex*=2;if(o.autoEx!=null)ex=o.autoEx;
  const lv0=lv;o.gain=ex;o.up=tkSkillGain(o.sk,ex);o.lv0=lv0;o.st='result';G.tk.skLog.n=(G.tk.skLog.n||0)+1;
  if(o.mid&&typeof tkBondAdd==='function'){try{tkBondAdd(o.mid,2);}catch(e){}}}
 function tkSkStart(o){const c=tkSkCost(o.sk,!!o.mid);if(G.gold<c.gold){toast('盤纏不足');return;}G.gold-=c.gold;for(let i=0;i<c.days;i++){try{advanceDay();}catch(e){console.error('TKSK day '+e.message);}}
- o.paid=c;o.st='play';o.res=[];tkSkNewRound(o);}
+ o.paid=c;tkSkAuto(o);}
+// v6.93 kevin：學技能不用玩小遊戲，依人物本質（相關屬性，影響最大）＋隨機數決定
+const TK_SK_STAT={sword:['atk'],spear:['atk','def'],bow:['atk','spd'],horse:['spd'],gun:['atk'],fist:['atk','spd'],ninja:['spd'],tactics:['mag','def'],math:['mag'],nego:['mag'],etiquette:['mag'],medicine:['mag'],castle:['def','mag'],sail:['spd','def'],tea:['mag'],smith:['atk','def'],poetry:['mag'],exorcism:['mag']};
+const TK_SK_SN={atk:'武力',def:'守備',mag:'智略',spd:'身法'};
+function tkSkApt(id){const h=tkLead();if(!h)return {apt:1,why:'—'};let st={};try{st=heroStats(h)||{};}catch(e){}
+ const ks=TK_SK_STAT[id]||['mag'],avg=((st.atk||1)+(st.def||1)+(st.mag||1)+(st.spd||1))/4,rel=ks.reduce((a,k)=>a+(st[k]||0),0)/ks.length;
+ let apt=Math.max(.5,Math.min(2,rel/avg));const cls=h.def&&TK_SK_CLS[h.def.cls];if(cls&&cls[id])apt+=.2*cls[id];
+ try{const pid=String(h.def&&h.def.id||'').replace(/^p_/,''),P=typeof tkPerson==='function'?tkPerson(pid):null;if(P){const g=tkSkDef(id).g,v=g==='bu'?P.pow:P.wis;if(v)apt=apt*.6+Math.max(.5,Math.min(2,v/55))*.4;}}catch(e){}
+ return {apt:Math.max(.5,Math.min(2.4,apt)),why:ks.map(k=>TK_SK_SN[k]+' '+(st[k]||0)).join('、')};}
+function tkSkAuto(o){const A=tkSkApt(o.sk),roll=.7+Math.random()*.6,q=A.apt*roll;
+ o.res=[0,1,2].map(i=>q>1.05+i*.25?2:q>.65+i*.2?1:0);o.apt=A;o.roll=roll;
+ const lv=tkSkLv(o.sk);o.autoEx=Math.round(35*(.35+.85*A.apt)*roll*(1+.2*lv)*(o.mid?2:1));tkSkFinish(o);}
 function tkSkFlame(x,y,s,a=1){ctx.save();ctx.globalAlpha=a;const g=ctx.createRadialGradient(x,y,2,x,y,s*2.2);g.addColorStop(0,'rgba(255,240,190,.95)');g.addColorStop(.35,'rgba(255,170,60,.55)');g.addColorStop(1,'rgba(255,120,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,s*2.2,0,7);ctx.fill();
  const fl=Math.sin(G.t*18+x)*.12;ctx.beginPath();ctx.moveTo(x,y-s*(1.25+fl));ctx.quadraticCurveTo(x+s*.75,y-s*.1,x,y+s*.55);ctx.quadraticCurveTo(x-s*.75,y-s*.1,x,y-s*(1.25+fl));ctx.fillStyle='#ffd27a';ctx.fill();
  ctx.beginPath();ctx.moveTo(x,y-s*.6);ctx.quadraticCurveTo(x+s*.3,y,x,y+s*.35);ctx.quadraticCurveTo(x-s*.3,y,x,y-s*.6);ctx.fillStyle='#fff8e0';ctx.fill();ctx.restore();}
@@ -121,7 +132,7 @@ TK.ov.tktrain=function(o){tkSkData();const d=tkSkDef(o.sk);if(!d){G.overlay=o.ba
   let yy=tkSkWrap(d.d,X+40,Y+130,PW-80,18,'#f3e6c8');txt(tkSkBonusTxt(d),X+40,yy+4,17,'#9fd8a8');
   const ry=yy+44;rr(ctx,X+40,ry,PW-80,170,12);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();
   txt('修行方式',X+64,ry+28,19,'#f0b44c','left',900);
-  tkSkWrap('燈芯之火會在木軌上左右擺盪。火焰進入金色區時按下「出手」（或 Enter／空白鍵）。共三回合，正中「極」者經驗最多；技藝越高，金色區越窄、火越快。',X+64,ry+60,PW-128,17,'#f3e6c8');
+  {const A=tkSkApt(d.id);tkSkWrap(`不用操作，修行成果由人物本質決定：相關屬性（${A.why}）越高學得越快，再加上當天的運氣。目前資質：${A.apt>=1.4?'上上':A.apt>=1.1?'上':A.apt>=.85?'中':'下'}（×${A.apt.toFixed(2)}）。`,X+64,ry+60,PW-128,17,'#f3e6c8');}
   txt(o.mid?`拜師修行：經驗加倍（謝禮已含於費用）`:'獨自修行：可隨時進行',X+64,ry+142,17,o.mid?'#ffd27a':'#c8b8a0');
   const cy=Y+PH-150;txt(`花費　金 ${c.gold} 文　・　${c.days} 日`,X+PW/2,cy,22,G.gold>=c.gold?'#ffe7b0':'#ff8a7a','center',900);
   if(G.gold<c.gold)txt('盤纏不足',X+PW/2,cy+30,17,'#ff8a7a','center');
@@ -148,7 +159,7 @@ TK.ov.tktrain=function(o){tkSkData();const d=tkSkDef(o.sk);if(!d){G.overlay=o.ba
  if(o.st==='result'){const n2=o.res.filter(r=>r===2).length,n1=o.res.filter(r=>r===1).length;
   otxt(o.up?'技藝精進！':'修行完成',X+PW/2,Y+56,40,o.up?'#ffe7b0':'#f3e6c8','#1a1020',6);
   for(let i=0;i<3;i++){const r=o.res[i];const lx=X+PW/2-110+i*110,ly=Y+196;if(r)tkSkFlame(lx,ly,r===2?16:12);else tkSkFlame(lx,ly,8,.3);txt(r===2?'極':r===1?'良':'失',lx,ly+34,18,'#f3e6c8','center',900);}
-  txt(`極 ${n2}　良 ${n1}　失 ${3-n1-n2}`,X+PW/2,Y+266,19,'#f0c878','center');
+  txt(o.apt?`資質 ×${o.apt.apt.toFixed(2)}（${o.apt.why}）　運氣 ×${o.roll.toFixed(2)}`:`極 ${n2}　良 ${n1}　失 ${3-n1-n2}`,X+PW/2,Y+266,19,'#f0c878','center');
   txt(`獲得經驗 +${o.gain}${o.mid?'（師父指點 ×2）':''}`,X+PW/2,Y+308,26,'#ffe7b0','center',900);
   txt(o.up?`Lv ${o.lv0} → Lv ${lv}`:`Lv ${lv}`,X+PW/2,Y+352,30,o.up?'#9fd8a8':'#f3e6c8','center',900);
   tkBar(X+150,Y+384,PW-300,20,lv>=TK_SK_MAX?1:e.exp,lv>=TK_SK_MAX?1:tkSkNeed(lv),'#f0b44c',lv>=TK_SK_MAX?'已臻化境':`經驗 ${Math.round(e.exp)} / ${tkSkNeed(lv)}`);
