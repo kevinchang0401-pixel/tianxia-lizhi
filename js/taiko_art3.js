@@ -14,6 +14,8 @@ const M3=(typeof A2!=='undefined'&&A2.m)?A2.m:null;
 try{if(M3&&M3.people&&typeof TK_PEOPLE!=='undefined'){let n=0;for(const p of TK_PEOPLE){const k=M3.people[p.id];if(k&&!p.art&&M3.art[k]){p.art=k;n++;}}window.__A3P=n;
  if(typeof NAMEART!=='undefined')for(const p of TK_PEOPLE){const k=M3.people[p.id];if(k&&!NAMEART[p.n])NAMEART[p.n]=k;}
  if(typeof ARTK!=='undefined')for(const p of TK_PEOPLE){const k=M3.people[p.id];if(k&&!ARTK['p_'+p.n])ARTK['p_'+p.n]=k;}}}catch(e){a3Err('people',e);}
+// ---- 1b. 立繪鍵用人物 id（例 p_關羽）時改查 ARTK（武道大會左上角主角頭像原本會空白）----
+try{const _ta=tkArt;tkArt=function(k){try{if(k&&typeof ARTK!=='undefined'&&ARTK[k]&&ARTK[k]!==k)k=ARTK[k];}catch(e){}return _ta(k);};}catch(e){a3Err('tkArt',e);}
 // ---- 2. 武道大會雜兵 ----
 try{if(typeof TKBD_GEN!=='undefined'&&M3){const add=(g,x)=>{if(M3.art[x.art]&&TKBD_GEN[g]&&!TKBD_GEN[g].some(q=>q.n===x.n))TKBD_GEN[g].push(x);};
  add('cn',{n:'黃巾力士 何曼',art:'u_yellowturban',w:'三國',tag:'武'});add('cn',{n:'山賊 杜遠',art:'u_bandit',w:'三國',tag:'武'});add('cn',{n:'山賊頭目 嚴白虎',art:'bandit_sg',w:'三國',tag:'霸'});
