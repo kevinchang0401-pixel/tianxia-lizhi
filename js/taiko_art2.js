@@ -82,3 +82,10 @@ try{const _o=titleDraw;titleDraw=function(){const r=_o.apply(this,arguments);try
 // 9. 預載常用圖（避免第一次打開時空白）
 try{setTimeout(()=>{for(const k of A2_TITLE.slice(0,6))a2Load(a2Url(A2.m.art[k]));},800);}catch(e){}
 window.__A2=A2;
+// 10. 預覽用（只在網址加 #a2=… 時才動作，一般遊玩不受影響）：fac:<設施>、duel、grid、boss、council
+try{window.addEventListener('hashchange',()=>{const m=location.hash.match(/a2=([a-z]+)(?::([a-z]+))?/);if(!m)return;try{const c=m[1],a=m[2];
+ if(c==='fac'){G.overlay=null;tktOpenFac({type:'tktown',i:kuniHere()},a||'dojo');}
+ else if(c==='duel'){const f=TK_PEOPLE.find(p=>p.id===(a||'zhaoyun'))||TK_PEOPLE[2];tkBdDuel(f,{bg:'budo_yamashiro',practice:true,title:'預覽'});}
+ else if(c==='grid'){G.overlay=null;startBattle({area:G.area||1});}
+ else if(c==='boss'){G.overlay=null;G.area=7;startBattle(null,true);}
+ else if(c==='council'){tkCouncilOpen();}}catch(e){a2Err('hash',e);console.error(e);}});}catch(e){}
