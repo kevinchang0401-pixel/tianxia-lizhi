@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<!--
+  《天下立志傳》v7 最小可玩頁面 — v7/index.html
+  任務單號：CMD-230 第2批（CMD-217 階段4）
+  依賴檔案：
+    - ./js/v7_core.js
+    - ./data/characters.json
+    - ./data/locations.json
+    - ./data/events.json
+    - ./data/actions.json
+    - ./data/endings.json
+    - ./data/items.json
+  規範：純原生 HTML/CSS/JS，零外部套件，不動 v6 任何檔案。
+-->
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>天下立志傳 v7.2 — 尾張風雲（試玩）</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --paper: #fffdf8;
+      --ink: #241e1a;
+      --accent: #a63d28;
+      --gold: #b8862b;
+      --border: #d9cbb6;
+      --muted: #6c5e50;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Serif TC", "PingFang TC", "Microsoft JhengHei", serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+    .toolbar button {
+      margin-left: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .toolbar button:hover { background: #efe4d2; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(36, 30, 26, 0.05);
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      border-left: 4px solid var(--gold);
+      padding-left: 8px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-box {
+      background: #faf5eb;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-loc {
+      background: #faf5eb;
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .btn-loc.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .event-box {
+      background: #fff7e6;
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .ending-box {
+      background: #fdf0ec;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .log-list {
+      max-height: 220px;
+      overflow-y: auto;
+      padding-left: 18px;
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    select {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>天下立志傳 v7.2・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
+        <small id="status-line">載入資料中...</small>
+      </div>
+      <div class="toolbar">
+        <button id="btn-save">存檔</button>
+        <button id="btn-load">讀檔</button>
+        <button id="btn-new">重新開局</button>
+      </div>
+    </header>
+
+    <div id="ending-panel" class="ending-box" style="display:none;"></div>
+    <div id="event-panel" class="event-box" style="display:none;"></div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>主角狀態與出路進度</h2>
+        <div class="stats" id="stats-panel"></div>
+        <p style="font-size:0.85rem;color:var(--muted);margin:10px 0 0;">
+          三條結局門檻：劍聖（武藝85/名望45/劍術75）｜豪商（商才85/金3000/名望40）｜城主（名望85/最高好感80/兩位好感60+）
+        </p>
+      </section>
+
+      <section class="card">
+        <h2>尾張據點移動與行動</h2>
+        <div id="loc-list" class="btn-row"></div>
+        <p id="loc-desc" style="font-size:0.88rem;color:var(--muted);margin:8px 0;"></p>
+        <div style="margin:8px 0;">
+          <label for="npc-select">結緣拜訪對象：</label>
+          <select id="npc-select"></select>
+        </div>
+        <div id="action-list" class="btn-row"></div>
+      </section>
+
+      <section class="card">
+        <h2>人物好感度</h2>
+        <div id="affinity-panel" class="stats"></div>
+      </section>
+
+      <section class="card">
+        <h2>歷程日誌</h2>
+        <ul id="log-list" class="log-list"></ul>
+      </section>
+    </div>
+  </div>
+
+  <script src="./js/v7_core.js?v=702"></script>
+  <script src="./js/v7_attack.js?v=702"></script>
+  <script src="./js/v7_data_importer.js?v=702"></script>
+  <script src="./js/v7_master_training.js?v=702"></script>
+  <script src="./js/v7_rank_promotion.js?v=702"></script>
+  <script>
+    (async function () {
+      const game = new window.V7Core();
+      const mods = { '攻擊動作': 'V7Attack', '人物匯入': 'V7DataImporter', '拜師': 'V7MasterTraining', '身分晉升': 'V7RankPromotion' };
+      document.getElementById('mod-line').textContent = '模組：' + Object.keys(mods).map(k => k + (window[mods[k]] ? '✓' : '✗')).join(' ');
+      const statusLine = document.getElementById('status-line');
+
+      function render() {
+        const st = game.getState();
+        if (!st) return;
+        const loc = game.getLocationById(st.locationId);
+        statusLine.textContent = `${st.scenario}｜${st.year}年${st.month}月（第 ${st.turn}/${game.data.maxMonths} 月）｜所在：${loc ? loc.name : st.locationId}`;
+
+        // 屬性面板
+        document.getElementById('stats-panel').innerHTML = `
+          <div class="stat-box"><strong>武藝</strong>：${st.stats.武藝} / 100（劍術 ${st.skills.劍術 || 0}）</div>
+          <div class="stat-box"><strong>商才</strong>：${st.stats.商才} / 100</div>
+          <div class="stat-box"><strong>名望</strong>：${st.stats.名望} / 100</div>
+          <div class="stat-box"><strong>金錢</strong>：${st.gold} 貫</div>
+        `;
+
+        // 據點清單
+        const locList = document.getElementById('loc-list');
+        locList.innerHTML = '';
+        game.data.locations.forEach(l => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-loc' + (l.id === st.locationId ? ' active' : '');
+          btn.textContent = l.name;
+          btn.onclick = () => { game.moveTo(l.id); render(); };
+          locList.appendChild(btn);
+        });
+        document.getElementById('loc-desc').textContent = loc
+          ? `${loc.description}（加成：修行×${loc.bonuses.修行}、經商×${loc.bonuses.經商}、結緣×${loc.bonuses.結緣}）`
+          : '';
+
+        // 結緣對象選單
+        const npcSelect = document.getElementById('npc-select');
+        const prevNpc = npcSelect.value;
+        npcSelect.innerHTML = '';
+        Object.keys(st.affinity).forEach(id => {
+          const ch = game.getCharacterById(id);
+          const opt = document.createElement('option');
+          opt.value = id;
+          opt.textContent = `${ch ? ch.name : id}（好感 ${st.affinity[id]}）`;
+          npcSelect.appendChild(opt);
+        });
+        if (prevNpc && st.affinity[prevNpc] !== undefined) npcSelect.value = prevNpc;
+
+        // 行動按鈕
+        const actionList = document.getElementById('action-list');
+        actionList.innerHTML = '';
+        const locked = Boolean(st.pendingEventId || st.ending);
+        game.data.actions.forEach(act => {
+          const btn = document.createElement('button');
+          btn.className = 'btn-primary';
+          btn.disabled = locked;
+          btn.textContent = `${act.name}${act.goldCost ? '（-' + act.goldCost + '貫）' : ''}`;
+          btn.title = act.description;
+          btn.onclick = () => {
+            const res = game.performAction(act.id, npcSelect.value);
+            if (!res.ok) alert(res.message);
+            render();
+          };
+          actionList.appendChild(btn);
+        });
+
+        // 好感度面板
+        const affPanel = document.getElementById('affinity-panel');
+        affPanel.innerHTML = Object.keys(st.affinity).map(id => {
+          const ch = game.getCharacterById(id);
+          return `<div class="stat-box"><strong>${ch ? ch.name : id}</strong>：${st.affinity[id]} / 100</div>`;
+        }).join('');
+
+        // 待處理事件
+        const evtPanel = document.getElementById('event-panel');
+        if (st.pendingEventId) {
+          const evt = game.data.events.find(e => e.id === st.pendingEventId);
+          evtPanel.style.display = 'block';
+          evtPanel.innerHTML = `<h3>【戰國事件】${evt.title}</h3><p>${evt.description}</p><div class="btn-row" id="evt-choices"></div>`;
+          const box = document.getElementById('evt-choices');
+          evt.choices.forEach((c, idx) => {
+            const b = document.createElement('button');
+            b.className = 'btn-primary';
+            b.textContent = c.label;
+            b.onclick = () => { game.resolveEvent(idx); render(); };
+            box.appendChild(b);
+          });
+        } else {
+          evtPanel.style.display = 'none';
+        }
+
+        // 結局面板
+        const endPanel = document.getElementById('ending-panel');
+        if (st.ending) {
+          endPanel.style.display = 'block';
+          endPanel.innerHTML = `<h2>★ 達成結局：${st.ending.name}</h2><p>${st.ending.summary}</p>`;
+        } else {
+          endPanel.style.display = 'none';
+        }
+
+        // 日誌
+        document.getElementById('log-list').innerHTML = st.logs.map(l => `<li>${l}</li>`).join('');
+      }
+
+      document.getElementById('btn-save').onclick = () => {
+        const r = game.saveToStorage();
+        alert(r.ok ? '存檔成功！' : r.message);
+        render();
+      };
+      document.getElementById('btn-load').onclick = () => {
+        const r = game.loadFromStorage();
+        alert(r.ok ? '讀檔成功！' : r.message);
+        render();
+      };
+      document.getElementById('btn-new').onclick = () => {
+        game.newGame({ playerName: '尾張新參武士' });
+        render();
+      };
+
+      try {
+        await game.loadData('./data');
+        const loaded = game.loadFromStorage();
+        if (!loaded.ok) game.newGame({ playerName: '尾張新參武士' });
+        render();
+      } catch (err) {
+        statusLine.textContent = '載入失敗（請透過本機伺服器或 GitHub Pages 開啟以讀取 JSON）：' + err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

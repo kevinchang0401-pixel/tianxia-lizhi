@@ -1,0 +1,54 @@
+{
+  "version": "v7.0",
+  "source_cmd": "CMD-230 第1批（CMD-217 階段3）",
+  "description": "v7 三條主要出路結局（修行→劍聖／經商→豪商／結緣仕官→城主）與期限平庸結局",
+  "maxMonths": 36,
+  "endings": [
+    {
+      "id": "end_kensei",
+      "name": "天下無雙・劍聖",
+      "path": "修行",
+      "priority": 1,
+      "requirements": {
+        "武藝": 85,
+        "名望": 45,
+        "minSwordSkill": 75
+      },
+      "summary": "你憑藉日夜不輟的刀劍修煉，在尾張與京洛連敗諸國劍豪，被世人尊為「天下無雙之劍聖」，名留青史。"
+    },
+    {
+      "id": "end_merchant",
+      "name": "富可敵國・豪商",
+      "path": "經商",
+      "priority": 2,
+      "requirements": {
+        "商才": 85,
+        "gold": 3000,
+        "名望": 40
+      },
+      "summary": "你掌控津島湊至堺港的商路命脈，連大名軍費都仰賴你的商會融通，成就「天下第一豪商」霸業。"
+    },
+    {
+      "id": "end_lord",
+      "name": "一國一城・名城主",
+      "path": "結緣仕官",
+      "priority": 3,
+      "requirements": {
+        "名望": 85,
+        "maxAffinity": 80,
+        "bondedCount": 2
+      },
+      "summary": "你以過人手腕與誠意贏得織田家重臣與諸將深厚信賴，獲封一城之主，正式踏上爭霸天下的大名之路。"
+    },
+    {
+      "id": "end_wanderer",
+      "name": "亂世浪人（期限屆滿）",
+      "path": "通用",
+      "priority": 99,
+      "requirements": {
+        "monthReached": 36
+      },
+      "summary": "三年光陰轉瞬即逝，雖尚未達成劍聖、豪商或城主的巔峰，但你在亂世尾張累積的歷練與羈絆，仍為來日埋下伏筆。"
+    }
+  ]
+}

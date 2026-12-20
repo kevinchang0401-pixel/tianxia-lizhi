@@ -1,0 +1,69 @@
+{
+  "version": "v7.0",
+  "source_cmd": "CMD-230 第1批（CMD-217 階段3）",
+  "description": "v7 核心三大行動（修行／經商／結緣），每執行 1 次推進 1 個月",
+  "count": 3,
+  "actions": [
+    {
+      "id": "act_train",
+      "name": "修行",
+      "category": "武藝成長",
+      "timeCostMonths": 1,
+      "goldCost": 20,
+      "description": "於道場或山道磨練劍術、槍術與兵法，提升武藝與武力，累積劍聖出路基礎。",
+      "baseGains": {
+        "武藝": 8,
+        "名望": 2,
+        "商才": 0,
+        "gold": 0
+      },
+      "skillGrowth": {
+        "劍術": 5,
+        "槍術": 3,
+        "兵法": 2
+      },
+      "targetEnding": "end_kensei"
+    },
+    {
+      "id": "act_trade",
+      "name": "經商",
+      "category": "財富商才",
+      "timeCostMonths": 1,
+      "goldCost": 0,
+      "description": "往來尾張城下町與津島湊買低賣高，賺取貫高並磨練算術與交涉，累積豪商出路基礎。",
+      "baseGains": {
+        "武藝": 0,
+        "商才": 8,
+        "名望": 2,
+        "gold": 180
+      },
+      "skillGrowth": {
+        "算術": 5,
+        "交涉": 4,
+        "茶道": 1
+      },
+      "targetEnding": "end_merchant"
+    },
+    {
+      "id": "act_bond",
+      "name": "結緣",
+      "category": "仕官人脈",
+      "timeCostMonths": 1,
+      "goldCost": 30,
+      "description": "拜訪據點名將、參與茶會或協助政務，大幅提升目標人物好感度與名望，累積城主出路基礎。",
+      "baseGains": {
+        "武藝": 1,
+        "商才": 2,
+        "名望": 8,
+        "gold": 0,
+        "affinity": 15
+      },
+      "skillGrowth": {
+        "禮法": 4,
+        "交涉": 3,
+        "茶道": 3
+      },
+      "targetEnding": "end_lord"
+    }
+  ]
+}

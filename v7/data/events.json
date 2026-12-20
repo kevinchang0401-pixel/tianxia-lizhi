@@ -1,0 +1,318 @@
+{
+  "version": "v7.0",
+  "source_cmd": "CMD-230 第1批（CMD-217 階段3）",
+  "description": "戰國尾張篇精選 10 則事件，含觸發條件與選項效果",
+  "count": 10,
+  "events": [
+    {
+      "id": "evt_01_kiyosu_council",
+      "title": "清洲城評定旁聽",
+      "description": "織田信長於清洲城召開軍議，城下傳言今川大軍將犯尾張。你在評定間外偶遇傳令武士。",
+      "conditions": {
+        "minMonth": 2,
+        "locationId": "loc_kiyosu"
+      },
+      "choices": [
+        {
+          "label": "獻策提出奇襲糧道之計",
+          "effects": {
+            "名望": 10,
+            "武藝": 4,
+            "affinity": {
+              "sg_001": 12
+            }
+          },
+          "resultText": "信長聞言大笑，讚你頗有膽識！"
+        },
+        {
+          "label": "主動籌措前線軍糧補給",
+          "effects": {
+            "商才": 8,
+            "名望": 6,
+            "gold": -80,
+            "affinity": {
+              "sg_019": 10
+            }
+          },
+          "resultText": "秀吉對你的調度手腕刮目相看。"
+        }
+      ]
+    },
+    {
+      "id": "evt_02_okehazama_eve",
+      "title": "桶狹間風雨前夜",
+      "description": "暴雨將至，鳴海城周邊烽火連天，諸將人心惶惶。",
+      "conditions": {
+        "minMonth": 5
+      },
+      "choices": [
+        {
+          "label": "冒雨巡視防線、磨劍待命",
+          "effects": {
+            "武藝": 10,
+            "名望": 8
+          },
+          "resultText": "你在雷雨中領悟殺陣節奏，武藝大進。"
+        },
+        {
+          "label": "趁亂收購軍需雨具與草鞋轉售",
+          "effects": {
+            "商才": 10,
+            "gold": 320,
+            "名望": -2
+          },
+          "resultText": "雖然招來些許非議，但賺得盆滿缽滿。"
+        }
+      ]
+    },
+    {
+      "id": "evt_03_tsushima_nanban",
+      "title": "津島湊南蠻商船入港",
+      "description": "一艘滿載香料、玻璃器與火繩槍零件的南蠻商船停靠津島湊，商家競相出價。",
+      "conditions": {
+        "minMonth": 3,
+        "locationId": "loc_tsushima"
+      },
+      "choices": [
+        {
+          "label": "合資搶購罕見南蠻珍品轉賣京洛",
+          "effects": {
+            "商才": 12,
+            "gold": 400,
+            "名望": 4
+          },
+          "resultText": "珍品在京洛拍出天價，商會聲名遠播！"
+        },
+        {
+          "label": "購入火繩槍圖譜贈予織田軍",
+          "effects": {
+            "名望": 12,
+            "gold": -150,
+            "affinity": {
+              "sg_001": 15
+            }
+          },
+          "resultText": "信長愛不釋手，賞識你的遠見。"
+        }
+      ]
+    },
+    {
+      "id": "evt_04_inuyama_duel",
+      "title": "犬山山道劍豪試刀",
+      "description": "修行山道霧氣瀰漫，一名自稱新陰流門人的浪人攔路請教劍法。",
+      "conditions": {
+        "minMonth": 4,
+        "minStats": {
+          "武藝": 25
+        }
+      },
+      "choices": [
+        {
+          "label": "以木刀全力接招，一較高下",
+          "effects": {
+            "武藝": 14,
+            "名望": 8
+          },
+          "resultText": "三十合後你以巧妙變招取勝，劍理更上一層！"
+        },
+        {
+          "label": "以茶代酒論劍，結為摯友",
+          "effects": {
+            "武藝": 6,
+            "名望": 6,
+            "affinity": {
+              "sg_016": 10
+            }
+          },
+          "resultText": "雙方惺惺相惜，交流了不少實戰心得。"
+        }
+      ]
+    },
+    {
+      "id": "evt_05_tea_gathering",
+      "title": "茶室庭院名物茶會",
+      "description": "津島富商邀請尾張重臣舉辦秋日茶會，這是結交權貴與商界大老的絕佳場合。",
+      "conditions": {
+        "minMonth": 6
+      },
+      "choices": [
+        {
+          "label": "從容品茗談天下商勢",
+          "effects": {
+            "商才": 8,
+            "名望": 10,
+            "gold": -60,
+            "affinity": {
+              "sg_019": 12,
+              "sg_024": 10
+            }
+          },
+          "resultText": "席間對答如流，眾人對你印象極佳。"
+        },
+        {
+          "label": "低調觀察各方勢力動向",
+          "effects": {
+            "商才": 6,
+            "名望": 4,
+            "gold": 120
+          },
+          "resultText": "你探得米價波動情報，順勢獲利。"
+        }
+      ]
+    },
+    {
+      "id": "evt_06_sunomata_rumor",
+      "title": "墨俁一夜城建材急徵",
+      "description": "木曾川上游急需大量杉木與工匠，木下藤吉郎正四處奔走籌料。",
+      "conditions": {
+        "minMonth": 8
+      },
+      "choices": [
+        {
+          "label": "動用商路連夜調集木筏支援",
+          "effects": {
+            "商才": 10,
+            "名望": 12,
+            "gold": 200,
+            "affinity": {
+              "sg_019": 18
+            }
+          },
+          "resultText": "一夜築城大功告成，秀吉將你視為恩人！"
+        },
+        {
+          "label": "率領義勇護衛木筏防敵襲",
+          "effects": {
+            "武藝": 10,
+            "名望": 10,
+            "affinity": {
+              "sg_008": 10
+            }
+          },
+          "resultText": "成功擊退敵軍斥候，柴田勝家也稱讚你的勇武。"
+        }
+      ]
+    },
+    {
+      "id": "evt_07_rice_fluctuation",
+      "title": "尾張秋收米價暴動",
+      "description": "連月乾旱使尾張米價飆漲，城下町百姓苦不堪言，黑市囤積居奇。",
+      "conditions": {
+        "minMonth": 10
+      },
+      "choices": [
+        {
+          "label": "開倉平價糶米安定民心",
+          "effects": {
+            "名望": 16,
+            "gold": -200,
+            "商才": 5
+          },
+          "resultText": "城下百姓夾道稱頌，你的名望響徹尾張。"
+        },
+        {
+          "label": "精準套利並將半數利潤捐作修橋",
+          "effects": {
+            "商才": 12,
+            "gold": 350,
+            "名望": 4
+          },
+          "resultText": "兼顧利益與體面，商界皆佩服你的算計。"
+        }
+      ]
+    },
+    {
+      "id": "evt_08_dojo_tournament",
+      "title": "尾張武道御前試合",
+      "description": "清洲城舉辦御前武道大會，勝者可獲名刀獎賞與武名大揚。",
+      "conditions": {
+        "minMonth": 12,
+        "minStats": {
+          "武藝": 45
+        }
+      },
+      "choices": [
+        {
+          "label": "披掛上陣爭奪優勝",
+          "effects": {
+            "武藝": 15,
+            "名望": 14,
+            "gold": 250
+          },
+          "resultText": "你在眾目睽睽下連勝三場，贏得滿堂喝采！"
+        },
+        {
+          "label": "擔任場邊贊助商推廣武具",
+          "effects": {
+            "商才": 12,
+            "gold": 420,
+            "名望": 6
+          },
+          "resultText": "武具訂單雪片般飛來，大賺一筆。"
+        }
+      ]
+    },
+    {
+      "id": "evt_09_ieyasu_alliance",
+      "title": "清洲同盟密使來訪",
+      "description": "三河松平家使者暗中抵達尾張商議同盟，需要可靠中人引薦護送。",
+      "conditions": {
+        "minMonth": 14,
+        "minStats": {
+          "名望": 35
+        }
+      },
+      "choices": [
+        {
+          "label": "親自護送密使並促成會談",
+          "effects": {
+            "名望": 15,
+            "affinity": {
+              "sg_001": 10,
+              "sg_035": 15
+            }
+          },
+          "resultText": "同盟順利締結，織田與德川兩家皆記你一功。"
+        },
+        {
+          "label": "順勢取得尾張—三河免稅通商特許",
+          "effects": {
+            "商才": 14,
+            "gold": 500,
+            "名望": 8
+          },
+          "resultText": "獲得兩國免稅通行證，商隊利潤倍增！"
+        }
+      ]
+    },
+    {
+      "id": "evt_10_yokai_omen",
+      "title": "狐火城異象・燈守密報",
+      "description": "深夜山嵐中浮現妖異狐火，傳聞「妖魔城」正悄然吞噬戰場怨氣，尋常軍隊無法踏入，唯有精銳三人組隊方能討伐。",
+      "conditions": {
+        "minMonth": 16
+      },
+      "choices": [
+        {
+          "label": "記錄妖魔城座標並加緊鍛鍊備戰",
+          "effects": {
+            "武藝": 10,
+            "名望": 8,
+            "flag": "yokai_castle_known"
+          },
+          "resultText": "你收好燈守密卷，為日後討伐妖魔城做好準備。"
+        },
+        {
+          "label": "高價收購破魔護符與靈鐵裝備",
+          "effects": {
+            "商才": 8,
+            "gold": -180,
+            "名望": 6,
+            "flag": "yokai_gear_prepared"
+          },
+          "resultText": "提前囤積對妖裝備，日後無論自用或轉售皆大有用處。"
+        }
+      ]
+    }
+  ]
+}
