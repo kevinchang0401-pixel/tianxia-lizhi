@@ -55,22 +55,30 @@
     S('c1', '裂爪', 'claw', 1, 3, 1, '單體', '斬', { dmg: 1.4, bleed: 1 }, '妖爪撕裂。'), S('c2', '狐火', 'claw', 1, 4, 3, '十字', '術', { dmg: 1.2 }, '狐火燎原。'), S('c3', '妖氣衝', 'claw', 1, 6, 1, '周圍8', '打', { dmg: 1.2, kb: 1 }, '妖氣向外迸發。')
   ];
 
+  var ALIAS = { katana: 'wp_uchigatana', tachi: 'wp_tachi', yari: 'wp_katakamayari', naginata: 'wp_naginata', bow: 'wp_yumi', tepo: 'wp_teppo', gunbai: 'wp_gunbai', jian: 'wp_jian', halberd: 'wp_fangtian', xbow: 'wp_liannu', fan: 'wp_yushan', exo: 'wp_taima_sword', fuda: 'wp_ofuda', staff: 'wp_shakujo' };
+  function R(id) { return DATA.tm[id] ? id : (ALIAS[id] && DATA.tm[ALIAS[id]] ? ALIAS[id] : (DATA.tm.katana ? 'katana' : 'wp_uchigatana')); }
+  function mulPct(v, d) { if (v == null) return d || 0; v = +v; return Math.abs(v) <= 3 ? Math.round((v - 1) * 100) : v; }
   function normType(w) {
-    var a = w['普攻'] || {};
-    return { id: w.id, name: w['名稱'] || w.name, world: w['世界'] || w.world || '', art: w['對應技藝'] || w.art || '劍術', type: w['類型'] || w.type || guessType(w), atk: { range: a['射程'] || (w.atk && w.atk.range) || 1, shape: a['範圍形狀'] || (w.atk && w.atk.shape) || '單體', coef: a['傷害係數'] || (w.atk && w.atk.coef) || 1 }, mov: w['移動修正'] || w.mov || 0, human: pct(w['對人加成'] != null ? w['對人加成'] : w.human), yokai: pct(w['對妖加成'] != null ? w['對妖加成'] : w.yokai) };
+    var a = w['普攻'] || {}, hm = w['對人對妖加成'] || {};
+    return { id: w.id, name: w['名稱'] || w.name, world: w['世界'] || w.world || '', art: w['對應技藝'] || w.art || '劍術', type: w['類型'] || w.type || guessType(w),
+      atk: { range: a['射程'] || (w.atk && w.atk.range) || 1, shape: a['範圍形狀'] || (w.atk && w.atk.shape) || '單體', coef: a['傷害係數'] || (w.atk && w.atk.coef) || 1 }, mov: w['移動修正'] || w.mov || 0,
+      human: w['對人對妖加成'] ? mulPct(hm['對人']) : (w.human || 0), yokai: w['對妖加成'] != null || w['對人對妖加成'] ? mulPct(hm['對妖']) : (w.yokai || 0) };
   }
-  function pct(v) { if (typeof v === 'object' && v) v = v['%'] || v['加成'] || 0; v = +v || 0; return Math.abs(v) <= 1 && v !== 0 ? Math.round(v * 100) : v; }
-  function guessType(w) { var a = w['對應技藝'] || ''; return a === '弓術' || a === '砲術' ? '射' : a === '槍術' ? '突' : a === '兵法' || a === '符術' ? '術' : '斬'; }
+  function guessType(w) { var a = w['對應技藝'] || ''; return a === '弓術' || a === '砲術' ? '射' : a === '槍術' ? '突' : a === '兵法' || a === '符術' ? '術' : a === '打擊' ? '打' : '斬'; }
   function normSkill(s) {
-    var fxs = s['效果'] != null ? s['效果'] : s.fx, txt = typeof fxs === 'string' ? fxs : JSON.stringify(fxs || {});
-    var fx = {}, d = fxs && typeof fxs === 'object' ? (fxs['傷害'] != null ? fxs['傷害'] : fxs['傷害係數'] != null ? fxs['傷害係數'] : fxs.dmg) : null;
-    if (typeof d === 'string') d = parseFloat(d);
-    var need = s['需要技藝等級'] || s.need || 1;
-    if (typeof d === 'number' && d > 0) fx.dmg = d > 6 ? d / 100 : d;
-    else if (!/治療|增益/.test(txt) || /傷害/.test(txt)) fx.dmg = 1.15 + 0.08 * need;
-    if (/擊退/.test(txt)) fx.kb = 1; if (/淺血|流血/.test(txt)) fx.bleed = 1; if (/暈眩|眩暈/.test(txt)) fx.stun = 1; if (/破防/.test(txt)) fx.brk = 1; if (/封印/.test(txt)) fx.seal = 1;
-    if (/治療|回復/.test(txt)) { fx.heal = 1; delete fx.dmg; if (/傷害/.test(txt)) fx.dmg = 1; } if (/增益|強化|提升/.test(txt) && !/傷害/.test(txt.replace(/增益/g, ''))) fx.buff = 1; else if (/增益/.test(txt)) fx.buff = 1;
-    if (s.fx && typeof s.fx === 'object') fx = s.fx;
+    var e = s['效果'] != null ? s['效果'] : s.fx || {}, fx = {}, need = s['需要技藝等級'] || s.need || 1;
+    if (typeof e === 'string') { e = {}; }
+    if (s.fx && typeof s.fx === 'object' && s['效果'] == null) fx = s.fx;
+    else {
+      var d = e['傷害倍率'] != null ? e['傷害倍率'] : e['傷害'] != null ? e['傷害'] : null; if (d != null) fx.dmg = +d;
+      if (e['對妖倍率']) fx.yk = +e['對妖倍率']; if (e['對妖傷害']) fx.ykdmg = +e['對妖傷害'];
+      if (e['流血']) fx.bleed = +e['流血'] || 2; if (e['破防']) fx.brk = +e['破防'] || 2; if (e['擊退']) fx.kb = 1; if (e['暈眩']) fx.stun = 1; if (e['封印妖力']) fx.seal = +e['封印妖力'] || 2;
+      if (e['增益攻擊']) fx.bA = +e['增益攻擊']; if (e['增益防禦']) fx.bD = +e['增益防禦']; if (e['增益移動']) fx.bM = +e['增益移動'];
+      if (e['降速']) fx.slow = +e['降速'] || 2; if (e['定身']) fx.root = +e['定身'] || 1; if (e['解除異常']) fx.cleanse = 1; if (e['回氣']) fx.qiG = +e['回氣'];
+      if (e['治療']) fx.heal = +e['治療']; if (e['拉近']) fx.pull = 1; if (e['背擊加成']) fx.back = +e['背擊加成']; if (e['免疫異常']) fx.immune = 1;
+      if (e['增益閃避'] || e['增益士氣'] || e['反擊強化']) fx.bD = fx.bD || 2;
+      if (typeof e === 'object' && !Object.keys(fx).length) fx.dmg = 1.15 + 0.08 * need;
+    }
     return { id: s.id, name: s['招名'] || s.name, wid: s['武器種類'] || s.wid, need: need, qi: s['消耗氣'] != null ? s['消耗氣'] : s.qi || 0, range: s['射程'] != null ? s['射程'] : s.range || 1, shape: s['範圍形狀'] || s.shape || '單體', type: s['類型'] || s.type || '斬', fx: fx, desc: s['說明'] || s.desc || '' };
   }
   function loadData() {
@@ -78,8 +86,8 @@
     dataP = (async function () {
       var types = BW.map(normType), skills = BS.map(normSkill), ext = 0;
       function arr(j, ks) { if (Array.isArray(j)) return j; for (var i = 0; i < ks.length; i++) if (j && Array.isArray(j[ks[i]])) return j[ks[i]]; return null; }
-      try { var r = await fetch('./data/v7_weapon_types.json'); if (r.ok) { var a = arr(await r.json(), ['武器', '武器種類', 'weapons', 'types', 'items']); if (a && a.length) { var m = {}; types.forEach(function (t) { m[t.id] = t; }); a.forEach(function (w) { var t = normType(w); m[t.id] = t; }); types = Object.keys(m).map(function (k) { return m[k]; }); ext++; } } } catch (e) { }
-      try { var r2 = await fetch('./data/v7_weapon_skills.json'); if (r2.ok) { var b = arr(await r2.json(), ['招式', '武器技', 'skills', 'items']); if (b && b.length) { var ms = {}; skills.forEach(function (s) { ms[s.id] = s; }); b.forEach(function (s) { var n = normSkill(s); ms[n.id] = n; }); skills = Object.keys(ms).map(function (k) { return ms[k]; }); ext++; } } } catch (e) { }
+      try { var r = await fetch('./data/v7_weapon_types.json'); if (r.ok) { var a = arr(await r.json(), ['weapon_types', '武器', '武器種類', 'weapons', 'types', 'items']); if (a && a.length) { var m = { claw: types.filter(function (t) { return t.id === 'claw'; })[0] }; a.forEach(function (w) { var t = normType(w); m[t.id] = t; }); types = Object.keys(m).map(function (k) { return m[k]; }); ext++; } } } catch (e) { }
+      try { var r2 = await fetch('./data/v7_weapon_skills.json'); if (r2.ok) { var b = arr(await r2.json(), ['weapon_skills', '招式', '武器技', 'skills', 'items']); if (b && b.length) { var ms = {}; skills.forEach(function (s) { if (s.wid === 'claw') ms[s.id] = s; }); b.forEach(function (s) { var n = normSkill(s); ms[n.id] = n; }); skills = Object.keys(ms).map(function (k) { return ms[k]; }); ext++; } } } catch (e) { }
       try { var r3 = await fetch('./data/art_map.json'); var j3 = await r3.json(); artMap = j3.map || j3.characters || j3; } catch (e) { artMap = {}; }
       var tm = {}, sm = {};
       types.forEach(function (t) { tm[t.id] = t; });
@@ -116,7 +124,7 @@
         var t = terr(nx, ny); if (t === 'w') return;
         var o = unitAt(nx, ny); if (o && o !== u) return;
         var cost = c.c + (t === 'f' || t === 'h' ? 2 : 1);
-        if (cost > u.mov || (best[key(nx, ny)] != null && best[key(nx, ny)] <= cost)) return;
+        if (cost > effMov(u) || (best[key(nx, ny)] != null && best[key(nx, ny)] <= cost)) return;
         best[key(nx, ny)] = cost; q.push({ x: nx, y: ny, c: cost });
       });
     }
@@ -124,6 +132,9 @@
   }
 
   /* ---------- 招式範圍 ---------- */
+  function hasSup(fx) { return !!(fx && (fx.heal || fx.bA || fx.bD || fx.bM || fx.cleanse || fx.qiG || fx.immune)); }
+  function hasDmg(fx) { return !!(fx && (fx.dmg != null || fx.ykdmg)); }
+  function effMov(u) { if (u.root > 0) return 0; return Math.max(1, u.mov + (u.mbuff > 0 ? 1 : 0) - (u.slow > 0 ? 1 : 0)); }
   function shapeOf(sk) {
     var s = sk.shape || '單體', n = parseInt((s.match(/\d+/) || [0])[0], 10);
     if (/穿透/.test(s)) return { k: 'line', n: sk.range };
@@ -139,7 +150,7 @@
   function targetCells(u, sk) {
     var sh = shapeOf(sk), out = [], x, y;
     if (sh.k === 'around' || sh.k === 'self' || sh.k === 'all') return [[u.x, u.y]];
-    var heal = sk.fx && (sk.fx.heal || sk.fx.buff) && !sk.fx.dmg;
+    var heal = hasSup(sk.fx) && !hasDmg(sk.fx);
     for (y = 0; y < ROWS; y++) for (x = 0; x < COLS; x++) { var d = Math.abs(x - u.x) + Math.abs(y - u.y); if ((d >= 1 || (heal && sh.k !== 'line')) && d <= sk.range) out.push([x, y]); }
     return out;
   }
@@ -152,14 +163,15 @@
       case 'cross': add(tx, ty); add(tx + 1, ty); add(tx - 1, ty); add(tx, ty + 1); add(tx, ty - 1); break;
       case 'fan': d = dirTo(u, tx, ty); var p = [d[1], d[0]]; add(u.x + d[0], u.y + d[1]); for (i = -1; i <= 1; i++) add(u.x + d[0] * 2 + p[0] * i, u.y + d[1] * 2 + p[1] * i); break;
       case 'around': for (x = -1; x <= 1; x++) for (y = -1; y <= 1; y++) if (x || y) add(u.x + x, u.y + y); break;
-      case 'self': for (x = -2; x <= 2; x++) for (y = -2; y <= 2; y++) if ((x || y) && Math.abs(x) + Math.abs(y) <= 2) add(u.x + x, u.y + y); break;
+      case 'self': var rr = Math.max(1, sk.range || 1); for (x = -rr; x <= rr; x++) for (y = -rr; y <= rr; y++) if (Math.abs(x) + Math.abs(y) <= rr) add(u.x + x, u.y + y); break;
       case 'all': for (x = 0; x < COLS; x++) for (y = 0; y < ROWS; y++) add(x, y); break;
     }
     return out;
   }
   function hitsOf(u, sk, cells) {
-    var heal = sk.fx && (sk.fx.heal || (sk.fx.buff && !sk.fx.dmg)), list = [];
-    cells.forEach(function (c) { var v = unitAt(c[0], c[1]); if (!v) return; if (heal ? v.side === u.side : v.side !== u.side) list.push(v); });
+    var fx = sk.fx || {}, list = [], sup = hasSup(fx), dm = hasDmg(fx), seen = {}, sk0 = shapeOf(sk).k, allyOk = sup && (!dm || fx.heal || sk0 === 'all' || sk0 === 'self');
+    cells.concat(sup && !dm ? [[u.x, u.y]] : []).forEach(function (c) { var v = unitAt(c[0], c[1]); if (!v || seen[v.id]) return; seen[v.id] = 1;
+      if (v.side !== u.side ? dm : allyOk) list.push(v); });
     return list;
   }
 
@@ -172,13 +184,15 @@
   }
   function calc(att, def, sk, fromCell) {
     var a = fromCell ? { x: fromCell.x, y: fromCell.y } : att;
-    var coef = (sk.fx && sk.fx.dmg != null ? sk.fx.dmg : sk.coef || 1) * (sk.wcoef || 1);
+    var fx0 = sk.fx || {}, coef = (fx0.dmg != null ? fx0.dmg : fx0.ykdmg && def.kind === 'yokai' ? fx0.ykdmg : sk.coef || 1) * (sk.wcoef || 1);
+    if (fx0.yk && def.kind === 'yokai') coef *= fx0.yk; if (fx0.ykdmg && fx0.dmg != null && def.kind === 'yokai') coef += fx0.ykdmg * 0.5;
     var w = att.w || {};
-    var m = coef * att.atk * (1 + (att.buff > 0 ? 0.25 : 0));
+    var m = coef * att.atk * (1 + (att.buff > 0 ? 0.25 : 0)) * (att.slow > 0 ? 1 : 1);
     m *= def.kind === 'yokai' ? 1 + ((att.pY || 0) + (w.yokai || 0)) / 100 : 1 + ((att.pH || 0) + (w.human || 0)) / 100;
     if (def.kind === 'yokai' && att.kind !== 'yokai' && !w.yokai && !att.pY) m *= 0.92;
     if (NEXT[sk.type] === (def.w && def.w.type)) m *= 1.2; else if (def.w && NEXT[def.w.type] === sk.type) m *= 0.88;
-    m *= facingMult(a, def);
+    var fm = facingMult(a, def); m *= fm; if (fx0.back && fm >= 1.3) m *= fx0.back;
+    if (def.dbuff > 0) m *= 0.8;
     var ta = terr(a.x, a.y), td = terr(def.x, def.y);
     if (ta === 'h') m *= 1.12; if (td === 'f') m *= 0.85; if (td === 'h') m *= 0.92;
     if (att.seal > 0 && att.kind === 'yokai') m *= 0.7;
@@ -188,12 +202,12 @@
 
   /* ---------- 單位 ---------- */
   var ART_BAND = { p: '../assets/art2/p/' };
-  function lvOf(skills, art) { var m = { '符術': '禮法', '忍術': '馬術' }; var v = skills[art] != null ? skills[art] : skills[m[art]] || 0; return v; }
+  function lvOf(skills, art) { var m = { '符術': '禮法', '忍術': '馬術', '打擊': '槍術' }; var v = skills[art] != null ? skills[art] : skills[m[art]] || 0; return v; }
   function mkUnit(o) {
-    var w = DATA.tm[o.wid] || DATA.tm.katana;
+    var w = DATA.tm[R(o.wid)];
     var u = { id: o.id, name: o.name, side: o.side, kind: o.kind || 'human', w: w, wid: w.id, img: o.img || null, hp: o.hp, maxhp: o.hp, atk: o.atk, def: o.def || 0, pH: o.pH || 0, pY: o.pY || 0,
-      qi: o.qi != null ? o.qi : 20, maxqi: o.maxqi || 30, spd: o.spd || 10, mov: Math.max(2, 4 + (w.mov || 0) + (o.hv ? 1 : 0)), lv10: o.lv10, x: 0, y: 0, f: o.side === 'a' ? [1, 0] : [-1, 0],
-      bleed: 0, stun: 0, brk: 0, buff: 0, seal: 0, boss: !!o.boss, sig: o.sig || null };
+      qi: o.qi != null ? o.qi : 40, maxqi: o.maxqi || 60, spd: o.spd || 10, mov: Math.max(2, 4 + (w.mov || 0) + (o.hv ? 1 : 0)), lv10: o.lv10, x: 0, y: 0, f: o.side === 'a' ? [1, 0] : [-1, 0],
+      bleed: 0, stun: 0, brk: 0, buff: 0, seal: 0, dbuff: 0, mbuff: 0, slow: 0, root: 0, boss: !!o.boss, sig: o.sig || null };
     return u;
   }
   function unitSkills(u) { return (DATA.sm[u.wid] || []).filter(function (s) { return s.need <= u.lv10; }); }
@@ -221,18 +235,18 @@
   }
   function build(core, scen, heroW) {
     var st = core.state, ab = st.abil || {}, sk = st.skills || {}, eq = eqBonus(core), units = [], i;
-    var hw = DATA.tm[heroW] ? heroW : weaponFromName(eq.name), wt = DATA.tm[hw];
+    var hw = DATA.tm[heroW] ? heroW : R(weaponFromName(eq.name)), wt = DATA.tm[hw];
     var hl = Math.min(10, (window.V7Abil ? window.V7Abil.lv(lvOf(sk, wt.art)) : 1) * 2 + (st.sp && st.sp[wt.art] ? 0 : 0)); if (hl < 1) hl = 1;
     var hero = mkUnit({ id: 'player', name: '主角', side: 'a', wid: hw, img: HERO, hp: Math.round(75 + (ab.統御 || 40) * 0.55) + eq.hp, atk: Math.round(10 + (wt.type === '術' ? ab.智力 || 40 : ab.武力 || 40) * 0.36) + eq.atk, def: eq.def, pH: eq.h, pY: eq.y,
-      qi: 22, maxqi: 30 + Math.round((ab.智力 || 40) / 10), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
+      qi: 40, maxqi: 56 + Math.round((ab.智力 || 40) / 8), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
     hero.lv10 = hl; hero.sig = st.sp && st.sp.劍術 ? '無影一閃' : null;
     units.push(hero);
     var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).slice().sort(function () { return Math.random() - 0.5; });
     for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0) pool.push(all[i].id);
     pool.slice(0, nA).forEach(function (id) {
-      var c = core.getCharacterById(id), wid = allyWeapon(c), w = DATA.tm[wid], s = c['技藝熟練'] || {};
-      var u = mkUnit({ id: id, name: c.name, side: 'a', wid: wid, img: artMap[id] ? '../' + artMap[id] : null, hp: Math.round(60 + c['統御'] * 0.5), atk: Math.round(10 + (w.type === '術' ? c['智力'] : c['武力']) * 0.34), qi: 20, maxqi: 28, spd: 8 + Math.round(c['武力'] / 12), hv: (s['馬術'] || 0) >= 70 });
+      var c = core.getCharacterById(id), wid = allyWeapon(c), w = DATA.tm[R(wid)], s = c['技藝熟練'] || {};
+      var u = mkUnit({ id: id, name: c.name, side: 'a', wid: wid, img: artMap[id] ? '../' + artMap[id] : null, hp: Math.round(60 + c['統御'] * 0.5), atk: Math.round(10 + (w.type === '術' ? c['智力'] : c['武力']) * 0.34), qi: 40, maxqi: 56, spd: 8 + Math.round(c['武力'] / 12), hv: (s['馬術'] || 0) >= 70 });
       u.lv10 = Math.min(10, Math.max(1, Math.ceil((lvOf(s, w.art)) / 10))); u.sig = (c['招牌技'] || {}).name || null;
       units.push(u);
     });
@@ -244,12 +258,12 @@
     } else if (scen === 'arena') {
       var gens = (core.data.characters || []).slice().sort(function (a, b) { return (b['武力'] + b['統御']) - (a['武力'] + a['統御']); }).slice(0, 30).sort(function () { return Math.random() - 0.5; });
       nE = Math.max(2, Math.min(units.length + 1, nE));
-      for (i = 0; i < nE; i++) { var c2 = gens[i % gens.length], wid2 = allyWeapon(c2); gen.push({ name: c2.name, kind: 'human', wid: wid2, img: artMap[c2.id] ? '../' + artMap[c2.id] : null, hp: Math.round(50 + c2['統御'] * 0.4), atk: Math.round(9 + c2['武力'] * 0.26), lv: Math.min(10, Math.ceil((lvOf(c2['技藝熟練'] || {}, DATA.tm[wid2].art)) / 10)), def: 1 }); }
+      for (i = 0; i < nE; i++) { var c2 = gens[i % gens.length], wid2 = allyWeapon(c2); gen.push({ name: c2.name, kind: 'human', wid: wid2, img: artMap[c2.id] ? '../' + artMap[c2.id] : null, hp: Math.round(50 + c2['統御'] * 0.4), atk: Math.round(9 + c2['武力'] * 0.26), lv: Math.min(10, Math.ceil((lvOf(c2['技藝熟練'] || {}, DATA.tm[R(wid2)].art)) / 10)), def: 1 }); }
     } else {
       var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bi = ['bandit_jp', 'bandit_sg'];
       for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bw[rnd(bw.length)], img: '../assets/art2/p/' + bi[i % 2] + '.webp', hp: 68 + rnd(16), atk: 15 + rnd(3), lv: 1 + rnd(4), def: 1 });
     }
-    gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 18, maxqi: 26, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; units.push(e); });
+    gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 40, maxqi: 56, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; units.push(e); });
     var map = genMap(), ys = [3, 4, 2, 5, 1, 6, 0, 7, 3, 4, 2, 5], ai = 0, ei = 0;
     units.forEach(function (u) {
       var col = u.side === 'a' ? (ai < 8 ? 0 : 1) : (ei < 8 ? COLS - 1 : COLS - 2), idx = u.side === 'a' ? ai++ : ei++;
@@ -276,18 +290,26 @@
     var el = tokenEl(u); if (el) { el.classList.add('lunge'); }
     log(u.name + '使出「' + o.name + '」' + (hits.length ? '' : '，但沒有命中'));
     await sleep(240);
+    var fx = o.fx || {};
+    if (hasSup(fx) && hasDmg(fx) && !fx.heal) { // 攻擊兼自身強化
+      if (fx.bA) { u.buff = Math.max(u.buff, fx.bA + 1); pop(u, '攻↑', 'buff'); } if (fx.bD) { u.dbuff = fx.bD + 1; pop(u, '防↑', 'buff'); } if (fx.bM) { u.mbuff = fx.bM + 1; pop(u, '速↑', 'buff'); }
+    }
     for (var i = 0; i < hits.length; i++) {
-      var v = hits[i], fx = o.fx || {};
-      if (fx.heal && v.side === u.side) {
-        var hv = Math.round(u.atk * fx.heal * 1.3 + 8); v.hp = Math.min(v.maxhp, v.hp + hv); pop(v, '+' + hv, 'heal'); log(v.name + '回復 ' + hv);
+      var v = hits[i];
+      if (v.side === u.side) {
+        if (fx.heal) { var hv = Math.round(v.maxhp * fx.heal / 100); v.hp = Math.min(v.maxhp, v.hp + hv); pop(v, '+' + hv, 'heal'); log('　' + v.name + '回復 ' + hv); }
+        if (fx.bA) { v.buff = fx.bA + 1; pop(v, '攻↑', 'buff'); } if (fx.bD) { v.dbuff = fx.bD + 1; pop(v, '防↑', 'buff'); } if (fx.bM) { v.mbuff = fx.bM + 1; pop(v, '速↑', 'buff'); }
+        if (fx.cleanse) { v.bleed = v.stun = v.brk = v.slow = v.root = v.seal = 0; pop(v, '淨', 'heal'); } if (fx.qiG) { v.qi = Math.min(v.maxqi, v.qi + fx.qiG); pop(v, '氣+' + fx.qiG, 'buff'); }
+        continue;
       }
-      if (fx.buff && v.side === u.side) { v.buff = 3; pop(v, '攻↑', 'buff'); }
-      if (fx.dmg != null && v.side !== u.side) {
+      if (hasDmg(fx) && (fx.dmg != null || v.kind === 'yokai')) {
         var dm = calc(u, v, o); if (u.side === 'a' && Math.random() < 0.08) { dm = Math.round(dm * 1.5); pop(v, '會心', 'crit'); }
         v.hp -= dm; pop(v, '-' + dm, 'dmg'); hitFlash(v);
         var bk = facingMult(u, v); log('　' + v.name + ' 受 ' + dm + (bk >= 1.3 ? '（背擊）' : bk > 1 ? '（側擊）' : ''));
         if (v.hp > 0) {
-          if (fx.bleed) v.bleed = 3; if (fx.stun && Math.random() < 0.85) { v.stun = 1; pop(v, '暈', 'buff'); } if (fx.brk) v.brk = 2; if (fx.seal && v.kind === 'yokai') { v.seal = 2; pop(v, '封', 'buff'); }
+          if (fx.bleed) v.bleed = Math.max(v.bleed, fx.bleed + 1); if (fx.stun && Math.random() < 0.85) { v.stun = 1; pop(v, '暈', 'buff'); } if (fx.brk) v.brk = fx.brk + 1;
+          if (fx.seal && v.kind === 'yokai') { v.seal = fx.seal + 1; pop(v, '封', 'buff'); } if (fx.slow) { v.slow = fx.slow + 1; pop(v, '緩', 'buff'); } if (fx.root) { v.root = fx.root + 1; pop(v, '定', 'buff'); }
+          if (fx.pull) { var px = v.x - sgn(v.x - u.x), py = v.y - sgn(v.y - u.y); if (dist({ x: px, y: py }, u) >= 1 && px >= 0 && py >= 0 && px < COLS && py < ROWS && terr(px, py) !== 'w' && !unitAt(px, py)) { v.x = px; v.y = py; } }
           if (fx.kb) {
             var kx = v.x + sgn(v.x - u.x), ky = v.y + sgn(v.y - u.y);
             if (kx >= 0 && ky >= 0 && kx < COLS && ky < ROWS && terr(kx, ky) !== 'w' && !unitAt(kx, ky)) { v.x = kx; v.y = ky; }
@@ -320,9 +342,9 @@
       u = B.queue.shift(); if (u.hp <= 0) u = null;
     }
     B.cur = u; B.mode = 'idle'; B.sk = null; B.tgt = null; B.moved = false; B.acted = false;
-    u.qi = Math.min(u.maxqi, u.qi + 4);
+    u.qi = Math.min(u.maxqi, u.qi + 6);
     if (u.bleed > 0) { var bd = Math.max(2, Math.round(u.maxhp * 0.06)); u.hp -= bd; u.bleed--; pop(u, '-' + bd, 'dmg'); log(u.name + '流血 -' + bd); if (u.hp <= 0) { u.hp = 0; log(u.name + '倒下了。'); draw(); await sleep(300); return nextTurn(core, render); } }
-    ['brk', 'buff', 'seal'].forEach(function (k) { if (u[k] > 0) u[k]--; });
+    ['brk', 'buff', 'seal', 'dbuff', 'mbuff', 'slow', 'root'].forEach(function (k) { if (u[k] > 0) u[k]--; });
     if (u.stun > 0) { u.stun = 0; log(u.name + '暈眩，本回合無法行動。'); draw(); await sleep(450); return nextTurn(core, render); }
     draw();
     if (u.side === 'e' || B.auto) { busy = true; await sleep(B.fast ? 0 : 380); await aiAct(u); busy = false; await endTurn(core, render); }
@@ -333,13 +355,14 @@
   function estimate(u, o, tx, ty, from) {
     var cells = areaCells(from, o, tx, ty), hits = hitsOf(from, o, cells), sc = 0, n = 0;
     hits.forEach(function (v) {
-      if (o.fx && o.fx.heal && v.side === u.side) { sc += Math.min(v.maxhp - v.hp, u.atk * 1.3) * 0.9; return; }
-      if (o.fx && o.fx.buff && !o.fx.dmg && v.side === u.side) { sc += 6; return; }
-      if (v.side === u.side) return;
+      var fx = o.fx || {};
+      if (v.side === u.side) { var g = 0; if (fx.heal) g += Math.min(v.maxhp - v.hp, v.maxhp * fx.heal / 100) * 0.9; if (fx.bA && !v.buff) g += 7; if (fx.bD && !v.dbuff) g += 4; if (fx.bM) g += 1; if (fx.cleanse && (v.bleed || v.stun || v.brk)) g += 8; if (fx.qiG) g += 2; sc += g; return; }
+
+      if (!(fx.dmg != null || v.kind === 'yokai')) return;
       var dm = calc(from, v, o), kill = dm >= v.hp, low = 1 - v.hp / v.maxhp;
       sc += Math.min(dm, v.hp) * (1 + low * 0.8) + (kill ? 18 : 0) + (v.boss ? 4 : 0) + (o.fx && (o.fx.stun || o.fx.brk) ? 4 : 0); n++;
     });
-    cells.forEach(function (c) { var v = unitAt(c[0], c[1]); if (v && v.side === u.side && v !== u && !(o.fx && (o.fx.heal || o.fx.buff))) sc -= calc(from, v, o) * 1.1; });
+    cells.forEach(function (c) { var v = unitAt(c[0], c[1]); if (v && v.side === u.side && v !== u && hasDmg(o.fx) && !hasSup(o.fx)) sc -= calc(from, v, o) * 1.1; });
     if (sc <= 0) return sc - 1;
     return sc - o.qi * 0.25 + (terr(from.x, from.y) === 'h' ? 3 : terr(from.x, from.y) === 'f' ? 1.5 : 0);
   }
@@ -482,7 +505,7 @@
       if (!DATA) { box.innerHTML = '<p class="gnote">載入武器資料中…</p>'; loadData().then(function () { draw(core, render); }); return; }
       var st = core.state, locked = !st || st.pendingEventId || st.ending;
       var cl = {}; ((st && st.flags && st.flags.clearedCastles) || []).forEach(function (k) { cl[k] = true; });
-      var eq = eqBonus(core), dw = weaponFromName(eq.name), n = rankAllies(core);
+      var eq = eqBonus(core), dw = R(weaponFromName(eq.name)), n = rankAllies(core);
       var sel = '<select id="g2-w">' + DATA.types.filter(function (t) { return t.id !== 'claw'; }).map(function (t) { return '<option value="' + t.id + '"' + (t.id === dw ? ' selected' : '') + '>' + esc(t.world + '・' + t.name + '（' + t.art + '・' + t.type + '）') + '</option>'; }).join('') + '</select>';
       var h0 = '<p class="gnote">回合制戰棋 10×8。隊友 ' + n + ' 人（依身分與統御），敵人是我方的 1～2 倍。速度決定行動順序；每人先移動、再用「武器」的招式出手。背後攻擊 ×1.3、側面 ×1.12；林地減傷、高地增傷、水不能走。招式相剋：斬→突→射→術→打→斬（剋制 ×1.2）。符術與退魔武器剋妖魔。' + (DATA.ext ? '（已載入 CMD-234 武器資料）' : '') + '</p>' +
         '<p>主角武器：' + sel + '　<small>（已穿戴：' + esc(eq.name || '無') + '，技藝 Lv 決定可用招式）</small></p>';
