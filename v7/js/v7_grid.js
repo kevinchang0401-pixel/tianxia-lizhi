@@ -53,19 +53,33 @@
     return { id: c.id, name: c.name, side: 'a', hp: Math.round(70 + c['統御'] * 0.5), atk: Math.round(12 + c['武力'] * 0.35), mov: 3,
       skill: skill.name || '必殺', cd: 0, img: artMap[c.id] ? '../' + artMap[c.id] : null };
   }
-  function build(core) {
+  var CASTLES = {
+    fox_castle: { name: '狐火城', need: null, boss: '狐火城主', bimg: '../assets/art/boss_fox.jpg', gimg: '../assets/art/unit_fox.jpg', hp: 110, atk: 20, ghp: 85, gatk: 16, gold: 300, fame: 6, drop: 'R' },
+    oni_fort: { name: '鬼哭砦', need: 'fox_castle', boss: '鬼哭砦主', bimg: '../assets/art/boss_oni.jpg', gimg: '../assets/art/unit_oni.jpg', hp: 150, atk: 25, ghp: 100, gatk: 20, gold: 500, fame: 8, drop: 'SR' },
+    eclipse_keep: { name: '蝕月天守', need: 'oni_fort', boss: '蝕月大妖', bimg: '../assets/art2/p/boss_eclipse.webp', gimg: '../assets/art/unit_wraith.jpg', hp: 200, atk: 31, ghp: 120, gatk: 24, gold: 900, fame: 12, drop: 'UR' }
+  };
+  function build(core, scen) {
     var st = core.state, ab = st.abil || {};
     var units = [], i;
+    var eqb = { atk: 0, def: 0, hp: 0, human: 0, yokai: 0 };
+    try { if (window.V7Equipment) { var cb = new window.V7Equipment(core.data.items).calculateBonuses(st); eqb = { atk: Math.round(cb.baseValue * 0.25), def: Math.round(cb.baseValue * 0.08), hp: Math.round(cb.baseValue * 0.5), human: cb.humanBonusPct, yokai: cb.demonBonusPct }; } } catch (e) { }
     var sp = st.sp && st.sp.劍術 ? '無影一閃' : '重斬';
-    units.push({ id: 'player', name: '主角', side: 'a', hp: Math.round(70 + (ab.統御 || 40) * 0.5), atk: Math.round(12 + (ab.武力 || 40) * 0.35), mov: 3, skill: sp, cd: 0, img: HERO });
+    units.push({ id: 'player', name: '主角', side: 'a', hp: Math.round(70 + (ab.統御 || 40) * 0.5) + eqb.hp, atk: Math.round(12 + (ab.武力 || 40) * 0.35) + eqb.atk, def: eqb.def, pH: eqb.human, pY: eqb.yokai, mov: 3, skill: sp, cd: 0, img: HERO });
     var ids = Object.keys(st.affinity).filter(function (k) { return core.getCharacterById(k); })
       .sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
     ids.forEach(function (id) { units.push(mkAlly(core, core.getCharacterById(id), st)); });
     for (i = 0; i < units.length; i++) { units[i].x = 0; units[i].y = [1, 2, 3][i]; units[i].maxhp = units[i].hp; }
-    var bandits = ['bandit_jp', 'bandit_sg', 'bandit_jp'];
-    for (i = 0; i < 3; i++) units.push({ id: 'e' + i, name: '山賊' + (i + 1), side: 'e', hp: 90, maxhp: 90, atk: 17, mov: 3, skill: null, cd: 0, x: 6, y: [1, 2, 3][i], img: '../assets/art2/p/' + bandits[i] + '.webp' });
-    units.forEach(function (u) { u.maxhp = u.maxhp || u.hp; u.acted = false; u.moved = false; });
-    return { units: units, sel: null, mode: 'idle', log: [], turn: 1, over: null, phase: 'player' };
+    var C = scen && CASTLES[scen];
+    if (C) {
+      units.push({ id: 'e1', name: C.boss, side: 'e', kind: 'yokai', hp: C.hp, atk: C.atk, mov: 3, skill: null, cd: 0, x: 6, y: 2, img: C.bimg });
+      units.push({ id: 'e0', name: '妖兵1', side: 'e', kind: 'yokai', hp: C.ghp, atk: C.gatk, mov: 3, skill: null, cd: 0, x: 6, y: 1, img: C.gimg });
+      units.push({ id: 'e2', name: '妖兵2', side: 'e', kind: 'yokai', hp: C.ghp, atk: C.gatk, mov: 3, skill: null, cd: 0, x: 6, y: 3, img: C.gimg });
+    } else {
+      var bandits = ['bandit_jp', 'bandit_sg', 'bandit_jp'];
+      for (i = 0; i < 3; i++) units.push({ id: 'e' + i, name: '山賊' + (i + 1), side: 'e', kind: 'human', hp: 90, atk: 17, mov: 3, skill: null, cd: 0, x: 6, y: [1, 2, 3][i], img: '../assets/art2/p/' + bandits[i] + '.webp' });
+    }
+    units.forEach(function (u) { u.maxhp = u.hp; u.acted = false; u.moved = false; u.def = u.def || 0; u.pH = u.pH || 0; u.pY = u.pY || 0; });
+    return { units: units, sel: null, mode: 'idle', log: [], turn: 1, over: null, phase: 'player', scen: scen || null };
   }
 
   function tokenHtml(u) {
@@ -103,8 +117,15 @@
     var st = core.state;
     if (!B) {
       var locked = !st || st.pendingEventId || st.ending;
-      box.innerHTML = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將，對 3 名山賊。招牌技用該名將自己的招牌技名（主角領悟劍術特殊技後換成「無影一閃」）。勝利有獎勵，花 1 個月。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>出陣討伐山賊</button><p id="g-result" class="gnote"></p>';
+      var cl = {}; ((st && st.flags && st.flags.clearedCastles) || []).forEach(function (k) { cl[k] = true; });
+      var h0 = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將。招牌技用該名將自己的招牌技名（主角領悟劍術特殊技後換成「無影一閃」）。裝備請在「更多系統→裝備」穿戴。勝利有獎勵，花 1 個月。妖魔城軍隊打不了，只能這支 3 人組進城。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>討伐山賊（對人）</button> ';
+      Object.keys(CASTLES).forEach(function (k) {
+        var C = CASTLES[k], ok = !C.need || cl[C.need];
+        h0 += '<button class="btn-primary" data-castle="' + k + '"' + (locked || !ok ? ' disabled' : '') + '>' + (cl[k] ? '✓ ' : '') + C.name + (ok ? '' : '（需先攻下' + CASTLES[C.need].name + '）') + '</button> ';
+      });
+      box.innerHTML = h0 + '<p id="g-result" class="gnote"></p>';
       var b = $('g-start'); if (b) b.onclick = function () { start(core, render); };
+      box.querySelectorAll('button[data-castle]').forEach(function (cb) { cb.onclick = function () { start(core, render, cb.getAttribute('data-castle')); }; });
       return;
     }
     box.innerHTML = '<div class="gwrap"><div class="gboard" id="g-board" style="width:' + COLS * CELL + 'px;height:' + ROWS * CELL + 'px">' + cellsHtml() + B.units.map(tokenHtml).join('') + '<div class="gstage" id="g-stage"></div></div></div>' +
@@ -121,9 +142,9 @@
     var end = $('g-end'); if (end) end.onclick = function () { finish(core, render); };
   }
 
-  async function start(core, render) {
+  async function start(core, render, scen) {
     await loadExtras();
-    B = build(core); B.log.push('山賊來襲！'); draw(core, render);
+    B = build(core, scen); B.log.push(scen ? '進入' + CASTLES[scen].name + '！' : '山賊來襲！'); draw(core, render);
   }
 
   function onBoard(e, core, render) {
@@ -167,9 +188,10 @@
     var el = tokEl(a), te = tokEl(t);
     if (el) { var dx = Math.sign(t.x - a.x) * 18, dy = Math.sign(t.y - a.y) * 18; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.08)'; }
     await sleep(160);
-    var dmg = Math.max(1, Math.round(a.atk * (skill ? 1.8 : 1) * (0.85 + Math.random() * 0.3)));
+    var pct = a.side === 'a' ? (t.kind === 'yokai' ? a.pY : a.pH) : 0;
+    var dmg = Math.max(1, Math.round(a.atk * (skill ? 1.8 : 1) * (1 + pct / 100) * (0.85 + Math.random() * 0.3)) - (t.def || 0));
     t.hp = Math.max(0, t.hp - dmg);
-    B.log.push(a.name + (skill ? '使出「' + a.skill + '」' : '攻擊') + ' → ' + t.name + ' -' + dmg + (t.hp <= 0 ? '，擊倒！' : ''));
+    B.log.push(a.name + (skill ? '使出「' + a.skill + '」' : '攻擊') + ' → ' + t.name + ' -' + dmg + (pct ? '（裝備加成 +' + pct + '%）' : '') + (t.hp <= 0 ? '，擊倒！' : ''));
     if (te) { te.classList.add('hit'); var hp = te.querySelector('.ghp i'); if (hp) hp.style.width = Math.round(t.hp / t.maxhp * 100) + '%'; if (t.hp <= 0) te.classList.add('dead'); }
     await sleep(240);
     if (el) el.style.transform = '';
@@ -203,9 +225,17 @@
     B.turn++; B.phase = checkOver() ? 'end' : 'player'; draw(core, render);
   }
   function finish(core, render) {
-    var won = B.over === 'win', msg;
+    var won = B.over === 'win', msg, scen = B.scen, C = scen && CASTLES[scen];
     core.runSystem(function (s) {
-      if (won) {
+      if (won && C) {
+        s.gold += C.gold; s.stats.名望 = Math.min(100, s.stats.名望 + C.fame);
+        if (s.abil) { s.abil.武力 = Math.min(100, s.abil.武力 + 3); s.abil.統御 = Math.min(100, s.abil.統御 + 3); }
+        s.flags.clearedCastles = s.flags.clearedCastles || []; if (s.flags.clearedCastles.indexOf(scen) < 0) s.flags.clearedCastles.push(scen);
+        var pool = (core.data.items || []).filter(function (i) { return i.rarity === C.drop && (i['對妖加成%'] || 0) >= 8 && s.inventory.indexOf(i.id) < 0; });
+        var drop = pool.length ? pool[rnd(pool.length)] : null;
+        if (drop) s.inventory.push(drop.id);
+        msg = C.name + '攻陷！貫高 +' + C.gold + '、名望 +' + C.fame + '、武力統御 +3' + (drop ? '，獲得「' + drop.name + '」（' + drop.rarity + '）' : '') + '。';
+      } else if (won) {
         s.gold += 150; s.stats.名望 = Math.min(100, s.stats.名望 + 4);
         if (s.abil) { s.abil.武力 = Math.min(100, s.abil.武力 + 2); s.abil.統御 = Math.min(100, s.abil.統御 + 2); }
         msg = '討伐成功！貫高 +150、名望 +4、武力 +2、統御 +2。';
