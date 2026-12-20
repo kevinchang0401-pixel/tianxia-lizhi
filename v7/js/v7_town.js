@@ -177,10 +177,10 @@
     st = G.getState(); if (!st || !$('sc-hud')) return;
     var hud = $('sc-hud'); if (document.activeElement !== $('sc-loc')) { hud.innerHTML = hudText(); var sl = $('sc-loc'); if (sl) sl.onchange = function () { G.moveTo(sl.value); R(); }; }
     var lg = $('tw-log'); if (lg) lg.innerHTML = (st.logs || []).slice(0, 3).map(esc).join('<br>');
-    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year && inFac == null) { banner(); if (night() !== !!($('tw-world') && $('tw-world').dataset.night === '1')) buildTown(); }
+    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year) { banner(); if (inFac == null && $('tw-world') && night() !== ($('tw-world').dataset.night === '1')) buildTown(); }
     lastMonth = st.month + ':' + st.year; var w = $('tw-world'); if (w) w.dataset.night = night() ? '1' : '0';
   }
-  function banner() { var vp = $('tw-vp'); if (!vp) return; var b = document.createElement('div'); b.className = 'tw-banner'; b.textContent = st.year + '年 ' + st.month + '月・' + season(); vp.parentNode.insertBefore(b, vp); b.style.cssText += ';position:absolute;width:100%;height:' + vp.clientHeight + 'px'; setTimeout(function () { b.remove(); }, 1500); }
+  function banner() { var sc = $('scene-card'); if (!sc) return; sc.style.position = 'relative'; var b = document.createElement('div'); b.className = 'tw-banner'; b.style.borderRadius = '12px'; b.innerHTML = '<div style="text-align:center">' + st.year + '年　' + st.month + '月<br><span style="font-size:22px">' + season() + '・' + (night() ? '夜長' : '晝') + '</span></div>'; sc.appendChild(b); setTimeout(function () { b.remove(); }, 1500); }
   function init(game, render) {
     G = game; R = render; css(); st = G.getState();
     fetch('./data/art_map.json').then(function (r) { return r.json(); }).then(function (j) { artMap = j.map || j.characters || j; return fetch('./data/temp_art.json').then(function (r) { return r.json(); }).catch(function () { return null; }); })
@@ -198,5 +198,6 @@
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
   function showTown() { restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
-  window.V7Town = { init: init, refresh: refresh, show: showTown, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
+  function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i); var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }
+  window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
 })();

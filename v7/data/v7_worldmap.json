@@ -1,0 +1,12 @@
+{
+  "version": "v7.14",
+  "note": "大地圖座標（viewBox 1000×680）。Gemini B 的 CMD-240 大地圖交件後，可把座標換成該圖的座標、並放 assets/art2/town/worldmap.webp 取代程式畫的古地圖。",
+  "viewBox": [1000, 680],
+  "image": "../assets/art2/town/worldmap.webp",
+  "locations": { "loc_inuyama": [560, 150], "loc_kiyosu": [480, 300], "loc_nagoya": [520, 400], "loc_tsushima": [330, 410], "loc_narumi": [650, 490] },
+  "castles": { "fox_castle": [850, 240], "oni_fort": [890, 420], "eclipse_keep": [720, 70] },
+  "siege": {
+    "siege_01_hirajiro": [400, 190], "siege_02_yamajiro": [820, 110], "siege_03_hirayama": [230, 260], "siege_04_mizujiro": [215, 520], "siege_05_renkaku": [110, 120],
+    "siege_06_hulao": [930, 590], "siege_07_luoyang": [100, 380], "siege_08_jingzhou": [440, 600], "siege_09_jiange": [940, 330], "siege_10_border": [740, 590]
+  }
+}

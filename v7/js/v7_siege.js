@@ -486,7 +486,7 @@
   }
 
   window.V7Siege = {
-    draw: draw,
+    draw: draw, preset: function (mapId, role) { MENU.mapId = mapId; MENU.role = role; if (!S && CORE) draw(CORE, RENDER); },
     _dbg: { get S() { return S; }, load: loadData, maxTeams: maxTeams,
       run: function (mapId, role) { return loadData().then(function () { MENU.setup = setupDefault(CORE); launch(CORE, mapId, role, false); S.fast = true; return null; }); },
       step: function () { S.auto = true; return resolveRound(CORE, RENDER).then(function () { S && (S.auto = false); }); },
