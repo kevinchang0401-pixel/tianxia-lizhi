@@ -2,7 +2,7 @@
   "version": "v7.6",
   "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
   "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
-  "count": 21,
+  "count": 24,
   "basePaths": {
     "portrait": "../assets/art2/",
     "anim": "../assets/art2/",
@@ -378,6 +378,24 @@
         "atk/sg_040_2.webp",
         "atk/sg_040_3.webp"
       ]
+    },
+    "sg_123": {
+      "name": "淺井長政",
+      "idle": "p/sg/n3_02.webp",
+      "video": "atkv/sg_123.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_029": {
+      "name": "福島正則",
+      "idle": "temp/sg_029.webp",
+      "video": "atkv/sg_029.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_028": {
+      "name": "加藤清正",
+      "idle": "p/sg/n2_01.webp",
+      "video": "atkv/sg_028.mp4",
+      "attackPose": "未上傳"
     }
   }
 }

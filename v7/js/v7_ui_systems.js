@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var G, R, mt, rp, cs, rl, tc, to, fx, db, eq, dc;
-  var artMap = {}, anim2 = {}, atkMan = { entries: {} };
+  var tempArt = {}, artMap = {}, anim2 = {}, atkMan = { entries: {} };
   var tab = 'train', skillSel = '劍術', dexSel = 'sg_001', busy = false;
   var HERO = '../assets/art2/hero/m_samurai_sengoku.webp';
   var SKILLS = ['劍術', '槍術', '弓術', '馬術', '砲術', '兵法', '算術', '交涉', '禮法', '醫術', '茶道', '鍛冶', '採礦', '採藥', '伐木', '漁獵', '開墾'];
@@ -220,7 +220,7 @@
   function viewDex(box) {
     var chars = (db && db.characters && db.characters.length ? db.characters : G.data.characters);
     var sel = document.createElement('select');
-    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (artMap[c.id] ? '' : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
+    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (artMap[c.id] ? (tempArt[c.id] ? '（暫用古畫）' : '') : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
     sel.onchange = function () { dexSel = sel.value; R(); }; box.appendChild(sel);
     var c = chars.filter(function (x) { return x.id === dexSel; })[0]; if (!c) return;
     var six = ['統御', '武力', '智力', '政治', '外交', '魅力'].map(function (k) { return k + ' ' + (c[k] != null ? c[k] : '-'); }).join('　');
@@ -265,6 +265,7 @@
       document.head.appendChild(css);
       async function j(u) { try { var r = await fetch(u); return r.ok ? r.json() : null; } catch (e) { return null; } }
       var am = await j('./data/art_map.json'); artMap = (am && (am.map || am.characters || am)) || {};
+      var ta = await j('./data/temp_art.json'); if (ta && ta.map) Object.keys(ta.map).forEach(function (k) { if (!artMap[k]) { artMap[k] = ta.map[k]; tempArt[k] = 1; } });
       var m2 = await j('../assets/art2/manifest.json'); anim2 = (m2 && m2.anim) || {};
       var items = await j('./data/items.json');
       mt = new window.V7MasterTraining(G.data.characters); rp = new window.V7RankPromotion(); cs = new window.V7CommerceShop(items);

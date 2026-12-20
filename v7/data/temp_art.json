@@ -1,0 +1,167 @@
+{
+ "note": "暫用立繪（開放授權古畫），之後由 Gemini 立繪取代；署名見 v7/credits.html",
+ "map": {
+  "sg_015": "assets/art2/temp/sg_015.webp",
+  "sg_043": "assets/art2/temp/sg_043.webp",
+  "sg_005": "assets/art2/temp/sg_005.webp",
+  "sg_029": "assets/art2/temp/sg_029.webp",
+  "sg_045": "assets/art2/temp/sg_045.webp",
+  "sg_044": "assets/art2/temp/sg_044.webp",
+  "sg_126": "assets/art2/temp/sg_126.webp",
+  "sg_131": "assets/art2/temp/sg_131.webp",
+  "sg_037": "assets/art2/temp/sg_037.webp",
+  "sg_053": "assets/art2/temp/sg_053.webp",
+  "sg_011": "assets/art2/temp/sg_011.webp",
+  "sg_081": "assets/art2/temp/sg_081.webp",
+  "sg_003": "assets/art2/temp/sg_003.webp",
+  "sg_072": "assets/art2/temp/sg_072.webp",
+  "sg_071": "assets/art2/temp/sg_071.webp",
+  "sg_048": "assets/art2/temp/sg_048.webp",
+  "sg_089": "assets/art2/temp/sg_089.webp",
+  "sg_119": "assets/art2/temp/sg_119.webp",
+  "sg_128": "assets/art2/temp/sg_128.webp",
+  "sg_135": "assets/art2/temp/sg_135.webp"
+ },
+ "credits": [
+  {
+   "id": "sg_015",
+   "name": "池田恆興",
+   "title": "File:Chibata Shuri-no-shin Tatsuie 千場田修理進辰家 (BM 2008,3037.05605).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_043",
+   "name": "鳥居元忠",
+   "title": "File:Hida Magobei Masatoshi 比田孫兵衛正俊 (BM 2008,3037.05610).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_005",
+   "name": "織田信秀",
+   "title": "File:Inagawa Jibu-no-tayu Minamoto no Yoshimoto 稲川治部太夫源義基 (BM 2008,3037.05613).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_029",
+   "name": "福島正則",
+   "title": "File:No. 15 Fukishima Masamori 吹嶋政守 (BM 2008,3037.05607).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_045",
+   "name": "松平信康",
+   "title": "File:No. 17 Hori Ranmaru Nagayasu 保理蘭丸永保 (BM 2008,3037.05611 1).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_044",
+   "name": "大久保忠世",
+   "title": "File:No. 22 Fujiwara no Masakiyo 藤原正清 (BM 2008,3037.05606).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_126",
+   "name": "筒井順慶",
+   "title": "File:No. 26 Negoro no Komizucha 根来小水茶 (BM 2008,3037.05620 1).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_131",
+   "name": "鈴木重朝",
+   "title": "File:No. 28 Suzuchi Hida-no-kami Shigeyuki 鈴知飛騨重行 (BM 2008,3037.05632).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_037",
+   "name": "本多正信",
+   "title": "File:No. 31 Yushi Sama-no-suke Mitsuharu 勇士左馬之助光晴 (BM 2008,3037.05639).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_053",
+   "name": "真田幸隆",
+   "title": "File:No. 4 Saito Yamashiro-no-kami Hidetatsu Nyudo Josan 菜籐山城守秀龍入道乗三 (BM 2008,3037.05624).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_011",
+   "name": "佐久間信盛",
+   "title": "File:Takuma Genba-no-jo Morimasu 宅間玄蕃允守益 (BM 2008,3037.05633).jpg",
+   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_081",
+   "name": "北條氏綱",
+   "title": "File:Kiso Yoshimasa.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_003",
+   "name": "織田信雄",
+   "title": "File:Kyogoku takatsugu.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_072",
+   "name": "毛利輝元",
+   "title": "File:Mori Motonari2.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_071",
+   "name": "毛利隆元",
+   "title": "File:Mōri Takamoto.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_048",
+   "name": "阿江",
+   "title": "File:Oeyo.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_089",
+   "name": "伊達輝宗",
+   "title": "File:Saitō Dōsan.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_119",
+   "name": "齋藤義龍",
+   "title": "File:Saitō Yoshitatsu.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_128",
+   "name": "本願寺顯如",
+   "title": "File:Shimazu Takahisa.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain (PD-old-100)"
+  },
+  {
+   "id": "sg_135",
+   "name": "果心居士",
+   "title": "File:Chogenji Kanibozu Hanging Scroll.jpg",
+   "author": "作者不詳",
+   "license": "CC0"
+  }
+ ]
+}
