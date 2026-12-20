@@ -251,6 +251,7 @@
   }
 
   window.V7Systems = {
+    setTab: function (t) { tab = t; say(null); R(); },
     init: async function (game, render) {
       G = game; R = render;
       var css = document.createElement('style');

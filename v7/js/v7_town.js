@@ -1,0 +1,202 @@
+/* v7.13 城下町畫面（CMD-239 第 1 項）：橫向捲動街景、點地面走路、店舖入口進室內、路人可對話、晝夜依月份。
+ * 重用 v6 的點擊走動做法（taiko_walk／taiko_click 的「點地面→走過去」），改寫成 v7 的 DOM 版。
+ * 依賴：v7_core.js、v7_ui_systems.js（V7Systems.setTab）、v7_abilities／grid2／siege 的既有面板（進室內時搬進來）。
+ * 素材：assets/art2/town/town_day|night.webp（CMD-223 B13）、bg/bg_*_jp.webp、keeper/keeper_*_jp.webp、hero、人物立繪。
+ * 只用我們 repo 的程式與素材。
+ */
+(function () {
+  'use strict';
+  var G = null, R = null, artMap = {}, st = null;
+  var FAC = [
+    { id: 'sakaba', n: '酒場', ic: '🍶', bg: 'bg_tavern_jp', kp: 'keeper_tavern_jp', who: '酒場老闆娘', line: '喲，客官來啦！想打聽消息、結交朋友，坐下慢慢說。', items: [{ t: '結緣', act: 'act_bond' }, { t: '結緣・婚約', tab: 'bond' }, { t: '人物名鑑', tab: 'dex' }] },
+    { id: 'dojo', n: '道場', ic: '⚔️', bg: 'bg_dojo_jp', kp: 'keeper_dojo_jp', who: '道場師範', line: '來得好。想練劍、拜師還是比試？', items: [{ t: '修行', act: 'act_train' }, { t: '拜師', tab: 'train' }, { t: '武道大會', tab: 'arena' }, { t: '格子戰', node: 'grid2-card' }] },
+    { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }] },
+    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
+    { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
+    { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
+    { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養一個月，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
+    { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '妖魔城', tab: 'castle' }, { t: '格子戰', node: 'grid2-card' }] },
+    { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '攻城戰', node: 'siege-card' }] }
+  ];
+  var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
+  var W = { H: 420, tile: 0, tiles: 4, w: 0 }, hero = { x: 300, y: 0, tx: 300, ty: 0, face: 1, moving: false, el: null }, npcs = [], facX = [], inFac = null, moved = [], lastMonth = null, raf = 0, hudSel = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function night() { var m = st ? st.month : 4; return m >= 11 || m <= 2; }
+  function season() { var m = st ? st.month : 4; return m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬'; }
+
+  function css() {
+    var s = document.createElement('style');
+    s.textContent = '.scene{grid-column:1/-1;padding:10px 12px;margin-bottom:16px}.sc-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.sc-top .sc-hud{flex:1 1 240px;font-size:13px;color:#5a4a2e}' +
+      '.sc-top button.on{background:#8a6d3b;color:#fff}body.scene-mode .grid{display:none}' +
+      '.tw-vp{position:relative;height:420px;overflow-x:auto;overflow-y:hidden;border-radius:10px;border:2px solid #6b5630;background:#222;scrollbar-width:thin;-webkit-overflow-scrolling:touch}' +
+      '.tw-world{position:relative;height:420px;cursor:pointer;user-select:none;-webkit-user-select:none}.tw-tile{position:absolute;top:0;height:420px;background-size:cover;background-position:center}' +
+      '.tw-sign{position:absolute;transform:translateX(-50%);background:linear-gradient(#7a5632,#5a3d22);color:#ffe9b0;border:2px solid #3a2614;border-radius:6px;padding:2px 9px;font-size:15px;font-weight:bold;white-space:nowrap;box-shadow:0 3px 6px rgba(0,0,0,.5);z-index:3}' +
+      '.tw-sign small{display:block;font-size:10px;font-weight:normal;color:#e6cf99;text-align:center}.tw-sign:before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:12px;background:#3a2614}' +
+      '.tw-door{position:absolute;transform:translateX(-50%);width:54px;height:26px;border-radius:50%;background:radial-gradient(rgba(255,220,120,.85),rgba(255,200,80,0) 70%);z-index:2;animation:twp 1.8s ease-in-out infinite}' +
+      '.tw-fig{position:absolute;transform-origin:50% 100%;pointer-events:auto;z-index:4;transition:none}.tw-fig img{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}.tw-fig.walk img{animation:twb .38s ease-in-out infinite}' +
+      '.tw-fig.hero{z-index:5}.tw-fig .tw-nm{position:absolute;left:50%;transform:translateX(-50%);top:-16px;font-size:11px;color:#fff;background:#0009;border-radius:8px;padding:0 6px;white-space:nowrap}' +
+      '.tw-say{position:absolute;z-index:9;max-width:200px;background:#fffdf3;color:#333;border:2px solid #6b5630;border-radius:10px;padding:5px 9px;font-size:13px;line-height:1.5;box-shadow:0 3px 8px rgba(0,0,0,.4)}.tw-night{position:absolute;inset:0;pointer-events:none;background:rgba(20,30,80,.12);z-index:6}' +
+      '.tw-int{position:relative;border-radius:10px;overflow:hidden;border:2px solid #6b5630;min-height:300px;background:#222 center/cover}.tw-int .kp{position:absolute;right:2%;bottom:0;height:92%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}.tw-int .kp img{height:100%;display:block;border-radius:12px 12px 0 0}' +
+      '.tw-int .dlg{position:absolute;left:3%;bottom:4%;width:min(60%,520px);background:rgba(255,250,235,.95);border:2px solid #6b5630;border-radius:10px;padding:8px 12px;font-size:15px;color:#333}.tw-int .dlg b{color:#8a3b1e}' +
+      '.tw-intbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tw-intbody{margin-top:6px}#tw-msg{color:#a33;min-height:1.3em;font-size:14px;margin:4px 0}' +
+      '.tw-banner{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:34px;letter-spacing:6px;animation:twf 1.4s ease forwards;pointer-events:none}' +
+      '@keyframes twb{50%{transform:translateY(-5px)}}@keyframes twp{50%{opacity:.45}}@keyframes twf{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}' +
+      '@media(max-width:700px){.tw-vp,.tw-world,.tw-tile{height:360px}.tw-int .dlg{width:92%;bottom:2%;font-size:13px}.tw-int .kp{height:62%;opacity:.95}.tw-sign{font-size:13px}}';
+    document.head.appendChild(s);
+  }
+  function layout() {
+    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; W.tile = Math.round(W.H * 16 / 9); W.w = W.tile * W.tiles;
+    facX = FAC.map(function (f, i) { return Math.round(W.w * (0.06 + i * (0.88 / (FAC.length - 1)))); });
+  }
+  function gy(y) { return W.H * (0.66 + 0.30 * y); } // y: 0..1 ground depth
+  function scaleAt(y) { return 0.72 + 0.28 * y; }
+
+  function buildTown() {
+    var host = $('sc-view'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
+    layout();
+    var wd = $('tw-world'); wd.style.width = W.w + 'px';
+    var img = '../assets/art2/town/' + (night() ? 'town_night.webp' : 'town_day.webp'), h = '';
+    for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ');' + (i % 2 ? 'transform:scaleX(-1)' : '') + '"></div>';
+    FAC.forEach(function (f, i) {
+      h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.30) + 'px">' + f.ic + ' ' + f.n + '<small>點此進入</small></div>';
+      h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
+    });
+    wd.innerHTML = h + '<div class="tw-night" style="display:' + (night() ? 'block' : 'none') + '"></div>';
+    // 主角
+    hero.y = hero.ty = 0.55; if (hero.x == null || hero.x > W.w) hero.x = hero.tx = facX[0] + 120;
+    hero.el = fig('hero', '../assets/art2/hero/m_samurai_sengoku.webp', '主角'); wd.appendChild(hero.el); place(hero);
+    // 路人
+    npcs = [];
+    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id]; }).sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+    chars.forEach(function (c, i) {
+      var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
+      n.el = fig('npc', '../' + artMap[c.id], c.name); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
+    });
+    wd.onclick = onWorld;
+    $('tw-vp').scrollLeft = Math.max(0, hero.x - $('tw-vp').clientWidth / 2);
+  }
+  function fig(cls, src, name) {
+    var d = document.createElement('div'); d.className = 'tw-fig ' + cls; d.innerHTML = '<img src="' + esc(src) + '" alt="" draggable="false"><span class="tw-nm">' + esc(name) + '</span>'; return d;
+  }
+  function place(o) {
+    var s = scaleAt(o.y), hgt = Math.round(W.H * 0.36 * s), el = o.el;
+    el.style.height = hgt + 'px'; el.style.width = Math.round(hgt * 2 / 3) + 'px'; el.style.left = (o.x - hgt / 3) + 'px'; el.style.top = (gy(o.y) - hgt) + 'px';
+    el.firstChild.style.transform = 'scaleX(' + ((o.face || o.dir || 1) > 0 ? 1 : -1) + ')'; el.style.zIndex = 4 + Math.round(o.y * 10);
+  }
+  function say(x, y, text) {
+    var wd = $('tw-world'); var old = wd.querySelector('.tw-say'); if (old) old.remove();
+    var b = document.createElement('div'); b.className = 'tw-say'; b.innerHTML = text; b.style.left = Math.max(4, Math.min(W.w - 210, x - 100)) + 'px'; b.style.top = Math.max(4, y - 90) + 'px'; wd.appendChild(b);
+    setTimeout(function () { if (b.parentNode) b.remove(); }, 4200);
+  }
+  function onWorld(e) {
+    if (inFac != null) return;
+    var wd = $('tw-world'), r = wd.getBoundingClientRect(), x = e.clientX - r.left, py = e.clientY - r.top;
+    var sg = e.target.closest('.tw-sign,.tw-door'), nf = e.target.closest('.tw-fig.npc');
+    if (sg) { var i = +sg.dataset.f; hero.tx = facX[i]; hero.ty = 0.2; hero.enter = i; hero.moving = true; return; }
+    if (nf && nf.dataset.n != null) {
+      var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
+      var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
+      say(n.x, gy(n.y) - W.H * 0.36, '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(l) + '」');
+      return;
+    }
+    hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - W.H * 0.66) / (W.H * 0.30))); hero.moving = true;
+  }
+  function tick(t0) {
+    var vp = $('tw-vp'); if (!vp || !vp.offsetParent) { raf = 0; return; }
+    var dt = Math.min(0.05, (performance.now() - (tick.last || performance.now())) / 1000); tick.last = performance.now();
+    if (inFac == null) {
+      if (hero.moving) {
+        var dx = hero.tx - hero.x, dy = (hero.ty - hero.y) * 180, d = Math.hypot(dx, dy), sp = 260 * dt;
+        if (d <= sp) { hero.x = hero.tx; hero.y = hero.ty; hero.moving = false; hero.el.classList.remove('walk'); if (hero.enter != null) { var f = hero.enter; hero.enter = null; enter(f); } }
+        else { hero.x += dx / d * sp; hero.y += (hero.ty - hero.y) / d * sp / 180 * 180 / 180 * (Math.abs(hero.ty - hero.y) > 0 ? 1 : 0); hero.y += ((hero.ty - hero.y) * Math.min(1, sp / Math.max(1, d)) * 0.9); hero.face = dx >= 0 ? 1 : -1; hero.el.classList.add('walk'); }
+        place(hero);
+      }
+      npcs.forEach(function (n) {
+        if (n.pause > 0) { n.pause -= dt; n.el.classList.remove('walk'); return; }
+        n.x += n.dir * 34 * dt; if (n.x < n.lo || n.x > n.hi) { n.dir *= -1; n.pause = 0.6 + Math.random(); } n.el.classList.add('walk'); place(n);
+      });
+      var tx = hero.x - vp.clientWidth / 2; vp.scrollLeft += (Math.max(0, tx) - vp.scrollLeft) * Math.min(1, dt * 4);
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function startLoop() { if (!raf) { tick.last = performance.now(); raf = requestAnimationFrame(tick); } }
+
+  /* ---------- 室內 ---------- */
+  function restoreNodes() { moved.forEach(function (m) { if (m.parent) m.parent.insertBefore(m.node, m.next && m.next.parentNode === m.parent ? m.next : null); }); moved = []; var sc = $('sys-tabs'); if (sc) sc.style.display = ''; }
+  function takeNode(id, dest) { var n = $(id); if (!n) return false; moved.push({ node: n, parent: n.parentNode, next: n.nextSibling }); dest.appendChild(n); return true; }
+  function enter(i) {
+    inFac = i; var f = FAC[i], host = $('sc-view');
+    host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + '.webp)"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
+      '<div class="tw-intbar" id="tw-intbar"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到街上</button></p>';
+    var bar = $('tw-intbar');
+    f.items.forEach(function (it, k) { var b = document.createElement('button'); b.className = 'btn-loc'; b.textContent = it.t; b.onclick = function () { pick(f, it, bar, b); }; bar.appendChild(b); });
+    $('tw-leave').onclick = leave; pick(f, f.items[0], bar, bar.firstChild);
+    var mm = $('tw-msg'); if (mm) mm.textContent = '';
+    host.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  function leave() { restoreNodes(); inFac = null; hero.x += 0; buildTown(); startLoop(); }
+  function pick(f, it, bar, btn) {
+    [].forEach.call(bar.children, function (c) { c.classList.remove('active'); }); btn.classList.add('active');
+    restoreNodes(); var body = $('tw-intbody'); body.innerHTML = ''; var mm = $('tw-msg'); if (mm) mm.textContent = '';
+    if (it.tab) { var sc = $('sys-card'); if (sc && window.V7Systems && window.V7Systems.setTab) { moved.push({ node: sc, parent: sc.parentNode, next: sc.nextSibling }); body.appendChild(sc); var tb = $('sys-tabs'); if (tb) tb.style.display = 'none'; var h2 = sc.querySelector('h2'); if (h2) h2.style.display = 'none'; window.V7Systems.setTab(it.tab); } }
+    else if (it.node) { var nd = $(it.node); if (nd) { takeNode(it.node, body); nd.style.gridColumn = ''; } }
+    else if (it.act) { body.innerHTML = actHtml(it.act); wireAct(body, it.act); }
+  }
+  function actHtml(a) {
+    var s = G.getState(), h = '';
+    if (a === 'rest') return '<p>在醫館靜養一個月：花 30 貫，最弱的一項能力 +1，並補回精神。</p><button class="btn-primary" id="tw-do">調養（30 貫）</button>';
+    var act = G.data.actions.filter(function (x) { return x.id === a; })[0]; if (!act) return '';
+    h = '<p><b>' + esc(act.name) + '</b>：' + esc(act.description) + (act.goldCost ? '（-' + act.goldCost + ' 貫）' : '') + '</p>';
+    if (a === 'act_bond') h += '<p>拜訪對象：<select id="tw-npc">' + Object.keys(s.affinity).map(function (id) { var c = G.getCharacterById(id); return '<option value="' + id + '">' + esc(c ? c.name : id) + '（好感 ' + s.affinity[id] + '）</option>'; }).join('') + '</select></p>';
+    return h + '<button class="btn-primary" id="tw-do"' + (s.pendingEventId || s.ending ? ' disabled' : '') + '>執行（推進 1 個月）</button>';
+  }
+  function wireAct(body, a) {
+    var b = $('tw-do'); if (!b) return;
+    b.onclick = function () {
+      var mm = $('tw-msg'), r;
+      if (a === 'rest') {
+        r = G.runSystem(function (s) {
+          if (s.gold < 30) return { ok: false, message: '貫高不足（需 30 貫）。' }; s.gold -= 30; var ab = s.abil || {}, k = ['統御', '武力', '智力', '政治', '外交', '魅力'].sort(function (x, y) { return (ab[x] || 0) - (ab[y] || 0); })[0];
+          if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); return { ok: true, message: '靜養一個月，精神煥發。' + k + ' +1。' };
+        }, 1);
+      } else { var sel = $('tw-npc'); r = G.performAction(a, sel ? sel.value : null); }
+      if (mm && r) mm.textContent = r.message || r.summary || (r.log && (r.log.message || r.log)) || (r.ok ? '完成。' : ''); R();
+    };
+  }
+
+  /* ---------- 殼層 ---------- */
+  function hudText() {
+    var s = G.getState(); if (!s) return '';
+    var loc = G.getLocationById(s.locationId);
+    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + (night() ? '夜' : '晝') + '）第 ' + s.turn + '/' + G.data.maxMonths + ' 月　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 +
+      '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>';
+  }
+  function refresh() {
+    st = G.getState(); if (!st || !$('sc-hud')) return;
+    var hud = $('sc-hud'); if (document.activeElement !== $('sc-loc')) { hud.innerHTML = hudText(); var sl = $('sc-loc'); if (sl) sl.onchange = function () { G.moveTo(sl.value); R(); }; }
+    var lg = $('tw-log'); if (lg) lg.innerHTML = (st.logs || []).slice(0, 3).map(esc).join('<br>');
+    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year && inFac == null) { banner(); if (night() !== !!($('tw-world') && $('tw-world').dataset.night === '1')) buildTown(); }
+    lastMonth = st.month + ':' + st.year; var w = $('tw-world'); if (w) w.dataset.night = night() ? '1' : '0';
+  }
+  function banner() { var vp = $('tw-vp'); if (!vp) return; var b = document.createElement('div'); b.className = 'tw-banner'; b.textContent = st.year + '年 ' + st.month + '月・' + season(); vp.parentNode.insertBefore(b, vp); b.style.cssText += ';position:absolute;width:100%;height:' + vp.clientHeight + 'px'; setTimeout(function () { b.remove(); }, 1500); }
+  function init(game, render) {
+    G = game; R = render; css(); st = G.getState();
+    fetch('./data/art_map.json').then(function (r) { return r.json(); }).then(function (j) { artMap = j.map || j.characters || j; return fetch('./data/temp_art.json').then(function (r) { return r.json(); }).catch(function () { return null; }); })
+      .then(function (t) { if (t && t.map) Object.keys(t.map).forEach(function (k) { if (!artMap[k]) artMap[k] = t.map[k]; }); build(); });
+  }
+  function build() {
+    var sec = document.createElement('section'); sec.className = 'card scene'; sec.id = 'scene-card';
+    sec.innerHTML = '<div class="sc-top"><button class="on" id="sc-t-town">城下町</button><button id="sc-t-map">大地圖</button><span class="sc-hud" id="sc-hud"></span><button id="sc-classic">舊介面</button></div><div id="sc-view"></div>';
+    var gridEl = document.querySelector('.grid'); gridEl.parentNode.insertBefore(sec, gridEl); document.body.classList.add('scene-mode');
+    $('sc-classic').onclick = function () { document.body.classList.toggle('scene-mode'); };
+    $('sc-t-town').onclick = function () { if (window.V7Map && window.V7Map.hide) window.V7Map.hide(); showTown(); };
+    var mb = $('sc-t-map'); mb.onclick = function () { if (window.V7Map) { restoreNodes(); inFac = null; window.V7Map.show($('sc-view'), G, R); $('sc-t-town').classList.remove('on'); mb.classList.add('on'); } else alert('大地圖還在趕工中。'); };
+    showTown(); refresh();
+    var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
+    window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
+  }
+  function showTown() { restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
+  window.V7Town = { init: init, refresh: refresh, show: showTown, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
+})();
