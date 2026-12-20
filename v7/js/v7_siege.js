@@ -43,6 +43,8 @@
   function maxTeams(core) { var r = rankLv(core); return r >= 6 ? 5 : r === 5 ? 4 : r === 4 ? 3 : 0; }
 
   /* ---------- 建立戰場 ---------- */
+  // v7.17：兵種小圖（CMD-225/226 第16～19批，data/troop_art.json）
+  var TROOP_IMG = { '足輕': 'troop_spear', '槍足輕': 'troop_spear', '騎馬': 'troop_horse', '弓足輕': 'troop_bow', '鐵砲': 'troop_gun' };
   function mkTroop(o) {
     var T = TTYPE[o.type] || TTYPE['足輕'], sw = o.sw || null;
     var t = { id: o.id, cid: o.cid, name: o.name, team: o.team, img: o.img, x: 0, y: 0, soldiers: o.soldiers, max: o.soldiers, morale: 100, atk: o.atk, def: o.def, int: o.int, spd: o.spd,
@@ -336,6 +338,7 @@
       '.sgc.mv{outline:2px solid rgba(40,110,230,.9);outline-offset:-2px;background-image:linear-gradient(rgba(60,120,230,.35),rgba(60,120,230,.35))}.sgc.at{background-image:linear-gradient(rgba(230,50,50,.5),rgba(230,50,50,.5));cursor:pointer}.sgc.pl{background-image:linear-gradient(rgba(255,230,0,.45),rgba(255,230,0,.45))}' +
       '.sgc i{position:absolute;left:3px;right:3px;bottom:2px;height:4px;background:#0007;border-radius:2px}.sgc i b{display:block;height:100%;background:#f39c12}.sgt{position:absolute;width:48px;height:48px;pointer-events:none;transition:left .35s,top .35s;text-align:center}' +
       '.sgt img,.sgt .g0{width:36px;height:42px;object-fit:cover;object-position:top;border-radius:6px;border:2px solid #fff;margin-top:3px;background:#e8dcc4;display:inline-block}.sgt.p img,.sgt.p .g0{border-color:#2e86c1}.sgt.e img,.sgt.e .g0{border-color:#c0392b}.sgt.sel img{box-shadow:0 0 0 3px #f1c40f}' +
+      '.sgty{position:absolute;left:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;border:1.5px solid #fff;background:#e8dcc4 center 12%/180% no-repeat;box-shadow:0 1px 3px #0008}' +
       '.sgt em{position:absolute;right:0;bottom:0;font-size:10px;font-style:normal;background:#000b;color:#fff;border-radius:6px;padding:0 3px}.sgt u{position:absolute;left:0;top:0;font-size:10px;text-decoration:none;background:#2e86c1;color:#fff;border-radius:6px;padding:0 3px}.sgt.e u{background:#c0392b}' +
       '.sgside{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.sgbox{flex:1 1 260px;background:#faf6ec;border-radius:8px;padding:6px 8px;font-size:13px}.sglog{font-size:12px;height:130px;overflow:auto;background:#faf6ec;border-radius:6px;padding:4px 6px;color:#333}' +
       '.sgtac{display:inline-block;margin:2px;padding:3px 6px;border:1px solid #aaa;border-radius:6px;background:#fffdf6;font-size:12px;cursor:pointer}.sgtac[disabled]{opacity:.4}.sgtac.sel{outline:2px solid #f1c40f}.sgtac small{display:block;color:#666}';
@@ -367,7 +370,7 @@
     for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) h += cellHtml(x, y, hl[key(x, y)]);
     S.troops.forEach(function (t) {
       if (t.soldiers <= 0 || t.morale <= 0) return;
-      h += '<div class="sgt ' + t.team + (sel === t ? ' sel' : '') + '" data-id="' + esc(t.id) + '" style="left:' + t.x * CELL + 'px;top:' + t.y * CELL + 'px">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '<span class="g0">' + esc(t.name.slice(0, 1)) + '</span>') + '<em>' + t.soldiers + '</em><u>' + esc(t.name.slice(0, 2)) + '</u></div>';
+      h += '<div class="sgt ' + t.team + (sel === t ? ' sel' : '') + '" data-id="' + esc(t.id) + '" style="left:' + t.x * CELL + 'px;top:' + t.y * CELL + 'px">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '<span class="g0">' + esc(t.name.slice(0, 1)) + '</span>') + (TROOP_IMG[t.type] ? '<i class="sgty" style="background-image:url(../assets/art2/troop/' + TROOP_IMG[t.type] + '.webp)" title="' + esc(t.type) + '"></i>' : '') + '<em>' + t.soldiers + '</em><u>' + esc(t.name.slice(0, 2)) + '</u></div>';
     });
     return h;
   }
@@ -482,6 +485,7 @@
       } else { var l = Math.min(s.gold, 80); s.gold -= l; s.stats.名望 = Math.max(0, s.stats.名望 - 3); msg = (S.role === 'atk' ? '攻城失敗' : '守城失敗') + '，損失 ' + l + ' 貫、名望 -3。'; }
       return { ok: true, message: msg };
     }, 1);
+    try { window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: m.id, role: S.role, won: won, core: core } })); } catch (e) { }
     MENU.msg = msg; S = null; if (RENDER) RENDER();
   }
 

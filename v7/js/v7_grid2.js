@@ -260,8 +260,8 @@
       nE = Math.max(2, Math.min(units.length + 1, nE));
       for (i = 0; i < nE; i++) { var c2 = gens[i % gens.length], wid2 = allyWeapon(c2); gen.push({ name: c2.name, kind: 'human', wid: wid2, img: artMap[c2.id] ? '../' + artMap[c2.id] : null, hp: Math.round(50 + c2['統御'] * 0.4), atk: Math.round(9 + c2['武力'] * 0.26), lv: Math.min(10, Math.ceil((lvOf(c2['技藝熟練'] || {}, DATA.tm[R(wid2)].art)) / 10)), def: 1 }); }
     } else {
-      var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bi = ['bandit_jp', 'bandit_sg'];
-      for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bw[rnd(bw.length)], img: '../assets/art2/p/' + bi[i % 2] + '.webp', hp: 68 + rnd(16), atk: 15 + rnd(3), lv: 1 + rnd(4), def: 1 });
+      var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bi = ['troop_ronin', 'troop_ninja', 'troop_ronin'];
+      for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bw[rnd(bw.length)], img: '../assets/art2/troop/' + bi[i % 3] + '.webp', hp: 68 + rnd(16), atk: 15 + rnd(3), lv: 1 + rnd(4), def: 1 });
     }
     gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 40, maxqi: 56, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; units.push(e); });
     var map = genMap(), ys = [3, 4, 2, 5, 1, 6, 0, 7, 3, 4, 2, 5], ai = 0, ei = 0;

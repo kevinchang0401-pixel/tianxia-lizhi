@@ -1,4 +1,6 @@
-/* v7.16 大地圖（CMD-239 第 2 項＋CMD-240 底圖，對照 v6 大地圖補齊）
+/* v7.17：加上 v6 的領地事件（攻下的國每月可能發生豐收、一揆等，另有年貢）、攻城獲勝後該國改為主角領地、
+ *   筑前・吳之間的遣明航路搭船到中原（中原 26 國另一張圖，船費依航路難度）。
+ * v7.16 大地圖（CMD-239 第 2 項＋CMD-240 底圖，對照 v6 大地圖補齊）
  * 底圖：assets/art2/town/worldmap_full.webp（Gemini B 戰國大地圖 2048×1536），viewBox 用原圖像素。
  * 內容：日本 37 國（v6 K24 資料：地方、本城／支城、地形、特產、勢力顏色）、v6 的街道路網（有路名）、
  *   八道地方名、尾張 5 據點、3 座妖魔城、攻城目標（侍大將以上）、遊蕩妖魔（點了出陣格子戰）、主角旗幟。
@@ -7,7 +9,8 @@
  */
 (function () {
   'use strict';
-  var G, R, host, D = null, K = null, sel = null, vb = null, busy = false, drag = null, yokai = null;
+  var G, R, host, D = null, K = null, sel = null, vb = null, busy = false, drag = null, yokai = null, view = null;
+  var ME = { n: '主角領地', c: '#f1c40f', lord: '你', dip: '自家' };
   var CAST = { fox_castle: ['狐火城', null], oni_fort: ['大江鬼城', 'fox_castle'], eclipse_keep: ['蝕月魔城', 'oni_fort'] };
   var NS = 'http://www.w3.org/2000/svg';
   function $(id) { return document.getElementById(id); }
@@ -23,6 +26,11 @@
   function rankLv() { var s = G.getState(); return (s.career && s.career.rankLevel) || 0; }
   function tf(s) { if (!s.flags) s.flags = {}; return s.flags; }
   function curKuni(s) { var k = tf(s).kuni; return k == null || !K.by[k] ? 0 : k; }
+  function conq(s) { var f = tf(s); if (!f.conq) f.conq = {}; return f.conq; }
+  function owner(s, q) { return conq(s)[q.i] ? ME : (K.fac[q.f] || {}); }
+  function landOf(i) { return (K.by[i] || {}).land || 'jp'; }
+  function seaLeg(seq) { for (var i = 1; i < seq.length; i++) if (landOf(seq[i]) !== landOf(seq[i - 1])) { var r = K.roads.find(function (r) { return (r[0] === seq[i] && r[1] === seq[i - 1]) || (r[1] === seq[i] && r[0] === seq[i - 1]); }); return r; } return null; }
+  function fare(r) { return r ? r[3] * 30 : 0; }
   function pxDays(a, b) { return Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 12)); }
   // 街道最短路（權重＝v6 道路難度），回傳 [天數, 經過的國]
   function route(a, b) {
@@ -55,20 +63,25 @@
   function T(x, y, size, u, txt, fill, extra) { return '<text x="' + x + '" y="' + y + '" font-size="' + size * u + '" text-anchor="middle" fill="' + fill + '" font-weight="bold" stroke="#f6ecd0" stroke-width="' + 3 * u + '" paint-order="stroke" ' + (extra || '') + '>' + txt + '</text>'; }
   function drawLayer() {
     var g = $('mp-layer'); if (!g) return;
-    var s = G.getState(), u = px(), far = vb[2] > 1300, near = vb[2] < 760, h = '', cur = curKuni(s), fac = K.fac;
-    K.roads.forEach(function (r) { var a = K.by[r[0]], b = K.by[r[1]]; h += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#7a4a1c" stroke-opacity=".75" stroke-width="' + 3 * u + '" stroke-dasharray="' + 7 * u + ' ' + 5 * u + '" stroke-linecap="round"><title>' + esc(r[2]) + '</title></line>'; });
-    if (far) Object.keys(K.regions).forEach(function (n) { var p = K.regions[n]; h += '<text x="' + p[0] + '" y="' + (p[1] - 26 * u) + '" font-size="' + 22 * u + '" text-anchor="middle" fill="#5a2a0a" opacity=".55" font-weight="bold" pointer-events="none">' + esc(n) + '</text>'; });
+    var s = G.getState(), u = px(), far = vb[2] > 1300, near = vb[2] < 760 && view === 'jp', h = '', cur = curKuni(s), fac = K.fac;
+    K.roads.forEach(function (r) {
+      var a = K.by[r[0]], b = K.by[r[1]]; if (!a || !b) return;
+      if (a.land !== b.land) { var pt = a.land === view ? a : b.land === view ? b : null, to = pt === a ? b : a; if (pt) h += '<g class="mp-pt" data-k="kuni:' + pt.i + '" style="cursor:pointer"><text x="' + (pt.x - 34 * u) + '" y="' + (pt.y + 8 * u) + '" font-size="' + 22 * u + '" text-anchor="middle">⛵</text>' + T(pt.x - 34 * u, pt.y + 26 * u, 11, u, esc(r[2]) + '→' + esc(to.n), '#1d4a6a') + '</g>'; return; }
+      if (a.land !== view) return; h += '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="#7a4a1c" stroke-opacity=".75" stroke-width="' + 3 * u + '" stroke-dasharray="' + 7 * u + ' ' + 5 * u + '" stroke-linecap="round"><title>' + esc(r[2]) + '</title></line>'; });
+    var RG = view === 'cn' ? K.regionsCn : K.regions; if (far || view === 'cn') Object.keys(RG).forEach(function (n) { var p = RG[n]; h += '<text x="' + p[0] + '" y="' + (p[1] - 26 * u) + '" font-size="' + 22 * u + '" text-anchor="middle" fill="#5a2a0a" opacity=".55" font-weight="bold" pointer-events="none">' + esc(n) + '</text>'; });
     K.kuni.forEach(function (q) {
+      if (q.land !== view) return;
       if (near && q.i === 0) return; // 放大到尾張時改顯示 5 據點
-      var c = (fac[q.f] || {}).c || '#777', here = q.i === cur, r = (here ? 13 : 10) * u;
+      var c = owner(s, q).c || '#777', here = q.i === cur, r = (here ? 13 : 10) * u;
       h += '<g class="mp-pt" data-k="kuni:' + q.i + '" style="cursor:pointer">' +
         (here ? '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + r * 1.9 + '" fill="none" stroke="#e8402a" stroke-width="' + 3 * u + '"/>' : '') +
         '<rect x="' + (q.x - r) + '" y="' + (q.y - r * 0.7) + '" width="' + 2 * r + '" height="' + 1.4 * r + '" fill="' + c + '" stroke="#2a1a10" stroke-width="' + 1.5 * u + '"/>' +
         '<path d="M' + (q.x - r * 1.35) + ' ' + (q.y - r * 0.7) + ' L' + q.x + ' ' + (q.y - r * 1.8) + ' L' + (q.x + r * 1.35) + ' ' + (q.y - r * 0.7) + ' Z" fill="#2a1a10"/>' +
-        (far ? '' : T(q.x, q.y + r + 15 * u, 14, u, esc(q.n) + (vb[2] < 1000 ? '・' + esc(q.castle) : ''), '#2a1a08')) + '</g>';
+        (far && view === 'jp' ? '' : T(q.x, q.y + r + 15 * u, 14, u, (conq(s)[q.i] ? '★' : '') + esc(q.n) + (vb[2] < 1000 ? '・' + esc(q.castle) : ''), '#2a1a08')) + '</g>';
     });
+    if (view === 'cn') { var fp0 = flagPos(s); g.innerHTML = h + (landOf(cur) === 'cn' ? '<g id="mp-flag" style="transition:transform .45s linear;transform:translate(' + fp0[0] + 'px,' + fp0[1] + 'px);pointer-events:none"><g transform="scale(' + u + ')"><line x1="0" y1="-4" x2="0" y2="-46" stroke="#3a2614" stroke-width="3"/><path d="M0 -46 L32 -38 L0 -28 Z" fill="#c0392b" stroke="#6b1a12" stroke-width="2"/><text x="10" y="-34" font-size="11" fill="#fff" font-weight="bold">主</text></g></g>' : ''); return; }
     if (rankLv() >= 4 && vb[2] < 1300) Object.keys(D.siege).forEach(function (k) {
-      var p = [D.siege[k][0] + 16 * u, D.siege[k][1] + 10 * u];
+      var p = [D.siege[k][0] + 16 * u, D.siege[k][1] + 10 * u]; if (D.siegeKuni && conq(s)[D.siegeKuni[k]]) return;
       h += '<g class="mp-pt" data-k="siege:' + k + '" style="cursor:pointer"><path d="M' + p[0] + ' ' + (p[1] + 10 * u) + ' L' + p[0] + ' ' + (p[1] - 16 * u) + ' L' + (p[0] + 18 * u) + ' ' + (p[1] - 9 * u) + ' L' + p[0] + ' ' + (p[1] - 2 * u) + '" fill="#c0392b" stroke="#6b1a12" stroke-width="' + 1.5 * u + '"/>' + (near ? T(p[0], p[1] + 24 * u, 12, u, esc(mapName(k)), '#5a1a12') : '') + '</g>';
     });
     (yokai || []).forEach(function (y, i) { h += '<g class="mp-pt" data-k="yokai:' + i + '" style="cursor:pointer"><path d="M' + y[0] + ' ' + (y[1] - 12 * u) + ' L' + (y[0] + 10 * u) + ' ' + y[1] + ' L' + y[0] + ' ' + (y[1] + 12 * u) + ' L' + (y[0] - 10 * u) + ' ' + y[1] + ' Z" fill="#5a2a7a" stroke="#e8d0ff" stroke-width="' + 1.5 * u + '"><animate attributeName="opacity" values="1;.55;1" dur="1.6s" repeatCount="indefinite"/></path></g>'; });
@@ -82,21 +95,28 @@
   function flagPos(s) { var k = curKuni(s); if (k === 0) return D.locations[s.locationId] || D.locations.loc_kiyosu; var q = K.by[k]; return [q.x, q.y]; }
   function mapName(k) { var n = { siege_01_hirajiro: '清洲平城', siege_02_yamajiro: '霞霧山城', siege_03_hirayama: '織錦平山城', siege_04_mizujiro: '潮汐水城', siege_05_renkaku: '金鱗巨城', siege_06_hulao: '虎哮雄關', siege_07_luoyang: '中都帝城', siege_08_jingzhou: '江漢水寨城', siege_09_jiange: '劍門棧道關', siege_10_border: '邊境石堡' }; return n[k] || k; }
   function spawnYokai(s) { // 在目前所在附近的國散布 4 隻（v6 大地圖的遊蕩妖魔）
-    var c = K.by[curKuni(s)], nb = K.kuni.slice().sort(function (a, b) { return Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y); }).slice(1, 7);
+    var c = K.by[curKuni(s)]; if (c.land !== 'jp') { yokai = []; return; } var nb = K.kuni.filter(function (q) { return q.land === 'jp'; }).sort(function (a, b) { return Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y); }).slice(1, 7);
     yokai = nb.sort(function () { return Math.random() - 0.5; }).slice(0, 4).map(function (q) { return [q.x + (Math.random() * 24 - 12), q.y + 18 + Math.random() * 10]; });
   }
 
+  function cnBg(W, H) { // 中原地圖：程式繪製的古地圖底（原創）
+    return '<rect width="' + W + '" height="' + H + '" fill="#9fb8c4"/><path d="M60 80 L1990 80 L1990 1080 C1900 1200 1840 1300 1700 1420 L60 1460 Z" fill="#e4d4a8" stroke="#7a5f30" stroke-width="5"/>' +
+      '<path d="M200 420 C500 380 700 520 900 470 C1100 420 1250 520 1400 560 C1550 600 1700 520 1900 600" fill="none" stroke="#c8a24a" stroke-width="16" stroke-linecap="round" opacity=".8"/>' +
+      '<path d="M240 1000 C450 900 650 1000 850 980 C1050 960 1250 1060 1450 1000 C1650 940 1800 1000 1980 960" fill="none" stroke="#5f8fb0" stroke-width="20" stroke-linecap="round" opacity=".85"/>' +
+      '<text x="1650" y="470" font-size="40" fill="#8a6a20" opacity=".7">黃河</text><text x="1300" y="1110" font-size="40" fill="#2f5a70" opacity=".8">長江</text><text x="120" y="150" font-size="56" fill="#4a3515" font-weight="bold" opacity=".75">中原</text>';
+  }
   function render() {
     var s = G.getState(); if (!s || !host) return;
     var flags = tf(s), d = flags.travelDays || 0, se = season(s.month), ck = K.by[curKuni(s)];
-    if (!vb) vb = clampVb(curKuni(s) === 0 ? D.home : [ck.x - 380, ck.y - 260, 760]);
+    if (!view) view = ck.land || 'jp';
+    if (!vb) vb = clampVb(curKuni(s) === 0 && view === 'jp' ? D.home : view !== ck.land ? [0, 0, D.viewBox[0]] : [ck.x - 380, ck.y - 260, 760]);
     if (!yokai) spawnYokai(s);
     var W = D.viewBox[0], H = D.viewBox[1];
-    host.innerHTML = '<p style="margin:2px 0;font-size:13px;color:#665"><b>目前所在：' + esc(curKuni(s) === 0 ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : ck.n + '・' + ck.castle + '（遠行中）') + '</b>　' + se + '　本月已過 ' + d + ' 天。點國看資訊、沿街道遠行；紫圈＝妖魔城，紫菱＝遊蕩妖魔' + (rankLv() >= 4 ? '，紅旗＝攻城目標' : '') + '。滾輪或雙指縮放、拖曳移動。</p>' +
+    host.innerHTML = '<p style="margin:2px 0;font-size:13px;color:#665"><b>目前所在：' + esc(curKuni(s) === 0 ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : ck.n + '・' + ck.castle + '（遠行中）') + '</b>　' + se + '　本月已過 ' + d + ' 天。' + (view === 'cn' ? '<b>中原</b>：' : '') + '點國看資訊、沿街道遠行（⛵＝港口，可搭船往' + (view === 'cn' ? '日本' : '中原') + '）；★＝你的領地；紫圈＝妖魔城，紫菱＝遊蕩妖魔' + (rankLv() >= 4 ? '，紅旗＝攻城目標' : '') + '。滾輪或雙指縮放、拖曳移動。</p>' +
       '<div style="position:relative"><svg id="mp-svg" viewBox="' + vb.join(' ') + '" style="width:100%;aspect-ratio:1000/680;display:block;border-radius:10px;border:2px solid #6b5630;background:#cfc2a0;touch-action:none;cursor:grab" xmlns="' + NS + '">' +
-      '<image href="' + D.image + '" x="0" y="0" width="' + W + '" height="' + H + '"/><rect width="' + W + '" height="' + H + '" fill="' + TINT[se] + '" pointer-events="none"/><g id="mp-layer"></g></svg>' +
+      (view === 'cn' ? cnBg(W, H) : '<image href="' + D.image + '" x="0" y="0" width="' + W + '" height="' + H + '"/>') + '<rect width="' + W + '" height="' + H + '" fill="' + TINT[se] + '" pointer-events="none"/><g id="mp-layer"></g></svg>' +
       '<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px">' +
-      '<button id="mp-zi" title="放大" style="min-width:44px">＋</button><button id="mp-zo" title="縮小" style="min-width:44px">－</button><button id="mp-home" title="回到尾張">尾張</button><button id="mp-kinai" title="畿內・東海">近畿</button><button id="mp-all" title="天下全圖">天下</button></div></div>' +
+      '<button id="mp-zi" title="放大" style="min-width:44px">＋</button><button id="mp-zo" title="縮小" style="min-width:44px">－</button>' + (view === 'jp' ? '<button id="mp-home" title="回到尾張">尾張</button><button id="mp-kinai" title="畿內・東海">近畿</button><button id="mp-all" title="天下全圖">天下</button><button id="mp-cn" title="看中原地圖">中原</button>' : '<button id="mp-all" title="中原全圖">全圖</button><button id="mp-jp" title="看日本地圖">日本</button>') + '</div></div>' +
       '<div id="mp-info" style="margin-top:8px"></div>';
     drawLayer(); bind(); info();
   }
@@ -104,9 +124,11 @@
     var sv = $('mp-svg'), P = {};
     $('mp-zi').onclick = function () { zoomAt(1.6, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2); };
     $('mp-zo').onclick = function () { zoomAt(1 / 1.6, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2); };
-    $('mp-home').onclick = function () { setVb(D.home); };
-    $('mp-kinai').onclick = function () { setVb(D.kansai); };
-    $('mp-all').onclick = function () { setVb([0, D.viewBox[1] - D.viewBox[0] * 0.68, D.viewBox[0]]); };
+    if ($('mp-home')) $('mp-home').onclick = function () { setVb(D.home); };
+    if ($('mp-kinai')) $('mp-kinai').onclick = function () { setVb(D.kansai); };
+    if ($('mp-cn')) $('mp-cn').onclick = function () { view = 'cn'; vb = null; render(); };
+    if ($('mp-jp')) $('mp-jp').onclick = function () { view = 'jp'; vb = null; render(); };
+    $('mp-all').onclick = function () { setVb(view === 'cn' ? [0, 0, D.viewBox[0]] : [0, D.viewBox[1] - D.viewBox[0] * 0.68, D.viewBox[0]]); };
     sv.addEventListener('wheel', function (e) { e.preventDefault(); var m = toMap(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, m[0], m[1]); }, { passive: false });
     sv.addEventListener('pointerdown', function (e) { try { sv.setPointerCapture(e.pointerId); } catch (x) {} P[e.pointerId] = [e.clientX, e.clientY]; if (!drag) drag = { x: e.clientX, y: e.clientY, vb: vb.slice(), moved: false, pinch: null }; else { drag.moved = true; drag.pinch = { d: dist2(P), vb: vb.slice() }; } });
     sv.addEventListener('pointermove', function (e) {
@@ -130,12 +152,12 @@
     if (!sel) { box.innerHTML = '<span style="color:#888">點選地圖上的國、據點、妖魔城或紅旗查看。</span>'; return; }
     var p = sel.split(':'), t = p[0], k = p.slice(1).join(':'), h = '';
     if (t === 'kuni') {
-      var q = K.by[+k], f = K.fac[q.f] || {}, rt = route(cur, q.i), via = rt[1].slice(1, -1).map(function (i) { return K.by[i].n; });
+      var q = K.by[+k], f = owner(s, q), rt = route(cur, q.i), sl = seaLeg(rt[1]), via = rt[1].slice(1, -1).map(function (i) { return K.by[i].n; });
       h = '<b>' + esc(q.n) + '國</b>（' + esc(q.reg) + '）　本城：' + esc(q.castle) + '　支城：' + esc(q.sub) + '<br>地形：' + esc(q.ter) + '　特產：' + esc(q.sp) +
-        '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f.lord ? '（家主 ' + esc(f.lord) + '，' + esc(f.dip || '') + '）' : '') +
+        '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc(f.lord) + '，' + esc(f.dip || '') + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? '<br><b>你目前在這裡。</b>' : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + rt[0] + ' 天' + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">進入城下町</button>';
-      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null ? ' disabled' : '') + '>沿街道遠行（約 ' + rt[0] + ' 天）</button>';
+      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + rt[0] + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '');
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
       h = '<b>' + esc(loc.name) + '</b>（' + esc(loc.type) + '）　修行×' + loc.bonuses.修行 + '・經商×' + loc.bonuses.經商 + '・結緣×' + loc.bonuses.結緣 + '<br>' + esc(loc.description) + '<br>' +
@@ -144,7 +166,7 @@
       var cl = (s.flags && s.flags.clearedCastles) || [], need = CAST[k][1], ok = !need || cl.indexOf(need) >= 0;
       h = '<b>' + CAST[k][0] + '</b>（妖魔城）' + (cl.indexOf(k) >= 0 ? '　已攻陷' : '') + '<br>妖魔城受結界阻隔，軍隊無法攻打，只能由主角率少數人用格子戰突入。' + (ok ? '' : '需先攻下「' + CAST[need][0] + '」。') + '<br><button class="btn-primary" id="mp-castle"' + (ok ? '' : ' disabled') + '>前往寺社祈福・出陣</button>';
     } else if (t === 'siege') {
-      h = '<b>' + esc(mapName(k)) + '</b>（攻城目標）<br><button class="btn-primary" id="mp-atk">到城（評定間）準備攻城</button> <button id="mp-def">改為守城演練</button>';
+      var sk = D.siegeKuni && K.by[D.siegeKuni[k]]; h = '<b>' + esc(mapName(k)) + '</b>（攻城目標' + (sk ? '・' + esc(sk.n) + '國' : '') + '）' + (sk ? '<br>攻城（我軍攻方）獲勝後，' + esc(sk.n) + '國會成為你的領地，每月收年貢，也會發生領地事件。' : '') + '<br><button class="btn-primary" id="mp-atk">到城（評定間）準備攻城</button> <button id="mp-def">改為守城演練</button>';
     } else if (t === 'yokai') {
       h = '<b>遊蕩妖魔</b><br>街道上有妖氣聚集，放著不管會擾民。<br><button class="btn-primary" id="mp-yk">討伐（格子戰）</button>';
     }
@@ -171,21 +193,66 @@
   function trip(to) {
     var s = G.getState(), rt = route(curKuni(s), to); if (rt[0] == null) return;
     walk(rt[1].slice(1).map(function (i) { return [K.by[i].x, K.by[i].y]; }), function () {
-      tf(G.state).kuni = to; if (to === 0) G.moveTo('loc_kiyosu');
-      spend(rt[0], '沿街道遠行 ' + rt[0] + ' 天，抵達' + K.by[to].n + '・' + K.by[to].castle + '。'); yokai = null; sel = 'kuni:' + to; R(); window.V7Map.show(host, G, R, true);
+      tf(G.state).kuni = to; if (to === 0) G.moveTo('loc_kiyosu'); var sl = seaLeg(rt[1]); if (sl) G.state.gold -= fare(sl); view = landOf(to); vb = null;
+      spend(rt[0], (sl ? '搭船（' + sl[2] + '，船費 ' + fare(sl) + ' 貫）並' : '') + '沿街道遠行 ' + rt[0] + ' 天，抵達' + K.by[to].n + '・' + K.by[to].castle + '。'); yokai = null; sel = 'kuni:' + to; R(); window.V7Map.show(host, G, R, true);
     });
   }
   function travelLoc(id) {
     var s = G.getState(), cur = curKuni(s), pts = [], n = 0;
-    if (cur !== 0) { var rt = route(cur, 0); n += rt[0]; pts = rt[1].slice(1).map(function (i) { return [K.by[i].x, K.by[i].y]; }); }
+    var slr = null; if (cur !== 0) { var rt = route(cur, 0); n += rt[0]; slr = seaLeg(rt[1]); if (slr && G.getState().gold < fare(slr)) { alert('盤纏不足，付不起回日本的船費（' + fare(slr) + ' 貫）。'); return; } pts = rt[1].slice(1).map(function (i) { return [K.by[i].x, K.by[i].y]; }); }
     var from = cur === 0 ? (D.locations[s.locationId] || D.locations.loc_kiyosu) : D.locations.loc_kiyosu; n += pxDays(from, D.locations[id]); pts.push(D.locations[id]);
     walk(pts, function () {
       var r = G.moveTo(id); if (!r.ok) { alert(r.message); render(); return; }
-      tf(G.state).kuni = 0; spend(n, '旅行 ' + n + ' 天抵達 ' + (G.getLocationById(id) || {}).name + '。'); sel = 'loc:' + id; R(); window.V7Map.show(host, G, R, true);
+      tf(G.state).kuni = 0; view = 'jp'; if (slr) G.state.gold -= fare(slr); spend(n, '旅行 ' + n + ' 天抵達 ' + (G.getLocationById(id) || {}).name + '。'); sel = 'loc:' + id; R(); window.V7Map.show(host, G, R, true);
     });
   }
+  // ---- 領地（v6 的領地事件與年貢，改成 v7 的貫、名望）----
+  function dom(s, i) { var f = tf(s); if (!f.dom) f.dom = {}; if (!f.dom[i]) f.dom[i] = { a: 3, c: 3, o: 50 }; return f.dom[i]; }
+  function domLine(s, i) { var d = dom(s, i); return '（農業 ' + d.a + '・商業 ' + d.c + '・治安 ' + d.o + '%，每月年貢約 ' + ((d.a + d.c) * 10) + ' 貫）'; }
+  var R2 = Math.random;
+  var DOM_EVT = [
+    ['豐收祭', function (p) { return p.a >= 3 && R2() < .3; }, function (p, n, s) { var g = p.a * 30; s.gold += g; p.o = Math.min(100, p.o + 5); return n + '稻穗豐盈，百姓舉行豐收祭：貫 +' + g + '，治安 +5%。'; }],
+    ['凶作', function () { return R2() < .08; }, function (p, n) { p.a = Math.max(1, p.a - 1); return n + '遭逢凶作，田地荒蕪：農業 -1。'; }],
+    ['行商隊來訪', function (p) { return p.c >= 3 && R2() < .3; }, function (p, n, s) { var g = p.c * 35; s.gold += g; return '一支行商隊在' + n + '停留交易：貫 +' + g + '。'; }],
+    ['市集繁盛', function (p) { return p.c >= 5 && p.o >= 50 && R2() < .15; }, function (p, n) { p.c = Math.min(10, p.c + 1); return n + '的市集日益繁盛：商業 +1。'; }],
+    ['一揆', function (p) { return p.o < 25 && p.a >= 3 && R2() < .5; }, function (p, n, s) { s.gold = Math.max(0, s.gold - 120); p.o = Math.min(100, p.o + 10); return n + '的百姓不堪重負揭竿而起，花了 120 貫安撫：治安 +10%。'; }],
+    ['時疫', function () { return R2() < .05; }, function (p, n) { p.o = Math.max(10, p.o - 10); return n + '流行時疫，人心惶惶：治安 -10%。'; }],
+    ['新田開發', function (p) { return p.a >= 3 && p.a < 10 && p.o >= 55 && R2() < .15; }, function (p, n) { p.a++; return n + '的農民自發開墾新田：農業 +1。'; }],
+    ['盜賊出沒', function (p) { return p.o < 50 && R2() < .2; }, function (p, n, s) { s.gold = Math.max(0, s.gold - 80); p.o = Math.max(10, p.o - 3); return n + '的街道有盜賊出沒，商旅受害：貫 -80。'; }],
+    ['寺社寄進', function (p) { return p.o >= 70 && R2() < .2; }, function (p, n, s) { s.stats.名望 = Math.min(100, s.stats.名望 + 2); return n + '的寺社感念你的善政，四方傳頌：名望 +2。'; }],
+    ['流民歸鄉', function (p) { return p.o >= 60 && p.a < 10 && R2() < .12; }, function (p, n) { p.a++; return '戰亂中離鄉的流民回到' + n + '：農業 +1。'; }],
+    ['商人罷市', function (p) { return p.c >= 6 && p.o < 40 && R2() < .4; }, function (p, n) { p.c = Math.max(1, p.c - 1); return n + '治安敗壞，商人集體罷市：商業 -1。'; }],
+    ['善政', function (p) { return p.o < 80 && R2() < .25; }, function (p, n) { p.o = Math.min(100, p.o + 5); return '你在' + n + '施行善政：治安 +5%。'; }]
+  ];
+  function monthDomain(core) {
+    var s = core.state, f = tf(s), ids = Object.keys(f.conq || {}); if (!ids.length || !K) return;
+    var tax = 0, cnt = 0;
+    ids.forEach(function (i) { var d = dom(s, i); tax += (d.a + d.c) * 10; });
+    s.gold += tax; core._pushLog(s.year + '年' + s.month + '月：領地年貢收入 ' + tax + ' 貫（' + ids.map(function (i) { return K.by[i].n; }).join('、') + '）。');
+    ids.sort(function () { return R2() - .5; }).forEach(function (i) {
+      if (cnt >= 2) return; var d = dom(s, i), e = DOM_EVT.slice().sort(function () { return R2() - .5; }).find(function (e) { return e[1](d); });
+      if (e) { cnt++; core._pushLog(s.year + '年' + s.month + '月：【' + e[0] + '】' + e[2](d, K.by[i].n + '國', s)); }
+    });
+  }
+  (function hook() {
+    if (!K) load().catch(function () {});
+    var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
+    if (C.prototype._advanceMonth._v7dom) return;
+    var orig = C.prototype._advanceMonth;
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { if (!K) load(); for (var i = 0; i < (months || 1); i++) monthDomain(this); } catch (e) { console.error('v7 domain', e); } return r; };
+    C.prototype._advanceMonth._v7dom = 1;
+  })();
+  window.addEventListener('v7siege', function (e) {
+    var d = e.detail || {}; if (!d.won || d.role !== 'atk' || !d.core) return;
+    load().then(function () {
+      var ki = D.siegeKuni && D.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
+      var s = d.core.state, c = conq(s); if (c[ki]) return; c[ki] = 1; dom(s, ki);
+      d.core._pushLog(s.year + '年' + s.month + '月：攻下' + K.by[ki].n + '國・' + K.by[ki].castle + '，納入你的領地！每月可收年貢。');
+      if (R) R();
+    });
+  });
   window.V7Map = {
-    show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
+    show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
     hide: function () { host = null; },
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && !busy) { drawLayer(); info(); } },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }

@@ -80,8 +80,8 @@
    1000
   ],
   "siege_07_luoyang": [
-   1015,
-   1030
+   1040,
+   1068
   ],
   "siege_08_jingzhou": [
    1105,
@@ -95,5 +95,17 @@
    1265,
    1025
   ]
+ },
+ "siegeKuni": {
+  "siege_01_hirajiro": 1,
+  "siege_02_yamajiro": 12,
+  "siege_03_hirayama": 11,
+  "siege_04_mizujiro": 10,
+  "siege_05_renkaku": 8,
+  "siege_06_hulao": 30,
+  "siege_07_luoyang": 9,
+  "siege_08_jingzhou": 3,
+  "siege_09_jiange": 14,
+  "siege_10_border": 2
  }
 }
