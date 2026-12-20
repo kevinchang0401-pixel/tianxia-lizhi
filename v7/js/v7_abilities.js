@@ -127,7 +127,7 @@
   var API = {
     STATS: STATS, SKILLS: SKILLS, LINK: LINK, SPECIAL: SPECIAL, lv: lv, cap: cap,
     train: function (core, sk) {
-      return core.runSystem(function (s) {
+      var out = core.runSystem(function (s) {
         ensure(s);
         if (s.gold < 20) return { ok: false, message: '貫高不足（專修需要 20 貫）。' };
         if (s.skills[sk] >= cap(s, sk)) return { ok: false, message: sk + '已到 Lv' + lv(cap(s, sk)) + ' 上限' + (SPECIAL[sk] ? '，領悟特殊技「' + SPECIAL[sk] + '」才能再提升。' : '。') };
@@ -137,11 +137,12 @@
         core._abNoAdj = true;
         s.skills[sk] = clamp(cur + inc, 0, cap(s, sk));
         var si = statGain(s, LINK[sk], 3);
-        core._abNoAdj = false;
         var lvUp = lv(s.skills[sk]) > before ? '，升到 Lv' + lv(s.skills[sk]) + '！' : '。';
         if (s.logs) s.logs.unshift('專修' + sk + '：熟練 +' + inc + '（資質×' + f.toFixed(2) + '・運氣×' + l.toFixed(2) + '）');
         return { ok: true, message: '專修' + sk + '：熟練 +' + inc + '（資質×' + f.toFixed(2) + '，看' + (REL[sk] || []).join('、') + '；運氣×' + l.toFixed(2) + '）、' + LINK[sk] + ' +' + si + lvUp };
       }, 1);
+      core._abNoAdj = false;
+      return out;
     },
     awaken: function (core, sk) {
       return core.runSystem(function (s) {
