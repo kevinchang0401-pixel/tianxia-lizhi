@@ -1,0 +1,59 @@
+{
+ "note": "CMD-225/226 第16～19批 v7 戰國兵種 8 種的立繪（攻擊影片首格）與攻擊影片；key 對應 v7_siege.js 的兵種名，另有浪人、忍眾、僧兵、大筒可給格子戰敵兵或之後的兵種用。",
+ "troops": {
+  "槍足輕": {
+   "id": "troop_spear",
+   "name": "長槍足輕",
+   "img": "assets/art2/troop/troop_spear.webp",
+   "video": "assets/art2/atkv/troop_spear.mp4"
+  },
+  "鐵砲": {
+   "id": "troop_gun",
+   "name": "鐵砲足輕",
+   "img": "assets/art2/troop/troop_gun.webp",
+   "video": "assets/art2/atkv/troop_gun.mp4"
+  },
+  "弓足輕": {
+   "id": "troop_bow",
+   "name": "弓足輕",
+   "img": "assets/art2/troop/troop_bow.webp",
+   "video": "assets/art2/atkv/troop_bow.mp4"
+  },
+  "騎馬": {
+   "id": "troop_horse",
+   "name": "騎馬武者",
+   "img": "assets/art2/troop/troop_horse.webp",
+   "video": "assets/art2/atkv/troop_horse.mp4"
+  },
+  "浪人": {
+   "id": "troop_ronin",
+   "name": "浪人武士",
+   "img": "assets/art2/troop/troop_ronin.webp",
+   "video": "assets/art2/atkv/troop_ronin.mp4"
+  },
+  "忍眾": {
+   "id": "troop_ninja",
+   "name": "忍眾斥候",
+   "img": "assets/art2/troop/troop_ninja.webp",
+   "video": "assets/art2/atkv/troop_ninja.mp4"
+  },
+  "僧兵": {
+   "id": "troop_monk",
+   "name": "僧兵",
+   "img": "assets/art2/troop/troop_monk.webp",
+   "video": "assets/art2/atkv/troop_monk.mp4"
+  },
+  "大筒": {
+   "id": "troop_cannon",
+   "name": "大筒兵",
+   "img": "assets/art2/troop/troop_cannon.webp",
+   "video": "assets/art2/atkv/troop_cannon.mp4"
+  },
+  "足輕": {
+   "id": "troop_spear",
+   "name": "長槍足輕",
+   "img": "assets/art2/troop/troop_spear.webp",
+   "video": "assets/art2/atkv/troop_spear.mp4"
+  }
+ }
+}

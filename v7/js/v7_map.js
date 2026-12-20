@@ -106,7 +106,7 @@
     $('mp-zo').onclick = function () { zoomAt(1 / 1.6, vb[0] + vb[2] / 2, vb[1] + vb[3] / 2); };
     $('mp-home').onclick = function () { setVb(D.home); };
     $('mp-kinai').onclick = function () { setVb(D.kansai); };
-    $('mp-all').onclick = function () { setVb([0, 0, D.viewBox[0]]); };
+    $('mp-all').onclick = function () { setVb([0, D.viewBox[1] - D.viewBox[0] * 0.68, D.viewBox[0]]); };
     sv.addEventListener('wheel', function (e) { e.preventDefault(); var m = toMap(e); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, m[0], m[1]); }, { passive: false });
     sv.addEventListener('pointerdown', function (e) { try { sv.setPointerCapture(e.pointerId); } catch (x) {} P[e.pointerId] = [e.clientX, e.clientY]; if (!drag) drag = { x: e.clientX, y: e.clientY, vb: vb.slice(), moved: false, pinch: null }; else { drag.moved = true; drag.pinch = { d: dist2(P), vb: vb.slice() }; } });
     sv.addEventListener('pointermove', function (e) {

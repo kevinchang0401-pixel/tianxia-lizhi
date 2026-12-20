@@ -2,7 +2,7 @@
   "version": "v7.6",
   "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
   "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
-  "count": 31,
+  "count": 41,
   "basePaths": {
     "portrait": "../assets/art2/",
     "anim": "../assets/art2/",
@@ -437,6 +437,66 @@
       "name": "片倉景綱",
       "idle": "temp/sg_090.webp",
       "video": "atkv/sg_090.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_spear": {
+      "name": "長槍足輕",
+      "idle": "troop/troop_spear.webp",
+      "video": "atkv/troop_spear.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_gun": {
+      "name": "鐵砲足輕",
+      "idle": "troop/troop_gun.webp",
+      "video": "atkv/troop_gun.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_bow": {
+      "name": "弓足輕",
+      "idle": "troop/troop_bow.webp",
+      "video": "atkv/troop_bow.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_horse": {
+      "name": "騎馬武者",
+      "idle": "troop/troop_horse.webp",
+      "video": "atkv/troop_horse.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_ronin": {
+      "name": "浪人武士",
+      "idle": "troop/troop_ronin.webp",
+      "video": "atkv/troop_ronin.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_ninja": {
+      "name": "忍眾斥候",
+      "idle": "troop/troop_ninja.webp",
+      "video": "atkv/troop_ninja.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_monk": {
+      "name": "僧兵",
+      "idle": "troop/troop_monk.webp",
+      "video": "atkv/troop_monk.mp4",
+      "attackPose": "未上傳"
+    },
+    "troop_cannon": {
+      "name": "大筒兵",
+      "idle": "troop/troop_cannon.webp",
+      "video": "atkv/troop_cannon.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_021": {
+      "name": "淀殿（茶茶）",
+      "idle": "temp/sg_021.webp",
+      "video": "atkv/sg_021.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_020": {
+      "name": "寧寧（北政所）",
+      "idle": "temp/sg_020.webp",
+      "video": "atkv/sg_020.mp4",
       "attackPose": "未上傳"
     }
   }

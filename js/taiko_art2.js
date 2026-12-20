@@ -6,11 +6,11 @@
 //   bg/budo_<會場>.webp、keeper/keeper_<設施>_<jp|cn>.webp、anim/<人物鍵>_<idle|atk>.webp（橫排序列）、fx/<名>.webp
 const A2={m:null,img:{},spr:{},bust:{},err:{}};
 function a2Err(k,e){if(!A2.err[k]){A2.err[k]=1;console.error('A2 '+k+' '+(e&&e.message||e));}}
-try{const x=new XMLHttpRequest();x.open('GET','assets/art2/manifest.json?v=695',false);x.send();
+try{const x=new XMLHttpRequest();x.open('GET','assets/art2/manifest.json?v=716',false);x.send();
  if(x.status===200||x.status===0)A2.m=JSON.parse(x.responseText);}catch(e){a2Err('load',e);}
 if(!A2.m)A2.m={art:{},hero:{},bg:{},keeper:{},anim:{}};
 // 人物中文名 → 人物鍵
-const A2_NAME={'織田信長':'nobunaga','真田幸村':'yukimura','關羽':'guanyu','諸葛亮':'zhuge','曹操':'caocao','劉備':'liubei','張飛':'zhangfei','趙雲':'zhaoyun','呂布':'lubu','孫權':'sunquan','周瑜':'zhouyu','司馬懿':'simayi','貂蟬':'diaochan','夏侯惇':'xiahoudun','馬超':'machao','黃忠':'huangzhong','魏延':'weiyan','姜維':'jiangwei','張遼':'zhangliao','典韋':'dianwei','許褚':'xuchu','郭嘉':'guojia','陸遜':'luxun','甘寧':'ganning',
+const A2_NAME={'廖化':'liaohua','馬謖':'masu','蔣琬':'jiangwan','費禕':'feiyi','張翼':'zhangyi','周倉':'zhoucang','孫堅':'sunjian','周泰':'zhoutai','凌統':'lingtong','魯肅':'lusu','程普':'chengpu','韓當':'handang','徐盛':'xusheng','丁奉':'dingfeng','大喬':'daqiao','小喬':'xiaoqiao','張昭':'zhangzhao','諸葛瑾':'zhugejin','陸抗':'lukang','蔣欽':'jiangqin','織田信長':'nobunaga','真田幸村':'yukimura','關羽':'guanyu','諸葛亮':'zhuge','曹操':'caocao','劉備':'liubei','張飛':'zhangfei','趙雲':'zhaoyun','呂布':'lubu','孫權':'sunquan','周瑜':'zhouyu','司馬懿':'simayi','貂蟬':'diaochan','夏侯惇':'xiahoudun','馬超':'machao','黃忠':'huangzhong','魏延':'weiyan','姜維':'jiangwei','張遼':'zhangliao','典韋':'dianwei','許褚':'xuchu','郭嘉':'guojia','陸遜':'luxun','甘寧':'ganning',
  '豐臣秀吉':'hideyoshi','德川家康':'ieyasu','武田信玄':'shingen','上杉謙信':'kenshin','伊達政宗':'masamune','本多忠勝':'tadakatsu','千利休':'rikyu','燈婆':'tomoba','影月':'kagetsuki','汐見蒼嵐':'head_shiomi','櫻守彌生':'head_sakuramori','鍛冶烈山':'head_kajiya','墨染道玄':'head_sumizome','雪見無月':'head_yukimi','望月紫苑':'head_mochizuki','黑月骸王':'boss_eclipse','蝕月大妖':'boss_eclipse'};
 const A2_ANIMKEY={boss_eclipse:'demonlord',zhuge:'zhuge',tomoshibi_f:'tomoshibi_f'};
 function a2Url(rel){return 'assets/art2/'+rel+'?v=694';}
