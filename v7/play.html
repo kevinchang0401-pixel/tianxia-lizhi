@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>天下立志傳 v7.3 — 尾張風雲（試玩）</title>
+  <title>天下立志傳 v7.4 — 尾張風雲（試玩）</title>
   <style>
     :root {
       --bg: #f6f1e7;
@@ -79,6 +79,13 @@
       border-left: 4px solid var(--gold);
       padding-left: 8px;
     }
+    .ab-sec{font-weight:bold;color:var(--accent);margin:10px 0 6px}.ab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+    .ab-stat{background:#fffaf0;border:1px solid var(--border);border-radius:6px;padding:6px 8px;font-size:.92rem}.ab-born{float:right;color:var(--muted);font-size:.78rem}
+    .ab-bar{position:relative;height:6px;background:#e8dcc4;border-radius:3px;margin-top:4px}.ab-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:3px}.ab-bar u{position:absolute;top:-2px;width:2px;height:10px;background:#333;text-decoration:none}
+    .ab-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #e0d3ba;font-size:.92rem}
+    .ab-dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid var(--gold);margin-right:2px;vertical-align:middle}.ab-dot.on{background:var(--gold)}.ab-dot.lock{border-style:dashed;opacity:.6}
+    .ab-apt{font-size:.75rem;padding:0 5px;border-radius:8px;color:#fff;background:#888}.ab-A{background:#c0392b}.ab-B{background:#2e86c1}.ab-C{background:#7f8c8d}
+    .ab-btns button{padding:4px 10px;margin-left:4px;border:1px solid var(--border);background:var(--paper);border-radius:6px;cursor:pointer}.ab-btns button:disabled{opacity:.5}.ab-note{color:#a33;min-height:1.2em;font-size:.88rem}
     .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-box {
       background: #faf5eb;
@@ -142,7 +149,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>天下立志傳 v7.3・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
+        <h1>天下立志傳 v7.4・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
         <small id="status-line">載入資料中...</small>
       </div>
       <div class="toolbar">
@@ -157,11 +164,16 @@
 
     <div class="grid">
       <section class="card">
-        <h2>主角狀態與出路進度</h2>
+        <h2>出路進度（修行度／商才／名望）</h2>
         <div class="stats" id="stats-panel"></div>
         <p style="font-size:0.85rem;color:var(--muted);margin:10px 0 0;">
           三條結局門檻：劍聖（武藝85/名望45/劍術75）｜豪商（商才85/金3000/名望40）｜城主（名望85/最高好感80/兩位好感60+）
         </p>
+      </section>
+
+      <section class="card" id="abil-card" style="grid-column:1/-1">
+        <h2>能力與技藝</h2>
+        <div id="abil-panel"></div>
       </section>
 
       <section class="card">
@@ -197,6 +209,7 @@
   <script src="./js/v7_tea_ceremony.js?v=703"></script>
   <script src="./js/v7_tournament.js?v=703"></script>
   <script src="./js/v7_ui_systems.js?v=703"></script>
+  <script src="./js/v7_abilities.js?v=704"></script>
   <script>
     (async function () {
       const game = new window.V7Core();
@@ -299,6 +312,7 @@
 
         // 日誌
         document.getElementById('log-list').innerHTML = st.logs.map(l => `<li>${l}</li>`).join('');
+        if (window.V7Abil) window.V7Abil.draw(game, render);
         if (window.V7AfterRender) window.V7AfterRender();
       }
 
