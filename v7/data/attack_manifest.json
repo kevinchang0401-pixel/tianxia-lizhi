@@ -2,7 +2,7 @@
   "version": "v7.6",
   "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
   "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
-  "count": 24,
+  "count": 31,
   "basePaths": {
     "portrait": "../assets/art2/",
     "anim": "../assets/art2/",
@@ -395,6 +395,48 @@
       "name": "加藤清正",
       "idle": "p/sg/n2_01.webp",
       "video": "atkv/sg_028.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_006": {
+      "name": "濃姬",
+      "idle": "temp/sg_006.webp",
+      "video": "atkv/sg_006.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_007": {
+      "name": "阿市",
+      "idle": "temp/sg_007.webp",
+      "video": "atkv/sg_007.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_042": {
+      "name": "服部半藏",
+      "idle": "p/sg/shinobi.webp",
+      "video": "atkv/sg_042.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_130": {
+      "name": "雜賀孫市",
+      "idle": "p/sg/gunner.webp",
+      "video": "atkv/sg_130.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_121": {
+      "name": "今川義元",
+      "idle": "p/sg/n2_12.webp",
+      "video": "atkv/sg_121.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_031": {
+      "name": "大谷吉繼",
+      "idle": "p/sg/n_violet_sage.webp",
+      "video": "atkv/sg_031.mp4",
+      "attackPose": "未上傳"
+    },
+    "sg_090": {
+      "name": "片倉景綱",
+      "idle": "temp/sg_090.webp",
+      "video": "atkv/sg_090.mp4",
       "attackPose": "未上傳"
     }
   }

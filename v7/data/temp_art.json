@@ -20,7 +20,16 @@
   "sg_089": "assets/art2/temp/sg_089.webp",
   "sg_119": "assets/art2/temp/sg_119.webp",
   "sg_128": "assets/art2/temp/sg_128.webp",
-  "sg_135": "assets/art2/temp/sg_135.webp"
+  "sg_135": "assets/art2/temp/sg_135.webp",
+  "sg_065": "assets/art2/temp/sg_065.webp",
+  "sg_149": "assets/art2/temp/sg_149.webp",
+  "sg_020": "assets/art2/temp/sg_020.webp",
+  "sg_124": "assets/art2/temp/sg_124.webp",
+  "sg_113": "assets/art2/temp/sg_113.webp",
+  "sg_023": "assets/art2/temp/sg_023.webp",
+  "sg_006": "assets/art2/temp/sg_006.webp",
+  "sg_007": "assets/art2/temp/sg_007.webp",
+  "sg_090": "assets/art2/temp/sg_090.webp"
  },
  "credits": [
   {
@@ -162,6 +171,69 @@
    "title": "File:Chogenji Kanibozu Hanging Scroll.jpg",
    "author": "作者不詳",
    "license": "CC0"
+  },
+  {
+   "id": "sg_065",
+   "name": "柿崎景家",
+   "title": "Ban Danemon Naoyuki Conquers the Old Badger at Fukushima's Mansion, 1866 LACMA AC1993.97.1.1-.3 (1 of 2).jpg",
+   "author": "Tsukioka Yoshitoshi (Japan, 1839-1892)",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_149",
+   "name": "出雲阿國",
+   "title": "Beauty with Irises LACMA M.84.31.214.jpg",
+   "author": "Tsukioka Yoshitoshi (Japan, 1839-1892)",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_020",
+   "name": "寧寧（北政所）",
+   "title": "A seated woman sewing a kimono.jpg",
+   "author": "歌川國芳（Utagawa Kuniyoshi，依畫面落款）",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_124",
+   "name": "朝倉義景",
+   "title": "Sō Yoshitoshi.jpg",
+   "author": "作者不詳",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_113",
+   "name": "十河一存",
+   "title": "Dai Nihon Rokujūyoshō, Tsushima Sō Tsushimanokami Yoshitoshi by Yoshitora.jpg",
+   "author": "Utagawa Yoshitora",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_023",
+   "name": "豐臣秀次",
+   "title": "Waseda inventory number 100-1866 - kabuki scene by Kunisada III.jpg（局部）",
+   "author": "Utagawa Kunisada III",
+   "license": "Public domain"
+  },
+  {
+   "id": "sg_006",
+   "name": "濃姬",
+   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
+   "author": "本專案（Gemini A）",
+   "license": "專案自製"
+  },
+  {
+   "id": "sg_007",
+   "name": "阿市",
+   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
+   "author": "本專案（Gemini A）",
+   "license": "專案自製"
+  },
+  {
+   "id": "sg_090",
+   "name": "片倉景綱",
+   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
+   "author": "本專案（Gemini A）",
+   "license": "專案自製"
   }
  ]
 }

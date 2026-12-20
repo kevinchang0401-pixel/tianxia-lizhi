@@ -220,7 +220,7 @@
   function viewDex(box) {
     var chars = (db && db.characters && db.characters.length ? db.characters : G.data.characters);
     var sel = document.createElement('select');
-    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (artMap[c.id] ? (tempArt[c.id] ? '（暫用古畫）' : '') : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
+    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (artMap[c.id] ? (tempArt[c.id] ? '（暫用立繪）' : '') : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
     sel.onchange = function () { dexSel = sel.value; R(); }; box.appendChild(sel);
     var c = chars.filter(function (x) { return x.id === dexSel; })[0]; if (!c) return;
     var six = ['統御', '武力', '智力', '政治', '外交', '魅力'].map(function (k) { return k + ' ' + (c[k] != null ? c[k] : '-'); }).join('　');
