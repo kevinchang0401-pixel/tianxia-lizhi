@@ -1,12 +1,99 @@
 {
-  "version": "v7.14",
-  "note": "大地圖座標（viewBox 1000×680）。Gemini B 的 CMD-240 大地圖交件後，可把座標換成該圖的座標、並放 assets/art2/town/worldmap.webp 取代程式畫的古地圖。",
-  "viewBox": [1000, 680],
-  "image": "../assets/art2/town/worldmap.webp",
-  "locations": { "loc_inuyama": [560, 150], "loc_kiyosu": [480, 300], "loc_nagoya": [520, 400], "loc_tsushima": [330, 410], "loc_narumi": [650, 490] },
-  "castles": { "fox_castle": [850, 240], "oni_fort": [890, 420], "eclipse_keep": [720, 70] },
-  "siege": {
-    "siege_01_hirajiro": [400, 190], "siege_02_yamajiro": [820, 110], "siege_03_hirayama": [230, 260], "siege_04_mizujiro": [215, 520], "siege_05_renkaku": [110, 120],
-    "siege_06_hulao": [930, 590], "siege_07_luoyang": [100, 380], "siege_08_jingzhou": [440, 600], "siege_09_jiange": [940, 330], "siege_10_border": [740, 590]
-  }
+ "version": "v7.16",
+ "note": "大地圖：底圖為 CMD-240 Gemini B 戰國大地圖全圖（2048×1536，viewBox 同尺寸）；尾張 5 據點、3 座妖魔城取 Gemini 的 world_map_coords.json（大江鬼城原座標在海上，移到丹波山地）；攻城目標放在岐阜、甲府、安土、堺、京洛、遠江、大坂、伊賀、小田原、岡崎附近。37 國、道路、勢力在 v7_kuni.json。home＝開圖時的尾張視角 [x,y,w,h]。",
+ "viewBox": [
+  2048,
+  1536
+ ],
+ "image": "../assets/art2/town/worldmap_full.webp",
+ "home": [
+  990,
+  790,
+  490,
+  333
+ ],
+ "kansai": [
+  860,
+  700,
+  760,
+  517
+ ],
+ "locations": {
+  "loc_inuyama": [
+   1205,
+   965
+  ],
+  "loc_kiyosu": [
+   1195,
+   995
+  ],
+  "loc_nagoya": [
+   1215,
+   1015
+  ],
+  "loc_tsushima": [
+   1170,
+   1010
+  ],
+  "loc_narumi": [
+   1230,
+   1035
+  ]
+ },
+ "castles": {
+  "fox_castle": [
+   1245,
+   870
+  ],
+  "oni_fort": [
+   1068,
+   908
+  ],
+  "eclipse_keep": [
+   1420,
+   855
+  ]
+ },
+ "siege": {
+  "siege_01_hirajiro": [
+   1190,
+   935
+  ],
+  "siege_02_yamajiro": [
+   1385,
+   935
+  ],
+  "siege_03_hirayama": [
+   1115,
+   945
+  ],
+  "siege_04_mizujiro": [
+   1005,
+   1065
+  ],
+  "siege_05_renkaku": [
+   1055,
+   975
+  ],
+  "siege_06_hulao": [
+   1330,
+   1000
+  ],
+  "siege_07_luoyang": [
+   1015,
+   1030
+  ],
+  "siege_08_jingzhou": [
+   1105,
+   1035
+  ],
+  "siege_09_jiange": [
+   1446,
+   991
+  ],
+  "siege_10_border": [
+   1265,
+   1025
+  ]
+ }
 }

@@ -19,11 +19,18 @@
     { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '攻城戰', node: 'siege-card' }] }
   ];
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
+  // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
+  var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
+  var SPR = '../assets/art2/town/sprites/', VILL = [['npc_farmer', '農民', '今年的稻子長得不錯，就怕又打仗。'], ['npc_artisan', '工匠', '城裡到處在修，木工忙不過來。'], ['npc_child', '孩童', '大哥哥，聽說妖怪晚上會出來喔！'], ['npc_merchant', '行商', '津島來的貨，價錢好商量。']];
+  function sprOf(c) { var t = (c.tag || '') + (c.name || ''); return /僧|法主|寺|上人/.test(t) ? 'npc_monk' : /商|納屋/.test(t) ? 'npc_merchant' : /姬|正室|賢母|女|夫人|殿（|御前/.test(t) ? 'npc_miko' : /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai'; }
   var W = { H: 420, tile: 0, tiles: 4, w: 0 }, hero = { x: 300, y: 0, tx: 300, ty: 0, face: 1, moving: false, el: null }, npcs = [], facX = [], inFac = null, moved = [], lastMonth = null, raf = 0, hudSel = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function night() { var m = st ? st.month : 4; return m >= 11 || m <= 2; }
+  function tod() { var m = st ? st.month : 4; return ['朝', '晝', '黃昏', '夜'][m % 4]; } // v7.16：依月份輪替朝／晝／黃昏／夜（v6 城下町也有四個時段）
+  function night() { return tod() === '夜'; }
+  function sceneKey() { return tod() + season(); }
+  function awayKuni() { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(); return k && k.i !== 0 ? k : null; }
   function season() { var m = st ? st.month : 4; return m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬'; }
 
   function css() {
@@ -36,53 +43,65 @@
       '.tw-sign small{display:block;font-size:10px;font-weight:normal;color:#e6cf99;text-align:center}.tw-sign:before{content:"";position:absolute;left:50%;top:-12px;width:2px;height:12px;background:#3a2614}' +
       '.tw-door{position:absolute;transform:translateX(-50%);width:54px;height:26px;border-radius:50%;background:radial-gradient(rgba(255,220,120,.85),rgba(255,200,80,0) 70%);z-index:2;animation:twp 1.8s ease-in-out infinite}' +
       '.tw-fig{position:absolute;transform-origin:50% 100%;pointer-events:auto;z-index:4;transition:none}.tw-fig img{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}.tw-fig.walk img{animation:twb .38s ease-in-out infinite}' +
-      '.tw-fig.hero{z-index:5}.tw-fig .tw-nm{position:absolute;left:50%;transform:translateX(-50%);top:-16px;font-size:11px;color:#fff;background:#0009;border-radius:8px;padding:0 6px;white-space:nowrap}' +
+      '.tw-fig.spr i{display:block;width:100%;height:100%;background-size:500% 100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}.tw-fig.spr.walk i{animation:none}.tw-fig.hero{z-index:5}.tw-fig .tw-nm{position:absolute;left:50%;transform:translateX(-50%);top:-16px;font-size:11px;color:#fff;background:#0009;border-radius:8px;padding:0 6px;white-space:nowrap}' +
       '.tw-say{position:absolute;z-index:9;max-width:200px;background:#fffdf3;color:#333;border:2px solid #6b5630;border-radius:10px;padding:5px 9px;font-size:13px;line-height:1.5;box-shadow:0 3px 8px rgba(0,0,0,.4)}.tw-night{position:absolute;inset:0;pointer-events:none;background:rgba(20,30,80,.12);z-index:6}' +
       '.tw-int{position:relative;border-radius:10px;overflow:hidden;border:2px solid #6b5630;min-height:300px;background:#222 center/cover}.tw-int .kp{position:absolute;right:2%;bottom:0;height:92%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}.tw-int .kp img{height:100%;display:block;border-radius:12px 12px 0 0}' +
       '.tw-int .dlg{position:absolute;left:3%;bottom:4%;width:min(60%,520px);background:rgba(255,250,235,.95);border:2px solid #6b5630;border-radius:10px;padding:8px 12px;font-size:15px;color:#333}.tw-int .dlg b{color:#8a3b1e}' +
       '.tw-intbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tw-intbody{margin-top:6px}#tw-msg{color:#a33;min-height:1.3em;font-size:14px;margin:4px 0}' +
       '.tw-banner{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);color:#fff;font-size:34px;letter-spacing:6px;animation:twf 1.4s ease forwards;pointer-events:none}' +
-      '@keyframes twb{50%{transform:translateY(-5px)}}@keyframes twp{50%{opacity:.45}}@keyframes twf{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}' +
+      '.tw-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}.tw-fx span{position:absolute;top:-20px;animation:twfall linear infinite;opacity:.85}.tw-kuni{position:absolute;left:12px;top:10px;z-index:8;background:rgba(40,25,10,.75);color:#ffe9b0;padding:3px 12px;border-radius:8px;font-size:15px;font-weight:bold;pointer-events:none}' +
+      '@keyframes twfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,460px) rotate(300deg)}}@keyframes twfly{0%{top:70%;opacity:0}30%{opacity:1}100%{top:40%;transform:translateX(40px);opacity:0}}@keyframes twb{50%{transform:translateY(-5px)}}@keyframes twp{50%{opacity:.45}}@keyframes twf{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}' +
       '@media(max-width:700px){.tw-vp,.tw-world,.tw-tile{height:360px}.tw-int .dlg{width:92%;bottom:2%;font-size:13px}.tw-int .kp{height:62%;opacity:.95}.tw-sign{font-size:13px}}';
     document.head.appendChild(s);
   }
   function layout() {
-    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; W.tile = Math.round(W.H * 16 / 9); W.w = W.tile * W.tiles;
-    facX = FAC.map(function (f, i) { return Math.round(W.w * (0.06 + i * (0.88 / (FAC.length - 1)))); });
+    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; W.tiles = 1; W.tile = W.w = Math.round(W.H * LONG.w / LONG.h);
+    facX = FAC.map(function (f, i) { return Math.round(LONG.doors[i] / LONG.w * W.w); });
   }
-  function gy(y) { return W.H * (0.66 + 0.30 * y); } // y: 0..1 ground depth
-  function scaleAt(y) { return 0.72 + 0.28 * y; }
+  function gy(y) { return W.H * (LONG.road[0] + (LONG.road[1] - LONG.road[0]) * y) / LONG.h; } // y: 0..1 ground depth
+  function scaleAt(y) { return 0.9 + 0.2 * y; }
 
   function buildTown() {
     var host = $('sc-view'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
     layout();
     var wd = $('tw-world'); wd.style.width = W.w + 'px';
-    var img = '../assets/art2/town/' + (night() ? 'town_night.webp' : 'town_day.webp'), h = '';
-    for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ');' + (i % 2 ? 'transform:scaleX(-1)' : '') + '"></div>';
+    var img = '../assets/art2/town/' + (night() ? 'town_night_long.webp' : 'town_day_long.webp'), h = '';
+    for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
     FAC.forEach(function (f, i) {
-      h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.30) + 'px">' + f.ic + ' ' + f.n + '<small>點此進入</small></div>';
+      h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + f.ic + ' ' + f.n + '<small>點此進入</small></div>';
       h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
     });
-    wd.innerHTML = h + '<div class="tw-night" style="display:' + (night() ? 'block' : 'none') + '"></div>';
+    var TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: 'rgba(20,30,80,.12)' }, se = season(), fx = '';
+    var FX = { 春: ['#f7b6c8', '❀'], 秋: ['#d2691e', '❦'], 冬: ['#ffffff', '●'], 夏: night() ? ['#fff58a', '●'] : null }[se];
+    if (FX) for (var q = 0; q < 22; q++) fx += '<span style="left:' + Math.round(Math.random() * 100) + '%;color:' + FX[0] + ';font-size:' + (se === '冬' || se === '夏' ? 5 + Math.random() * 5 : 10 + Math.random() * 8) + 'px;animation-duration:' + (6 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 12).toFixed(1) + 's' + (se === '夏' ? ';animation-name:twfly;text-shadow:0 0 6px #ff0' : '') + '">' + FX[1] + '</span>';
+    var ak = awayKuni();
+    wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div>' + (ak ? '<div class="tw-kuni">' + esc(ak.n) + '國・' + esc(ak.castle) + ' 城下</div>' : '');
     // 主角
     hero.y = hero.ty = 0.55; if (hero.x == null || hero.x > W.w) hero.x = hero.tx = facX[0] + 120;
-    hero.el = fig('hero', '../assets/art2/hero/m_samurai_sengoku.webp', '主角'); wd.appendChild(hero.el); place(hero);
+    hero.spr = 1; hero.el = fig('hero', SPR + (st && st.gender === 'f' ? 'hero_female' : 'hero_male') + '.webp', '主角', 1); wd.appendChild(hero.el); place(hero);
     // 路人
     npcs = [];
     var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id]; }).sort(function () { return Math.random() - 0.5; }).slice(0, 6);
     chars.forEach(function (c, i) {
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
-      n.el = fig('npc', '../' + artMap[c.id], c.name); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
+      n.spr = 1; n.el = fig('npc', SPR + sprOf(c) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
+    });
+    VILL.forEach(function (v, j) {
+      var x0 = W.w * (0.18 + 0.2 * j), n = { c: { id: v[0], name: v[1], tag: '城下町', line: v[2] }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
+      n.el = fig('npc', SPR + v[0] + '.webp', v[1], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
     });
     wd.onclick = onWorld;
     $('tw-vp').scrollLeft = Math.max(0, hero.x - $('tw-vp').clientWidth / 2);
   }
-  function fig(cls, src, name) {
-    var d = document.createElement('div'); d.className = 'tw-fig ' + cls; d.innerHTML = '<img src="' + esc(src) + '" alt="" draggable="false"><span class="tw-nm">' + esc(name) + '</span>'; return d;
+  function fig(cls, src, name, spr) {
+    var d = document.createElement('div'); d.className = 'tw-fig ' + cls + (spr ? ' spr' : ''); d.innerHTML = (spr ? '<i style="background-image:url(' + esc(src) + ')"></i>' : '<img src="' + esc(src) + '" alt="" draggable="false">') + '<span class="tw-nm">' + esc(name) + '</span>'; return d;
   }
   function place(o) {
-    var s = scaleAt(o.y), hgt = Math.round(W.H * 0.36 * s), el = o.el;
-    el.style.height = hgt + 'px'; el.style.width = Math.round(hgt * 2 / 3) + 'px'; el.style.left = (o.x - hgt / 3) + 'px'; el.style.top = (gy(o.y) - hgt) + 'px';
+    var s = scaleAt(o.y), el = o.el, hgt;
+    if (o.spr) { // 256×256 格，腳底在 248
+      hgt = Math.round(W.H * 0.24 * s); el.style.height = hgt + 'px'; el.style.width = hgt + 'px'; el.style.left = (o.x - hgt / 2) + 'px'; el.style.top = (gy(o.y) - hgt * 248 / 256) + 'px';
+      var fr = o.walking ? 1 + Math.floor(performance.now() / 130) % 4 : 0; el.firstChild.style.backgroundPosition = (fr * 25) + '% 0';
+    } else { hgt = Math.round(W.H * 0.36 * s); el.style.height = hgt + 'px'; el.style.width = Math.round(hgt * 2 / 3) + 'px'; el.style.left = (o.x - hgt / 3) + 'px'; el.style.top = (gy(o.y) - hgt) + 'px'; }
     el.firstChild.style.transform = 'scaleX(' + ((o.face || o.dir || 1) > 0 ? 1 : -1) + ')'; el.style.zIndex = 4 + Math.round(o.y * 10);
   }
   function say(x, y, text) {
@@ -98,10 +117,10 @@
     if (nf && nf.dataset.n != null) {
       var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
       var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
-      say(n.x, gy(n.y) - W.H * 0.36, '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(l) + '」');
+      say(n.x, gy(n.y) - W.H * 0.26, '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || l) + '」');
       return;
     }
-    hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - W.H * 0.66) / (W.H * 0.30))); hero.moving = true;
+    hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - gy(0)) / (gy(1) - gy(0)))); hero.moving = true;
   }
   function tick(t0) {
     var vp = $('tw-vp'); if (!vp || !vp.offsetParent) { raf = 0; return; }
@@ -109,13 +128,13 @@
     if (inFac == null) {
       if (hero.moving) {
         var dx = hero.tx - hero.x, dy = (hero.ty - hero.y) * 180, d = Math.hypot(dx, dy), sp = 260 * dt;
-        if (d <= sp) { hero.x = hero.tx; hero.y = hero.ty; hero.moving = false; hero.el.classList.remove('walk'); if (hero.enter != null) { var f = hero.enter; hero.enter = null; enter(f); } }
-        else { hero.x += dx / d * sp; hero.y += (hero.ty - hero.y) / d * sp / 180 * 180 / 180 * (Math.abs(hero.ty - hero.y) > 0 ? 1 : 0); hero.y += ((hero.ty - hero.y) * Math.min(1, sp / Math.max(1, d)) * 0.9); hero.face = dx >= 0 ? 1 : -1; hero.el.classList.add('walk'); }
+        if (d <= sp) { hero.x = hero.tx; hero.y = hero.ty; hero.moving = false; hero.walking = false; hero.el.classList.remove('walk'); if (hero.enter != null) { var f = hero.enter; hero.enter = null; enter(f); } }
+        else { hero.x += dx / d * sp; hero.y += (hero.ty - hero.y) / d * sp / 180 * 180 / 180 * (Math.abs(hero.ty - hero.y) > 0 ? 1 : 0); hero.y += ((hero.ty - hero.y) * Math.min(1, sp / Math.max(1, d)) * 0.9); hero.face = dx >= 0 ? 1 : -1; hero.walking = true; hero.el.classList.add('walk'); }
         place(hero);
       }
       npcs.forEach(function (n) {
-        if (n.pause > 0) { n.pause -= dt; n.el.classList.remove('walk'); return; }
-        n.x += n.dir * 34 * dt; if (n.x < n.lo || n.x > n.hi) { n.dir *= -1; n.pause = 0.6 + Math.random(); } n.el.classList.add('walk'); place(n);
+        if (n.pause > 0) { n.pause -= dt; if (n.walking) { n.walking = false; place(n); } n.el.classList.remove('walk'); return; }
+        n.x += n.dir * 34 * dt; if (n.x < n.lo || n.x > n.hi) { n.dir *= -1; n.pause = 0.6 + Math.random(); } n.walking = true; n.el.classList.add('walk'); place(n);
       });
       var tx = hero.x - vp.clientWidth / 2; vp.scrollLeft += (Math.max(0, tx) - vp.scrollLeft) * Math.min(1, dt * 4);
     }
@@ -170,15 +189,15 @@
   function hudText() {
     var s = G.getState(); if (!s) return '';
     var loc = G.getLocationById(s.locationId);
-    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + (night() ? '夜' : '晝') + '）第 ' + s.turn + '/' + G.data.maxMonths + ' 月　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 +
-      '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>';
+    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）第 ' + s.turn + '/' + G.data.maxMonths + ' 月　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 +
+      (awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>（遠行中，回尾張請用大地圖）' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
   }
   function refresh() {
     st = G.getState(); if (!st || !$('sc-hud')) return;
     var hud = $('sc-hud'); if (document.activeElement !== $('sc-loc')) { hud.innerHTML = hudText(); var sl = $('sc-loc'); if (sl) sl.onchange = function () { G.moveTo(sl.value); R(); }; }
     var lg = $('tw-log'); if (lg) lg.innerHTML = (st.logs || []).slice(0, 3).map(esc).join('<br>');
-    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year) { banner(); if (inFac == null && $('tw-world') && night() !== ($('tw-world').dataset.night === '1')) buildTown(); }
-    lastMonth = st.month + ':' + st.year; var w = $('tw-world'); if (w) w.dataset.night = night() ? '1' : '0';
+    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year) { banner(); if (inFac == null && $('tw-world') && sceneKey() !== $('tw-world').dataset.night) buildTown(); }
+    lastMonth = st.month + ':' + st.year; var w = $('tw-world'); if (w) w.dataset.night = sceneKey();
   }
   function banner() { var sc = $('scene-card'); if (!sc) return; sc.style.position = 'relative'; var b = document.createElement('div'); b.className = 'tw-banner'; b.style.borderRadius = '12px'; b.innerHTML = '<div style="text-align:center">' + st.year + '年　' + st.month + '月<br><span style="font-size:22px">' + season() + '・' + (night() ? '夜長' : '晝') + '</span></div>'; sc.appendChild(b); setTimeout(function () { b.remove(); }, 1500); }
   function init(game, render) {
