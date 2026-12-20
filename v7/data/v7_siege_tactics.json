@@ -1,0 +1,421 @@
+{
+  "version": "1.0",
+  "generatedAt": "2026-12-20T18:35:00+08:00",
+  "specRef": "CMD-236 / CMD-237 / CMD-238",
+  "successFormula": "clamp((baseSuccess + (caster.int - target.int) * intDiffWeight) * rand(0.7, 1.3), 10, 95)",
+  "noMiniGamePolicy": true,
+  "tacticsCount": 16,
+  "weaponsCount": 6,
+  "tactics": [
+    {
+      "id": "tac_01_fire_raid",
+      "name": "熾油火襲",
+      "category": "火攻",
+      "side": "both",
+      "costSpirit": 20,
+      "range": 2,
+      "aoe": "cross1",
+      "baseSuccess": 68,
+      "intDiffWeight": 0.65,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "troopDmgPct": 16,
+        "structureDmg": 140,
+        "burnTurns": 2
+      },
+      "desc": "以火油點燃目標與周圍，附帶灼燒傷害。"
+    },
+    {
+      "id": "tac_02_flood_gate",
+      "name": "決堤漫濠",
+      "category": "水計",
+      "side": "both",
+      "costSpirit": 25,
+      "range": 3,
+      "aoe": "radius2",
+      "baseSuccess": 62,
+      "intDiffWeight": 0.7,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 3,
+      "effects": {
+        "troopDmgPct": 14,
+        "movePenalty": 1,
+        "moraleDrop": 10
+      },
+      "desc": "引水漫灌敵陣，削弱機動力並降士氣。"
+    },
+    {
+      "id": "tac_03_ambush_mist",
+      "name": "林霧伏擊",
+      "category": "奇襲",
+      "side": "both",
+      "costSpirit": 18,
+      "range": 2,
+      "aoe": "single",
+      "baseSuccess": 70,
+      "intDiffWeight": 0.6,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "troopDmgPct": 18,
+        "confuseTurns": 1
+      },
+      "desc": "自側翼突襲敵軍，造成混亂一回合。"
+    },
+    {
+      "id": "tac_04_sow_discord",
+      "name": "離間流言",
+      "category": "心理",
+      "side": "both",
+      "costSpirit": 20,
+      "range": 3,
+      "aoe": "single",
+      "baseSuccess": 65,
+      "intDiffWeight": 0.75,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "moraleDrop": 18,
+        "atkDropPct": 15,
+        "duration": 2
+      },
+      "desc": "散布流言動搖敵軍，大幅降低士氣與攻擊。"
+    },
+    {
+      "id": "tac_05_war_drum",
+      "name": "雷鼓振軍",
+      "category": "鼓舞",
+      "side": "both",
+      "costSpirit": 15,
+      "range": 0,
+      "aoe": "ally_radius2",
+      "baseSuccess": 90,
+      "intDiffWeight": 0.3,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "moraleGain": 16,
+        "atkUpPct": 12,
+        "duration": 2
+      },
+      "desc": "擊鼓提振周圍友軍士氣與攻擊力。"
+    },
+    {
+      "id": "tac_06_iron_shield",
+      "name": "疊盾固陣",
+      "category": "防禦",
+      "side": "both",
+      "costSpirit": 15,
+      "range": 0,
+      "aoe": "self",
+      "baseSuccess": 92,
+      "intDiffWeight": 0.25,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "defUpPct": 30,
+        "arrowResistPct": 40,
+        "duration": 2
+      },
+      "desc": "豎盾結陣，大幅減免箭矢與普攻傷害。"
+    },
+    {
+      "id": "tac_07_rolling_stone",
+      "name": "危岩滾木",
+      "category": "守城",
+      "side": "defender",
+      "costSpirit": 18,
+      "range": 2,
+      "aoe": "line2",
+      "baseSuccess": 74,
+      "intDiffWeight": 0.55,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "troopDmgPct": 20,
+        "knockback": 1,
+        "siegeWeaponDmg": 120
+      },
+      "desc": "自城牆傾瀉滾石，重創城下攻城部隊。"
+    },
+    {
+      "id": "tac_08_boiling_oil",
+      "name": "沸油傾牆",
+      "category": "守城",
+      "side": "defender",
+      "costSpirit": 20,
+      "range": 1,
+      "aoe": "adjacent_enemies",
+      "baseSuccess": 76,
+      "intDiffWeight": 0.5,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "troopDmgPct": 22,
+        "burnTurns": 2
+      },
+      "desc": "朝貼近城門的敵軍傾倒熱油並灼燒。"
+    },
+    {
+      "id": "tac_09_smoke_screen",
+      "name": "煙幕遮陣",
+      "category": "輔助",
+      "side": "attacker",
+      "costSpirit": 16,
+      "range": 2,
+      "aoe": "ally_radius1",
+      "baseSuccess": 85,
+      "intDiffWeight": 0.35,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "towerDmgReducePct": 50,
+        "evadeUpPct": 20,
+        "duration": 2
+      },
+      "desc": "施放濃煙掩護推進，箭櫓傷害減半。"
+    },
+    {
+      "id": "tac_10_inner_spy",
+      "name": "內應啟閂",
+      "category": "破城",
+      "side": "attacker",
+      "costSpirit": 30,
+      "range": 3,
+      "aoe": "gate",
+      "baseSuccess": 48,
+      "intDiffWeight": 0.85,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 4,
+      "effects": {
+        "structureDmg": 320,
+        "moraleDrop": 12
+      },
+      "desc": "策動城內細作破壞門閂，重損城門耐久。"
+    },
+    {
+      "id": "tac_11_fire_volley",
+      "name": "火箭齊鳴",
+      "category": "齊射",
+      "side": "both",
+      "costSpirit": 22,
+      "range": 3,
+      "aoe": "cross1",
+      "baseSuccess": 72,
+      "intDiffWeight": 0.55,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "troopDmgPct": 15,
+        "structureDmg": 180
+      },
+      "desc": "齊射火箭同時殺傷敵兵與箭櫓耐久。"
+    },
+    {
+      "id": "tac_12_calm_repair",
+      "name": "急修築補",
+      "category": "修復",
+      "side": "defender",
+      "costSpirit": 20,
+      "range": 1,
+      "aoe": "structure",
+      "baseSuccess": 88,
+      "intDiffWeight": 0.4,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 3,
+      "effects": {
+        "structureHeal": 240
+      },
+      "desc": "緊急搶修受損城門或箭櫓耐久。"
+    },
+    {
+      "id": "tac_13_feint_retreat",
+      "name": "虛退誘敵",
+      "category": "誘敵",
+      "side": "both",
+      "costSpirit": 18,
+      "range": 3,
+      "aoe": "single",
+      "baseSuccess": 64,
+      "intDiffWeight": 0.72,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 2,
+      "effects": {
+        "tauntTurns": 1,
+        "defDropPct": 20
+      },
+      "desc": "佯裝敗退引誘敵軍失位並降低防禦。"
+    },
+    {
+      "id": "tac_14_night_raid",
+      "name": "潛營劫糧",
+      "category": "奇襲",
+      "side": "both",
+      "costSpirit": 24,
+      "range": 2,
+      "aoe": "single",
+      "baseSuccess": 60,
+      "intDiffWeight": 0.75,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 3,
+      "effects": {
+        "moraleDrop": 22,
+        "troopDmgPct": 12
+      },
+      "desc": "奇襲敵軍後勤輜重，重挫全隊士氣。"
+    },
+    {
+      "id": "tac_15_empty_fort",
+      "name": "偃旗疑兵",
+      "category": "緩兵",
+      "side": "defender",
+      "costSpirit": 25,
+      "range": 3,
+      "aoe": "enemy_radius2",
+      "baseSuccess": 55,
+      "intDiffWeight": 0.85,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 4,
+      "effects": {
+        "skipActionTurns": 1,
+        "atkDropPct": 15
+      },
+      "desc": "虛張聲勢令敵猶豫停進一回合。"
+    },
+    {
+      "id": "tac_16_duel_challenge",
+      "name": "陣前叫陣",
+      "category": "單挑",
+      "side": "both",
+      "costSpirit": 12,
+      "range": 1,
+      "aoe": "single",
+      "baseSuccess": 72,
+      "intDiffWeight": 0.45,
+      "luckRange": [
+        0.7,
+        1.3
+      ],
+      "cooldown": 3,
+      "effects": {
+        "triggerGridDuel1v1": true,
+        "loserMoraleDrop": 30
+      },
+      "desc": "邀鄰格敵將入格子戰單挑，敗者士氣大降。"
+    }
+  ],
+  "siegeWeapons": [
+    {
+      "id": "sw_01_ram",
+      "name": "鐵頭衝車",
+      "role": "破門",
+      "move": 2,
+      "range": 1,
+      "structureDmg": 260,
+      "troopDmg": 45,
+      "defBonus": 25,
+      "desc": "專攻城門與城牆，耐箭矢但機動偏慢。"
+    },
+    {
+      "id": "sw_02_ladder",
+      "name": "雲鉤登梯",
+      "role": "登牆",
+      "move": 3,
+      "range": 1,
+      "structureDmg": 90,
+      "troopDmg": 75,
+      "defBonus": 5,
+      "desc": "可架設於城牆旁令步兵翻牆突入城內。"
+    },
+    {
+      "id": "sw_03_siege_tower",
+      "name": "高架箭樓車",
+      "role": "壓制",
+      "move": 2,
+      "range": 2,
+      "structureDmg": 110,
+      "troopDmg": 120,
+      "defBonus": 15,
+      "desc": "居高壓制城頭守軍並支援遠程齊射。"
+    },
+    {
+      "id": "sw_04_trebuchet",
+      "name": "旋風拋石機",
+      "role": "遠程破城",
+      "move": 1,
+      "range": 3,
+      "structureDmg": 240,
+      "troopDmg": 100,
+      "defBonus": 0,
+      "desc": "遠距重創箭櫓與城牆，近身防禦薄弱。"
+    },
+    {
+      "id": "sw_05_shield_cart",
+      "name": "鐵甲盾車",
+      "role": "掩護",
+      "move": 3,
+      "range": 1,
+      "structureDmg": 60,
+      "troopDmg": 40,
+      "defBonus": 40,
+      "desc": "吸收箭櫓火力並掩護相鄰友軍推進。"
+    },
+    {
+      "id": "sw_06_fire_cannon",
+      "name": "紅銅大筒",
+      "role": "轟擊",
+      "move": 1,
+      "range": 3,
+      "structureDmg": 290,
+      "troopDmg": 130,
+      "defBonus": 0,
+      "desc": "裝填需一回合，命中城門附帶士氣震懾。"
+    }
+  ]
+}

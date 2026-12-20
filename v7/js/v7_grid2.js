@@ -233,6 +233,11 @@
     var n = [1, 1, 1, 1, 2, 3, 4, 5][Math.min(7, r)] + ((ab.統御 || 0) >= 80 ? 1 : 0);
     return Math.min(6, n);
   }
+  function charUnit(core, id, side) {
+    var c = core.getCharacterById(id), wid = allyWeapon(c), w = DATA.tm[R(wid)], s = c['技藝熟練'] || {};
+    var u = mkUnit({ id: side === 'a' ? id : 'e_' + id, name: c.name, side: side, wid: wid, img: artMap[id] ? '../' + artMap[id] : null, hp: Math.round(60 + c['統御'] * 0.5), atk: Math.round(10 + (w.type === '術' ? c['智力'] : c['武力']) * 0.34), qi: 40, maxqi: 56, spd: 8 + Math.round(c['武力'] / 12), hv: (s['馬術'] || 0) >= 70 });
+    u.lv10 = Math.min(10, Math.max(1, Math.ceil((lvOf(s, w.art)) / 10))); u.sig = (c['招牌技'] || {}).name || null; return u;
+  }
   function build(core, scen, heroW) {
     var st = core.state, ab = st.abil || {}, sk = st.skills || {}, eq = eqBonus(core), units = [], i;
     var hw = DATA.tm[heroW] ? heroW : R(weaponFromName(eq.name)), wt = DATA.tm[hw];
@@ -244,12 +249,7 @@
     var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).slice().sort(function () { return Math.random() - 0.5; });
     for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0) pool.push(all[i].id);
-    pool.slice(0, nA).forEach(function (id) {
-      var c = core.getCharacterById(id), wid = allyWeapon(c), w = DATA.tm[R(wid)], s = c['技藝熟練'] || {};
-      var u = mkUnit({ id: id, name: c.name, side: 'a', wid: wid, img: artMap[id] ? '../' + artMap[id] : null, hp: Math.round(60 + c['統御'] * 0.5), atk: Math.round(10 + (w.type === '術' ? c['智力'] : c['武力']) * 0.34), qi: 40, maxqi: 56, spd: 8 + Math.round(c['武力'] / 12), hv: (s['馬術'] || 0) >= 70 });
-      u.lv10 = Math.min(10, Math.max(1, Math.ceil((lvOf(s, w.art)) / 10))); u.sig = (c['招牌技'] || {}).name || null;
-      units.push(u);
-    });
+    pool.slice(0, nA).forEach(function (id) { units.push(charUnit(core, id, 'a')); });
     var mult = 1 + Math.random(), nE = Math.max(2, Math.min(12, Math.round(units.length * mult)));
     var C = Arena.castles[scen], gen = [];
     if (C) {
@@ -519,7 +519,7 @@
     }
     B.render = render;
     box.innerHTML = orderHtml() + '<div class="g2wrap"><div class="g2board" id="g2-board" style="width:' + COLS * CELL + 'px;height:' + ROWS * CELL + 'px">' + boardHtml() + '</div></div><div class="g2bar" id="g2-bar">' + barHtml() + '</div>' + cardsHtml() +
-      '<div class="g2log" id="g2-log">' + B.log.slice(-6).map(esc).join('<br>') + '</div>' + (B.over ? '<button id="g2-end" class="btn-primary">結算（推進 1 個月）</button>' : '');
+      '<div class="g2log" id="g2-log">' + B.log.slice(-6).map(esc).join('<br>') + '</div>' + (B.over ? '<button id="g2-end" class="btn-primary">' + (B.scen === 'duel' ? '單挑結束' : '結算（推進 1 個月）') + '</button>' : '');
     $('g2-board').onclick = function (e) { onBoard(e, core, render); };
     var bar = $('g2-bar'); if (bar) bar.onclick = function (e) {
       var b = e.target.closest('button[data-g]'); if (!b || b.disabled || busy) return; var g = b.dataset.g;
@@ -537,9 +537,21 @@
     });
   }
 
+
+  function startDuel(core, render, o) {
+    return loadData().then(function () {
+      var b = build(core, 'arena', null), hero = b.units[0], a = hero;
+      if (o.aId && o.aId !== 'player') a = charUnit(core, o.aId, 'a');
+      var e = charUnit(core, o.bId, 'e'); e.hp = e.maxhp = Math.round(e.maxhp * 1.1);
+      a.x = 1; a.y = 3; e.x = COLS - 2; e.y = 4;
+      b.units = [a, e]; b.scen = 'duel'; b.duel = o; b.log = ['陣前單挑！' + a.name + ' 對 ' + e.name + '。']; b.potion = 1;
+      B = b; busy = false; draw(core, render); nextTurn(core, render);
+    });
+  }
   /* ---------- 結算 ---------- */
   function finish(core, render) {
     var won = B.over === 'win', msg, scen = B.scen, C = Arena.castles[scen];
+    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : '單挑落敗…'; B = null; render(); if (dn) dn(won); return; }
     core.runSystem(function (s) {
       if (won && C) {
         s.gold += C.gold; s.stats.名望 = Math.min(100, s.stats.名望 + C.fame);
@@ -567,7 +579,7 @@
     eclipse_keep: { name: '蝕月天守', need: 'oni_fort', boss: '蝕月大妖', bimg: '../assets/art2/p/boss_eclipse.webp', gimg: '../assets/art/unit_wraith.jpg', hp: 230, atk: 31, ghp: 120, gatk: 24, gold: 900, fame: 12, drop: 'UR' }
   };
   window.V7Grid2 = {
-    draw: draw,
-    _dbg: { get B() { return B; }, calc: calc, areaCells: areaCells, shapeOf: shapeOf, optionsOf: optionsOf, load: loadData, aiAct: aiAct, nextTurn: nextTurn, cast: cast, build: function (c, s, w) { return loadData().then(function () { return build(c, s, w); }); }, setB: function (b) { B = b; }, run: function (scen) { return loadData().then(function () { B = build(CORE, scen, null); B.auto = B.fast = true; busy = false; draw(); return nextTurn(CORE, RENDER); }); }, auto: function (v) { if (B) { B.auto = v; B.fast = v; } } }
+    draw: draw, startDuel: startDuel,
+    _dbg: { get B() { return B; }, calc: calc, areaCells: areaCells, shapeOf: shapeOf, optionsOf: optionsOf, load: loadData, aiAct: aiAct, nextTurn: nextTurn, cast: cast, build: function (c, s, w) { return loadData().then(function () { return build(c, s, w); }); }, setB: function (b) { B = b; }, kick: function () { if (B && B.cur && B.cur.side === 'a' && !busy) { B.auto = B.fast = true; busy = true; var u = B.cur; return aiAct(u).then(function () { busy = false; return endTurn(CORE, RENDER); }); } return null; }, run: function (scen) { return loadData().then(function () { B = build(CORE, scen, null); B.auto = B.fast = true; busy = false; draw(); return nextTurn(CORE, RENDER); }); }, auto: function (v) { if (B) { B.auto = v; B.fast = v; } } }
   };
 })();
