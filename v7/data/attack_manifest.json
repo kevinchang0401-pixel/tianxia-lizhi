@@ -1,12 +1,12 @@
 {
-  "version": "v7.1",
+  "version": "v7.6",
   "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
-  "description": "basePaths 已改為 repo 實際路徑（../assets/art2/）；18 位名將之 CMD-225 atk1~3 與 CMD-226 mp4 尚未推上 repo 故標記「未上傳」，另於 drivePending 保留 Drive 原始檔名供後續匯入。",
-  "count": 18,
+  "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
+  "count": 21,
   "basePaths": {
     "portrait": "../assets/art2/",
     "anim": "../assets/art2/",
-    "video": "未上傳"
+    "video": "../assets/art2/"
   },
   "entries": {
     "sg_001": {
@@ -17,7 +17,7 @@
         "atk": "anim/nobunaga_atk.webp"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_001.mp4",
       "drivePending": {
         "attackPose": [
           "cmd209b_01_織田信長_全身立繪_atk1.jpg",
@@ -35,7 +35,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_019.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_31_豐臣秀吉_全身立繪_atk1.jpg",
@@ -53,7 +53,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_035.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_32_德川家康_全身立繪_atk1.jpg",
@@ -71,7 +71,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_050.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_33_武田信玄_全身立繪_atk1.jpg",
@@ -89,7 +89,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_062.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_34_上杉謙信_全身立繪_atk1.jpg",
@@ -107,7 +107,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_088.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_35_伊達政宗_全身立繪_atk1.jpg",
@@ -125,7 +125,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_114.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_36_明智光秀_全身立繪_atk1.jpg",
@@ -143,7 +143,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_036.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_37_本多忠勝_全身立繪_atk1.jpg",
@@ -161,7 +161,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_027.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_38_石田三成_全身立繪_atk1.jpg",
@@ -179,7 +179,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_070.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_39_毛利元就_全身立繪_atk1.jpg",
@@ -197,7 +197,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_082.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_40_北條氏康_全身立繪_atk1.jpg",
@@ -215,7 +215,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_025.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_41_黑田官兵衛_全身立繪_atk1.jpg",
@@ -233,7 +233,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_024.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_42_竹中半兵衛_全身立繪_atk1.jpg",
@@ -251,7 +251,7 @@
         "atk": "未上傳"
       },
       "attackPose": "未上傳",
-      "video": "未上傳",
+      "video": "atkv/sg_016.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_43_前田利家_全身立繪_atk1.jpg",
@@ -268,8 +268,12 @@
         "idle": "未上傳",
         "atk": "未上傳"
       },
-      "attackPose": "未上傳",
-      "video": "未上傳",
+      "attackPose": [
+        "atk/sg_068_1.webp",
+        "atk/sg_068_2.webp",
+        "atk/sg_068_3.webp"
+      ],
+      "video": "atkv/sg_068.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_44_前田慶次_全身立繪_atk1.jpg",
@@ -286,8 +290,12 @@
         "idle": "未上傳",
         "atk": "未上傳"
       },
-      "attackPose": "未上傳",
-      "video": "未上傳",
+      "attackPose": [
+        "atk/sg_008_1.webp",
+        "atk/sg_008_2.webp",
+        "atk/sg_008_3.webp"
+      ],
+      "video": "atkv/sg_008.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_45_柴田勝家_全身立繪_atk1.jpg",
@@ -304,8 +312,12 @@
         "idle": "未上傳",
         "atk": "未上傳"
       },
-      "attackPose": "未上傳",
-      "video": "未上傳",
+      "attackPose": [
+        "atk/sg_097_1.webp",
+        "atk/sg_097_2.webp",
+        "atk/sg_097_3.webp"
+      ],
+      "video": "atkv/sg_097.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_46_島津義弘_全身立繪_atk1.jpg",
@@ -322,8 +334,12 @@
         "idle": "未上傳",
         "atk": "未上傳"
       },
-      "attackPose": "未上傳",
-      "video": "未上傳",
+      "attackPose": [
+        "atk/sg_107_1.webp",
+        "atk/sg_107_2.webp",
+        "atk/sg_107_3.webp"
+      ],
+      "video": "atkv/sg_107.mp4",
       "drivePending": {
         "attackPose": [
           "cmd210b_47_長宗我部元親_全身立繪_atk1.jpg",
@@ -332,6 +348,36 @@
         ],
         "video": "cmd226_cmd210b_47_長宗我部元親_全身立繪_攻擊動作.mp4"
       }
+    },
+    "sg_054": {
+      "name": "真田昌幸",
+      "idle": "p/sg/bamboo_fan_1210.webp",
+      "video": "atkv/sg_054.mp4",
+      "attackPose": [
+        "atk/sg_054_1.webp",
+        "atk/sg_054_2.webp",
+        "atk/sg_054_3.webp"
+      ]
+    },
+    "sg_102": {
+      "name": "立花宗茂",
+      "idle": "p/sg/crescent.webp",
+      "video": "atkv/sg_102.mp4",
+      "attackPose": [
+        "atk/sg_102_1.webp",
+        "atk/sg_102_2.webp",
+        "atk/sg_102_3.webp"
+      ]
+    },
+    "sg_040": {
+      "name": "井伊直政",
+      "idle": "p/sg/n2_04.webp",
+      "video": "atkv/sg_040.mp4",
+      "attackPose": [
+        "atk/sg_040_1.webp",
+        "atk/sg_040_2.webp",
+        "atk/sg_040_3.webp"
+      ]
     }
   }
 }

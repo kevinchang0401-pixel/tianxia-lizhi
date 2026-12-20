@@ -5,12 +5,12 @@
  */
 (function () {
   'use strict';
-  var G, R, mt, rp, cs, rl, tc, to, fx, db;
+  var G, R, mt, rp, cs, rl, tc, to, fx, db, eq, dc;
   var artMap = {}, anim2 = {}, atkMan = { entries: {} };
   var tab = 'train', skillSel = '劍術', dexSel = 'sg_001', busy = false;
   var HERO = '../assets/art2/hero/m_samurai_sengoku.webp';
   var SKILLS = ['劍術', '槍術', '弓術', '馬術', '砲術', '兵法', '算術', '交涉', '禮法', '醫術', '茶道', '鍛冶', '採礦', '採藥', '伐木', '漁獵', '開墾'];
-  var TABS = [['train', '拜師'], ['career', '仕官'], ['shop', '店舖'], ['bond', '結緣'], ['tea', '茶會'], ['arena', '武道大會'], ['dex', '人物名鑑']];
+  var TABS = [['train', '拜師'], ['career', '仕官'], ['shop', '店舖'], ['bond', '結緣'], ['tea', '茶會'], ['arena', '武道大會'], ['equip', '裝備'], ['castle', '妖魔城'], ['dex', '人物名鑑']];
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -45,8 +45,12 @@
     return null;
   }
   function attack(el, id, dir) {
+    var e = atkMan.entries && atkMan.entries[id];
+    var ready = function (v) { return typeof v === 'string' && /\.(mp4|webp|jpg|png)$/.test(v); };
     var sp = spriteFor(id);
-    if (!sp) return fx.playAttack(el, id, { direction: dir, shakeTarget: $('v7-stage') || document.body });
+    if ((e && (ready(e.video) || (Array.isArray(e.attackPose) && e.attackPose.every(ready)))) || !sp) {
+      return Promise.race([fx.playAttack(el, id, { direction: dir, shakeTarget: $('v7-stage') || document.body }), new Promise(function (ok) { setTimeout(ok, 4500); })]);
+    }
     return new Promise(function (done) {
       var img = el.querySelector('img'); var h = img ? img.clientHeight || 150 : 150; var w = Math.round(h * sp.fw / sp.fh);
       var d = document.createElement('div');
@@ -168,6 +172,51 @@
     }
     busy = false; if ($('v7-vs')) $('v7-vs').textContent = final; say({ message: final }); R();
   }
+  function viewEquip(box, st) {
+    var b = eq.calculateBonuses(st);
+    box.appendChild(row('<b>目前裝備</b>　' + esc(b.summaryText || '') + '<br><span class="v7note">對人戰力 ' + b.vsHumanPower + '｜對妖戰力 ' + b.vsDemonPower + '。裝備在「店舖」買。</span>', [
+      btn('一鍵最強（綜合）', function () { run(function (s) { return eq.autoEquipBest(s, 'total'); }, 0); }),
+      btn('一鍵最強（對妖）', function () { run(function (s) { return eq.autoEquipBest(s, 'demon'); }, 0); })
+    ]));
+    eq.getInventory(st).forEach(function (it) {
+      box.appendChild(row('<b>' + esc(it.name) + '</b>（' + esc(it.slot) + '/' + esc(it.rarity) + '）基本 +' + it.baseValue + '、對人 +' + it.humanBonusPct + '%、對妖 +' + it.demonBonusPct + '%' + (it.isEquipped ? '　<b>裝備中</b>' : ''), [
+        it.isEquipped ? btn('卸下', function () { run(function (s) { return eq.unequipSlot(s, it.slot); }, 0); })
+          : btn('裝備', function () { run(function (s) { return eq.equipItem(s, it.id); }, 0); })
+      ]));
+    });
+  }
+  function viewCastle(box, st) {
+    var allies = Object.keys(st.affinity).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
+    var p = document.createElement('p'); p.className = 'v7note';
+    p.innerHTML = '同行：' + allies.map(function (x) { return face(x, 28) + esc(nm(x)); }).join('、') + '（好感最高兩位）｜你的對妖戰力 ' + eq.calculateBonuses(st).vsDemonPower;
+    box.appendChild(p);
+    dc.getCastles().forEach(function (c) {
+      var done = st.flags && st.flags.clearedCastles && st.flags.clearedCastles.indexOf(c.id) >= 0;
+      box.appendChild(row('<b>' + esc(c.name) + '</b>　難度 ' + c.difficulty + '｜建議戰力 ' + c.recommendedPower + '｜獎勵 ' + c.reward.gold + ' 貫' + (done ? '　★已攻克' : ''), [
+        btn('討伐（1月）', function () { raid(c, allies); })
+      ]));
+    });
+    var stg = document.createElement('div'); stg.id = 'v7-stage'; stg.className = 'v7stage';
+    stg.style.backgroundImage = 'url(../assets/art2/bg/bg_shrine_jp.webp)';
+    stg.innerHTML = '<div class="v7side" id="v7-a"></div><div class="v7vs" id="v7-vs">　</div><div class="v7side" id="v7-b"></div>'; box.appendChild(stg);
+  }
+  async function raid(c, allies) {
+    var r = run(function (s) { return dc.raidCastle(s, c.id, { allyIds: allies }); }, 1);
+    if (!r || r.ok === false) return;
+    var hits = [];
+    (r.battleLog || []).forEach(function (t) { (t.events || []).forEach(function (e) { if (e.type === 'attack') hits.push(e); }); });
+    var isOurs = function (id) { return id === 'player' || /^sg_/.test(id); };
+    var show = hits.filter(function (e) { return isOurs(e.attackerId); }).slice(0, 4).concat(hits.filter(function (e) { return !isOurs(e.attackerId); }).slice(0, 2));
+    busy = true;
+    for (var i = 0; i < show.length && $('v7-a'); i++) {
+      var e = show[i], ours = isOurs(e.attackerId);
+      $('v7-a').innerHTML = face(ours ? e.attackerId : e.targetId, 120) + '<div>' + esc(ours ? e.attackerName : e.targetName) + '</div>';
+      $('v7-b').innerHTML = face(ours ? e.targetId : e.attackerId, 120) + '<div>' + esc(ours ? e.targetName : e.attackerName) + '</div>';
+      $('v7-vs').textContent = e.attackerName + '「' + (e.skill || '') + '」' + (e.damage != null ? ' ' + e.damage : '');
+      await attack(ours ? $('v7-a') : $('v7-b'), e.attackerId, ours ? 'left' : 'right');
+    }
+    busy = false; if ($('v7-vs')) $('v7-vs').textContent = r.victory ? '攻克！' : '撤退'; say(r); R();
+  }
   function viewDex(box) {
     var chars = (db && db.characters && db.characters.length ? db.characters : G.data.characters);
     var sel = document.createElement('select');
@@ -193,8 +242,8 @@
     }
     var tabs = $('sys-tabs'); tabs.innerHTML = '';
     TABS.forEach(function (t) { var b = document.createElement('button'); b.className = 'btn-loc' + (t[0] === tab ? ' active' : ''); b.textContent = t[1]; b.onclick = function () { tab = t[0]; say(null); R(); }; tabs.appendChild(b); });
-    var box = $('sys-body'); if (busy && tab === 'arena') return; box.innerHTML = '';
-    ({ train: viewTrain, career: viewCareer, shop: viewShop, bond: viewBond, tea: viewTea, arena: viewArena, dex: viewDex })[tab](box, st);
+    var box = $('sys-body'); if (busy && (tab === 'arena' || tab === 'castle')) return; box.innerHTML = '';
+    ({ train: viewTrain, career: viewCareer, shop: viewShop, bond: viewBond, tea: viewTea, arena: viewArena, equip: viewEquip, castle: viewCastle, dex: viewDex })[tab](box, st);
     // 好感度面板加上立繪
     document.querySelectorAll('#affinity-panel .stat-box').forEach(function (el, i) {
       var id = Object.keys(st.affinity)[i]; if (id && !el.querySelector('.v7f')) el.insertAdjacentHTML('afterbegin', face(id, 32));
@@ -210,7 +259,8 @@
         '.v7f{display:inline-block;object-fit:cover;object-position:top;border-radius:6px;vertical-align:middle;margin-right:8px;background:#e8dcc4}' +
         '.v7f0{text-align:center;line-height:2.2;color:#8a6d3b;font-weight:bold}.v7note{font-size:.82rem;color:var(--muted)}.v7msg{min-height:1.2em;color:#a33;font-size:.9rem}' +
         '.v7stage{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:220px;margin-top:10px;padding:12px;border-radius:10px;background:#efe4cc center/cover;position:relative;overflow:hidden}' +
-        '.v7side{text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-weight:bold}.v7vs{flex:1;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:1.05rem;font-weight:bold}' +
+        '.v7side{position:relative;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-weight:bold}.v7vs{flex:1;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:1.05rem;font-weight:bold}' +
+        '.v7side .v7-atk-video{position:absolute;top:0;left:50%;transform:translateX(-50%);height:150px;width:auto;mix-blend-mode:multiply}.v7dex .v7-atk-video{height:162px}' +
         '.v7dex{align-items:center;background:#f7f0e0}.v7dex .v7rt{color:#333}#affinity-panel .stat-box{display:flex;align-items:center}';
       document.head.appendChild(css);
       async function j(u) { try { var r = await fetch(u); return r.ok ? r.json() : null; } catch (e) { return null; } }
@@ -218,7 +268,7 @@
       var m2 = await j('../assets/art2/manifest.json'); anim2 = (m2 && m2.anim) || {};
       var items = await j('./data/items.json');
       mt = new window.V7MasterTraining(G.data.characters); rp = new window.V7RankPromotion(); cs = new window.V7CommerceShop(items);
-      rl = new window.V7Relationship(); tc = new window.V7TeaCeremony(); to = new window.V7Tournament(G.data.characters);
+      rl = new window.V7Relationship(); eq = new window.V7Equipment(items); dc = new window.V7DemonCastle(G.data.characters, items); tc = new window.V7TeaCeremony(); to = new window.V7Tournament(G.data.characters);
       fx = new window.V7Attack(); try { await fx.loadManifest('./data/attack_manifest.json'); atkMan = fx.manifest || atkMan; } catch (e) { }
       db = new window.V7DataImporter(); try { await db.loadAll('./data'); } catch (e) { db = null; }
       window.V7AfterRender = draw; draw();
