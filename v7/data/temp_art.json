@@ -29,7 +29,31 @@
   "sg_023": "assets/art2/temp/sg_023.webp",
   "sg_006": "assets/art2/temp/sg_006.webp",
   "sg_007": "assets/art2/temp/sg_007.webp",
-  "sg_090": "assets/art2/temp/sg_090.webp"
+  "sg_090": "assets/art2/temp/sg_090.webp",
+  "sg_004": "assets/art2/temp/sg_004.webp",
+  "sg_012": "assets/art2/temp/sg_012.webp",
+  "sg_013": "assets/art2/temp/sg_013.webp",
+  "sg_018": "assets/art2/temp/sg_018.webp",
+  "sg_021": "assets/art2/temp/sg_021.webp",
+  "sg_033": "assets/art2/temp/sg_033.webp",
+  "sg_034": "assets/art2/temp/sg_034.webp",
+  "sg_041": "assets/art2/temp/sg_041.webp",
+  "sg_046": "assets/art2/temp/sg_046.webp",
+  "sg_047": "assets/art2/temp/sg_047.webp",
+  "sg_061": "assets/art2/temp/sg_061.webp",
+  "sg_069": "assets/art2/temp/sg_069.webp",
+  "sg_083": "assets/art2/temp/sg_083.webp",
+  "sg_075": "assets/art2/temp/sg_075.webp",
+  "sg_086": "assets/art2/temp/sg_086.webp",
+  "sg_092": "assets/art2/temp/sg_092.webp",
+  "sg_117": "assets/art2/temp/sg_117.webp",
+  "sg_127": "assets/art2/temp/sg_127.webp",
+  "sg_132": "assets/art2/temp/sg_132.webp",
+  "sg_145": "assets/art2/temp/sg_145.webp",
+  "sg_146": "assets/art2/temp/sg_146.webp",
+  "sg_147": "assets/art2/temp/sg_147.webp",
+  "sg_148": "assets/art2/temp/sg_148.webp",
+  "sg_150": "assets/art2/temp/sg_150.webp"
  },
  "credits": [
   {
@@ -234,6 +258,174 @@
    "title": "攻擊影片首格（Gemini 生成，本專案自製）",
    "author": "本專案（Gemini A）",
    "license": "專案自製"
+  },
+  {
+   "id": "sg_004",
+   "name": "織田信孝",
+   "title": "Oda Nobutaka.jpg",
+   "author": "歌川國芳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_012",
+   "name": "林秀貞",
+   "title": "Kajikawa Takamori.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_013",
+   "name": "森可成",
+   "title": "Horio Mosuke.jpg",
+   "author": "歌川國芳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_018",
+   "name": "彌助",
+   "title": "A Japanese Samurai warrior in his armour. Watercolour. Wellcome V0043803.jpg（局部）",
+   "author": "作者不詳（Wellcome Collection 典藏）",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "sg_021",
+   "name": "淀殿（茶茶）",
+   "title": "Yodo-dono.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_033",
+   "name": "淺野長政",
+   "title": "Asano Nagamasa Portrait.png",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_034",
+   "name": "堀尾吉晴",
+   "title": "Horio Yoshiharu.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_041",
+   "name": "井伊直虎",
+   "title": "Ase o fuku onna.jpg",
+   "author": "喜多川歌麿",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_046",
+   "name": "德川秀忠",
+   "title": "Hidetada2.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_047",
+   "name": "小松姬",
+   "title": "小松姫.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_061",
+   "name": "望月千代女",
+   "title": "Brooklyn Museum - Large Head and Bust Portrait of Beauty - Kitagawa Utamaro.jpg",
+   "author": "喜多川歌麿",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_069",
+   "name": "仙桃院",
+   "title": "Omandokoro.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_083",
+   "name": "北條氏政",
+   "title": "Kusunoki Masatsura.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_075",
+   "name": "安國寺惠瓊",
+   "title": "Hôjô Sôun.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_086",
+   "name": "甲斐姬",
+   "title": "Brooklyn Museum - Midori of the Hinataka from The Hour of the Rat - Kitagawa Utamaro.jpg",
+   "author": "喜多川歌麿",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_092",
+   "name": "支倉常長",
+   "title": "Kajikawa Takahide.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_117",
+   "name": "細川伽羅奢",
+   "title": "Hosokawa Gracia.jpg（局部）",
+   "author": "歌川國貞",
+   "license": "CC BY 4.0"
+  },
+  {
+   "id": "sg_127",
+   "name": "足利義昭",
+   "title": "Ashikaga Yoshiaki2.jpg",
+   "author": "松平定信（編）",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_132",
+   "name": "百地丹波",
+   "title": "Acteur als boogschutter, RP-P-2017-6127.jpg",
+   "author": "歌川國貞",
+   "license": "CC0"
+  },
+  {
+   "id": "sg_145",
+   "name": "今井宗久",
+   "title": "Imai Sokyu.jpg",
+   "author": "栗原信充",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_146",
+   "name": "津田宗及",
+   "title": "Tennojiya Sogyu.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_147",
+   "name": "呂宋助左衛門",
+   "title": "Kusunoki Masashige a.jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_148",
+   "name": "曲直瀨道三",
+   "title": "Manase Dōsan.jpg（局部）",
+   "author": "作者不詳",
+   "license": "Public Domain"
+  },
+  {
+   "id": "sg_150",
+   "name": "阿松",
+   "title": "Maeda Matsu (Portrait).jpg",
+   "author": "作者不詳",
+   "license": "Public Domain"
   }
  ]
 }
