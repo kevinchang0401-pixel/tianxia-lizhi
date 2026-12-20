@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>天下立志傳 v7.9 — 尾張風雲（試玩）</title>
+  <title>天下立志傳 v7.10 — 尾張風雲（試玩）</title>
   <style>
     :root {
       --bg: #f6f1e7;
@@ -163,7 +163,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>天下立志傳 v7.9・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
+        <h1>天下立志傳 v7.10・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
         <small id="status-line">載入資料中...</small>
       </div>
       <div class="toolbar">
@@ -188,6 +188,11 @@
       <section class="card" id="abil-card" style="grid-column:1/-1">
         <h2>能力與技藝</h2>
         <div id="abil-panel"></div>
+      </section>
+
+      <section class="card" id="grid2-card" style="grid-column:1/-1">
+        <h2>格子戰 v2（武器招式・回合制戰棋）</h2>
+        <div id="grid2-panel"></div>
       </section>
 
       <section class="card" id="grid-card" style="grid-column:1/-1">
@@ -232,6 +237,7 @@
   <script src="./js/v7_ui_systems.js?v=708"></script>
   <script src="./js/v7_abilities.js?v=7071"></script>
   <script src="./js/v7_grid.js?v=708"></script>
+  <script src="./js/v7_grid2.js?v=710"></script>
   <script>
     (async function () {
       const game = new window.V7Core();
@@ -336,6 +342,7 @@
         document.getElementById('log-list').innerHTML = st.logs.map(l => `<li>${l}</li>`).join('');
         if (window.V7Abil) window.V7Abil.draw(game, render);
         if (window.V7Grid) window.V7Grid.draw(game, render);
+        if (window.V7Grid2) window.V7Grid2.draw(game, render);
         if (window.V7AfterRender) window.V7AfterRender();
       }
 
