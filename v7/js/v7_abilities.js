@@ -1,4 +1,4 @@
-/* v7.4 能力與技藝系統（kevin 2026-12-20 指示）
+/* v7.4 能力與技藝系統（v7.7：技藝資質改由相關天生能力決定，成長＝資質×隨機運氣）（kevin 2026-12-20 指示）
  * 六維能力：統御、武力、智力、政治、外交、魅力（1～100）。天生值決定起點與成長快慢，之後可訓練提高。
  * 技藝：每項有天生資質 A／B／C（成長快慢），以 Lv0～Lv5 顯示。
  *   一般人上限 Lv4（熟練 89）；領悟「特殊技」後可到 Lv5（熟練 100）。
@@ -26,6 +26,18 @@
     act_bond: { 外交: 5, 魅力: 3, 政治: 2 }
   };
 
+  // v7.7 kevin 12/20：學技能主要看人物相關的天生能力（原人物資質）＋隨機運氣，不玩迷你遊戲
+  var REL = { 劍術: ['武力'], 槍術: ['武力', '統御'], 弓術: ['武力', '智力'], 馬術: ['統御', '武力'], 砲術: ['智力', '武力'],
+    兵法: ['統御', '智力'], 算術: ['智力', '政治'], 交涉: ['外交', '魅力'], 禮法: ['政治', '魅力'], 茶道: ['魅力', '智力'],
+    醫術: ['智力'], 鍛冶: ['武力', '智力'], 採礦: ['武力'], 採藥: ['智力'], 伐木: ['武力'], 漁獵: ['武力'], 開墾: ['政治'] };
+  function aptF(st, sk) {
+    var ks = REL[sk] || ['智力'], b = st.born || {}, a = st.abil || {};
+    var rel = ks.reduce(function (t, k) { return t + ((b[k] || 40) * 0.7 + (a[k] || b[k] || 40) * 0.3); }, 0) / ks.length;
+    return Math.max(0.6, Math.min(1.8, rel / 40));
+  }
+  function luck() { return 0.7 + Math.random() * 0.6; }
+  function aptLetter(f) { return f >= 1.2 ? 'A' : (f >= 0.92 ? 'B' : 'C'); }
+  function deriveApt(st) { st.apt = st.apt || {}; SKILLS.forEach(function (s) { st.apt[s] = aptLetter(aptF(st, s)); }); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rnd(n) { return Math.floor(Math.random() * n); }
   function lv(v) { var n = 0; for (var i = 0; i < LVT.length; i++) if (v >= LVT[i]) n = i + 1; return n; }
@@ -47,7 +59,7 @@
     var m = st.stats || {};
     st.born = { 統御: 40, 武力: 35 + Math.round((m.武藝 || 15) / 3), 智力: 40, 政治: 40, 外交: 40, 魅力: 40 };
     st.abil = JSON.parse(JSON.stringify(st.born));
-    st.apt = {}; SKILLS.forEach(function (s) { st.apt[s] = 'B'; });
+    deriveApt(st);
     st.sp = {};
     return st;
   }
@@ -56,7 +68,7 @@
     var born = {}, pick = STATS[rnd(STATS.length)], weak = STATS[rnd(STATS.length)];
     STATS.forEach(function (k) { born[k] = 28 + rnd(23) + (k === pick ? 14 : 0) - (k === weak && k !== pick ? 6 : 0); });
     st.born = born; st.abil = JSON.parse(JSON.stringify(born));
-    st.apt = {}; SKILLS.forEach(function (s) { var r = rnd(100); st.apt[s] = r < 22 ? 'A' : (r < 78 ? 'B' : 'C'); });
+    deriveApt(st);
     st.sp = {};
     st.talent = pick;
     SKILLS.forEach(function (s) { if (st.skills[s] == null) st.skills[s] = Math.round(4 * APT[st.apt[s]]); });
@@ -68,23 +80,27 @@
   var _load = Core.prototype.loadFromStorage;
   Core.prototype.loadFromStorage = function (s) {
     var r = _load.call(this, s);
-    if (r && r.ok) { ensure(this.state); SKILLS.forEach(function (k) { if (this.state.skills[k] == null) this.state.skills[k] = 0; }, this); }
+    if (r && r.ok) { ensure(this.state); deriveApt(this.state); SKILLS.forEach(function (k) { if (this.state.skills[k] == null) this.state.skills[k] = 0; }, this); }
     return r;
   };
 
   // 技藝成長：依資質倍率調整，並套上 Lv4／Lv5 上限
   function adjust(core, before) {
-    var st = ensure(core.state); if (!st || core._abNoAdj) return;
+    var st = ensure(core.state); if (!st || core._abNoAdj) return '';
+    var notes = [], seen = {};
     SKILLS.concat(Object.keys(st.skills)).forEach(function (k) {
+      if (seen[k]) return; seen[k] = 1;
       if (before[k] == null || st.skills[k] == null) return;
       var inc = st.skills[k] - before[k], c = cap(st, k);
       if (inc > 0) {
-        var a = APT[st.apt[k] || 'B'] || 1;
+        var f = aptF(st, k), l = luck(), a = f * l;
         st.skills[k] = before[k] + Math.max(1, Math.round(inc * a));
+        notes.push(k + '實得 +' + (st.skills[k] - before[k]) + '（資質×' + f.toFixed(2) + '・運氣×' + l.toFixed(2) + '）');
         if (LINK[k]) statGain(st, LINK[k], Math.min(3, 1 + inc / 4));
       }
       if (st.skills[k] > c) st.skills[k] = Math.max(before[k], c);
     });
+    return notes.length ? '技藝：' + notes.slice(0, 3).join('、') : '';
   }
   var _perf = Core.prototype.performAction;
   Core.prototype.performAction = function (id, npc) {
@@ -92,7 +108,8 @@
     var before = JSON.parse(JSON.stringify(ensure(this.state).skills));
     var res = _perf.call(this, id, npc);
     if (res && res.ok) {
-      adjust(this, before);
+      var note = adjust(this, before);
+      if (note && this.state.logs && this.state.logs.length) this.state.logs[0] += '　' + note;
       var g = ACT[id];
       if (g) for (var k in g) statGain(this.state, k, g[k]);
     }
@@ -103,7 +120,7 @@
     if (!this.state) return _run.call(this, fn, months);
     var before = JSON.parse(JSON.stringify(ensure(this.state).skills));
     var self = this;
-    return _run.call(this, function (s) { var r = fn(s); adjust(self, before); return r; }, months);
+    return _run.call(this, function (s) { var r = fn(s); var note = adjust(self, before); if (note && r && r.ok !== false) { r.message = (r.message || '') + '　' + note; if (s.logs) s.logs.unshift(note); } return r; }, months);
   };
 
   // ---- 專修與領悟特殊技（給面板用）----
@@ -115,14 +132,15 @@
         if (s.gold < 20) return { ok: false, message: '貫高不足（專修需要 20 貫）。' };
         if (s.skills[sk] >= cap(s, sk)) return { ok: false, message: sk + '已到 Lv' + lv(cap(s, sk)) + ' 上限' + (SPECIAL[sk] ? '，領悟特殊技「' + SPECIAL[sk] + '」才能再提升。' : '。') };
         s.gold -= 20;
-        var a = APT[s.apt[sk] || 'B'], cur = s.skills[sk] || 0, before = lv(cur);
-        var inc = Math.max(1, Math.round(7 * (100 - cur) / 100 * a * 1.2));
+        var f = aptF(s, sk), l = luck(), cur = s.skills[sk] || 0, before = lv(cur);
+        var inc = Math.max(1, Math.round(7 * (100 - cur) / 100 * f * l * 1.2));
         core._abNoAdj = true;
         s.skills[sk] = clamp(cur + inc, 0, cap(s, sk));
         var si = statGain(s, LINK[sk], 3);
         core._abNoAdj = false;
         var lvUp = lv(s.skills[sk]) > before ? '，升到 Lv' + lv(s.skills[sk]) + '！' : '。';
-        return { ok: true, message: '專修' + sk + '：熟練 +' + inc + '、' + LINK[sk] + ' +' + si + lvUp };
+        if (s.logs) s.logs.unshift('專修' + sk + '：熟練 +' + inc + '（資質×' + f.toFixed(2) + '・運氣×' + l.toFixed(2) + '）');
+        return { ok: true, message: '專修' + sk + '：熟練 +' + inc + '（資質×' + f.toFixed(2) + '，看' + (REL[sk] || []).join('、') + '；運氣×' + l.toFixed(2) + '）、' + LINK[sk] + ' +' + si + lvUp };
       }, 1);
     },
     awaken: function (core, sk) {
