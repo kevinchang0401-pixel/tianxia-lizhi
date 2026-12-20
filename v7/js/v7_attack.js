@@ -116,32 +116,39 @@
         }
       }
     }
-    var pBase = opts.portraitBasePath !== undefined ? opts.portraitBasePath : (this.manifest.basePaths.portrait || '');
-    var vBase = opts.videoBasePath !== undefined ? opts.videoBasePath : (this.manifest.basePaths.video || '');
+    function isReady(val) {
+      return typeof val === 'string' && val.length > 0 && val !== '未上傳' && val !== '待確認';
+    }
+    var pBase = opts.portraitBasePath !== undefined ? opts.portraitBasePath : (isReady(this.manifest.basePaths.portrait) ? this.manifest.basePaths.portrait : '');
+    var vBase = opts.videoBasePath !== undefined ? opts.videoBasePath : (isReady(this.manifest.basePaths.video) ? this.manifest.basePaths.video : '');
     var preferVideo = opts.preferVideo !== false;
+    var validPoses = (entry && Array.isArray(entry.attackPose))
+      ? entry.attackPose.filter(isReady).map(function (f) { return pBase + f; })
+      : [];
+    var idleUrl = (entry && isReady(entry.idle)) ? pBase + entry.idle : null;
 
-    if (entry && entry.video && preferVideo) {
+    if (entry && isReady(entry.video) && preferVideo) {
       return {
         mode: 'video',
         name: entry.name,
         videoUrl: vBase + entry.video,
-        attackPoseUrls: (entry.attackPose || []).map(function (f) { return pBase + f; }),
-        idleUrl: entry.idle ? pBase + entry.idle : null
+        attackPoseUrls: validPoses,
+        idleUrl: idleUrl
       };
     }
-    if (entry && Array.isArray(entry.attackPose) && entry.attackPose.length >= 3) {
+    if (validPoses.length >= 3) {
       return {
         mode: 'pose3',
         name: entry.name,
-        attackPoseUrls: entry.attackPose.map(function (f) { return pBase + f; }),
-        idleUrl: entry.idle ? pBase + entry.idle : null
+        attackPoseUrls: validPoses,
+        idleUrl: idleUrl
       };
     }
     return {
       mode: 'cssFallback',
       name: entry ? entry.name : String(charIdOrName || ''),
       attackPoseUrls: [],
-      idleUrl: entry && entry.idle ? pBase + entry.idle : null
+      idleUrl: idleUrl
     };
   };
 

@@ -42,6 +42,12 @@
     return Math.max(min, Math.min(max, val));
   }
 
+  // v7.3 成長放慢：數值越高越難漲（約 27 個月專心才到 85），至少 +1
+  function grow(cur, base) {
+    if (base <= 0) return base;
+    return Math.max(1, Math.round(base * 0.6 * (100 - cur) / 100));
+  }
+
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -224,7 +230,7 @@
     var summaryParts = [];
     ['武藝', '商才', '名望'].forEach(function (key) {
       if (gains[key]) {
-        var delta = Math.round(gains[key] * mult);
+        var delta = grow(this.state.stats[key], gains[key] * mult);
         this.state.stats[key] = clamp(this.state.stats[key] + delta, 0, 100);
         summaryParts.push(key + ' +' + delta);
       }
@@ -239,7 +245,7 @@
     // 技藝熟練成長
     var skillGrowth = action.skillGrowth || {};
     Object.keys(skillGrowth).forEach(function (sk) {
-      var inc = Math.round(skillGrowth[sk] * mult);
+      var inc = grow(this.state.skills[sk] || 0, skillGrowth[sk] * mult);
       this.state.skills[sk] = clamp((this.state.skills[sk] || 0) + inc, 0, 100);
     }, this);
 
@@ -302,7 +308,8 @@
     var eff = choice.effects || {};
     ['武藝', '商才', '名望'].forEach(function (k) {
       if (typeof eff[k] === 'number') {
-        this.state.stats[k] = clamp(this.state.stats[k] + eff[k], 0, 100);
+        var d = eff[k] > 0 ? grow(this.state.stats[k], eff[k]) : eff[k];
+        this.state.stats[k] = clamp(this.state.stats[k] + d, 0, 100);
       }
     }, this);
     if (typeof eff.gold === 'number') {
@@ -334,6 +341,27 @@
   /**
    * 判定是否達成劍聖／豪商／城主結局，或屆滿 36 個月觸發亂世浪人結局。
    */
+  /**
+   * v7.3：讓拜師、仕官、經商店舖、結緣、茶會、武道大會等模組直接改動目前狀態。
+   * fn(state) 回傳模組結果；months>0 時推進月份並檢查事件與結局。
+   */
+  V7Core.prototype.runSystem = function (fn, months) {
+    if (!this.state) throw new Error('尚未開局');
+    if (this.state.ending) return { ok: false, message: '已達成結局：' + this.state.ending.name };
+    if (this.state.pendingEventId) return { ok: false, message: '請先處理事件。' };
+    var res = fn(this.state) || {};
+    var st = this.state;
+    Object.keys(st.stats).forEach(function (k) { st.stats[k] = clamp(Math.round(st.stats[k]), 0, 100); });
+    Object.keys(st.skills).forEach(function (k) { st.skills[k] = clamp(Math.round(st.skills[k]), 0, 100); });
+    Object.keys(st.affinity).forEach(function (k) { st.affinity[k] = clamp(Math.round(st.affinity[k]), 0, 100); });
+    if (res.ok !== false && months > 0) {
+      this._advanceMonth(months);
+      var evt = this._checkEventTrigger();
+      if (evt) st.pendingEventId = evt.id; else this.checkEnding();
+    }
+    return res;
+  };
+
   V7Core.prototype.checkEnding = function () {
     if (!this.state) return null;
     if (this.state.ending) return this.state.ending;

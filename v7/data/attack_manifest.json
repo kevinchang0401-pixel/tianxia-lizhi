@@ -1,192 +1,337 @@
 {
-  "version": "v7.0",
-  "source_cmd": "CMD-230 第3批（CMD-227 攻擊動畫對照表）",
-  "description": "CMD-225（三姿勢立繪 atk1/atk2/atk3）與 CMD-226（3.6秒真實揮動 MP4）已交件 18 位戰國名將對照表",
+  "version": "v7.1",
+  "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
+  "description": "basePaths 已改為 repo 實際路徑（../assets/art2/）；18 位名將之 CMD-225 atk1~3 與 CMD-226 mp4 尚未推上 repo 故標記「未上傳」，另於 drivePending 保留 Drive 原始檔名供後續匯入。",
   "count": 18,
   "basePaths": {
-    "portrait": "../assets/portraits/",
-    "video": "../assets/videos/"
+    "portrait": "../assets/art2/",
+    "anim": "../assets/art2/",
+    "video": "未上傳"
   },
   "entries": {
     "sg_001": {
       "name": "織田信長",
-      "idle": "cmd209b_01_織田信長_全身立繪.jpg",
-      "attackPose": [
-        "cmd209b_01_織田信長_全身立繪_atk1.jpg",
-        "cmd209b_01_織田信長_全身立繪_atk2.jpg",
-        "cmd209b_01_織田信長_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd209b_01_織田信長_全身立繪_攻擊動作.mp4"
+      "idle": "p/nobunaga.webp",
+      "repoSpriteAnim": {
+        "idle": "anim/nobunaga_idle.webp",
+        "atk": "anim/nobunaga_atk.webp"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd209b_01_織田信長_全身立繪_atk1.jpg",
+          "cmd209b_01_織田信長_全身立繪_atk2.jpg",
+          "cmd209b_01_織田信長_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd209b_01_織田信長_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_019": {
       "name": "豐臣秀吉",
-      "idle": "cmd210b_31_豐臣秀吉_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_31_豐臣秀吉_全身立繪_atk1.jpg",
-        "cmd210b_31_豐臣秀吉_全身立繪_atk2.jpg",
-        "cmd210b_31_豐臣秀吉_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_31_豐臣秀吉_全身立繪_攻擊動作.mp4"
+      "idle": "p/hideyoshi.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_31_豐臣秀吉_全身立繪_atk1.jpg",
+          "cmd210b_31_豐臣秀吉_全身立繪_atk2.jpg",
+          "cmd210b_31_豐臣秀吉_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_31_豐臣秀吉_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_035": {
       "name": "德川家康",
-      "idle": "cmd210b_32_德川家康_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_32_德川家康_全身立繪_atk1.jpg",
-        "cmd210b_32_德川家康_全身立繪_atk2.jpg",
-        "cmd210b_32_德川家康_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_32_德川家康_全身立繪_攻擊動作.mp4"
+      "idle": "p/ieyasu.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_32_德川家康_全身立繪_atk1.jpg",
+          "cmd210b_32_德川家康_全身立繪_atk2.jpg",
+          "cmd210b_32_德川家康_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_32_德川家康_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_050": {
       "name": "武田信玄",
-      "idle": "cmd210b_33_武田信玄_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_33_武田信玄_全身立繪_atk1.jpg",
-        "cmd210b_33_武田信玄_全身立繪_atk2.jpg",
-        "cmd210b_33_武田信玄_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_33_武田信玄_全身立繪_攻擊動作.mp4"
+      "idle": "p/shingen.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_33_武田信玄_全身立繪_atk1.jpg",
+          "cmd210b_33_武田信玄_全身立繪_atk2.jpg",
+          "cmd210b_33_武田信玄_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_33_武田信玄_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_062": {
       "name": "上杉謙信",
-      "idle": "cmd210b_34_上杉謙信_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_34_上杉謙信_全身立繪_atk1.jpg",
-        "cmd210b_34_上杉謙信_全身立繪_atk2.jpg",
-        "cmd210b_34_上杉謙信_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_34_上杉謙信_全身立繪_攻擊動作.mp4"
+      "idle": "p/kenshin.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_34_上杉謙信_全身立繪_atk1.jpg",
+          "cmd210b_34_上杉謙信_全身立繪_atk2.jpg",
+          "cmd210b_34_上杉謙信_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_34_上杉謙信_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_088": {
       "name": "伊達政宗",
-      "idle": "cmd210b_35_伊達政宗_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_35_伊達政宗_全身立繪_atk1.jpg",
-        "cmd210b_35_伊達政宗_全身立繪_atk2.jpg",
-        "cmd210b_35_伊達政宗_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_35_伊達政宗_全身立繪_攻擊動作.mp4"
+      "idle": "p/masamune.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_35_伊達政宗_全身立繪_atk1.jpg",
+          "cmd210b_35_伊達政宗_全身立繪_atk2.jpg",
+          "cmd210b_35_伊達政宗_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_35_伊達政宗_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_114": {
       "name": "明智光秀",
-      "idle": "cmd210b_36_明智光秀_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_36_明智光秀_全身立繪_atk1.jpg",
-        "cmd210b_36_明智光秀_全身立繪_atk2.jpg",
-        "cmd210b_36_明智光秀_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_36_明智光秀_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/bamboo_fan.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_36_明智光秀_全身立繪_atk1.jpg",
+          "cmd210b_36_明智光秀_全身立繪_atk2.jpg",
+          "cmd210b_36_明智光秀_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_36_明智光秀_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_036": {
       "name": "本多忠勝",
-      "idle": "cmd210b_37_本多忠勝_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_37_本多忠勝_全身立繪_atk1.jpg",
-        "cmd210b_37_本多忠勝_全身立繪_atk2.jpg",
-        "cmd210b_37_本多忠勝_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_37_本多忠勝_全身立繪_攻擊動作.mp4"
+      "idle": "p/tadakatsu.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_37_本多忠勝_全身立繪_atk1.jpg",
+          "cmd210b_37_本多忠勝_全身立繪_atk2.jpg",
+          "cmd210b_37_本多忠勝_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_37_本多忠勝_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_027": {
       "name": "石田三成",
-      "idle": "cmd210b_38_石田三成_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_38_石田三成_全身立繪_atk1.jpg",
-        "cmd210b_38_石田三成_全身立繪_atk2.jpg",
-        "cmd210b_38_石田三成_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_38_石田三成_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/strategist_1211_42.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_38_石田三成_全身立繪_atk1.jpg",
+          "cmd210b_38_石田三成_全身立繪_atk2.jpg",
+          "cmd210b_38_石田三成_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_38_石田三成_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_070": {
       "name": "毛利元就",
-      "idle": "cmd210b_39_毛利元就_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_39_毛利元就_全身立繪_atk1.jpg",
-        "cmd210b_39_毛利元就_全身立繪_atk2.jpg",
-        "cmd210b_39_毛利元就_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_39_毛利元就_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/emerald_fan_1210_35.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_39_毛利元就_全身立繪_atk1.jpg",
+          "cmd210b_39_毛利元就_全身立繪_atk2.jpg",
+          "cmd210b_39_毛利元就_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_39_毛利元就_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_082": {
       "name": "北條氏康",
-      "idle": "cmd210b_40_北條氏康_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_40_北條氏康_全身立繪_atk1.jpg",
-        "cmd210b_40_北條氏康_全身立繪_atk2.jpg",
-        "cmd210b_40_北條氏康_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_40_北條氏康_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/demon_king_1210_36.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_40_北條氏康_全身立繪_atk1.jpg",
+          "cmd210b_40_北條氏康_全身立繪_atk2.jpg",
+          "cmd210b_40_北條氏康_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_40_北條氏康_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_025": {
       "name": "黑田官兵衛",
-      "idle": "cmd210b_41_黑田官兵衛_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_41_黑田官兵衛_全身立繪_atk1.jpg",
-        "cmd210b_41_黑田官兵衛_全身立繪_atk2.jpg",
-        "cmd210b_41_黑田官兵衛_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_41_黑田官兵衛_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/jade_strategist_1210_34.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_41_黑田官兵衛_全身立繪_atk1.jpg",
+          "cmd210b_41_黑田官兵衛_全身立繪_atk2.jpg",
+          "cmd210b_41_黑田官兵衛_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_41_黑田官兵衛_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_024": {
       "name": "竹中半兵衛",
-      "idle": "cmd210b_42_竹中半兵衛_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_42_竹中半兵衛_全身立繪_atk1.jpg",
-        "cmd210b_42_竹中半兵衛_全身立繪_atk2.jpg",
-        "cmd210b_42_竹中半兵衛_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_42_竹中半兵衛_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/n_silver_fan.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_42_竹中半兵衛_全身立繪_atk1.jpg",
+          "cmd210b_42_竹中半兵衛_全身立繪_atk2.jpg",
+          "cmd210b_42_竹中半兵衛_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_42_竹中半兵衛_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_016": {
       "name": "前田利家",
-      "idle": "cmd210b_43_前田利家_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_43_前田利家_全身立繪_atk1.jpg",
-        "cmd210b_43_前田利家_全身立繪_atk2.jpg",
-        "cmd210b_43_前田利家_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_43_前田利家_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/x_toshiie.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_43_前田利家_全身立繪_atk1.jpg",
+          "cmd210b_43_前田利家_全身立繪_atk2.jpg",
+          "cmd210b_43_前田利家_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_43_前田利家_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_068": {
       "name": "前田慶次",
-      "idle": "cmd210b_44_前田慶次_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_44_前田慶次_全身立繪_atk1.jpg",
-        "cmd210b_44_前田慶次_全身立繪_atk2.jpg",
-        "cmd210b_44_前田慶次_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_44_前田慶次_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/n2_00.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_44_前田慶次_全身立繪_atk1.jpg",
+          "cmd210b_44_前田慶次_全身立繪_atk2.jpg",
+          "cmd210b_44_前田慶次_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_44_前田慶次_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_008": {
       "name": "柴田勝家",
-      "idle": "cmd210b_45_柴田勝家_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_45_柴田勝家_全身立繪_atk1.jpg",
-        "cmd210b_45_柴田勝家_全身立繪_atk2.jpg",
-        "cmd210b_45_柴田勝家_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_45_柴田勝家_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/n3_04.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_45_柴田勝家_全身立繪_atk1.jpg",
+          "cmd210b_45_柴田勝家_全身立繪_atk2.jpg",
+          "cmd210b_45_柴田勝家_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_45_柴田勝家_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_097": {
       "name": "島津義弘",
-      "idle": "cmd210b_46_島津義弘_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_46_島津義弘_全身立繪_atk1.jpg",
-        "cmd210b_46_島津義弘_全身立繪_atk2.jpg",
-        "cmd210b_46_島津義弘_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_46_島津義弘_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/x_smith.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_46_島津義弘_全身立繪_atk1.jpg",
+          "cmd210b_46_島津義弘_全身立繪_atk2.jpg",
+          "cmd210b_46_島津義弘_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_46_島津義弘_全身立繪_攻擊動作.mp4"
+      }
     },
     "sg_107": {
       "name": "長宗我部元親",
-      "idle": "cmd210b_47_長宗我部元親_全身立繪.jpg",
-      "attackPose": [
-        "cmd210b_47_長宗我部元親_全身立繪_atk1.jpg",
-        "cmd210b_47_長宗我部元親_全身立繪_atk2.jpg",
-        "cmd210b_47_長宗我部元親_全身立繪_atk3.jpg"
-      ],
-      "video": "cmd226_cmd210b_47_長宗我部元親_全身立繪_攻擊動作.mp4"
+      "idle": "p/sg/n_overlord.webp",
+      "repoSpriteAnim": {
+        "idle": "未上傳",
+        "atk": "未上傳"
+      },
+      "attackPose": "未上傳",
+      "video": "未上傳",
+      "drivePending": {
+        "attackPose": [
+          "cmd210b_47_長宗我部元親_全身立繪_atk1.jpg",
+          "cmd210b_47_長宗我部元親_全身立繪_atk2.jpg",
+          "cmd210b_47_長宗我部元親_全身立繪_atk3.jpg"
+        ],
+        "video": "cmd226_cmd210b_47_長宗我部元親_全身立繪_攻擊動作.mp4"
+      }
     }
   }
 }
