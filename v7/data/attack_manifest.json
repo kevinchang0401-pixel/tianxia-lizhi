@@ -1,503 +1,715 @@
 {
-  "version": "v7.6",
-  "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
-  "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
-  "count": 41,
-  "basePaths": {
-    "portrait": "../assets/art2/",
-    "anim": "../assets/art2/",
-    "video": "../assets/art2/"
+ "version": "v7.18",
+ "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
+ "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
+ "count": 77,
+ "basePaths": {
+  "portrait": "../assets/art2/",
+  "anim": "../assets/art2/",
+  "video": "../assets/art2/"
+ },
+ "entries": {
+  "sg_001": {
+   "name": "織田信長",
+   "idle": "p/nobunaga.webp",
+   "repoSpriteAnim": {
+    "idle": "anim/nobunaga_idle.webp",
+    "atk": "anim/nobunaga_atk.webp"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_001.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd209b_01_織田信長_全身立繪_atk1.jpg",
+     "cmd209b_01_織田信長_全身立繪_atk2.jpg",
+     "cmd209b_01_織田信長_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd209b_01_織田信長_全身立繪_攻擊動作.mp4"
+   }
   },
-  "entries": {
-    "sg_001": {
-      "name": "織田信長",
-      "idle": "p/nobunaga.webp",
-      "repoSpriteAnim": {
-        "idle": "anim/nobunaga_idle.webp",
-        "atk": "anim/nobunaga_atk.webp"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_001.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd209b_01_織田信長_全身立繪_atk1.jpg",
-          "cmd209b_01_織田信長_全身立繪_atk2.jpg",
-          "cmd209b_01_織田信長_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd209b_01_織田信長_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_019": {
-      "name": "豐臣秀吉",
-      "idle": "p/hideyoshi.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_019.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_31_豐臣秀吉_全身立繪_atk1.jpg",
-          "cmd210b_31_豐臣秀吉_全身立繪_atk2.jpg",
-          "cmd210b_31_豐臣秀吉_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_31_豐臣秀吉_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_035": {
-      "name": "德川家康",
-      "idle": "p/ieyasu.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_035.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_32_德川家康_全身立繪_atk1.jpg",
-          "cmd210b_32_德川家康_全身立繪_atk2.jpg",
-          "cmd210b_32_德川家康_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_32_德川家康_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_050": {
-      "name": "武田信玄",
-      "idle": "p/shingen.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_050.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_33_武田信玄_全身立繪_atk1.jpg",
-          "cmd210b_33_武田信玄_全身立繪_atk2.jpg",
-          "cmd210b_33_武田信玄_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_33_武田信玄_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_062": {
-      "name": "上杉謙信",
-      "idle": "p/kenshin.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_062.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_34_上杉謙信_全身立繪_atk1.jpg",
-          "cmd210b_34_上杉謙信_全身立繪_atk2.jpg",
-          "cmd210b_34_上杉謙信_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_34_上杉謙信_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_088": {
-      "name": "伊達政宗",
-      "idle": "p/masamune.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_088.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_35_伊達政宗_全身立繪_atk1.jpg",
-          "cmd210b_35_伊達政宗_全身立繪_atk2.jpg",
-          "cmd210b_35_伊達政宗_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_35_伊達政宗_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_114": {
-      "name": "明智光秀",
-      "idle": "p/sg/bamboo_fan.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_114.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_36_明智光秀_全身立繪_atk1.jpg",
-          "cmd210b_36_明智光秀_全身立繪_atk2.jpg",
-          "cmd210b_36_明智光秀_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_36_明智光秀_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_036": {
-      "name": "本多忠勝",
-      "idle": "p/tadakatsu.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_036.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_37_本多忠勝_全身立繪_atk1.jpg",
-          "cmd210b_37_本多忠勝_全身立繪_atk2.jpg",
-          "cmd210b_37_本多忠勝_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_37_本多忠勝_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_027": {
-      "name": "石田三成",
-      "idle": "p/sg/strategist_1211_42.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_027.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_38_石田三成_全身立繪_atk1.jpg",
-          "cmd210b_38_石田三成_全身立繪_atk2.jpg",
-          "cmd210b_38_石田三成_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_38_石田三成_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_070": {
-      "name": "毛利元就",
-      "idle": "p/sg/emerald_fan_1210_35.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_070.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_39_毛利元就_全身立繪_atk1.jpg",
-          "cmd210b_39_毛利元就_全身立繪_atk2.jpg",
-          "cmd210b_39_毛利元就_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_39_毛利元就_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_082": {
-      "name": "北條氏康",
-      "idle": "p/sg/demon_king_1210_36.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_082.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_40_北條氏康_全身立繪_atk1.jpg",
-          "cmd210b_40_北條氏康_全身立繪_atk2.jpg",
-          "cmd210b_40_北條氏康_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_40_北條氏康_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_025": {
-      "name": "黑田官兵衛",
-      "idle": "p/sg/jade_strategist_1210_34.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_025.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_41_黑田官兵衛_全身立繪_atk1.jpg",
-          "cmd210b_41_黑田官兵衛_全身立繪_atk2.jpg",
-          "cmd210b_41_黑田官兵衛_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_41_黑田官兵衛_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_024": {
-      "name": "竹中半兵衛",
-      "idle": "p/sg/n_silver_fan.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_024.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_42_竹中半兵衛_全身立繪_atk1.jpg",
-          "cmd210b_42_竹中半兵衛_全身立繪_atk2.jpg",
-          "cmd210b_42_竹中半兵衛_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_42_竹中半兵衛_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_016": {
-      "name": "前田利家",
-      "idle": "p/sg/x_toshiie.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": "未上傳",
-      "video": "atkv/sg_016.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_43_前田利家_全身立繪_atk1.jpg",
-          "cmd210b_43_前田利家_全身立繪_atk2.jpg",
-          "cmd210b_43_前田利家_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_43_前田利家_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_068": {
-      "name": "前田慶次",
-      "idle": "p/sg/n2_00.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": [
-        "atk/sg_068_1.webp",
-        "atk/sg_068_2.webp",
-        "atk/sg_068_3.webp"
-      ],
-      "video": "atkv/sg_068.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_44_前田慶次_全身立繪_atk1.jpg",
-          "cmd210b_44_前田慶次_全身立繪_atk2.jpg",
-          "cmd210b_44_前田慶次_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_44_前田慶次_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_008": {
-      "name": "柴田勝家",
-      "idle": "p/sg/n3_04.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": [
-        "atk/sg_008_1.webp",
-        "atk/sg_008_2.webp",
-        "atk/sg_008_3.webp"
-      ],
-      "video": "atkv/sg_008.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_45_柴田勝家_全身立繪_atk1.jpg",
-          "cmd210b_45_柴田勝家_全身立繪_atk2.jpg",
-          "cmd210b_45_柴田勝家_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_45_柴田勝家_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_097": {
-      "name": "島津義弘",
-      "idle": "p/sg/x_smith.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": [
-        "atk/sg_097_1.webp",
-        "atk/sg_097_2.webp",
-        "atk/sg_097_3.webp"
-      ],
-      "video": "atkv/sg_097.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_46_島津義弘_全身立繪_atk1.jpg",
-          "cmd210b_46_島津義弘_全身立繪_atk2.jpg",
-          "cmd210b_46_島津義弘_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_46_島津義弘_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_107": {
-      "name": "長宗我部元親",
-      "idle": "p/sg/n_overlord.webp",
-      "repoSpriteAnim": {
-        "idle": "未上傳",
-        "atk": "未上傳"
-      },
-      "attackPose": [
-        "atk/sg_107_1.webp",
-        "atk/sg_107_2.webp",
-        "atk/sg_107_3.webp"
-      ],
-      "video": "atkv/sg_107.mp4",
-      "drivePending": {
-        "attackPose": [
-          "cmd210b_47_長宗我部元親_全身立繪_atk1.jpg",
-          "cmd210b_47_長宗我部元親_全身立繪_atk2.jpg",
-          "cmd210b_47_長宗我部元親_全身立繪_atk3.jpg"
-        ],
-        "video": "cmd226_cmd210b_47_長宗我部元親_全身立繪_攻擊動作.mp4"
-      }
-    },
-    "sg_054": {
-      "name": "真田昌幸",
-      "idle": "p/sg/bamboo_fan_1210.webp",
-      "video": "atkv/sg_054.mp4",
-      "attackPose": [
-        "atk/sg_054_1.webp",
-        "atk/sg_054_2.webp",
-        "atk/sg_054_3.webp"
-      ]
-    },
-    "sg_102": {
-      "name": "立花宗茂",
-      "idle": "p/sg/crescent.webp",
-      "video": "atkv/sg_102.mp4",
-      "attackPose": [
-        "atk/sg_102_1.webp",
-        "atk/sg_102_2.webp",
-        "atk/sg_102_3.webp"
-      ]
-    },
-    "sg_040": {
-      "name": "井伊直政",
-      "idle": "p/sg/n2_04.webp",
-      "video": "atkv/sg_040.mp4",
-      "attackPose": [
-        "atk/sg_040_1.webp",
-        "atk/sg_040_2.webp",
-        "atk/sg_040_3.webp"
-      ]
-    },
-    "sg_123": {
-      "name": "淺井長政",
-      "idle": "p/sg/n3_02.webp",
-      "video": "atkv/sg_123.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_029": {
-      "name": "福島正則",
-      "idle": "temp/sg_029.webp",
-      "video": "atkv/sg_029.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_028": {
-      "name": "加藤清正",
-      "idle": "p/sg/n2_01.webp",
-      "video": "atkv/sg_028.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_006": {
-      "name": "濃姬",
-      "idle": "temp/sg_006.webp",
-      "video": "atkv/sg_006.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_007": {
-      "name": "阿市",
-      "idle": "temp/sg_007.webp",
-      "video": "atkv/sg_007.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_042": {
-      "name": "服部半藏",
-      "idle": "p/sg/shinobi.webp",
-      "video": "atkv/sg_042.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_130": {
-      "name": "雜賀孫市",
-      "idle": "p/sg/gunner.webp",
-      "video": "atkv/sg_130.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_121": {
-      "name": "今川義元",
-      "idle": "p/sg/n2_12.webp",
-      "video": "atkv/sg_121.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_031": {
-      "name": "大谷吉繼",
-      "idle": "p/sg/n_violet_sage.webp",
-      "video": "atkv/sg_031.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_090": {
-      "name": "片倉景綱",
-      "idle": "temp/sg_090.webp",
-      "video": "atkv/sg_090.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_spear": {
-      "name": "長槍足輕",
-      "idle": "troop/troop_spear.webp",
-      "video": "atkv/troop_spear.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_gun": {
-      "name": "鐵砲足輕",
-      "idle": "troop/troop_gun.webp",
-      "video": "atkv/troop_gun.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_bow": {
-      "name": "弓足輕",
-      "idle": "troop/troop_bow.webp",
-      "video": "atkv/troop_bow.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_horse": {
-      "name": "騎馬武者",
-      "idle": "troop/troop_horse.webp",
-      "video": "atkv/troop_horse.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_ronin": {
-      "name": "浪人武士",
-      "idle": "troop/troop_ronin.webp",
-      "video": "atkv/troop_ronin.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_ninja": {
-      "name": "忍眾斥候",
-      "idle": "troop/troop_ninja.webp",
-      "video": "atkv/troop_ninja.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_monk": {
-      "name": "僧兵",
-      "idle": "troop/troop_monk.webp",
-      "video": "atkv/troop_monk.mp4",
-      "attackPose": "未上傳"
-    },
-    "troop_cannon": {
-      "name": "大筒兵",
-      "idle": "troop/troop_cannon.webp",
-      "video": "atkv/troop_cannon.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_021": {
-      "name": "淀殿（茶茶）",
-      "idle": "temp/sg_021.webp",
-      "video": "atkv/sg_021.mp4",
-      "attackPose": "未上傳"
-    },
-    "sg_020": {
-      "name": "寧寧（北政所）",
-      "idle": "temp/sg_020.webp",
-      "video": "atkv/sg_020.mp4",
-      "attackPose": "未上傳"
-    }
+  "sg_019": {
+   "name": "豐臣秀吉",
+   "idle": "p/hideyoshi.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_019.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_31_豐臣秀吉_全身立繪_atk1.jpg",
+     "cmd210b_31_豐臣秀吉_全身立繪_atk2.jpg",
+     "cmd210b_31_豐臣秀吉_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_31_豐臣秀吉_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_035": {
+   "name": "德川家康",
+   "idle": "p/ieyasu.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_035.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_32_德川家康_全身立繪_atk1.jpg",
+     "cmd210b_32_德川家康_全身立繪_atk2.jpg",
+     "cmd210b_32_德川家康_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_32_德川家康_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_050": {
+   "name": "武田信玄",
+   "idle": "p/shingen.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_050.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_33_武田信玄_全身立繪_atk1.jpg",
+     "cmd210b_33_武田信玄_全身立繪_atk2.jpg",
+     "cmd210b_33_武田信玄_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_33_武田信玄_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_062": {
+   "name": "上杉謙信",
+   "idle": "p/kenshin.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_062.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_34_上杉謙信_全身立繪_atk1.jpg",
+     "cmd210b_34_上杉謙信_全身立繪_atk2.jpg",
+     "cmd210b_34_上杉謙信_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_34_上杉謙信_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_088": {
+   "name": "伊達政宗",
+   "idle": "p/masamune.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_088.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_35_伊達政宗_全身立繪_atk1.jpg",
+     "cmd210b_35_伊達政宗_全身立繪_atk2.jpg",
+     "cmd210b_35_伊達政宗_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_35_伊達政宗_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_114": {
+   "name": "明智光秀",
+   "idle": "p/sg/bamboo_fan.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_114.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_36_明智光秀_全身立繪_atk1.jpg",
+     "cmd210b_36_明智光秀_全身立繪_atk2.jpg",
+     "cmd210b_36_明智光秀_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_36_明智光秀_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_036": {
+   "name": "本多忠勝",
+   "idle": "p/tadakatsu.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_036.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_37_本多忠勝_全身立繪_atk1.jpg",
+     "cmd210b_37_本多忠勝_全身立繪_atk2.jpg",
+     "cmd210b_37_本多忠勝_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_37_本多忠勝_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_027": {
+   "name": "石田三成",
+   "idle": "p/sg/strategist_1211_42.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_027.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_38_石田三成_全身立繪_atk1.jpg",
+     "cmd210b_38_石田三成_全身立繪_atk2.jpg",
+     "cmd210b_38_石田三成_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_38_石田三成_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_070": {
+   "name": "毛利元就",
+   "idle": "p/sg/emerald_fan_1210_35.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_070.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_39_毛利元就_全身立繪_atk1.jpg",
+     "cmd210b_39_毛利元就_全身立繪_atk2.jpg",
+     "cmd210b_39_毛利元就_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_39_毛利元就_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_082": {
+   "name": "北條氏康",
+   "idle": "p/sg/demon_king_1210_36.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_082.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_40_北條氏康_全身立繪_atk1.jpg",
+     "cmd210b_40_北條氏康_全身立繪_atk2.jpg",
+     "cmd210b_40_北條氏康_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_40_北條氏康_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_025": {
+   "name": "黑田官兵衛",
+   "idle": "p/sg/jade_strategist_1210_34.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_025.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_41_黑田官兵衛_全身立繪_atk1.jpg",
+     "cmd210b_41_黑田官兵衛_全身立繪_atk2.jpg",
+     "cmd210b_41_黑田官兵衛_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_41_黑田官兵衛_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_024": {
+   "name": "竹中半兵衛",
+   "idle": "p/sg/n_silver_fan.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_024.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_42_竹中半兵衛_全身立繪_atk1.jpg",
+     "cmd210b_42_竹中半兵衛_全身立繪_atk2.jpg",
+     "cmd210b_42_竹中半兵衛_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_42_竹中半兵衛_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_016": {
+   "name": "前田利家",
+   "idle": "p/sg/x_toshiie.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": "未上傳",
+   "video": "atkv/sg_016.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_43_前田利家_全身立繪_atk1.jpg",
+     "cmd210b_43_前田利家_全身立繪_atk2.jpg",
+     "cmd210b_43_前田利家_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_43_前田利家_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_068": {
+   "name": "前田慶次",
+   "idle": "p/sg/n2_00.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": [
+    "atk/sg_068_1.webp",
+    "atk/sg_068_2.webp",
+    "atk/sg_068_3.webp"
+   ],
+   "video": "atkv/sg_068.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_44_前田慶次_全身立繪_atk1.jpg",
+     "cmd210b_44_前田慶次_全身立繪_atk2.jpg",
+     "cmd210b_44_前田慶次_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_44_前田慶次_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_008": {
+   "name": "柴田勝家",
+   "idle": "p/sg/n3_04.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": [
+    "atk/sg_008_1.webp",
+    "atk/sg_008_2.webp",
+    "atk/sg_008_3.webp"
+   ],
+   "video": "atkv/sg_008.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_45_柴田勝家_全身立繪_atk1.jpg",
+     "cmd210b_45_柴田勝家_全身立繪_atk2.jpg",
+     "cmd210b_45_柴田勝家_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_45_柴田勝家_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_097": {
+   "name": "島津義弘",
+   "idle": "p/sg/x_smith.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": [
+    "atk/sg_097_1.webp",
+    "atk/sg_097_2.webp",
+    "atk/sg_097_3.webp"
+   ],
+   "video": "atkv/sg_097.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_46_島津義弘_全身立繪_atk1.jpg",
+     "cmd210b_46_島津義弘_全身立繪_atk2.jpg",
+     "cmd210b_46_島津義弘_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_46_島津義弘_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_107": {
+   "name": "長宗我部元親",
+   "idle": "p/sg/n_overlord.webp",
+   "repoSpriteAnim": {
+    "idle": "未上傳",
+    "atk": "未上傳"
+   },
+   "attackPose": [
+    "atk/sg_107_1.webp",
+    "atk/sg_107_2.webp",
+    "atk/sg_107_3.webp"
+   ],
+   "video": "atkv/sg_107.mp4",
+   "drivePending": {
+    "attackPose": [
+     "cmd210b_47_長宗我部元親_全身立繪_atk1.jpg",
+     "cmd210b_47_長宗我部元親_全身立繪_atk2.jpg",
+     "cmd210b_47_長宗我部元親_全身立繪_atk3.jpg"
+    ],
+    "video": "cmd226_cmd210b_47_長宗我部元親_全身立繪_攻擊動作.mp4"
+   }
+  },
+  "sg_054": {
+   "name": "真田昌幸",
+   "idle": "p/sg/bamboo_fan_1210.webp",
+   "video": "atkv/sg_054.mp4",
+   "attackPose": [
+    "atk/sg_054_1.webp",
+    "atk/sg_054_2.webp",
+    "atk/sg_054_3.webp"
+   ]
+  },
+  "sg_102": {
+   "name": "立花宗茂",
+   "idle": "p/sg/crescent.webp",
+   "video": "atkv/sg_102.mp4",
+   "attackPose": [
+    "atk/sg_102_1.webp",
+    "atk/sg_102_2.webp",
+    "atk/sg_102_3.webp"
+   ]
+  },
+  "sg_040": {
+   "name": "井伊直政",
+   "idle": "p/sg/n2_04.webp",
+   "video": "atkv/sg_040.mp4",
+   "attackPose": [
+    "atk/sg_040_1.webp",
+    "atk/sg_040_2.webp",
+    "atk/sg_040_3.webp"
+   ]
+  },
+  "sg_123": {
+   "name": "淺井長政",
+   "idle": "p/sg/n3_02.webp",
+   "video": "atkv/sg_123.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_029": {
+   "name": "福島正則",
+   "idle": "temp/sg_029.webp",
+   "video": "atkv/sg_029.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_028": {
+   "name": "加藤清正",
+   "idle": "p/sg/n2_01.webp",
+   "video": "atkv/sg_028.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_006": {
+   "name": "濃姬",
+   "idle": "temp/sg_006.webp",
+   "video": "atkv/sg_006.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_007": {
+   "name": "阿市",
+   "idle": "temp/sg_007.webp",
+   "video": "atkv/sg_007.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_042": {
+   "name": "服部半藏",
+   "idle": "p/sg/shinobi.webp",
+   "video": "atkv/sg_042.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_130": {
+   "name": "雜賀孫市",
+   "idle": "p/sg/gunner.webp",
+   "video": "atkv/sg_130.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_121": {
+   "name": "今川義元",
+   "idle": "p/sg/n2_12.webp",
+   "video": "atkv/sg_121.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_031": {
+   "name": "大谷吉繼",
+   "idle": "p/sg/n_violet_sage.webp",
+   "video": "atkv/sg_031.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_090": {
+   "name": "片倉景綱",
+   "idle": "temp/sg_090.webp",
+   "video": "atkv/sg_090.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_spear": {
+   "name": "長槍足輕",
+   "idle": "troop/troop_spear.webp",
+   "video": "atkv/troop_spear.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_gun": {
+   "name": "鐵砲足輕",
+   "idle": "troop/troop_gun.webp",
+   "video": "atkv/troop_gun.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_bow": {
+   "name": "弓足輕",
+   "idle": "troop/troop_bow.webp",
+   "video": "atkv/troop_bow.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_horse": {
+   "name": "騎馬武者",
+   "idle": "troop/troop_horse.webp",
+   "video": "atkv/troop_horse.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_ronin": {
+   "name": "浪人武士",
+   "idle": "troop/troop_ronin.webp",
+   "video": "atkv/troop_ronin.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_ninja": {
+   "name": "忍眾斥候",
+   "idle": "troop/troop_ninja.webp",
+   "video": "atkv/troop_ninja.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_monk": {
+   "name": "僧兵",
+   "idle": "troop/troop_monk.webp",
+   "video": "atkv/troop_monk.mp4",
+   "attackPose": "未上傳"
+  },
+  "troop_cannon": {
+   "name": "大筒兵",
+   "idle": "troop/troop_cannon.webp",
+   "video": "atkv/troop_cannon.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_021": {
+   "name": "淀殿（茶茶）",
+   "idle": "temp/sg_021.webp",
+   "video": "atkv/sg_021.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_020": {
+   "name": "寧寧（北政所）",
+   "idle": "temp/sg_020.webp",
+   "video": "atkv/sg_020.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_049": {
+   "name": "三浦按針",
+   "video": "atkv/sg_049.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_149": {
+   "name": "出雲阿國",
+   "video": "atkv/sg_149.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_149.webp"
+  },
+  "sg_120": {
+   "name": "松永久秀",
+   "video": "atkv/sg_120.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/jade_fire_strategist_1211_39.webp"
+  },
+  "sg_103": {
+   "name": "立花誾千代",
+   "video": "atkv/sg_103.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/onnamusha.webp"
+  },
+  "sg_086": {
+   "name": "甲斐姬",
+   "video": "atkv/sg_086.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_086.webp"
+  },
+  "sg_136": {
+   "name": "宮本武藏",
+   "video": "atkv/sg_136.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/1211_43_01.webp"
+  },
+  "sg_047": {
+   "name": "小松姬",
+   "video": "atkv/sg_047.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_047.webp"
+  },
+  "sg_117": {
+   "name": "細川伽羅奢",
+   "video": "atkv/sg_117.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_117.webp"
+  },
+  "sg_118": {
+   "name": "齋藤道三",
+   "video": "atkv/sg_118.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n_white_shogun.webp"
+  },
+  "sg_041": {
+   "name": "井伊直虎",
+   "video": "atkv/sg_041.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_041.webp"
+  },
+  "sg_101": {
+   "name": "立花道雪",
+   "video": "atkv/sg_101.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/berserker.webp"
+  },
+  "sg_018": {
+   "name": "彌助",
+   "video": "atkv/sg_018.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_018.webp"
+  },
+  "sg_063": {
+   "name": "上杉景勝",
+   "video": "atkv/sg_063.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/p_daimyo.webp"
+  },
+  "sg_128": {
+   "name": "本願寺顯如",
+   "video": "atkv/sg_128.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_128.webp"
+  },
+  "sg_073": {
+   "name": "小早川隆景",
+   "video": "atkv/sg_073.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/monkwarrior_1211_42.webp"
+  },
+  "sg_039": {
+   "name": "榊原康政",
+   "video": "atkv/sg_039.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n2_03.webp"
+  },
+  "sg_109": {
+   "name": "鶴姬",
+   "video": "atkv/sg_109.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_051": {
+   "name": "武田勝賴",
+   "video": "atkv/sg_051.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/shura.webp"
+  },
+  "sg_100": {
+   "name": "大友宗麟",
+   "video": "atkv/sg_100.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/star_strat_1210_b.webp"
+  },
+  "yokai_oni_boss": {
+   "name": "赤炎酒吞王",
+   "video": "atkv/yokai_oni_boss.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_138": {
+   "name": "柳生宗嚴",
+   "video": "atkv/sg_138.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/crescent_odachi_1210.webp"
+  },
+  "sg_144": {
+   "name": "千利休",
+   "video": "atkv/sg_144.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/rikyu.webp"
+  },
+  "sg_137": {
+   "name": "佐佐木小次郎",
+   "video": "atkv/sg_137.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n3_01.webp"
+  },
+  "sg_096": {
+   "name": "島津義久",
+   "video": "atkv/sg_096.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n_ink_star.webp"
+  },
+  "sg_085": {
+   "name": "風魔小太郎",
+   "video": "atkv/sg_085.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/p_ninja.webp"
+  },
+  "sg_078": {
+   "name": "山中鹿介",
+   "video": "atkv/sg_078.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/violet_raikiri_1210.webp"
+  },
+  "sg_074": {
+   "name": "吉川元春",
+   "video": "atkv/sg_074.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/azure_dualblade_1210_37.webp"
+  },
+  "sg_014": {
+   "name": "森蘭丸",
+   "video": "atkv/sg_014.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/x_ranmaru.webp"
+  },
+  "sg_048": {
+   "name": "阿江",
+   "video": "atkv/sg_048.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_048.webp"
+  },
+  "yokai_fox_boss": {
+   "name": "九尾妖狐王",
+   "video": "atkv/yokai_fox_boss.mp4",
+   "attackPose": "未上傳"
+  },
+  "sg_150": {
+   "name": "阿松",
+   "video": "atkv/sg_150.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_150.webp"
+  },
+  "sg_061": {
+   "name": "望月千代女",
+   "video": "atkv/sg_061.mp4",
+   "attackPose": "未上傳",
+   "idle": "temp/sg_061.webp"
+  },
+  "sg_052": {
+   "name": "山本勘助",
+   "video": "atkv/sg_052.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/darkgold_strat_1210.webp"
+  },
+  "sg_104": {
+   "name": "龍造寺隆信",
+   "video": "atkv/sg_104.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n2_14.webp"
+  },
+  "sg_056": {
+   "name": "真田信之",
+   "video": "atkv/sg_056.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/n2_05.webp"
+  },
+  "sg_080": {
+   "name": "北條早雲",
+   "video": "atkv/sg_080.mp4",
+   "attackPose": "未上傳",
+   "idle": "p/sg/dragon_fan_1210_33.webp"
   }
+ }
 }

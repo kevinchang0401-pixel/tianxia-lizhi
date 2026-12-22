@@ -253,7 +253,7 @@
     var mult = 1 + Math.random(), nE = Math.max(2, Math.min(12, Math.round(units.length * mult)));
     var C = Arena.castles[scen], gen = [];
     if (C) {
-      gen.push({ name: C.boss, kind: 'yokai', wid: 'claw', img: C.bimg, hp: C.hp, atk: Math.round(C.atk * 0.95), boss: 1, lv: 8, def: 6 });
+      gen.push({ name: C.boss, kind: 'yokai', wid: 'claw', img: C.bimg, hp: C.hp, atk: Math.round(C.atk * 0.95), boss: 1, lv: 8, def: 6, vkey: C.vkey });
       for (i = 1; i < nE; i++) gen.push({ name: '妖兵' + i, kind: 'yokai', wid: 'claw', img: C.gimg, hp: Math.round(C.ghp * 0.85), atk: Math.round(C.gatk * 0.85), lv: 3 + rnd(3), def: 2 });
     } else if (scen === 'arena') {
       var gens = (core.data.characters || []).slice().sort(function (a, b) { return (b['武力'] + b['統御']) - (a['武力'] + a['統御']); }).slice(0, 30).sort(function () { return Math.random() - 0.5; });
@@ -263,7 +263,7 @@
       var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bi = ['troop_ronin', 'troop_ninja', 'troop_ronin'];
       for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bw[rnd(bw.length)], img: '../assets/art2/troop/' + bi[i % 3] + '.webp', hp: 68 + rnd(16), atk: 15 + rnd(3), lv: 1 + rnd(4), def: 1 });
     }
-    gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 40, maxqi: 56, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; units.push(e); });
+    gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 40, maxqi: 56, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; e.vkey = g.vkey || null; units.push(e); });
     var map = genMap(), ys = [3, 4, 2, 5, 1, 6, 0, 7, 3, 4, 2, 5], ai = 0, ei = 0;
     units.forEach(function (u) {
       var col = u.side === 'a' ? (ai < 8 ? 0 : 1) : (ei < 8 ? COLS - 1 : COLS - 2), idx = u.side === 'a' ? ai++ : ei++;
@@ -288,6 +288,7 @@
     u.f = d; u.qi -= o.qi; u.act = true;
     B.fxCells = cells; draw(); await sleep(260);
     var el = tokenEl(u); if (el) { el.classList.add('lunge'); }
+    if (!o.basic && !B.fast) await cutin(u);
     log(u.name + '使出「' + o.name + '」' + (hits.length ? '' : '，但沒有命中'));
     await sleep(240);
     var fx = o.fx || {};
@@ -320,6 +321,18 @@
       }
     }
     B.fxCells = null; draw(); await sleep(260);
+  }
+  /* v7.18 出招特寫：有攻擊影片的隊友或妖魔城主，用招式時播放約 1.8 秒，點一下可跳過 */
+  var VID = null, vidP = null;
+  function loadVid() { if (!vidP) vidP = fetch('./data/attack_manifest.json').then(function (r) { return r.json(); }).then(function (j) { VID = {}; var e = j.entries || {}; Object.keys(e).forEach(function (k) { var v = e[k].video; if (v && /\.mp4$/.test(v)) VID[k] = (j.basePaths && j.basePaths.video || '../assets/art2/') + v; }); }).catch(function () { VID = {}; }); return vidP; }
+  async function cutin(u) {
+    try {
+      await loadVid(); var k = u.side === 'a' ? u.id : u.vkey, src = k && VID[k]; var b = $('g2-board'); if (!src || !b) return;
+      var w = document.createElement('div'); w.className = 'g2cut'; w.innerHTML = '<video muted playsinline autoplay preload="auto"></video><b>' + esc(u.name) + '</b>';
+      var v = w.firstChild; v.src = src; b.appendChild(w);
+      await new Promise(function (ok) { var t = setTimeout(ok, 1900); w.onclick = function () { clearTimeout(t); ok(); }; v.onerror = function () { clearTimeout(t); ok(); }; try { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { }); } catch (e) { } });
+      w.remove();
+    } catch (e) { }
   }
   function tokenEl(u) { var b = $('g2-board'); return b && b.querySelector('.g2tok[data-id="' + u.id + '"]'); }
   function hitFlash(u) { var el = tokenEl(u); if (el) { el.classList.add('hit'); setTimeout(function () { el.classList.remove('hit'); }, 300); } }
@@ -480,6 +493,7 @@
       '.g2cell{position:absolute;width:56px;height:56px;box-shadow:inset 0 0 0 1px rgba(60,80,30,.22);text-align:center;font-size:20px;line-height:56px;cursor:default}.g2cell i{font-style:normal;opacity:.75}' +
       '.g2cell.forest{background:#6f9a4a}.g2cell.water{background:#5b8fc7;color:#dff}.g2cell.high{background:#c9b27a}' +
       '.g2cell.mv{background:rgba(60,120,220,.4)!important;cursor:pointer}.g2cell.rng{background:rgba(230,150,40,.30)!important;cursor:pointer}.g2cell.area{background:rgba(220,50,50,.5)!important;cursor:pointer}.g2cell.fx{background:rgba(255,240,120,.6)!important}' +
+      '.g2cut{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(250,246,236,.92);pointer-events:auto;cursor:pointer;animation:g2cutin .18s ease-out}.g2cut video{height:96%;max-width:96%;mix-blend-mode:multiply}.g2cut b{position:absolute;left:10px;bottom:8px;font-size:20px;color:#8a1c1c;text-shadow:0 0 4px #fff}@keyframes g2cutin{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}' +
       '.g2tok{position:absolute;width:56px;height:56px;transition:left .3s linear,top .3s linear;text-align:center;pointer-events:none}.g2tok .g2img{width:42px;height:50px;object-fit:cover;object-position:top;border-radius:7px;border:2px solid #fff;margin-top:2px;background:#e8dcc4;display:inline-block;transform-origin:bottom;animation:g2b 2.2s ease-in-out infinite}' +
       '.g2tok.a .g2img{border-color:#2e86c1}.g2tok.e .g2img{border-color:#c0392b}.g2tok.cur .g2img{box-shadow:0 0 0 3px #f1c40f}.g2tok.boss .g2img{width:50px;height:54px}' +
       '.g2tok.walk .g2img{animation:g2w .25s ease-in-out infinite}.g2tok.lunge .g2img{animation:g2l .4s ease-out}.g2tok.hit .g2img{filter:brightness(1.7) sepia(1) saturate(6) hue-rotate(-30deg)}' +
@@ -574,8 +588,8 @@
   }
 
   Arena.castles = {
-    fox_castle: { name: '狐火城', need: null, boss: '狐火城主', bimg: '../assets/art/boss_fox.jpg', gimg: '../assets/art/unit_fox.jpg', hp: 130, atk: 20, ghp: 85, gatk: 16, gold: 300, fame: 6, drop: 'R' },
-    oni_fort: { name: '鬼哭砦', need: 'fox_castle', boss: '鬼哭砦主', bimg: '../assets/art/boss_oni.jpg', gimg: '../assets/art/unit_oni.jpg', hp: 170, atk: 25, ghp: 100, gatk: 20, gold: 500, fame: 8, drop: 'SR' },
+    fox_castle: { name: '狐火城', need: null, boss: '狐火城主', vkey: 'yokai_fox_boss', bimg: '../assets/art/boss_fox.jpg', gimg: '../assets/art/unit_fox.jpg', hp: 130, atk: 20, ghp: 85, gatk: 16, gold: 300, fame: 6, drop: 'R' },
+    oni_fort: { name: '鬼哭砦', need: 'fox_castle', boss: '鬼哭砦主', vkey: 'yokai_oni_boss', bimg: '../assets/art/boss_oni.jpg', gimg: '../assets/art/unit_oni.jpg', hp: 170, atk: 25, ghp: 100, gatk: 20, gold: 500, fame: 8, drop: 'SR' },
     eclipse_keep: { name: '蝕月天守', need: 'oni_fort', boss: '蝕月大妖', bimg: '../assets/art2/p/boss_eclipse.webp', gimg: '../assets/art/unit_wraith.jpg', hp: 230, atk: 31, ghp: 120, gatk: 24, gold: 900, fame: 12, drop: 'UR' }
   };
   window.V7Grid2 = {
