@@ -21,7 +21,21 @@
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
   var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
-  var SPR = '../assets/art2/town/sprites/', VILL = [['npc_farmer', '農民', '今年的稻子長得不錯，就怕又打仗。'], ['npc_artisan', '工匠', '城裡到處在修，木工忙不過來。'], ['npc_child', '孩童', '大哥哥，聽說妖怪晚上會出來喔！'], ['npc_merchant', '行商', '津島來的貨，價錢好商量。']];
+  var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
+  // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
+  var FOLKS = [
+    ['farmer_m_young', 'npc_farmer', '年輕農夫', '今年的稻子長得不錯，就怕又打仗。'], ['farmer_f_mid', 'npc_farmer', '農婦', '田裡的活一刻也停不得，孩子還等著吃飯。'], ['farmer_m_elder', 'npc_farmer', '老農', '我年輕時也扛過槍，後來還是回來種田。'],
+    ['merchant_m_rich', 'npc_merchant', '豪商', '津島來的貨，價錢好商量。'], ['merchant_f_tea', 'npc_merchant', '茶屋老闆娘', '進來喝杯茶吧，今天的糰子剛蒸好。'], ['peddler_m_young', 'npc_merchant', '行腳商人', '從堺一路走來，腳都磨破了。'],
+    ['monk_m_elder', 'npc_monk', '老僧', '世道再亂，心也要靜。'], ['monk_m_young', 'npc_monk', '小沙彌', '師父說夜裡別一個人走山路。'], ['miko_f_young', 'npc_miko', '巫女', '神社的燈籠最近總是自己熄滅……'], ['miko_f_elder', 'npc_miko', '老巫女', '妖氣一年比一年重，要小心啊。'],
+    ['ronin_m_mid', 'npc_ronin', '浪人', '只要給飯吃，我這把刀就借你。'], ['ronin_f_young', 'npc_ronin', '女武者', '別看我是女子，劍可不比男人慢。'], ['blacksmith_m_mid', 'npc_artisan', '鐵匠', '好刀要打七天七夜，急不得。'], ['carpenter_m_young', 'npc_artisan', '木匠', '城裡到處在修，木工忙不過來。'],
+    ['potter_m_elder', 'npc_artisan', '老陶匠', '茶碗的好壞，看的是窯火。'], ['weaver_f_young', 'npc_miko', '織女', '這匹布要送去城裡給奧方大人。'], ['herbalist_m_elder', 'npc_artisan', '採藥人', '山裡的草藥，十種有三種能救命。'], ['fisherman_m_mid', 'npc_artisan', '漁夫', '今早網到一條大鯛，可惜被貓叼走了。'],
+    ['child_boy', 'npc_child', '男孩', '大哥哥，聽說妖怪晚上會出來喔！'], ['elder_woman', 'npc_miko', '老婆婆', '你這孩子長得真結實，多吃點。'], ['guard_m_mid', 'npc_ronin', '足輕', '輪班站崗，腿都站麻了。'], ['innkeeper_m_mid', 'npc_merchant', '旅籠老闆', '客人要住店嗎？今晚還有空房。'],
+    ['innmaid_f_young', 'npc_miko', '旅籠女侍', '熱水已經燒好了，請慢用。'], ['brewer_m_elder', 'npc_merchant', '釀酒師', '今年的新酒，香得連狐狸都來偷喝。'], ['scholar_m_mid', 'npc_samurai', '儒者', '讀書明理，才不會被世道牽著走。'], ['biwa_m_elder', 'npc_monk', '琵琶法師', '我來唱一段平家物語給你聽吧。'],
+    ['dancer_f_young', 'npc_miko', '舞者', '祭典那天，我要在神前跳扇舞。'], ['hunter_m_mid', 'npc_ronin', '獵人', '山裡最近有奇怪的腳印，不像熊。'], ['woodcutter_m_mid', 'npc_artisan', '樵夫', '北邊的林子砍不得，說是山神住的地方。'], ['courier_m_young', 'npc_artisan', '飛腳', '急件！讓一讓，讓一讓！'],
+    ['cook_m_mid', 'npc_merchant', '廚子', '肚子餓了吧？我的饅頭一個三文。'], ['baker_f_young', 'npc_merchant', '糰子屋姑娘', '三色糰子，春天限定喔。'], ['fortuneteller_m_elder', 'npc_monk', '卜者', '讓老夫替你卜一卦，看看你的前程。'], ['noble_m_mid', 'npc_samurai', '公家', '京都的風雅，這裡可學不來。'],
+    ['noble_f_mid', 'npc_miko', '公家夫人', '這把扇子是從京都帶來的。'], ['dockworker_m_mid', 'npc_artisan', '搬運工', '一袋米五十斤，一天扛一百袋。'], ['lanternmaker_m_elder', 'npc_artisan', '燈籠師傅', '燈籠點得亮，妖怪就不敢靠近。'], ['swordsmith_m_mid', 'npc_artisan', '刀工', '這把刀還差最後一次淬火。'],
+    ['child_girl', 'npc_child', '女孩', '我的手鞠是奶奶做的，漂亮吧！'], ['elder_man', 'npc_farmer', '長老', '老夫活了七十年，什麼沒見過。']
+  ];
   function sprOf(c) { var t = (c.tag || '') + (c.name || ''); return /僧|法主|寺|上人/.test(t) ? 'npc_monk' : /商|納屋/.test(t) ? 'npc_merchant' : /姬|正室|賢母|女|夫人|殿（|御前/.test(t) ? 'npc_miko' : /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai'; }
   var W = { H: 420, tile: 0, tiles: 4, w: 0 }, hero = { x: 300, y: 0, tx: 300, ty: 0, face: 1, moving: false, el: null }, npcs = [], facX = [], inFac = null, moved = [], lastMonth = null, raf = 0, hudSel = null;
 
@@ -44,7 +58,7 @@
       '.tw-door{position:absolute;transform:translateX(-50%);width:54px;height:26px;border-radius:50%;background:radial-gradient(rgba(255,220,120,.85),rgba(255,200,80,0) 70%);z-index:2;animation:twp 1.8s ease-in-out infinite}' +
       '.tw-fig{position:absolute;transform-origin:50% 100%;pointer-events:auto;z-index:4;transition:none}.tw-fig img{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 3px rgba(0,0,0,.45))}.tw-fig.walk img{animation:twb .38s ease-in-out infinite}' +
       '.tw-fig.spr i{display:block;width:100%;height:100%;background-size:500% 100%;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px rgba(0,0,0,.4))}.tw-fig.spr.walk i{animation:none}.tw-fig.hero{z-index:5}.tw-fig .tw-nm{position:absolute;left:50%;transform:translateX(-50%);top:-16px;font-size:11px;color:#fff;background:#0009;border-radius:8px;padding:0 6px;white-space:nowrap}' +
-      '.tw-say{position:absolute;z-index:9;max-width:200px;background:#fffdf3;color:#333;border:2px solid #6b5630;border-radius:10px;padding:5px 9px;font-size:13px;line-height:1.5;box-shadow:0 3px 8px rgba(0,0,0,.4)}.tw-night{position:absolute;inset:0;pointer-events:none;background:rgba(20,30,80,.12);z-index:6}' +
+      '.tw-folk{float:left;width:60px;height:90px;object-fit:cover;object-position:top;margin:0 7px 2px 0;border-radius:6px;border:1px solid #b8a273;background:#f4ecd8}.tw-say{position:absolute;z-index:9;max-width:240px;background:#fffdf3;color:#333;border:2px solid #6b5630;border-radius:10px;padding:5px 9px;font-size:13px;line-height:1.5;box-shadow:0 3px 8px rgba(0,0,0,.4)}.tw-night{position:absolute;inset:0;pointer-events:none;background:rgba(20,30,80,.12);z-index:6}' +
       '.tw-int{position:relative;border-radius:10px;overflow:hidden;border:2px solid #6b5630;min-height:300px;background:#222 center/cover}.tw-int .kp{position:absolute;right:2%;bottom:0;height:92%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}.tw-int .kp img{height:100%;display:block;border-radius:12px 12px 0 0}' +
       '.tw-int .dlg{position:absolute;left:3%;bottom:4%;width:min(60%,520px);background:rgba(255,250,235,.95);border:2px solid #6b5630;border-radius:10px;padding:8px 12px;font-size:15px;color:#333}.tw-int .dlg b{color:#8a3b1e}' +
       '.tw-intbar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tw-intbody{margin-top:6px}#tw-msg{color:#a33;min-height:1.3em;font-size:14px;margin:4px 0}' +
@@ -86,9 +100,9 @@
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
       n.spr = 1; n.el = fig('npc', SPR + sprOf(c) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
     });
-    VILL.forEach(function (v, j) {
-      var x0 = W.w * (0.18 + 0.2 * j), n = { c: { id: v[0], name: v[1], tag: '城下町', line: v[2] }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
-      n.el = fig('npc', SPR + v[0] + '.webp', v[1], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
+    FOLKS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6).forEach(function (v, j) {
+      var x0 = W.w * (0.08 + 0.16 * j), n = { c: { id: v[0], name: v[2], tag: '城下町', line: v[3], folk: FOLK + v[0] + '.webp' }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
+      n.el = fig('npc', SPR + v[1] + '.webp', v[2], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
     });
     wd.onclick = onWorld;
     $('tw-vp').scrollLeft = Math.max(0, hero.x - $('tw-vp').clientWidth / 2);
@@ -106,7 +120,7 @@
   }
   function say(x, y, text) {
     var wd = $('tw-world'); var old = wd.querySelector('.tw-say'); if (old) old.remove();
-    var b = document.createElement('div'); b.className = 'tw-say'; b.innerHTML = text; b.style.left = Math.max(4, Math.min(W.w - 210, x - 100)) + 'px'; b.style.top = Math.max(4, y - 90) + 'px'; wd.appendChild(b);
+    var b = document.createElement('div'); b.className = 'tw-say'; b.innerHTML = text; b.style.left = Math.max(4, Math.min(W.w - 210, x - 100)) + 'px'; b.style.top = Math.max(4, y - (text.indexOf('tw-folk') >= 0 ? 120 : 90)) + 'px'; wd.appendChild(b);
     setTimeout(function () { if (b.parentNode) b.remove(); }, 4200);
   }
   function onWorld(e) {
@@ -117,7 +131,7 @@
     if (nf && nf.dataset.n != null) {
       var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
       var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
-      say(n.x, gy(n.y) - W.H * 0.26, '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || l) + '」');
+      say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || l) + '」');
       return;
     }
     hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - gy(0)) / (gy(1) - gy(0)))); hero.moving = true;
