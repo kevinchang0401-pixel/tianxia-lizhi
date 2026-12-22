@@ -133,7 +133,7 @@
       var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
       if (!c.folk && m && m.affinity && m.affinity[c.id] == null && G.getCharacterById && G.getCharacterById(c.id)) { m.affinity[c.id] = 5; try { G._pushLog && G._pushLog('在城下結識了' + c.name + '，可以在「結緣」拜訪。'); } catch (e) { } if (R) setTimeout(R, 0); }
       var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
-      say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || l) + '」');
+      say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || c['台詞'] || l) + '」');
       return;
     }
     hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - gy(0)) / (gy(1) - gy(0)))); hero.moving = true;

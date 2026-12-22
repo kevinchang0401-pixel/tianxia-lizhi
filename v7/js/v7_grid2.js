@@ -220,6 +220,7 @@
     return 'katana';
   }
   function allyWeapon(c) {
+    if (c['武器'] && DATA && DATA.tm && DATA.tm[c['武器']]) return c['武器'];
     var s = c['技藝熟練'] || {}, best = '劍術', bv = -1;
     ['劍術', '槍術', '弓術', '砲術', '兵法'].forEach(function (k) { if ((s[k] || 0) > bv) { bv = s[k] || 0; best = k; } });
     var h = 0; for (var i = 0; i < c.id.length; i++) h += c.id.charCodeAt(i);
