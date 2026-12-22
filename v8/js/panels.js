@@ -220,50 +220,111 @@ window.V8Panels = (() => {
     });
   }
 
-  // 3. Kakushin 9-Branch Tech Tree
+  // 3. Nobunaga's Ambition TENDO (天道) Connected SVG Technology Tree (5 Branches x 4 Tiers = 20 nodes!)
+  const TENDO_TREE = [
+    // row 0: 足輕/槍陣
+    { id: 't_sp1', br: 0, tier: 0, name: '長槍訓練', cost: 400, req: [], eff: '槍兵攻防+8%' },
+    { id: 't_sp2', br: 0, tier: 1, name: '槍衾陣', cost: 650, req: ['t_sp1'], eff: '克騎兵+20%' },
+    { id: 't_sp3', br: 0, tier: 2, name: '三間半長槍', cost: 900, req: ['t_sp2'], eff: '長槍防禦+15%' },
+    { id: 't_sp4', br: 0, tier: 3, name: '無雙槍陣', cost: 1300, req: ['t_sp3'], eff: '槍兵全適性+1階' },
+    // row 1: 騎馬/赤備
+    { id: 't_cv1', br: 1, tier: 0, name: '牧場增產', cost: 450, req: [], eff: '騎兵募兵費-15%' },
+    { id: 't_cv2', br: 1, tier: 1, name: '良馬改良', cost: 700, req: ['t_cv1'], eff: '大地圖移動+15%' },
+    { id: 't_cv3', br: 1, tier: 2, name: '武田赤備', cost: 980, req: ['t_cv2'], eff: '突擊傷害+25%' },
+    { id: 't_cv4', br: 1, tier: 3, name: '疾風神騎', cost: 1350, req: ['t_cv3'], eff: '平原移動+2' },
+    // row 2: 鐵砲/兵器
+    { id: 't_gn1', br: 2, tier: 0, name: '火繩槍術', cost: 500, req: [], eff: '鐵砲攻擊+12%' },
+    { id: 't_gn2', br: 2, tier: 1, name: '三段齊射', cost: 780, req: ['t_gn1'], eff: '雨天減傷減半' },
+    { id: 't_gn3', br: 2, tier: 2, name: '騎馬鐵砲', cost: 1050, req: ['t_gn2'], eff: '騎鐵隊解鎖強化' },
+    { id: 't_gn4', br: 2, tier: 3, name: '國崩大筒', cost: 1450, req: ['t_gn3'], eff: '破城威力+40%' },
+    // row 3: 水軍/築城
+    { id: 't_nv1', br: 3, tier: 0, name: '關船造船', cost: 480, req: [], eff: '海戰攻防+10%' },
+    { id: 't_nv2', br: 3, tier: 1, name: '安宅巨艦', cost: 760, req: ['t_nv1'], eff: '船速機動+1' },
+    { id: 't_nv3', br: 3, tier: 2, name: '鐵甲龜甲', cost: 1050, req: ['t_nv2'], eff: '火船傷害-50%' },
+    { id: 't_nv4', br: 3, tier: 3, name: '天下真田丸', cost: 1450, req: ['t_nv3'], eff: '守城箭櫓+50%' },
+    // row 4: 內政/降鬼
+    { id: 't_kk1', br: 4, tier: 0, name: '太閤檢地', cost: 400, req: [], eff: '每月年貢+15%' },
+    { id: 't_kk2', br: 4, tier: 1, name: '樂市樂座', cost: 680, req: ['t_kk1'], eff: '市集利潤+20%' },
+    { id: 't_kk3', br: 4, tier: 2, name: '陰陽符陣', cost: 960, req: ['t_kk2'], eff: '對妖魔傷+25%' },
+    { id: 't_kk4', br: 4, tier: 3, name: '降鬼合體奧義', cost: 1400, req: ['t_kk3'], eff: '合體詠唱+35%' },
+  ];
+  const BR_NAME = ['槍陣線', '騎馬線', '鐵砲線', '水軍築城', '內政降鬼'];
+
   function renderTech(root) {
     const D = V8.getData(), S = V8.getState();
+    S.tendo = S.tendo || {};
+    const doneSet = new Set(Object.keys(S.tendo).filter(k => S.tendo[k]));
     const ownedKunis = D.kuni.filter(k => S.kuniState[k.i]?.owner === 'player');
+
+    const W_SVG = 860, H_SVG = 440, colX = [140, 340, 540, 740], rowY = i => 52 + i * 82;
+    const nodePos = id => {
+      const n = TENDO_TREE.find(x => x.id === id);
+      return { x: colX[n.tier], y: rowY(n.br) };
+    };
+    const linesSvg = TENDO_TREE.flatMap(n => n.req.map(rid => {
+      const a = nodePos(rid), b = nodePos(n.id);
+      const lit = doneSet.has(rid);
+      return `<line x1="${a.x+68}" y1="${a.y}" x2="${b.x-68}" y2="${b.y}" stroke="${lit ? '#f2c14e' : 'rgba(200,180,140,0.28)'}" stroke-width="${lit ? 4 : 2.5}" />`;
+    })).join('');
+
+    const nodesSvg = TENDO_TREE.map(n => {
+      const { x, y } = nodePos(n.id);
+      const done = doneSet.has(n.id);
+      const canUnlock = !done && n.req.every(r => doneSet.has(r));
+      const fill = done ? '#356b49' : canUnlock ? '#4d3620' : '#221c16';
+      const stroke = done ? '#8df0b0' : canUnlock ? '#f2c14e' : '#5e5042';
+      return `<g class="td-node" data-td="${n.id}" transform="translate(${x},${y})">
+        <rect x="-68" y="-26" width="136" height="52" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${canUnlock?2.5:1.6}"/>
+        <text y="-6" text-anchor="middle" font-size="13" font-weight="800" fill="${done?'#eafff1':'#fff2d6'}">${done?'✓ ':''}${n.name}</text>
+        <text y="12" text-anchor="middle" font-size="10.5" fill="${done?'#a6f0c0':'#e6cf99'}">${done?'已習得':canUnlock?`${n.cost}貫｜${n.eff}`:`前置未開`}</text>
+      </g>`;
+    }).join('');
+
+    const labelsSvg = BR_NAME.map((nm, i) => `<text x="16" y="${rowY(i)+5}" font-size="13" font-weight="900" fill="#f0ca72">${nm}</text>`).join('');
+
     root.innerHTML = `<div class="view-scroll"><div class="panel-grid">
       <div class="panel-card full">
-        <h3>🔬 信長之野望・革新 9 大技術樹</h3>
-        <div class="panel-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr));">
-          ${D.techs.map(t => {
-            const lv = S.tech[t.id] || 0;
-            const cost = Math.round(t.cost * (1 + lv * 0.45));
-            return `<div class="row-item" style="flex-direction:column;align-items:stretch;">
-              <div><b style="color:var(--gold-bright);">${t.name}</b> <span class="badge">Lv.${lv}/${t.maxLv}</span>
-              <small style="display:block;color:#d6c3a4;margin:3px 0;">${t.desc}</small></div>
-              <button class="btn btn-gold btn-sm" data-tech="${t.id}" ${lv>=t.maxLv?'disabled':''}>${lv>=t.maxLv?'已滿級':`研究 (-${cost}貫)`}</button>
-            </div>`;
-          }).join('')}
+        <h3>🔬 《信長之野望·天道》階層連線科技樹（已習得 ${doneSet.size}/20）</h3>
+        <p style="margin:0 0 8px;font-size:0.82rem;color:#d6c3a4;">須逐階解鎖前置技術（亮金框可立即研究）；部分高階技術同步強化大軍合戰與降鬼合體詠唱。</p>
+        <div class="tendo-wrap">
+          <svg class="tendo-svg" viewBox="0 0 ${W_SVG} ${H_SVG}">
+            ${labelsSvg}
+            ${linesSvg}
+            ${nodesSvg}
+          </svg>
         </div>
       </div>
       <div class="panel-card full">
-        <h3>🏯 我軍領地一覽（${ownedKunis.length} 城）</h3>
+        <h3>🏯 我軍領地與城郭規模（${ownedKunis.length} 城）</h3>
         <div class="row-list">${ownedKunis.map(k => {
           const ks = S.kuniState[k.i];
-          return `<div class="row-item"><div class="row-item-info"><b>${k.n}・${k.castle}</b><small>農業 ${ks.agri}｜商業 ${ks.comm}｜治安 ${ks.order}｜守軍 ${ks.troops}</small></div>
-            <button class="btn btn-jade btn-sm" data-inv="${k.i}">投資 (-180貫)</button></div>`;
+          const lv = (ks.agri + ks.comm) >= 145 ? '巨城Lv.3' : (ks.agri + ks.comm) >= 115 ? '平山城Lv.2' : '支城Lv.1';
+          return `<div class="row-item"><div class="row-item-info"><b>${k.n}・${k.castle} <span class="badge">${lv}</span></b><small>農業 ${ks.agri}｜商業 ${ks.comm}｜治安 ${ks.order}｜守軍 ${ks.troops}</small></div>
+            <button class="btn btn-jade btn-sm" data-inv="${k.i}">開發擴建 (-180貫)</button></div>`;
         }).join('')}</div>
       </div>
     </div></div>`;
 
-    root.querySelectorAll('[data-tech]').forEach(btn => btn.onclick = () => {
-      const t = D.techs.find(x => x.id === btn.dataset.tech);
-      const lv = S.tech[t.id] || 0;
-      const cost = Math.round(t.cost * (1 + lv * 0.45));
-      if (S.gold < cost) { V8.toast(`貫高不足（需 ${cost} 貫）！`); return; }
-      S.gold -= cost; S.tech[t.id] = lv + 1;
-      V8.addMerit(35); V8.advanceDays(10);
-      V8.toast(`🔬 【${t.name}】升至 Lv.${lv + 1}！`); V8Audio.fanfare();
+    root.querySelectorAll('[data-td]').forEach(el => el.onclick = () => {
+      const n = TENDO_TREE.find(x => x.id === el.dataset.td);
+      if (!n || doneSet.has(n.id)) return;
+      if (!n.req.every(r => doneSet.has(r))) { V8.toast('請先習得左側前置技術！'); return; }
+      if (S.gold < n.cost) { V8.toast(`貫高不足（需 ${n.cost} 貫）！`); return; }
+      S.gold -= n.cost; S.tendo[n.id] = true;
+      if (n.br === 0) S.tech.ashigaru = Math.min(3, (S.tech.ashigaru||0)+1);
+      if (n.br === 1) S.tech.cavalry = Math.min(3, (S.tech.cavalry||0)+1);
+      if (n.br === 2) { S.tech.gun = Math.min(3, (S.tech.gun||0)+1); S.tech.siege = Math.min(3, (S.tech.siege||0)+1); }
+      if (n.br === 3) S.tech.navy = Math.min(3, (S.tech.navy||0)+1);
+      if (n.br === 4) { S.tech.economy = Math.min(3, (S.tech.economy||0)+1); S.tech.kouki = Math.min(3, (S.tech.kouki||0)+1); }
+      V8.addMerit(50); V8.advanceDays(10); V8App.updateHUD();
+      V8Audio.fanfare(); V8.toast(`🔬 習得天道技術【${n.name}】！${n.eff}`);
       renderTech(root);
     });
     root.querySelectorAll('[data-inv]').forEach(btn => btn.onclick = () => {
       if (S.gold < 180) { V8.toast('貫高不足'); return; }
       const ks = S.kuniState[btn.dataset.inv];
-      S.gold -= 180; ks.agri = Math.min(100, ks.agri + 7); ks.comm = Math.min(100, ks.comm + 7);
-      V8.toast('領地開發成功！農業+7 商業+7'); V8Audio.coin();
+      S.gold -= 180; ks.agri = Math.min(100, ks.agri + 10); ks.comm = Math.min(100, ks.comm + 10);
+      V8App.updateHUD(); V8.toast('城郭與領地規模提升！'); V8Audio.coin();
       renderTech(root);
     });
   }

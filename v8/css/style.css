@@ -1088,3 +1088,115 @@ button:disabled { opacity: 0.42; cursor: not-allowed; }
 .tsk-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .tsk-btn b { display: block; font-size: 0.72rem; }
 .tsk-btn small { display: block; font-size: 0.62rem; color: #dfc9a4; }
+
+/* ====== TAIKO 5DX AUTHENTIC HANGING PLAQUE ====== */
+.taiko-plaque {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 8;
+  padding: 3px 10px;
+  border-radius: 5px;
+  border: 1.5px solid #5e3b17;
+  background: linear-gradient(180deg, #faf1de 0%, #e7d3ad 100%);
+  color: #2b1a0c;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.85);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.taiko-plaque:hover {
+  transform: translate(-50%, -56%) scale(1.09);
+  background: linear-gradient(180deg, #fff9ea 0%, #f5da9d 100%);
+  z-index: 14;
+}
+.taiko-plaque.primary {
+  background: linear-gradient(180deg, #c94433, #8f2318);
+  color: #fff6dc;
+  border-color: #f0ca72;
+}
+
+/* ====== TENDO CONNECTED TECH TREE ====== */
+.tendo-wrap {
+  position: relative;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 10px 4px;
+}
+.tendo-svg {
+  display: block;
+  min-width: 780px;
+  width: 100%;
+  background: radial-gradient(circle at 50% 0%, #2d2219, #18120d 75%);
+  border: 1.5px solid var(--gold-dark);
+  border-radius: 12px;
+}
+.td-node { cursor: pointer; transition: filter 0.15s; }
+.td-node:hover { filter: brightness(1.18); }
+
+/* ====== TAIKO 5DX 7-SLOT PERSONAL DUEL STAGE ====== */
+.tk-duel-lane {
+  position: relative; z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 980px;
+  width: 100%;
+  margin: 8px auto;
+  padding: 12px 8px;
+  background: linear-gradient(180deg, rgba(46,32,20,0.45), rgba(20,14,10,0.82));
+  border: 1.5px solid var(--gold-dark);
+  border-radius: 12px;
+}
+.tk-slot {
+  position: relative;
+  min-height: 118px;
+  border: 1px dashed rgba(240,202,114,0.3);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px;
+  background: rgba(255,244,218,0.03);
+}
+.tk-slot.occ-a { border-style: solid; border-color: #58b4ff; background: rgba(40,82,122,0.28); }
+.tk-slot.occ-e { border-style: solid; border-color: #ff6259; background: rgba(140,36,28,0.28); }
+.tk-slot .tk-idx { position: absolute; top: 3px; left: 5px; font-size: 0.65rem; color: rgba(240,202,114,0.55); }
+.tk-slot img { width: 58px; height: 78px; object-fit: cover; object-position: top; border-radius: 6px; border: 1.5px solid var(--gold); }
+.tk-slot b { font-size: 0.72rem; color: #fff4db; margin-top: 2px; }
+.tk-hand-card {
+  flex: 0 0 132px;
+  border-radius: 10px;
+  padding: 8px 9px;
+  border: 2px solid var(--border-gold);
+  background: linear-gradient(180deg, #faf2e2, #e5d2ad);
+  color: #26180d;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.5);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.tk-hand-card:hover:not(:disabled) { transform: translateY(-6px); box-shadow: 0 10px 22px rgba(240,202,114,0.4); }
+.tk-hand-card:disabled { opacity: 0.45; cursor: not-allowed; }
+.tk-hand-card.k-斬 { border-color: #c9382b; }
+.tk-hand-card.k-突 { border-color: #2b6cb0; }
+.tk-hand-card.k-射 { border-color: #2e7d5b; }
+.tk-hand-card.k-術 { border-color: #7b3fa0; }
+.tk-hand-card.k-歩 { border-color: #6b5b4a; }
+.tk-hand-card.k-奧 { background: linear-gradient(180deg, #ffd87d, #d98d26); border-color: #fff6cf; }
+.tk-hand-card b { display: block; font-size: 0.85rem; }
+.tk-hand-card small { display: block; font-size: 0.68rem; color: #4d3824; }
+
+/* ====== REPPUDEN HEX CANVAS WAR ====== */
+.hex-canvas {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 2px solid var(--gold-dark);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+}
