@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="天下立志傳 v8 — 融合太閣立志傳5DX、太閣立志傳2、信長之野望烈風傳、革新、三國志5~10與降鬼一族1+2的跨裝置網頁戰略RPG" />
+  <title>天下立志傳 v8 — 太閣×烈風×革新×三國×降鬼</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23231810'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23d4a64a' stroke-width='4'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23f0ca72' font-family='serif'%3E天%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./css/style.css?v=820" />
+</head>
+<body>
+  <!-- ====== TITLE / SCENARIO SCREEN ====== -->
+  <section id="title-screen">
+    <div class="title-emblem">
+      <div class="title-sub">太閣5DX × 太閣2 × 烈風傳 × 革新 × 三國志5~10 × 降鬼一族</div>
+      <h1 class="title-main">天下立志傳</h1>
+      <p class="title-tagline">320 位跨世代豪傑・40 種陸海退魔兵種・63 國雙大陸・野戰／海戰／攻城・太閣個人戰與降鬼世代傳承</p>
+    </div>
+
+    <div class="scenario-grid">
+      <div class="sc-card sel" data-sc="sengoku">
+        <h3>尾張風雲（戰國篇）</h3>
+        <p>1560年・日本全國37國。評定主命、城下町長街、鐵砲三段擊、赤備與安宅水軍。</p>
+        <div class="sc-heroes"></div>
+      </div>
+      <div class="sc-card" data-sc="sangoku">
+        <h3>赤壁群雄（三國篇）</h3>
+        <p>208年・中原九州26國。30招史實奧義、虎豹騎／藤甲／連弩、樓船與長江火攻海戰。</p>
+        <div class="sc-heroes"></div>
+      </div>
+      <div class="sc-card" data-sc="kouki">
+        <h3>燈守七家（降鬼篇）</h3>
+        <p>降鬼一族1+2。七家家紋、赤火狂潮、拉霸戰利品、合體詠唱、交神血脈與特注神兵。</p>
+        <div class="sc-heroes"></div>
+      </div>
+    </div>
+
+    <div class="title-actions">
+      <button class="btn btn-primary btn-lg" id="btn-start">啟程天下</button>
+      <button class="btn btn-gold btn-lg" id="btn-continue" disabled>繼續進度</button>
+    </div>
+    <small id="title-status" style="margin-top:12px;color:#dfd0b4;text-shadow:0 1px 4px #000;">資料載入中…</small>
+  </section>
+
+  <!-- ====== MAIN GAME SHELL ====== -->
+  <div id="app" class="hidden">
+    <header class="hud">
+      <div class="hud-group">
+        <div class="hud-hero">
+          <img id="hud-img" class="hud-portrait" src="../assets/art2/p/nobunaga.webp" alt="主角" />
+          <div class="hud-hero-meta">
+            <b id="hud-name">織田信長</b>
+            <small id="hud-sub">足輕大將｜尾張</small>
+          </div>
+        </div>
+        <div class="hud-pill" id="hud-date">1560年4月1日</div>
+        <div class="fire-clock" id="fire-clock" title="降鬼火之時計（第6~8格赤火狂潮）"></div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill">貫高 <b id="hud-gold">2400</b></div>
+        <div class="hud-pill">兵糧 <b id="hud-food">1800</b></div>
+        <div class="hud-pill">兵力 <b id="hud-troops">4500</b></div>
+        <div class="hud-pill">靈點 <b id="hud-spirit">600</b></div>
+        <button class="btn btn-sm" id="btn-audio" title="音效開關">🔊</button>
+        <button class="btn btn-sm" id="btn-save-modal">存檔</button>
+      </div>
+    </header>
+
+    <main id="main-stage">
+      <section id="view-town" class="view active"></section>
+      <section id="view-map" class="view"></section>
+      <section id="view-council" class="view"></section>
+      <section id="view-kouki" class="view"></section>
+      <section id="view-tech" class="view"></section>
+      <section id="view-dex" class="view"></section>
+      <section id="view-war" class="view"></section>
+      <section id="view-duel" class="view"></section>
+    </main>
+
+    <nav class="nav-bar" aria-label="主導覽">
+      <button class="nav-btn active" data-go="town"><span class="ico">🏮</span><span>城下町</span></button>
+      <button class="nav-btn" data-go="map"><span class="ico">🗺️</span><span>大地圖</span></button>
+      <button class="nav-btn" data-go="council"><span class="ico">🏛️</span><span>評定軍團</span></button>
+      <button class="nav-btn" data-go="kouki"><span class="ico">⛩️</span><span>降鬼祭壇</span></button>
+      <button class="nav-btn" data-go="tech"><span class="ico">🔬</span><span>技術內政</span></button>
+      <button class="nav-btn" data-go="dex"><span class="ico">📜</span><span>名鑑兵種</span></button>
+    </nav>
+  </div>
+
+  <!-- ====== OVERLAYS ====== -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-hd">
+        <h2 id="modal-title">視窗</h2>
+        <button class="btn btn-sm" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="cutin-overlay" class="cutin-overlay hidden">
+    <div id="cutin-content"></div>
+    <div class="cutin-text">
+      <h2 id="cutin-title"></h2>
+      <p id="cutin-quote"></p>
+      <small style="color:#cbb89a;">（點選畫面跳過）</small>
+    </div>
+  </div>
+
+  <div id="toast-box"></div>
+
+  <script src="./js/audio.js?v=840"></script>
+  <script src="./js/state.js?v=840"></script>
+  <script src="./js/map.js?v=840"></script>
+  <script src="./js/town.js?v=840"></script>
+  <script src="./js/duel.js?v=840"></script>
+  <script src="./js/war.js?v=840"></script>
+  <script src="./js/panels.js?v=840"></script>
+  <script src="./js/app.js?v=840"></script>
+</body>
+</html>
