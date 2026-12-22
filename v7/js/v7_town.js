@@ -95,7 +95,8 @@
     hero.spr = 1; hero.el = fig('hero', SPR + (st && st.gender === 'f' ? 'hero_female' : 'hero_male') + '.webp', '主角', 1); wd.appendChild(hero.el); place(hero);
     // 路人
     npcs = [];
-    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id]; }).sort(function () { return Math.random() - 0.5; }).slice(0, 6);
+    var ak = awayKuni(), cnL = !!(ak && ak.land === 'cn'), here = ak ? ak.n || ak.name : null;
+    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && (cnL ? c.world === '三國' : c.world !== '三國'); }).sort(function (a, b) { return ((here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
     chars.forEach(function (c, i) {
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
       n.spr = 1; n.el = fig('npc', SPR + sprOf(c) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
@@ -130,6 +131,7 @@
     if (sg) { var i = +sg.dataset.f; hero.tx = facX[i]; hero.ty = 0.2; hero.enter = i; hero.moving = true; return; }
     if (nf && nf.dataset.n != null) {
       var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
+      if (!c.folk && m && m.affinity && m.affinity[c.id] == null && G.getCharacterById && G.getCharacterById(c.id)) { m.affinity[c.id] = 5; try { G._pushLog && G._pushLog('在城下結識了' + c.name + '，可以在「結緣」拜訪。'); } catch (e) { } if (R) setTimeout(R, 0); }
       var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
       say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || l) + '」');
       return;

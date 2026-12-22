@@ -86,7 +86,7 @@
       t.type = s.type; var T = TTYPE[t.type]; t.sw = s.sw ? DATA.sws.filter(function (w) { return w.id === s.sw; })[0] || null : null;
       t.mov = t.sw ? t.sw.move : T.mov; t.range = t.sw ? t.sw.range : T.range; t.sd = t.sw ? t.sw.structureDmg : T.sd; t.swDef = t.sw ? t.sw.defBonus : 0; t.k = T.k; return t;
     });
-    var all = (core.data.characters || []).slice().sort(function () { return Math.random() - 0.5; }).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); });
+    var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; }).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); });
     var en = [], ne = Math.min(5, n + (diff >= 3 ? 1 : 0));
     for (i = 0; i < ne; i++) {
       var t2 = charTroop(core, all[i].id, 'e', (role === 'def' ? 0.85 + diff * 0.14 : 0.6 + diff * 0.1)); t2.team = 'e'; t2.id = 'e_' + all[i].id;
@@ -432,9 +432,10 @@
 
   /* ---------- 選單 ---------- */
   var MENU = { mapId: null, role: 'atk', setup: null };
+  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return cn ? c.world === '三國' : c.world !== '三國'; }
   function setupDefault(core) {
     var st = core.state, n = maxTeams(core), ids = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
-    var all = (core.data.characters || []).slice().sort(function (a, b) { return (b['統御'] + b['武力']) - (a['統御'] + a['武力']); });
+    var all = (core.data.characters || []).filter(sameWorld).sort(function (a, b) { return (b['統御'] + b['武力']) - (a['統御'] + a['武力']); });
     for (var i = 0; ids.length < n && i < all.length; i++) if (ids.indexOf(all[i].id) < 0) ids.push(all[i].id);
     var list = [{ cid: 'player', type: heroTroop(core).type, sw: role0('atk') ? 'sw_01_ram' : '' }];
     ids.slice(0, n - 1).forEach(function (id, i) { list.push({ cid: id, type: typeFromChar(core.getCharacterById(id)), sw: i === 0 ? 'sw_04_trebuchet' : '' }); });

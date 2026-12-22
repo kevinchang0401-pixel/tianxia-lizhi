@@ -21,6 +21,8 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sgn(n) { return n > 0 ? 1 : n < 0 ? -1 : 0; }
+  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return cn ? c.world === '三國' : c.world !== '三國'; }
+
 
   /* ---------- 武器資料（內建原創；CMD-234 交件後由 JSON 覆蓋） ---------- */
   function W(id, name, world, art, type, range, shape, coef, mov, h, y) {
@@ -247,7 +249,7 @@
     hero.lv10 = hl; hero.sig = st.sp && st.sp.劍術 ? '無影一閃' : null;
     units.push(hero);
     var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
-    var all = (core.data.characters || []).slice().sort(function () { return Math.random() - 0.5; });
+    var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; });
     for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0) pool.push(all[i].id);
     pool.slice(0, nA).forEach(function (id) { units.push(charUnit(core, id, 'a')); });
     var mult = 1 + Math.random(), nE = Math.max(2, Math.min(12, Math.round(units.length * mult)));
@@ -256,7 +258,7 @@
       gen.push({ name: C.boss, kind: 'yokai', wid: 'claw', img: C.bimg, hp: C.hp, atk: Math.round(C.atk * 0.95), boss: 1, lv: 8, def: 6, vkey: C.vkey });
       for (i = 1; i < nE; i++) gen.push({ name: '妖兵' + i, kind: 'yokai', wid: 'claw', img: C.gimg, hp: Math.round(C.ghp * 0.85), atk: Math.round(C.gatk * 0.85), lv: 3 + rnd(3), def: 2 });
     } else if (scen === 'arena') {
-      var gens = (core.data.characters || []).slice().sort(function (a, b) { return (b['武力'] + b['統御']) - (a['武力'] + a['統御']); }).slice(0, 30).sort(function () { return Math.random() - 0.5; });
+      var gens = (core.data.characters || []).filter(sameWorld).sort(function (a, b) { return (b['武力'] + b['統御']) - (a['武力'] + a['統御']); }).slice(0, 30).sort(function () { return Math.random() - 0.5; });
       nE = Math.max(2, Math.min(units.length + 1, nE));
       for (i = 0; i < nE; i++) { var c2 = gens[i % gens.length], wid2 = allyWeapon(c2); gen.push({ name: c2.name, kind: 'human', wid: wid2, img: artMap[c2.id] ? '../' + artMap[c2.id] : null, hp: Math.round(50 + c2['統御'] * 0.4), atk: Math.round(9 + c2['武力'] * 0.26), lv: Math.min(10, Math.ceil((lvOf(c2['技藝熟練'] || {}, DATA.tm[R(wid2)].art)) / 10)), def: 1 }); }
     } else {

@@ -205,7 +205,7 @@
     if (!r || r.ok === false) return;
     var hits = [];
     (r.battleLog || []).forEach(function (t) { (t.events || []).forEach(function (e) { if (e.type === 'attack') hits.push(e); }); });
-    var isOurs = function (id) { return id === 'player' || /^sg_/.test(id); };
+    var isOurs = function (id) { return id === 'player' || /^s[gk]_/.test(id); };
     var show = hits.filter(function (e) { return isOurs(e.attackerId); }).slice(0, 4).concat(hits.filter(function (e) { return !isOurs(e.attackerId); }).slice(0, 2));
     busy = true;
     for (var i = 0; i < show.length && $('v7-a'); i++) {
@@ -220,7 +220,7 @@
   function viewDex(box) {
     var chars = (db && db.characters && db.characters.length ? db.characters : G.data.characters);
     var sel = document.createElement('select');
-    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = c.name + (artMap[c.id] ? (tempArt[c.id] ? '（暫用立繪）' : '') : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
+    chars.forEach(function (c) { var o = document.createElement('option'); o.value = c.id; o.textContent = (c.world === '三國' ? '【三國】' : '') + c.name + (artMap[c.id] ? (tempArt[c.id] ? '（暫用立繪）' : '') : '（無立繪）'); if (c.id === dexSel) o.selected = true; sel.appendChild(o); });
     sel.onchange = function () { dexSel = sel.value; R(); }; box.appendChild(sel);
     var c = chars.filter(function (x) { return x.id === dexSel; })[0]; if (!c) return;
     var six = ['統御', '武力', '智力', '政治', '外交', '魅力'].map(function (k) { return k + ' ' + (c[k] != null ? c[k] : '-'); }).join('　');

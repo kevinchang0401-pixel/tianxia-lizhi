@@ -1,8 +1,8 @@
 {
- "version": "v7.18",
+ "version": "v7.20",
  "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
  "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
- "count": 77,
+ "count": 109,
  "basePaths": {
   "portrait": "../assets/art2/",
   "anim": "../assets/art2/",
@@ -710,6 +710,198 @@
    "video": "atkv/sg_080.mp4",
    "attackPose": "未上傳",
    "idle": "p/sg/dragon_fan_1210_33.webp"
+  },
+  "sk_049": {
+   "name": "魏延",
+   "idle": "p/weiyan.webp",
+   "video": "atkv/sk_049.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_046": {
+   "name": "黃忠",
+   "idle": "p/huangzhong.webp",
+   "video": "atkv/sk_046.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_079": {
+   "name": "甘寧",
+   "idle": "p/ganning.webp",
+   "video": "atkv/sk_079.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_001": {
+   "name": "劉備",
+   "idle": "p/liubei.webp",
+   "video": "atkv/sk_001.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_050": {
+   "name": "姜維",
+   "idle": "p/jiangwei.webp",
+   "video": "atkv/sk_050.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_006": {
+   "name": "曹操",
+   "idle": "p/caocao.webp",
+   "video": "atkv/sk_006.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_016": {
+   "name": "夏侯淵",
+   "idle": "sk/sk_016.webp",
+   "video": "atkv/sk_016.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_149": {
+   "name": "貂蟬",
+   "idle": "p/diaochan.webp",
+   "video": "atkv/sk_149.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_008": {
+   "name": "呂布",
+   "idle": "p/lubu.webp",
+   "video": "atkv/sk_008.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_048": {
+   "name": "法正",
+   "idle": "sk/sk_048.webp",
+   "video": "atkv/sk_048.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_082": {
+   "name": "黃蓋",
+   "idle": "sk/sk_082.webp",
+   "video": "atkv/sk_082.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_047": {
+   "name": "龐統",
+   "idle": "sk/sk_047.webp",
+   "video": "atkv/sk_047.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_077": {
+   "name": "呂蒙",
+   "idle": "sk/sk_077.webp",
+   "video": "atkv/sk_077.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_075": {
+   "name": "孫策",
+   "idle": "sk/sk_075.webp",
+   "video": "atkv/sk_075.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_044": {
+   "name": "張飛",
+   "idle": "p/zhangfei.webp",
+   "video": "atkv/sk_044.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_045": {
+   "name": "馬超",
+   "idle": "p/machao.webp",
+   "video": "atkv/sk_045.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_023": {
+   "name": "許褚",
+   "idle": "p/xuchu.webp",
+   "video": "atkv/sk_023.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_007": {
+   "name": "孫權",
+   "idle": "p/sunquan.webp",
+   "video": "atkv/sk_007.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_019": {
+   "name": "徐晃",
+   "idle": "sk/sk_019.webp",
+   "video": "atkv/sk_019.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_003": {
+   "name": "趙雲",
+   "idle": "p/zhaoyun.webp",
+   "video": "atkv/sk_003.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_002": {
+   "name": "關羽",
+   "idle": "p/guanyu.webp",
+   "video": "atkv/sk_002.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_026": {
+   "name": "司馬懿",
+   "idle": "p/simayi.webp",
+   "video": "atkv/sk_026.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_005": {
+   "name": "周瑜",
+   "idle": "p/zhouyu.webp",
+   "video": "atkv/sk_005.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_078": {
+   "name": "陸遜",
+   "idle": "p/luxun.webp",
+   "video": "atkv/sk_078.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_015": {
+   "name": "夏侯惇",
+   "idle": "p/xiahoudun.webp",
+   "video": "atkv/sk_015.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_018": {
+   "name": "張遼",
+   "idle": "p/zhangliao.webp",
+   "video": "atkv/sk_018.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_024": {
+   "name": "典韋",
+   "idle": "p/dianwei.webp",
+   "video": "atkv/sk_024.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_029": {
+   "name": "荀彧",
+   "idle": "sk/sk_029.webp",
+   "video": "atkv/sk_029.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_080": {
+   "name": "太史慈",
+   "idle": "sk/sk_080.webp",
+   "video": "atkv/sk_080.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_031": {
+   "name": "郭嘉",
+   "idle": "p/guojia.webp",
+   "video": "atkv/sk_031.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_103": {
+   "name": "孫尚香",
+   "idle": "sk/sk_103.webp",
+   "video": "atkv/sk_103.mp4",
+   "attackPose": "未上傳"
+  },
+  "sk_004": {
+   "name": "諸葛亮",
+   "idle": "p/zhuge.webp",
+   "video": "atkv/sk_004.mp4",
+   "attackPose": "未上傳"
   }
  }
 }
