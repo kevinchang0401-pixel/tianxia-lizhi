@@ -288,7 +288,7 @@
   /* ---------- 結算一次出招 ---------- */
   async function cast(u, o, tx, ty) {
     var cells = areaCells(u, o, tx, ty), hits = hitsOf(u, o, cells), d = dirTo(u, tx, ty);
-    u.f = d; u.qi -= o.qi; u.act = true;
+    u.f = d; u.qi = Math.min(u.maxqi, u.qi - o.qi + 2); u.act = true; /* 出手 +2 氣（原作秘技量表：行動加量） */
     B.fxCells = cells; draw(); await sleep(260);
     var el = tokenEl(u); if (el) { el.classList.add('lunge'); }
     if (!o.basic && !B.fast) await cutin(u);
@@ -308,7 +308,7 @@
       }
       if (hasDmg(fx) && (fx.dmg != null || v.kind === 'yokai')) {
         var dm = calc(u, v, o); if (u.side === 'a' && Math.random() < 0.08) { dm = Math.round(dm * 1.5); pop(v, '會心', 'crit'); }
-        v.hp -= dm; pop(v, '-' + dm, 'dmg'); hitFlash(v);
+        v.hp -= dm; v.qi = Math.min(v.maxqi, v.qi + 3); pop(v, '-' + dm, 'dmg'); hitFlash(v);
         var bk = facingMult(u, v); log('　' + v.name + ' 受 ' + dm + (bk >= 1.3 ? '（背擊）' : bk > 1 ? '（側擊）' : ''));
         if (v.hp > 0) {
           if (fx.bleed) v.bleed = Math.max(v.bleed, fx.bleed + 1); if (fx.stun && Math.random() < 0.85) { v.stun = 1; pop(v, '暈', 'buff'); } if (fx.brk) v.brk = fx.brk + 1;
@@ -480,13 +480,13 @@
   }
   function barHtml() {
     var u = B.cur;
-    if (B.over) return '<b>' + (B.over === 'win' ? '勝利！' : '敗北…') + '</b>';
+    if (B.over) return '<b>' + (B.over === 'win' ? '勝利！' : B.over === 'flee' ? '逃離戰場（平手）' : '敗北…') + '</b>';
     if (!u) return '準備中…';
     if (u.side === 'e') return '敵方行動中：' + esc(u.name) + '…';
-    var h = '<b>' + esc(u.name) + '</b>　' + esc(u.w.name) + '　HP ' + u.hp + '/' + u.maxhp + '　氣 ' + u.qi + '/' + u.maxqi + '　攻 ' + u.atk + '　移動 ' + u.mov + '　';
+    var h = '<small style="color:#6a5a3a">勝利條件：擊倒全部敵人　敗北：主角倒下　逃亡＝平手（出手氣+2、受擊氣+3）</small><br><b>' + esc(u.name) + '</b>　' + esc(u.w.name) + '　HP ' + u.hp + '/' + u.maxhp + '　氣 ' + u.qi + '/' + u.maxqi + '　攻 ' + u.atk + '　移動 ' + u.mov + '　';
     if (B.mode === 'target') h += B.tgt ? '再點一次同一格，或按「確認」出招。' : '點擊紅框內的格子選擇目標（會顯示範圍）。';
     else h += B.moved ? '已移動。選招式出招，或待機。' : '先點藍格移動（可省略），再選招式。';
-    h += ' <button data-g="confirm"' + (B.mode === 'target' && B.tgt ? '' : ' disabled') + '>確認</button> <button data-g="cancel"' + (B.mode === 'target' ? '' : ' disabled') + '>取消</button> <button data-g="potion"' + (B.potion > 0 && !B.acted && !busy ? '' : ' disabled') + '>傷藥×' + B.potion + '</button> <button data-g="wait"' + (busy ? ' disabled' : '') + '>待機</button>';
+    h += ' <button data-g="flee"' + (busy ? ' disabled' : '') + '>逃亡（平手）</button> <button data-g="confirm"' + (B.mode === 'target' && B.tgt ? '' : ' disabled') + '>確認</button> <button data-g="cancel"' + (B.mode === 'target' ? '' : ' disabled') + '>取消</button> <button data-g="potion"' + (B.potion > 0 && !B.acted && !busy ? '' : ' disabled') + '>傷藥×' + B.potion + '</button> <button data-g="wait"' + (busy ? ' disabled' : '') + '>待機</button>';
     return h;
   }
   function css() {
@@ -539,7 +539,7 @@
       '<div class="g2log" id="g2-log">' + B.log.slice(-6).map(esc).join('<br>') + '</div>' + (B.over ? '<button id="g2-end" class="btn-primary">' + (B.scen === 'duel' ? '單挑結束' : '結算（推進 1 個月）') + '</button>' : '');
     $('g2-board').onclick = function (e) { onBoard(e, core, render); };
     var bar = $('g2-bar'); if (bar) bar.onclick = function (e) {
-      var b = e.target.closest('button[data-g]'); if (!b || b.disabled || busy) return; var g = b.dataset.g;
+      var b = e.target.closest('button[data-g]'); if (!b || b.disabled || busy) return; var g = b.dataset.g; if (g === 'flee') { B.over = 'flee'; log('你選擇逃亡，雙方罷戰（平手）。'); draw(); return; }
       if (g === 'cancel') { B.mode = 'idle'; B.sk = null; B.tgt = null; draw(); }
       else if (g === 'confirm') confirmCast(core, render);
       else if (g === 'wait') { endTurn(core, render); }
@@ -567,8 +567,8 @@
   }
   /* ---------- 結算 ---------- */
   function finish(core, render) {
-    var won = B.over === 'win', msg, scen = B.scen, C = Arena.castles[scen];
-    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : '單挑落敗…'; B = null; render(); if (dn) dn(won); return; }
+    var won = B.over === 'win', flee = B.over === 'flee', msg, scen = B.scen, C = Arena.castles[scen];
+    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : flee ? '逃離單挑，平手。' : '單挑落敗…'; B = null; render(); if (dn) dn(won); return; }
     core.runSystem(function (s) {
       if (won && C) {
         s.gold += C.gold; s.stats.名望 = Math.min(100, s.stats.名望 + C.fame);
@@ -584,7 +584,7 @@
         s.gold += 150; s.stats.名望 = Math.min(100, s.stats.名望 + 4);
         if (s.abil) { s.abil.武力 = Math.min(100, s.abil.武力 + 2); s.abil.統御 = Math.min(100, s.abil.統御 + 2); }
         msg = '討伐成功！貫高 +150、名望 +4、武力 +2、統御 +2。';
-      } else { var l = Math.min(s.gold, 50); s.gold -= l; msg = '戰敗，損失 ' + l + ' 貫。'; }
+      } else if (flee) { msg = '逃離戰場，平手：無損失、無獎勵。'; } else { var l = Math.min(s.gold, 50); s.gold -= l; msg = '戰敗，損失 ' + l + ' 貫。'; }
       return { ok: true, message: msg };
     }, 1);
     Arena.msg = msg; B = null; render();
