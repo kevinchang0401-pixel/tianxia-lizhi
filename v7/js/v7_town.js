@@ -20,6 +20,7 @@
   ];
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
+  var CN_FAC = { sakaba: ['🍶', '酒肆'], dojo: ['🥋', '武館'], gaku: ['📜', '書院'], cha: ['🍵', '茶樓'], kaji: ['🔨', '鐵匠鋪'], shou: ['💰', '商號'], iyaku: ['🌿', '藥鋪'], jisha: ['☯️', '道觀'], shiro: ['🏛️', '郡府'] };
   var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
   var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
   // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
@@ -79,10 +80,12 @@
     var host = $('sc-view'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
     layout();
     var wd = $('tw-world'); wd.style.width = W.w + 'px';
-    var img = '../assets/art2/town/' + (night() ? 'town_night_long.webp' : 'town_day_long.webp'), h = '';
+    // v7.23：CMD-243 中原長街景（門位與日本版相同），人在中原時改用 _cn 街景與漢代店名
+    var akc = awayKuni(), cnT = !!(akc && akc.land === 'cn');
+    var img = '../assets/art2/town/' + (night() ? 'town_night_long' : 'town_day_long') + (cnT ? '_cn' : '') + '.webp', h = '';
     for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
     FAC.forEach(function (f, i) {
-      h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + f.ic + ' ' + f.n + '<small>點此進入</small></div>';
+      h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cnT && CN_FAC[f.id] ? CN_FAC[f.id][0] + ' ' + CN_FAC[f.id][1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
       h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
     });
     var TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: 'rgba(20,30,80,.12)' }, se = season(), fx = '';
