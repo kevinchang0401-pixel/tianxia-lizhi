@@ -1,11 +1,11 @@
 {
- "version": "v7.16",
+ "version": "v7.68",
  "note": "大地圖：底圖為 CMD-240 Gemini B 戰國大地圖全圖（2048×1536，viewBox 同尺寸）；尾張 5 據點、3 座妖魔城取 Gemini 的 world_map_coords.json（大江鬼城原座標在海上，移到丹波山地）；攻城目標放在岐阜、甲府、安土、堺、京洛、遠江、大坂、伊賀、小田原、岡崎附近。37 國、道路、勢力在 v7_kuni.json。home＝開圖時的尾張視角 [x,y,w,h]。",
  "viewBox": [
   2048,
   1536
  ],
- "image": "../assets/art2/town/worldmap_full.webp",
+ "image": "../assets/wm3/jp.webp",
  "home": [
   990,
   790,
@@ -32,12 +32,12 @@
    1015
   ],
   "loc_tsushima": [
-   1170,
-   1010
+   1166,
+   1005
   ],
   "loc_narumi": [
-   1230,
-   1035
+   1232,
+   1032
   ]
  },
  "castles": {
@@ -68,8 +68,8 @@
    945
   ],
   "siege_04_mizujiro": [
-   1005,
-   1065
+   1007,
+   1066
   ],
   "siege_05_renkaku": [
    1055,

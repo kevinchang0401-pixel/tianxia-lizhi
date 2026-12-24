@@ -21,7 +21,7 @@
   /* 家臣依家名歸隊（人在別國的城，仍算自家的人） */
   var CN_LORD = { 6: 'sk_006', 7: 'sk_001', 8: 'sk_007' };
   function load() {
-    if (!P) P = fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) {
+    if (!P) P = fetch('./data/v7_kuni.json?v=768').then(function (r) { return r.json(); }).then(function (j) {
       K = j; K.by = {}; K.kuni.forEach(function (q) { q.f0 = q.f; K.by[q.i] = q; }); K.fac0 = K.fac.slice(); K.scen = 'oni'; if (G && G.state) apply(G.state); return K;
     });
     return P;

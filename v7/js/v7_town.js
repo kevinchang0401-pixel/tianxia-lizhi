@@ -245,7 +245,7 @@
     var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
-  function showTown() { if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
+  function showTown() { document.body.classList.remove('mp-full'); if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
   function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i, function () { var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }); }
   window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
 })();

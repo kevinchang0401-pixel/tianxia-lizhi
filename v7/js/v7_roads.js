@@ -77,7 +77,7 @@
     var me = V7Kuni.myFac(s), c = {}; K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (o >= 0 && o !== me) (c[o] = c[o] || []).push(q); });
     Object.keys(c).forEach(function (f) { var n = c[f].length; if (n < 8 || Math.random() > (n - 6) * 0.012) return; var L = c[f].filter(function (q) { return q.f !== +f && V7Kuni.capital(s, +f) !== q.i; }), q = L[rnd(L.length)]; if (!q || q.f === me) return; s.flags.facOv[q.i] = q.f; news(s, fn(q.f) + ' 舊臣在 ' + kn(q.i) + ' 起兵，脫離 ' + fn(+f)); });
   }
-  function pos(x) { var a = K().by[x.a], b = K().by[x.b], t = Math.min(0.72, x.d / x.n * 0.72); return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; }
+  function pos(x) { var a = K().by[x.a], b = K().by[x.b], t = Math.min(0.72, x.d / x.n * 0.72); if (window.V7Map && V7Map.along && a.land === b.land) return V7Map.along(x.a, x.b, t); return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; }
 
   /* 參戰：領軍打一場真的合戰，或以個人身分助陣 */
   function roles(s, x) {

@@ -24,15 +24,15 @@
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
 
   /* ---------- 陸地判定與地點位置 ---------- */
-  function loadMask() { return new Promise(function (ok) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 512; c.height = 384; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 384); MASK = x.getImageData(0, 0, 512, 384).data; ok(); }; im.onerror = function () { ok(); }; im.src = '../assets/art2/town/worldmap_land.webp'; }); }
-  function land(l, x, y) { if (l === 'cn') return x > 80 && x < 1970 && y > 100 && (y < 1440 - (x - 60) / 1930 * 370 || Math.hypot(x - 1128, y - 1330) < 112 && y < 1345); if (!MASK) return true; var a = Math.floor(x / 4), b = Math.floor(y / 4); return a >= 0 && b >= 0 && a < 512 && b < 384 && MASK[(b * 512 + a) * 4] > 128; }
+  function loadMask() { return Promise.all(['jp', 'cn'].map(function (l) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 512; c.height = 384; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 384); (MASK = MASK || {})[l] = x.getImageData(0, 0, 512, 384).data; ok(); }; im.onerror = function () { ok(); }; im.src = '../assets/wm3/' + l + '_land.webp'; }); })); }
+  function land(l, x, y) { var M = MASK && MASK[l]; if (!M) return true; var a = Math.floor(x / 4), b = Math.floor(y / 4); return a >= 2 && b >= 2 && a < 510 && b < 382 && M[(b * 512 + a) * 4] > 128; }
   function near(l, x, y) { var best = null, bd = 1e9; K().kuni.forEach(function (q) { if (q.land !== l) return; var d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q.i; } }); return best; }
   function points(l) { // 每國：s、u 支城、z 名所、n 忍里、p 海賊砦。繞著本城找一塊陸地放
     if (PT[l]) return PT[l]; var out = [], used = K().kuni.filter(function (q) { return q.land === l; }).map(function (q) { return [q.x, q.y]; }), g = V7Guild._dbg.gd(G.state);
     K().kuni.forEach(function (q) {
       if (q.land !== l) return; var T = ['s', 'z', 'u']; if (g.ninja.own[q.i]) T.push('n'); if (g.pirate.own[q.i]) T.push('p'); T.push('m');
       T.forEach(function (t, j) { var best = null, bs = -1e9; for (var r = 30; r <= 62; r += 8) for (var i = 0; i < 16; i++) { var a = (i / 16 + j * 0.23 + q.i * 0.37) * Math.PI * 2, x = q.x + Math.cos(a) * r, y = q.y + Math.sin(a) * r; if (!land(l, x, y)) continue; var m = Math.min.apply(null, used.map(function (u) { return dist(u, [x, y]); })), sc = Math.min(m, 34) - (near(l, x, y) === q.i ? 0 : 14) - r * 0.12 + (t === 'p' ? [0, 1, 2, 3].filter(function (d) { return !land(l, x + [18, -18, 0, 0][d], y + [0, 0, 18, -18][d]); }).length * 6 : 0); if (sc > bs) { bs = sc; best = [Math.round(x), Math.round(y)]; } } if (!best) { var fa = (j * 0.23 + q.i * 0.37) * Math.PI * 2; best = [Math.round(q.x + Math.cos(fa) * 34), Math.round(q.y - Math.abs(Math.sin(fa)) * 34)]; } used.push(best); out.push({ id: t + ':' + q.i, t: t, k: q.i, x: best[0], y: best[1] }); });
-    }); if (l === 'cn' || MASK) PT[l] = out; return out;
+    }); if (MASK && MASK[l]) PT[l] = out; return out;
   }
   function pt(id) { var k = +id.split(':')[1]; return points(by(k).land).filter(function (p) { return p.id === id; })[0]; }
   function name(p) { return p.t === 'm' ? MACHI[p.k] : isS(p) ? subName(p.k, p.t === 'u' ? 2 : 1) : p.t === 'z' ? SEE[p.k][0] : p.t === 'n' ? (V7Life.SATO[p.k] || by(p.k).n) + '里' : V7Guild.sea(p.k) + '砦'; }
@@ -40,9 +40,8 @@
   function at(s, p) { var a = pos(s); return a && dist(a, [p.x, p.y]) < 6; }
 
   /* ---------- 圖層 ---------- */
-  var IC = { s: ['城', '#7a6a55'], u: ['城', '#7a6a55'], z: ['名', '#2f8f5b'], n: ['忍', '#3a3350'], p: ['砦', '#1d5a86'], m: ['町', '#b5651d'] };
-  function layer(s, u, view) {
-    if (u > 1.25) return ''; var seen = s.flags.sights || {}; return points(view).map(function (p) { var c = isS(p) ? (sub(s, p.k, p.t === 'u' ? 2 : 1) ? '#e0a100' : (K().fac[V7Kuni.owner(s, p.k)] || {}).c || '#f1c40f') : IC[p.t][1], r = 8.5 * u; return '<g class="mp-pt" data-k="sp:' + p.id + '" style="cursor:pointer">' + (isS(p) ? '<rect x="' + (p.x - r) + '" y="' + (p.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="' + c + '" stroke="#2a1a10" stroke-width="' + 1.3 * u + '"/>' : '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="' + c + '" stroke="' + (p.t === 'z' && seen[p.k] ? '#ffd43b' : '#fff') + '" stroke-width="' + 1.8 * u + '"/>') + '<text x="' + p.x + '" y="' + (p.y + 4 * u) + '" font-size="' + 11 * u + '" text-anchor="middle" fill="#fff" font-weight="bold">' + IC[p.t][0] + '</text>' + (u < 0.72 ? '<text x="' + p.x + '" y="' + (p.y + r + 11 * u) + '" font-size="' + 11.5 * u + '" text-anchor="middle" fill="#2a1a08" font-weight="bold" stroke="#f6ecd0" stroke-width="' + 3 * u + '" paint-order="stroke">' + esc(name(p)) + '</text>' : '') + '</g>'; }).join('');
+  function icons(s, l) { // 大地圖上的小圖：給 V7Map 排前後順序用
+    var seen = s.flags.sights || {}, cn = l === 'cn'; return points(l).map(function (p) { var o = { id: p.id, x: p.x, y: p.y, n: name(p), c: '#c9a24a' }, z = p.t === 'z' && SEE[p.k][1]; if (isS(p)) { o.img = cn ? 'cn_branch' : p.t === 'u' ? 'jp_fort' : 'jp_branch'; o.w = 0.56; o.col = sub(s, p.k, p.t === 'u' ? 2 : 1) ? '#ffc81e' : (K().fac[V7Kuni.owner(s, p.k)] || {}).c || '#f1c40f'; } else if (z) { o.img = z === '寺' ? 'hub_temple' : /山|瀑/.test(z) ? 'poi_mtn' : cn ? 'hub_school' : 'port_jp'; o.c = '#46c07a'; o.w = 0.46; o.seen = seen[p.k]; } else if (p.t === 'n') { o.img = 'hub_ninja'; o.c = '#8a7ad0'; o.w = 0.5; } else if (p.t === 'p') { o.img = 'poi_pirate'; o.c = '#3a8fd0'; o.w = 0.54; } else { o.img = cn ? 'mkt_cn' : 'mkt_jp'; o.c = '#f0913a'; o.w = 0.52; } return o; });
   }
 
   /* ---------- 走路：在陸地格子上找路，海過不去 ---------- */
@@ -124,6 +123,6 @@
   }
   window.V7Land = {
     init: function (g, r) { G = g; R = r; loadMask().then(function () { PT = {}; }); var e = document.createElement('section'), ref = document.getElementById('siege-card'); e.className = 'card'; e.id = 'med-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>調藥・火藥</h2><div id="med-panel"></div>'; ref.parentNode.insertBefore(e, ref); var c = document.createElement('section'); c.className = 'card'; c.id = 'machi-card'; c.style.gridColumn = '1/-1'; c.innerHTML = '<h2>町之市</h2><div id="machi-panel"></div>'; ref.parentNode.insertBefore(c, ref); var P = window.V7Core.prototype, am = P._advanceMonth; P._advanceMonth = function () { var x = am.apply(this, arguments); try { if (this.state && !this.state.ending) this.state.gold += income(this.state); } catch (er) { console.error(er); } return x; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; }); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { med(); machi(); } catch (x) { console.error(x); } }; },
-    mach: mach, machiName: function (k) { return MACHI[k]; }, leave: leave, toCastle: toCastle, castleD: castleD, layer: layer, info: info, bind: bind, pos: pos, place: place, home: home, sub: sub, subName: subName, takeSub: takeSub, SEE: SEE, find: function (k) { return 'sp:z:' + k; }, _dbg: { points: points, land: land, path: path, go: go, name: name }
+    mach: mach, machiName: function (k) { return MACHI[k]; }, leave: leave, toCastle: toCastle, castleD: castleD, icons: icons, land: land, info: info, bind: bind, pos: pos, place: place, home: home, sub: sub, subName: subName, takeSub: takeSub, SEE: SEE, find: function (k) { return 'sp:z:' + k; }, _dbg: { points: points, land: land, path: path, go: go, name: name }
   };
 })();
