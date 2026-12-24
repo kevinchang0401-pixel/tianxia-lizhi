@@ -40,7 +40,7 @@
     var o = V7Kuni.owner(s, x.b), p;
     if (o === -1) p = 0.5 + (700 + lands(s, x.f) * 60 - V7Naisei.power(s, x.b)) / 900; // 領地內政的兵力、城防、治安在這裡見真章
     else p = 0.5 + clamp((lands(s, x.f) - lands(s, o)) * 0.025, -0.15, 0.15);
-    return clamp(p + (x.help || 0), 0.08, 0.92);
+    return clamp(p + (x.help || 0) - (window.V7Host ? V7Host.guard(s, x.b) : 0), 0.08, 0.92);
   }
   function drop(s, x) { s.flags.arm = arms(s).filter(function (y) { return y !== x && y.id !== x.id; }); }
   function fall(s, x) { // 城破

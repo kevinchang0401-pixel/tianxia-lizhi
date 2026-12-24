@@ -54,7 +54,7 @@
     if (out.length < C.n - 1) V7Kuni.garrison(s, C.role === 'def' ? C.k : (s.flags.kuni || 0), 12, me === -1 ? -1 : me).forEach(function (c) { if (V7Kuni.affil(c) == null) add(c.id); });
     return out.slice(0, 14);
   }
-  function ownMax() { var s = G.state, t = 0; Object.keys(s.flags.conq || {}).forEach(function (i) { t += Math.max(0, V7Naisei.dom(s, i).t - 100); }); var C = s.flags.camp; ((C && C.jc) || []).forEach(function (j) { t -= j.n; }); return Math.max(0, t); }
+  function ownMax() { var s = G.state, t = 0; Object.keys(s.flags.conq || {}).forEach(function (i) { t += Math.max(0, V7Naisei.dom(s, i).t - 100); }); if (window.V7Host) t += V7Host.men(s); var C = s.flags.camp; ((C && C.jc) || []).forEach(function (j) { t -= j.n; }); return Math.max(0, t); }
   function capOf(id) { return 220 + stat(id, '統御') * 6; }
   function total(C) { return Math.min(C.lent + C.men.own + C.men.hire, C.cmd.reduce(function (t, c) { return t + capOf(c.cid); }, 0)); }
   function split(C) { var T = total(C), w = C.cmd.reduce(function (t, c) { return t + capOf(c.cid); }, 0); return C.cmd.map(function (c) { return Math.round(T * capOf(c.cid) / w); }); }
@@ -127,7 +127,7 @@
   function depart(C, k) {
     var s = G.state, co = cost(C), sp = split(C); if (co.gold > s.gold) return; s.gold -= co.gold; V7Nobu.sent(s, C); s.flags.food = Math.max(0, (s.flags.food == null ? 100 : s.flags.food) - co.food);
     var na = needArms(C); C.arms = {}; Object.keys(na).forEach(function (k) { var A = arms(s); if (na[k].buy) A[k] += na[k].buy; C.arms[k] = na[k].need; });
-    var left = C.men.own; Object.keys(s.flags.conq || {}).forEach(function (i) { var d = V7Naisei.dom(s, i), n = Math.min(left, Math.max(0, d.t - 100)); d.t -= n; left -= n; (C.from = C.from || {})[i] = n; });
+    var left = C.men.own; Object.keys(s.flags.conq || {}).forEach(function (i) { var d = V7Naisei.dom(s, i), n = Math.min(left, Math.max(0, d.t - 100)); d.t -= n; left -= n; (C.from = C.from || {})[i] = n; }); if (left > 0 && window.V7Host) { C.from = C.from || {}; C.fromH = left; V7Host.out(s, left); }
     C.ownShare = C.men.own / Math.max(1, C.lent + C.men.own + C.men.hire); C.cmd.forEach(function (c, i) { c.sol = c.max = sp[i]; c.mor = Math.min(115, 100 + V7Nobu.my(s)); }); C.stock = co.f; C.n0 = sum(C.cmd); C.en0 = sum(C.en);
     var P = PLAN[C.plan], res = ''; if (P.p) { var ok = Math.random() < P.p(C); C.fx = {};
       if (C.plan === 'raid') { if (ok) { C.fx.confuse = 2; res = '拂曉奇襲得手，敵營一片混亂！'; } else { C.cmd.forEach(function (c) { c.mor -= 15; }); res = '敵軍早有防備，奇襲撲了個空。我軍士氣 −15。'; } }
@@ -198,7 +198,7 @@
   }
   function wear(C) { var A = arms(G.state), dead = clamp(1 - sum(C.cmd) / Math.max(1, C.n0 || 1), 0, 1); Object.keys(C.arms || {}).forEach(function (k) { A[k] = Math.max(0, A[k] - Math.round(Math.max(0, C.arms[k] - lentArms(C, k)) * dead)); }); if (C.n0 && window.V7Life) V7Life.tire(G.state, C.hurtMe ? 35 : 15); }
   function refund(C) { // 領地兵依損耗比例歸隊，剩糧入庫
-    var s = G.state; if (!C.from) return; var live = sum(C.cmd) / Math.max(1, C.n0 || 1); Object.keys(C.from).forEach(function (i) { if (s.flags.conq && s.flags.conq[i]) V7Naisei.dom(s, i).t += Math.round(C.from[i] * Math.min(1, live)); }); s.flags.food = Math.round((s.flags.food || 0) + Math.max(0, C.stock || 0) * 0.5); C.from = null;
+    var s = G.state; if (!C.from) return; var live = sum(C.cmd) / Math.max(1, C.n0 || 1); Object.keys(C.from).forEach(function (i) { if (s.flags.conq && s.flags.conq[i]) V7Naisei.dom(s, i).t += Math.round(C.from[i] * Math.min(1, live)); }); if (C.fromH) V7Host.back(s, Math.round(C.fromH * Math.min(1, live))); s.flags.food = Math.round((s.flags.food || 0) + Math.max(0, C.stock || 0) * 0.5); C.from = null;
   }
   async function captive(C, t) {
     var s = G.state, c = chr(t.cid); if (!c) return; var ret = s.flags.ret || (s.flags.ret = { list: [], pool: [], poolM: '' }), room = V7Retainers.cap(s) > ret.list.length, me = V7Kuni.myFac(s), a = (s.affinity || {})[c.id] || 0, lord = isLord(c.id), D = s.flags.dipl || { rel: {}, infamy: 0 };
@@ -219,11 +219,12 @@
     css(); if (!ov) { ov = document.createElement('div'); ov.id = 'cp-ov'; document.body.appendChild(ov); } ov.style.backgroundImage = 'linear-gradient(#1a130ec0,#1a130ee8),url(../assets/art2/bg/bg_dojo_jp.webp)'; ov.innerHTML = '<div id="cp-in"><div class="cp-h"><span>' + esc(t) + '</span></div><div id="cp-bt"></div></div>'; return { box: document.getElementById('cp-bt'), close: close };
   }
   /* 從軍／助守：在別人的軍團裡當備隊大將，只能指揮自己這一隊 */
-  async function serve(k, role, f, foe) {
+  async function serve(k, role, f, foe, o) { // o：自己帶的兵、士氣與副將
+    o = o || {};
     var s = G.state, G2 = function (g, n) { return V7Kuni.garrison(s, k, 14, g).filter(function (c) { return V7Kuni.affil(c) === g; }).slice(0, n); }, us = G2(f, 3), th = G2(foe, 3 + rnd(2)); if (!us.length) us = V7Kuni.garrison(s, k, 2, f); if (!th.length) th = V7Kuni.garrison(s, k, 2, foe);
-    us = us.filter(function (c) { return !th.includes(c); }); if (!us.length || !th.length) return null; var field = Math.random() < 0.6, my = 250 + V7Axis.cmdRank(s) * 90;
+    us = us.filter(function (c) { return !th.includes(c); }); if (!us.length || !th.length) return null; var field = Math.random() < 0.6, my = o.men || 250 + V7Axis.cmdRank(s) * 90;
 var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle + '　你只指揮自己的備隊，其他隊伍聽軍團長' + us[0].name + '的號令');
-    var U = unitsFrom(us, 430); U.splice(1, 0, { cid: 'player', type: bestType('player'), sol: my, max: my, mor: 100 });
+    var U = unitsFrom(us, 430); U.splice(1, 0, { cid: 'player', type: bestType('player'), sol: my, max: my, mor: o.mor || 100 });
     var r = await V7War.battle({ kind: field ? 'field' : 'castle', k: k, ter: K().by[k].ter, role: role, own: 1, foe: foe, name: K().by[k].n + (field ? '野戰' : '攻城戰'), box: A.box, mine: U, en: unitsFrom(th, role === 'atk' && !field ? 330 : 430), typeOf: bestType, wall: 100, size: 's', stock: 300, estock: 220, pass: function () {}, aid: function () { return []; }, relief: function () { return []; } }); A.close();
     var m = r.mine.filter(function (x) { return x.cid === 'player'; })[0]; if (window.V7Life) V7Life.tire(G.state, m && m.wound ? 35 : 15); r.alive = m && !m.out; r.kill = r.kill || 0; return r;
   }
