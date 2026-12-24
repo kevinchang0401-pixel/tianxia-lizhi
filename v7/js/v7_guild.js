@@ -127,6 +127,7 @@
     b.querySelectorAll('[data-ga]').forEach(function (e) { e.onclick = function () { var a = e.dataset.ga; if (a === 'oust') oust(t); else if (a === 'split') split(t); else raid(t, tgt, a === 'lead'); }; });
   }
   window.V7Guild = {
+    sea: function (k) { return SEA[k] || q(k).n; }, who: function (s, t, k) { var o = gd(s)[t].own[k]; return gname(t, o) + (o === 'me' ? '' : '，頭領 ' + (head(t, o) || {}).name); },
     init: function (g, r) {
       G = g; R = r; SATO = V7Life.SATO; var e = document.createElement('section'), ref = $('siege-card'); e.className = 'card'; e.id = 'guild-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>群雄版圖</h2><div id="guild-panel"></div>'; ref.parentNode.insertBefore(e, ref);
       var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (x) { console.error(x); } };

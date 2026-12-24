@@ -30,15 +30,16 @@
   /* ================= 出陣準備 ================= */
   function lv(id, k) { var t = id === 'player' ? G.state.skills || {} : (chr(id) || {}).技藝熟練 || {}; return Math.floor((t[k] || 0) / 20); }
   function types(id) { return Object.keys(V7War.T).filter(function (t) { return V7War.T[t].ship ? false : t === '騎馬鐵砲' ? lv(id, '馬術') >= 3 && lv(id, '砲術') >= 3 : t === '忍者' ? lv(id, '忍術') >= 2 : true; }); }
-  function open(k, role, foe, arm, cut) {
+  function open(k, role, foe, arm, cut, sub) {
     var s = G.state, C = s.flags.camp; if (C && !C.done) { show(); return; }
     var me = V7Kuni.myFac(s), own = V7Kuni.owner(s, k), ef = role === 'def' ? foe : own, lv = V7Axis.cmdRank(s), lord = (s.career && s.career.rankLevel >= 1);
     var lent = lord ? 300 + lv * 150 + (role === 'def' ? 200 : 0) : 0, eg = V7Kuni.garrison(s, k, 8, role === 'def' ? foe : null).filter(function (c) { return V7Kuni.affil(c) === ef || V7Kuni.kuniOf(c) === k; });
     var n = clamp(2 + Math.floor(lands(ef) / 2) + (V7Kuni.capital(s, ef) === k ? 1 : 0), 2, 5); eg = eg.slice(0, n);
     if (!eg.length) eg = V7Kuni.garrison(s, k, 2, role === 'def' ? foe : null);
     var tot = 550 + eg.length * 230 + Math.min(900, lands(ef) * 70);
-    C = s.flags.camp = { k: k, role: role, foe: ef, own: own, arm: arm || null, st: 'plan', cut: cut ? 1 : 0, day: 0, lent: lent, men: { own: 0, hire: 0 }, food: 20, spy: 0, plan: 'none', log: [], cmd: [], n: V7Axis.cmdRank(s) >= 6 ? 5 : V7Axis.cmdRank(s) === 5 ? 4 : 3 , wall: 100, ef: 18 + rnd(20), tried: {},
+    C = s.flags.camp = { k: k, role: role, foe: ef, own: own, arm: arm || null, st: 'plan', cut: cut ? 1 : 0, sub: sub ? 1 : 0, flank: role === 'atk' && !sub && V7Land.sub(s, k) ? 1 : 0, day: 0, lent: lent, men: { own: 0, hire: 0 }, food: 20, spy: 0, plan: 'none', log: [], cmd: [], n: V7Axis.cmdRank(s) >= 6 ? 5 : V7Axis.cmdRank(s) === 5 ? 4 : 3 , wall: 100, ef: 18 + rnd(20), tried: {},
       en: eg.map(function (c) { return { cid: c.id, w: 200 + (c.統御 || 50) * 4 }; }), taken: [] };
+    if (C.sub) { C.en = C.en.slice(-Math.max(1, Math.ceil(C.en.length / 2))); tot = Math.round(tot * 0.55); } if (C.flank) { if (C.en.length > 1) C.en.pop(); tot = Math.round(tot * 0.75); }
     var w = C.en.reduce(function (t, x) { return t + x.w; }, 0); C.en.forEach(function (x) { x.sol = x.max = Math.round(tot * x.w / w); x.mor = 100; delete x.w; });
     C.cmd = [{ cid: 'player', type: bestType('player') }]; pool(C).slice(0, C.n - 1).forEach(function (id) { C.cmd.push({ cid: id, type: bestType(id) }); });
     C.men.own = ownMax(); for (var i = C.cmd.length - 1; i >= 0 && cost(C).gold > s.gold * 0.5; i--) C.cmd[i].type = '足輕'; // 馬和砲買不起，就先當步兵
@@ -91,7 +92,7 @@
   function pic(id) { var i = face(id); return i ? '<img src="' + esc(i) + '" alt="">' : '<i>' + esc(nameOf(id).charAt(0)) + '</i>'; }
   function enemyList(C) { return C.en.map(function (e, i) { var show = C.spy || C.st !== 'plan'; return '<div class="cp-c">' + (show ? pic(e.cid) : '<i>？</i>') + '<div>' + (show ? '<b>' + esc(nameOf(e.cid)) + '</b>' + (i === 0 ? '（總大將）' : '') + '　統' + stat(e.cid, '統御') + ' 武' + stat(e.cid, '武力') + ' 智' + stat(e.cid, '智力') + '<br>兵 ' + (C.spy > 1 || C.st !== 'plan' ? e.sol : '約 ' + Math.round(e.sol / 100) * 100) + (C.traitor === e.cid ? '　<b style="color:#0f7a5a">已約定倒戈</b>' : '') + (e.sol <= 0 ? '（潰散）' : '') : '身分不明的將領') + '</div></div>'; }).join(''); }
   function bars(C, mine) { var a = mine, b = sum(C.en), t = a + b || 1; return '<div class="cp-bar"><b style="width:' + a / t * 100 + '%"></b></div><div style="display:flex;justify-content:space-between;font-size:14px"><span>我軍 ' + a + '</span><span>敵軍 ' + (C.spy || C.st !== 'plan' ? b : '約 ' + Math.round(b / 300) * 300 + '？') + '</span></div>'; }
-  function title(C) { return (C.role === 'atk' ? '攻略 ' : '守衛 ') + K().by[C.k].n + '・' + K().by[C.k].castle + '　對 ' + fn(C.foe); }
+  function title(C) { return (C.role === 'atk' ? '攻略 ' : '守衛 ') + K().by[C.k].n + '・' + K().by[C.k][C.sub ? 'sub' : 'castle'] + '　對 ' + fn(C.foe); }
   function show() { var C = camp(); if (!C) return; if (C.st === 'plan') planUI(C); else if (C.st === 'siege') siegeUI(C); else if (C.st === 'yard') yardUI(C); else if (C.st === 'after') after(); }
   function planUI(C) {
     var sp = split(C), T = total(C), co = cost(C), s = G.state, om = ownMax(), A = advice(C), P = pool(C), capAll = C.cmd.reduce(function (t, c) { return t + capOf(c.cid); }, 0);
@@ -132,10 +133,10 @@
       if (C.plan === 'raid') { if (ok) { C.fx.confuse = 2; res = '拂曉奇襲得手，敵營一片混亂！'; } else { C.cmd.forEach(function (c) { c.mor -= 15; }); res = '敵軍早有防備，奇襲撲了個空。我軍士氣 −15。'; } }
       if (C.plan === 'fire') { if (ok) { C.en.forEach(function (e) { e.sol = Math.round(e.sol * 0.85); }); C.ef = Math.ceil(C.ef / 2); res = '輜重燒了一整夜，敵兵 −15%，存糧減半！'; } else { C.cmd.forEach(function (c) { c.sol = Math.round(c.sol * 0.94); }); res = '放火的人被發現了，折損了一些人手。'; } }
       if (C.plan === 'lure') { if (ok) { C.sally = 1; C.en.forEach(function (e) { e.mor -= 20; }); res = '敵軍以為我軍潰退，爭先恐後追出城來！'; } else { C.en.forEach(function (e) { e.mor = Math.min(110, e.mor + 10); }); res = '敵將看穿了佯敗，城頭上傳來一陣哄笑。'; } } if (ok) up('智力', 1); }
-    if (C.role === 'atk') { var d = V7Map.days(s.flags.kuni || 0, C.k) || 0; if (d) { pass(Math.min(20, d)); C.stock -= eat(sum(C.cmd)) * Math.min(20, d); s = G.state; s.flags.kuni = C.k; if (C.k === 0) G.moveTo('loc_kiyosu'); } } if (gone()) return;
-    var sally = C.role === 'atk' ? C.sally || sum(C.en) > sum(C.cmd) * 0.9 || Math.random() < 0.25 : k === 'field';
+    delete s.flags.pos; var sally = C.role === 'atk' ? !C.sub && (C.sally || sum(C.en) > sum(C.cmd) * 0.9 || Math.random() < 0.25) : k === 'field';
+    if (C.role === 'atk') { var d = V7Map.days(s.flags.kuni || 0, C.k) || 0; if (sally && d >= 4 && Math.random() < 0.6) { C.rest = Math.min(20, d) - Math.ceil(Math.min(20, d) / 2); d = Math.ceil(Math.min(20, d) / 2); } if (d) { pass(Math.min(20, d)); C.stock -= eat(sum(C.cmd)) * Math.min(20, d); s = G.state; s.flags.kuni = C.k; if (C.k === 0) G.moveTo('loc_kiyosu'); } } if (gone()) return;
     (res ? V7Roads.tell(PLAN[C.plan].n, res, face(wise(C))) : Promise.resolve()).then(function () {
-      if (sally) return V7Roads.tell('兩軍對陣', (C.role === 'atk' ? fn(C.foe) + '不願困守，在城外擺開陣勢。' : '你打開城門，把陣勢擺在' + fn(C.foe) + '軍的去路上。') + '敵軍 ' + sum(C.en) + '，我軍 ' + sum(C.cmd) + '。擊潰總大將' + (C.spy || 1 ? '「' + nameOf(C.en[0].cid) + '」' : '') + '，敵軍就會動搖。', face(C.en[0].cid)).then(function () { return fight(C, true); });
+      if (sally) return V7Roads.tell(C.rest ? '行軍途中遭遇' : '兩軍對陣', (C.rest ? '前鋒翻過山坡，正好撞上' + fn(C.foe) + '的旗號。兩邊都來不及退。' : C.role === 'atk' ? fn(C.foe) + '不願困守，在城外擺開陣勢。' : '你打開城門，把陣勢擺在' + fn(C.foe) + '軍的去路上。') + '敵軍 ' + sum(C.en) + '，我軍 ' + sum(C.cmd) + '。擊潰總大將' + (C.spy || 1 ? '「' + nameOf(C.en[0].cid) + '」' : '') + '，敵軍就會動搖。', face(C.en[0].cid)).then(function () { return fight(C, true); });
       return fight(C, false);
     });
   }
@@ -147,8 +148,8 @@
     var en = C.en.filter(function (e) { return e.sol > 0; }), mine = C.cmd.filter(function (c) { return c.sol > 0; }), me = V7Kuni.myFac(G.state), s = G.state; if (!en.length) { C.won = 1; C.st = 'after'; show(); return; }
     if (!mine.length) { C.won = 0; C.st = 'after'; show(); return; } C.st = C.role === 'atk' ? 'siege' : 'yard'; // 中途關掉遊戲，重開時從這裡接回去
     frame('<div class="cp-h"><span>' + (isField ? '野戰：' : C.role === 'atk' ? '攻城戰：' : '籠城戰：') + esc(title(C)) + '</span></div><div id="cp-bt"></div>', 'bg_dojo_jp');
-    var size = V7Kuni.capital(s, C.own) === C.k ? (lands(C.own) >= 4 ? 'l' : 'm') : C.own === -1 && V7Naisei.dom(s, C.k).w >= 3 ? 'm' : 's', ally = Object.keys((s.flags.dipl || {}).ally || {}).map(Number).filter(function (f) { return lands(f) > 0; });
-    var res = await V7War.battle({ kind: isField ? 'field' : 'castle', k: C.k, ter: K().by[C.k].ter, role: C.role, foe: C.foe, name: isField ? K().by[C.k].n + '野戰' : K().by[C.k].castle, box: document.getElementById('cp-bt'), mine: mine, en: en, typeOf: bestType, confuse: (C.fx || {}).confuse || 0, traitor: C.traitor, wall: C.wall + (C.own === -1 ? V7Naisei.dom(s, C.k).w * 8 : 0), size: size, stock: C.stock, estock: C.ef * eat(sum(en)),
+    var size = C.sub ? 's' : V7Kuni.capital(s, C.own) === C.k ? (lands(C.own) >= 4 ? 'l' : 'm') : C.own === -1 && V7Naisei.dom(s, C.k).w >= 3 ? 'm' : 's', ally = Object.keys((s.flags.dipl || {}).ally || {}).map(Number).filter(function (f) { return lands(f) > 0; });
+    var res = await V7War.battle({ kind: isField ? 'field' : 'castle', k: C.k, ter: K().by[C.k].ter, role: C.role, foe: C.foe, rp: C.flank || C.sub ? 0 : 0.09, name: isField ? K().by[C.k].n + '野戰' : K().by[C.k][C.sub ? 'sub' : 'castle'], box: document.getElementById('cp-bt'), mine: mine, en: en, typeOf: bestType, confuse: (C.fx || {}).confuse || 0, traitor: C.traitor, wall: C.wall + (C.own === -1 ? V7Naisei.dom(s, C.k).w * 8 : 0), size: size, stock: C.stock, estock: C.ef * eat(sum(en)),
       pass: function (n) { pass(n); }, aidCost: me != null && me >= 0 ? 0 : 200, aid: function () { var P = (me != null && me >= 0 ? [me] : []).concat(ally.filter(function (f) { return f !== me && f !== C.foe; })), f = P.filter(function (f) { return !(C.aid || []).includes(f); })[0]; if (f == null) f = P[0]; if (f == null) return []; (C.aid = C.aid || []).push(f); return unitsFrom(V7Kuni.garrison(G.state, C.k, 14, f).filter(function (c) { return V7Kuni.affil(c) === f && !C.cmd.some(function (x) { return x.cid === c.id; }); }).slice(0, 1 + rnd(2)), 420); },
       relief: function () { return lands(C.foe) > 1 && C.role === 'atk' ? unitsFrom(V7Kuni.garrison(G.state, C.k, 14, C.foe).filter(function (c) { return V7Kuni.affil(c) === C.foe && !C.en.some(function (x) { return x.cid === c.id; }); }).slice(0, 1 + rnd(2)), 380) : []; } });
     C = camp(); if (!C) return; if (res.mine.some(function (x) { return x.cid === 'player' && x.wound; })) C.hurtMe = 1; if (C.fx) C.fx.confuse = 0; s = G.state;
@@ -158,7 +159,7 @@
     if (res.soft) { C.soft = 1; var D = s.flags.dipl || { rel: {} }; (res.terms || []).forEach(function (t) { if (t === 'gold') s.gold += 400; if (t === 'food') C.stock += 300; if (t === 'pay') s.gold -= 400; if (t === 'give') C.stock = Math.max(0, C.stock - 300); if (t === 'bow') fame(-5); if (t === 'spare') { C.spare = 1; aff(C.en[0] && C.en[0].cid, 12); }
       if (t === 'hostage') { (s.flags.truce = s.flags.truce || {})[C.foe] = month(s) + 24; D.rel[C.foe] = clamp((D.rel[C.foe] || 0) + 25, -100, 100); } if (t === 'vassal' && s.flags.dipl) { D.ally[C.foe] = 1; D.rel[C.foe] = Math.max(50, D.rel[C.foe] || 0); } if (t === 'truce') { (s.flags.truce = s.flags.truce || {})[C.foe] = month(s) + 12; D.rel[C.foe] = clamp((D.rel[C.foe] || 0) + 15, -100, 100); } if (t === 'sep' && C.en[0] && !isLord(C.en[0].cid)) { (s.flags.dead = s.flags.dead || {})[C.en[0].cid] = 1; C.en.shift(); V7Kuni.syncDead(s); } }); if (res.peace) { C.won = C.role === 'def' ? 1 : 0; C.peace = 1; C.quit = 1; C.st = 'after'; show(); return; } }
     if (res.quit) C.quit = 1; if (won) C.en.forEach(function (e) { if (e.out && Math.random() < 0.4 && !(isLord(e.cid) && lands(C.foe) > 1)) { e.cap = 1; C.taken.push({ cid: e.cid }); } }); C.en = C.en.filter(function (e) { return !e.cap; });
-    if (isField && C.role === 'atk') { if (!won) { C.won = 0; C.st = 'after'; } else { C.en.forEach(function (e) { e.sol = Math.round(e.sol * 0.8); e.mor = clamp(e.mor - 10, 35, 85); }); if (sum(C.en) < 150) { C.won = 1; C.st = 'after'; } else say(C, '野戰告捷，殘兵逃回城中。'); } }
+    if (isField && C.role === 'atk') { if (!won) { C.won = 0; C.st = 'after'; } else { C.en.forEach(function (e) { e.sol = Math.round(e.sol * 0.8); e.mor = clamp(e.mor - 10, 35, 85); }); if (sum(C.en) < 150) { C.won = 1; C.st = 'after'; } else { say(C, '野戰告捷，殘兵逃回城中。'); if (C.rest) { pass(C.rest); C = camp(); if (!C) return; C.stock -= eat(sum(C.cmd)) * C.rest; C.rest = 0; if (gone()) return; } } } }
     else if (isField) { if (won) { C.won = 1; C.st = 'after'; } else if (C.quit) { C.won = 0; C.st = 'after'; } else say(C, '野戰失利，你帶著殘部退回城裡。'); }
     else { C.won = won ? 1 : 0; C.st = 'after'; }
     show();
@@ -174,7 +175,7 @@
 
   /* ================= 戰後 ================= */
   async function after() {
-    var s = G.state, C = camp(); if (C.aft) return; C.aft = 1; if (ov) ov.innerHTML = ''; var i, cityName = K().by[C.k].castle, merit = 0, won = !!C.won, kill = Math.max(0, (C.en0 || 0) - sum(C.en));
+    var s = G.state, C = camp(); if (C.aft) return; C.aft = 1; if (ov) ov.innerHTML = ''; var i, cityName = K().by[C.k][C.sub ? 'sub' : 'castle'], merit = 0, won = !!C.won, kill = Math.max(0, (C.en0 || 0) - sum(C.en));
     try {
       if (won) {
         if (C.role === 'atk') { fame(6); merit = 90 + Math.round(kill / 25) + (C.soft ? 40 : 0); up('統御', 2); if (C.soft) up('魅力', 1); } else { fame(5); merit = 30 + Math.round(kill / 40); up('統御', 2); }
@@ -182,8 +183,8 @@
         await V7Roads.ask({ t: C.role === 'atk' ? (C.soft ? '開城' : '勝鬨') : '敵軍退了', d: C.role === 'atk' ? (C.soft ? '城門緩緩打開，守將獨自走出來，把刀放在地上。' + cityName + '沒有再多流一滴血。' : cityName + '的天守插上了我軍的旗幟。') : '敵軍丟下一地的旗子，' + cityName + '守住了。', img: V7Hero.img(), bg: null, o: [['清點戰果：折損 ' + Math.max(0, (C.n0 || 0) - sum(C.cmd)) + '，敵損 ' + kill + '，功勳 +' + merit, 1]] });
       } else { if (!C.quit) fame(-3); await V7Roads.ask({ t: C.peace ? '議和' : C.quit ? '撤退' : '敗戰', d: C.peace ? '雙方交換誓書，各自收兵。' : C.quit ? '你下令收兵。帶得回去的人，比帶不回去的城重要。' : '兵敗如山倒。你在亂軍中被部下硬拉上馬，回頭只看得見煙。', img: V7Hero.img(), o: [['重整旗鼓：帶回 ' + sum(C.cmd) + ' 人', 1]] }); }
       wear(C); refund(C); s = G.state;
-      if (merit && s.career && s.career.rankLevel >= 1) V7Hyojo.addMerit(s, merit, (C.role === 'atk' ? '攻下' : '守住') + cityName);
-      s.flags.camp = null; window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: 'camp', kuni: C.k, from: C.own, role: C.role, won: won, core: G } }));
+      if (C.sub) merit = Math.round(merit * 0.5); if (merit && s.career && s.career.rankLevel >= 1) V7Hyojo.addMerit(s, merit, (C.role === 'atk' ? '攻下' : '守住') + cityName);
+      s.flags.camp = null; if (C.sub) { if (won) { V7Land.takeSub(s, C.k); G._pushLog('【合戰】占下支城' + cityName + '，' + K().by[C.k].castle + '失去屏障。'); } } else window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: 'camp', kuni: C.k, from: C.own, role: C.role, won: won, core: G } }));
       if (won) for (i = 0; i < C.taken.length; i++) await captive(C, C.taken[i]);
       if (won) await reward(C);
     } catch (e) { console.error('v7 campaign', e); }

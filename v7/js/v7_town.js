@@ -14,7 +14,7 @@
     { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'debate-card' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '船塢・海戰', node: 'sea-card' }, { t: '馬市與鐵砲舖', node: 'arms-card' }, { t: '座的工作', node: 'job-card' }, { t: '商圈・海域', node: 'guild-card' }, { t: '御用商人', node: 'goyo-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
-    { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
+    { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }, { t: '調藥', node: 'med-card' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '名所冥想', node: 'zen-card' }, { t: '降鬼之道', node: 'oni-card' }, { t: '妖怪收服', node: 'yk-card' }, { t: '妖魔城', tab: 'castle' }, { t: '個人戰', node: 'grid2-card' }] },
     { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '朝廷', node: 'court-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '合戰演習', node: 'siege-card' }] },
     { id: 'ie', hid: 1, n: '自宅', ic: '🏠', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '管家', line: '您回來了。熱水燒好了，先歇一歇吧。', items: [{ t: '自宅', node: 'home-card' }] }
@@ -241,7 +241,7 @@
     var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
-  function showTown() { restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
+  function showTown() { if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
   function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i); var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }
   window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
 })();

@@ -1,0 +1,98 @@
+/* v7.47 大地圖的野外：離開街道自由走、支城、名所、忍里與海賊砦的位置、採藥採砂鐵、野宿。規則類別對照公開說明書，文字自寫，名所取真實地名。
+ * 狀態：flags.pos=[x,y]（人在野外時的位置；在城下町時沒有）、flags.sights 走過的名所、flags.herb 藥草、flags.iron 砂鐵、flags.med 藥、flags.brew 調藥次數、flags.subs 我方占下的支城。
+ * 人在野外時 flags.kuni 是最近的那一國；按「城下町」會先花日子走回去（home()）。 */
+(function () {
+  'use strict';
+  var G, R, PT = {}, MASK = null, msg = '', SP = 10; // 野外一天走 10 單位，街道約 13
+  /* 名所：[名, 類]。山、瀑、寺可以冥想；湖、景可以養神 */
+  var SEE = { 0: ['熱田神宮', '寺'], 1: ['養老瀑布', '瀑'], 2: ['鳳來寺山', '山'], 3: ['伊勢神宮', '寺'], 4: ['那智瀑布', '瀑'], 5: ['櫻島', '山'], 6: ['鳴門漩渦', '景'], 7: ['太宰府天滿宮', '寺'], 8: ['清水寺', '寺'], 9: ['東大寺', '寺'], 10: ['有馬溫泉', '景'], 11: ['琵琶湖', '湖'], 12: ['河口湖', '湖'], 13: ['諏訪湖', '湖'], 14: ['蘆之湖', '湖'], 15: ['富士山', '山'], 24: ['彌彥山', '山'], 25: ['榛名湖', '湖'], 26: ['淺草寺', '寺'], 27: ['袋田瀑布', '瀑'], 28: ['松島', '景'], 29: ['羽黑山', '山'], 30: ['濱名湖', '湖'], 31: ['東尋坊', '景'], 32: ['白山', '山'], 33: ['立山', '山'], 34: ['書寫山圓教寺', '寺'], 35: ['鳥取砂丘', '景'], 36: ['吉備津彥神社', '寺'], 37: ['出雲大社', '寺'], 38: ['嚴島神社', '寺'], 39: ['大島海峽', '景'], 40: ['石鎚山', '山'], 41: ['桂濱', '景'], 42: ['由布岳', '山'], 43: ['雲仙岳', '山'], 44: ['阿蘇山', '山'],
+    16: ['青城山', '山'], 17: ['縉雲山', '山'], 18: ['褒斜棧道', '景'], 19: ['瞿塘峽', '景'], 20: ['漳水', '景'], 21: ['碣石', '景'], 22: ['千山', '山'], 23: ['白馬寺', '寺'], 45: ['終南山', '山'], 46: ['麥積山', '山'], 47: ['祁連山', '山'], 48: ['晉祠', '寺'], 49: ['渤海灘', '景'], 50: ['蓬萊', '景'], 51: ['雷澤', '湖'], 52: ['嵩山', '山'], 53: ['伏牛山', '山'], 54: ['隆中', '景'], 55: ['雲夢澤', '湖'], 56: ['洞庭湖', '湖'], 57: ['泗水', '景'], 58: ['八公山', '山'], 59: ['玄武湖', '湖'], 60: ['太湖', '湖'], 61: ['廬山瀑布', '瀑'], 62: ['羅浮山', '山'] };
+  var TX = { 山: '山路越走越窄，雲從腳邊流過去。', 瀑: '水聲蓋過了一切，連自己的呼吸都聽不見。', 寺: '老杉樹排到山門前，石階上有昨夜的雨。', 湖: '湖面平得像一面鏡子，偶爾有魚跳出來。', 景: '走到這裡的人都會停下來，忘了自己原本要去哪裡。' };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function K() { return V7Kuni.K; }
+  function by(k) { return K().by[k]; }
+  function lv(s, k) { return Math.floor(((s.skills || {})[k] || 0) / 20); }
+  function up(s, k, n) { if (s.skills && s.skills[k] != null) s.skills[k] = Math.min(100, s.skills[k] + n); }
+  function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+
+  /* ---------- 陸地判定與地點位置 ---------- */
+  function loadMask() { return new Promise(function (ok) { var im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = 512; c.height = 384; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 512, 384); MASK = x.getImageData(0, 0, 512, 384).data; ok(); }; im.onerror = function () { ok(); }; im.src = '../assets/art2/town/worldmap_land.webp'; }); }
+  function land(l, x, y) { if (l === 'cn') return x > 80 && x < 1970 && y > 100 && y < 1440 - (x - 60) / 1930 * 370; if (!MASK) return true; var a = Math.floor(x / 4), b = Math.floor(y / 4); return a >= 0 && b >= 0 && a < 512 && b < 384 && MASK[(b * 512 + a) * 4] > 128; }
+  function near(l, x, y) { var best = null, bd = 1e9; K().kuni.forEach(function (q) { if (q.land !== l) return; var d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = q.i; } }); return best; }
+  function points(l) { // 每國：s 支城、z 名所、n 忍里、p 海賊砦。繞著本城找一塊陸地放
+    if (PT[l]) return PT[l]; var out = [], used = K().kuni.filter(function (q) { return q.land === l; }).map(function (q) { return [q.x, q.y]; }), g = V7Guild._dbg.gd(G.state);
+    K().kuni.forEach(function (q) {
+      if (q.land !== l) return; var T = ['s', 'z']; if (g.ninja.own[q.i]) T.push('n'); if (g.pirate.own[q.i]) T.push('p');
+      T.forEach(function (t, j) { var best = null, bs = -1e9; for (var r = 30; r <= 62; r += 8) for (var i = 0; i < 16; i++) { var a = (i / 16 + j * 0.23 + q.i * 0.37) * Math.PI * 2, x = q.x + Math.cos(a) * r, y = q.y + Math.sin(a) * r; if (!land(l, x, y)) continue; var m = Math.min.apply(null, used.map(function (u) { return dist(u, [x, y]); })), sc = Math.min(m, 34) - (near(l, x, y) === q.i ? 0 : 14) - r * 0.12 + (t === 'p' ? [0, 1, 2, 3].filter(function (d) { return !land(l, x + [18, -18, 0, 0][d], y + [0, 0, 18, -18][d]); }).length * 6 : 0); if (sc > bs) { bs = sc; best = [Math.round(x), Math.round(y)]; } } if (!best) return; used.push(best); out.push({ id: t + ':' + q.i, t: t, k: q.i, x: best[0], y: best[1] }); });
+    }); if (l === 'cn' || MASK) PT[l] = out; return out;
+  }
+  function pt(id) { var k = +id.split(':')[1]; return points(by(k).land).filter(function (p) { return p.id === id; })[0]; }
+  function name(p) { return p.t === 's' ? by(p.k).sub : p.t === 'z' ? SEE[p.k][0] : p.t === 'n' ? (V7Life.SATO[p.k] || by(p.k).n) + '里' : V7Guild.sea(p.k) + '砦'; }
+  function pos(s) { return s.flags.pos || null; }
+  function at(s, p) { var a = pos(s); return a && dist(a, [p.x, p.y]) < 6; }
+
+  /* ---------- 圖層 ---------- */
+  var IC = { s: ['城', '#7a6a55'], z: ['名', '#2f8f5b'], n: ['忍', '#3a3350'], p: ['砦', '#1d5a86'] };
+  function layer(s, u, view) {
+    if (u > 1.25) return ''; var seen = s.flags.sights || {}; return points(view).map(function (p) { var c = p.t === 's' ? (sub(s, p.k) ? '#e0a100' : (K().fac[V7Kuni.owner(s, p.k)] || {}).c || '#f1c40f') : IC[p.t][1], r = 8.5 * u; return '<g class="mp-pt" data-k="sp:' + p.id + '" style="cursor:pointer">' + (p.t === 's' ? '<rect x="' + (p.x - r) + '" y="' + (p.y - r) + '" width="' + 2 * r + '" height="' + 2 * r + '" fill="' + c + '" stroke="#2a1a10" stroke-width="' + 1.3 * u + '"/>' : '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + r + '" fill="' + c + '" stroke="' + (p.t === 'z' && seen[p.k] ? '#ffd43b' : '#fff') + '" stroke-width="' + 1.8 * u + '"/>') + '<text x="' + p.x + '" y="' + (p.y + 4 * u) + '" font-size="' + 11 * u + '" text-anchor="middle" fill="#fff" font-weight="bold">' + IC[p.t][0] + '</text>' + (u < 0.72 ? '<text x="' + p.x + '" y="' + (p.y + r + 11 * u) + '" font-size="' + 11.5 * u + '" text-anchor="middle" fill="#2a1a08" font-weight="bold" stroke="#f6ecd0" stroke-width="' + 3 * u + '" paint-order="stroke">' + esc(name(p)) + '</text>' : '') + '</g>'; }).join('');
+  }
+
+  /* ---------- 走路：在陸地格子上找路，海過不去 ---------- */
+  function path(l, a, b) {
+    var S = 14, W = Math.ceil(2048 / S), key = function (x, y) { return y * W + x; }, sx = Math.round(a[0] / S), sy = Math.round(a[1] / S), ex = Math.round(b[0] / S), ey = Math.round(b[1] / S), best = {}, prev = {}, Q = [[0, sx, sy]], end = key(ex, ey), n = 0; best[key(sx, sy)] = 0;
+    if (!land(l, b[0], b[1])) return null;
+    while (Q.length && n++ < 9000) { var mi = 0; for (var i = 1; i < Q.length; i++) if (Q[i][0] < Q[mi][0]) mi = i; var c = Q.splice(mi, 1)[0], k = key(c[1], c[2]); if (k === end) break; if (c[3] > best[k] + 1e-6) continue;
+      for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { if (!dx && !dy) continue; var x = c[1] + dx, y = c[2] + dy, kk = key(x, y); if (x < 0 || y < 0 || x >= W || y > 110 || kk !== end && !land(l, x * S, y * S) && !(Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2)) continue; var g = best[k] + Math.hypot(dx, dy) * S; if (best[kk] == null || g < best[kk] - 1e-6) { best[kk] = g; prev[kk] = k; Q.push([g + Math.hypot(x - ex, y - ey) * S, x, y, g]); } } }
+    if (best[end] == null) return null; var P = [b], q = prev[end]; while (q != null && q !== key(sx, sy)) { P.unshift([q % W * S, Math.floor(q / W) * S]); q = prev[q]; } P.unshift(a); return { p: P, d: Math.max(1, Math.round(len(P) / SP)) };
+  }
+  function len(P) { var t = 0; for (var i = 1; i < P.length; i++) t += dist(P[i - 1], P[i]); return t; }
+  function along(P, m) { for (var i = 1; i < P.length; i++) { var d = dist(P[i - 1], P[i]); if (m <= d) { var t = d ? m / d : 0; return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; } m -= d; } return P[P.length - 1]; }
+  function reach(id) { // 觸發的目的地：sp:… 或 free:x,y
+    var a = V7Map.flag(), l = by(G.state.flags.kuni || 0).land, b = id.indexOf('free:') === 0 ? id.slice(5).split(',').map(Number) : (function (p) { return [p.x, p.y, by(p.k).land]; })(pt(id.slice(3))); if (b[2] && b[2] !== l) return null; return path(l, a, b);
+  }
+  async function go(id) {
+    var r = reach(id), s = G.state, l = by(s.flags.kuni || 0).land; if (!r) return; var L = len(r.p), i, stop = '';
+    await V7Map.walk(async function (move) { for (i = 1; i <= r.d && !G.state.ending; i++) { var p = along(r.p, Math.min(L, L * i / r.d)); G.advanceDays(1); s = G.state; s.flags.pos = [Math.round(p[0]), Math.round(p[1])]; s.flags.kuni = near(l, p[0], p[1]); await move(p); if (i < r.d && Math.random() < 0.05) { var x = await V7Roads.encounter(s, s.flags.kuni); if (x) G.advanceDays(x); } else if (i < r.d && Math.random() < 0.03) find(s); } });
+    s = G.state; msg = stop; if (id.indexOf('sp:z:') === 0) visit(s, +id.slice(5)); if (s.flags.kuni === 0 && !s.locationId) G.moveTo('loc_kiyosu'); G._pushLog('離開街道走了 ' + r.d + ' 天，來到' + place(s) + '。'); R(); V7Map.open(id);
+  }
+  function find(s) { var t = rnd(3); if (t === 0) { s.flags.herb = (s.flags.herb || 0) + 2; V7Hyojo.toast('路邊長著藥草，順手採了 2 把'); } else if (t === 1) { var g = 10 + rnd(40); s.gold += g; V7Hyojo.toast('在荒祠旁撿到一袋錢：' + g + ' 貫'); } else { s.flags.iron = (s.flags.iron || 0) + 2; V7Hyojo.toast('溪床的黑砂裡有鐵，裝了 2 袋'); } }
+  function visit(s, k) { s.flags.sights = s.flags.sights || {}; if (s.flags.sights[k]) return; s.flags.sights[k] = 1; s.stats.名望 = Math.min(100, s.stats.名望 + 1); msg = '第一次來到' + SEE[k][0] + '。名望 +1。'; var l = by(k).land, A = K().kuni.filter(function (q) { return q.land === l; }); if (A.every(function (q) { return s.flags.sights[q.i]; })) G.addFeat({ id: 'tk_sight_' + l, name: l === 'jp' ? '六十餘州踏遍' : '九州行腳', path: '旅人', summary: '走過每一處名山大川之後，你終於明白，路本身就是要去的地方。' }); }
+  function place(s) { var a = pos(s); if (!a) return by(s.flags.kuni || 0).castle; var l = by(s.flags.kuni || 0).land, p = points(l).filter(function (p) { return dist(a, [p.x, p.y]) < 6; })[0]; return p ? name(p) : by(s.flags.kuni || 0).n + '的野外'; }
+  function home(free) { // 回城下町：人在野外就先走回去
+    var s = G && G.state; if (!s || !s.flags || !s.flags.pos) return; var q = by(s.flags.kuni || 0), a = s.flags.pos, tgt = q.i === 0 && s.locationId ? V7Map.loc(s.locationId) || [q.x, q.y] : [q.x, q.y], d = free ? 0 : Math.max(1, Math.round(dist(a, tgt) / SP)); delete s.flags.pos; if (d && !s.ending) { G.advanceDays(d); V7Hyojo.toast('走了 ' + d + ' 天，回到' + q.castle + '的城下町'); } R();
+  }
+
+  /* ---------- 支城 ---------- */
+  function sub(s, k) { var S = s.flags.subs || {}, f = V7Kuni.myFac(s), o = V7Kuni.owner(s, k); if (S[k] == null) return false; if (S[k] !== o || o === f || o === -1) { delete S[k]; return false; } return true; } // 記的是當時的敵方勢力，換主人就失效
+  function takeSub(s, k) { s.flags.subs = s.flags.subs || {}; s.flags.subs[k] = V7Kuni.owner(s, k); }
+
+  /* ---------- 地圖資訊欄 ---------- */
+  function info(sel, lock) {
+    var s = G.state, dis = lock ? ' disabled' : '', h, free = sel.indexOf('free:') === 0, p = free ? null : pt(sel.slice(3)), here = p ? at(s, p) : pos(s) && dist(pos(s), sel.slice(5).split(',').map(Number)) < 8, r = here ? null : reach(sel), way = here ? '<br><b>你在這裡。</b>' : r ? '<br>離開街道走過去約 ' + r.d + ' 天' : '<br>中間隔著海，走不過去。先沿街道到對岸。', gob = here || !r ? '' : ' <button class="btn-primary" data-ld="go"' + dis + '>走過去（約 ' + r.d + ' 天）</button>';
+    if (free) h = '<b>' + esc(by(near(by(s.flags.kuni || 0).land, +sel.slice(5).split(',')[0], +sel.split(',')[1])).n) + '的野外</b>' + way + '<br>' + gob;
+    else if (p.t === 's') { var o = V7Kuni.owner(s, p.k), f = o === -1 ? '你的領地' : (K().fac[o] || {}).n, si = V7Axis.sortieInfo(s, p.k), t = sub(s, p.k); h = '<b>' + esc(name(p)) + '</b>（' + by(p.k).n + '的支城）　' + (t ? '<b>已被我軍占下</b>' : esc(f)) + '<br>' + (t ? '本城失去了側面的屏障：守軍較少，也不會有援軍。' : '先拿下支城，再攻本城' + esc(by(p.k).castle) + '會輕鬆得多：守軍減少四分之一，敵方援軍也來不了。') + way + '<br>' + gob + (si.ok && !t ? ' <button class="btn-primary" data-ld="sub"' + dis + '>出兵攻打支城</button>' : si.why && !t ? '<small style="color:#777">出兵：' + esc(si.why) + '</small>' : ''); }
+    else if (p.t === 'z') { var z = SEE[p.k]; h = '<b>' + z[0] + '</b>（名所・' + { 山: '山', 瀑: '瀑布', 寺: '寺社', 湖: '湖', 景: '絕景' }[z[1]] + '）　' + ((s.flags.sights || {})[p.k] ? '來過' : '還沒來過') + '　已走訪 ' + Object.keys(s.flags.sights || {}).filter(function (k) { return by(k).land === by(p.k).land; }).length + '／' + K().kuni.filter(function (q) { return q.land === by(p.k).land; }).length + '<br>' + TX[z[1]] + way + '<br>' + gob + (here ? (/[山瀑寺]/.test(z[1]) ? '<button class="btn-primary" data-ld="zen"' + dis + '>冥想（10 日）</button> ' : '<button class="btn-primary" data-ld="rest"' + dis + '>坐看風景（3 日，體力 +25）</button> ') : ''); }
+    else { var ty = p.t === 'n' ? 'ninja' : 'pirate'; h = '<b>' + esc(name(p)) + '</b>　' + esc(V7Guild.who(s, ty, p.k)) + way + '<br>' + gob + (here ? '<button class="btn-primary" data-ld="in">' + (p.t === 'n' ? '進入忍里' : '進入海賊砦') + '</button> ' : ''); }
+    if (here) h += '<button data-ld="herb"' + dis + '>採藥（3 日）</button> <button data-ld="iron"' + dis + '>採砂鐵（3 日）</button> <button data-ld="camp"' + dis + '>野宿（1 日）</button> <button data-ld="town">回城下町</button><br><small>藥草 ' + (s.flags.herb || 0) + '　砂鐵 ' + (s.flags.iron || 0) + '　藥 ' + (s.flags.med || 0) + '　體力 ' + Math.round(V7Life.vit(s)) + '</small>'; return h + (msg && here ? '<br><span style="color:#a33">' + msg + '</span>' : '');
+  }
+  function bind(box, sel) {
+    box.querySelectorAll('[data-ld]').forEach(function (e) { e.onclick = function () {
+      var a = e.dataset.ld, s = G.state; msg = ''; if (a === 'go') return go(sel); if (a === 'town') return V7Town.show(); if (a === 'sub') return V7Campaign.open(+sel.split(':')[2], 'atk', null, null, false, true); if (a === 'in') { home(true); return sel.split(':')[1] === 'n' ? V7Town.openFac('dojo', 'sato-card') : V7Town.openFac('shou', 'guild-card'); }
+      if (a === 'zen') { msg = V7Life.zen(); V7Map.open(sel); return; }
+      var res = G.runSystem(function (s) { if (a === 'rest') { V7Life.tire(s, -25); return { ok: true, message: '看著看著，日子就過去了。體力 +25。' }; } if (a === 'camp') { V7Life.tire(s, -4); return { ok: true, message: '在樹下睡了一夜。' }; } if (V7Life.vit(s) < 10) return { ok: false, message: '累得走不動了。' }; V7Life.tire(s, 5); var k = a === 'herb' ? '醫術' : '鍛冶', n = 1 + rnd(3) + lv(s, k) + (a === 'herb' && s.month >= 3 && s.month <= 10 ? 1 : 0); s.flags[a] = (s.flags[a] || 0) + n; up(s, k, 0.5); return { ok: true, message: a === 'herb' ? '採到 ' + n + ' 把藥草。' : '淘出 ' + n + ' 袋砂鐵。' }; }, 0);
+      msg = res && res.message || ''; if (res && res.ok) G.advanceDays(a === 'camp' ? 1 : 3); R(); V7Map.open(sel);
+    }; });
+  }
+
+  /* ---------- 醫館：調藥 ---------- */
+  var mm = '';
+  function med() {
+    var b = document.getElementById('med-panel'); if (!b) return; var s = G.state, f = s.flags, L = lv(s, '醫術'); b.innerHTML = '<p>藥草 <b>' + (f.herb || 0) + '</b> 把　藥 <b>' + (f.med || 0) + '</b> 帖　調藥 ' + (f.brew || 0) + ' 次</p><p><button data-mx="brew"' + ((f.herb || 0) < 5 || L < 1 ? ' disabled' : '') + '>調藥（藥草 5，3 日）</button> <button data-mx="eat"' + (f.med ? '' : ' disabled') + '>服藥（治病、體力 +30）</button> <button data-mx="sell"' + (f.med ? '' : ' disabled') + '>賣 1 帖（' + (30 + L * 6) + ' 貫）</button></p><p>' + (L < 1 ? '醫術要 Lv1 才會調藥。' : '藥草在野外採。手藝越好，一次能調出越多。') + '</p><p style="color:#a33;min-height:1.3em">' + mm + '</p>';
+    b.querySelectorAll('[data-mx]').forEach(function (e) { e.onclick = function () { var a = e.dataset.mx, r = G.runSystem(function (s) { var f = s.flags, L = lv(s, '醫術'); if (a === 'brew') { f.herb -= 5; var n = 1 + (Math.random() < L * 0.2 ? 1 : 0) + (L >= 5 ? 1 : 0); f.med = (f.med || 0) + n; f.brew = (f.brew || 0) + 1; up(s, '醫術', 1.5); if (f.brew >= 60 && L >= 5) G.addFeat({ id: 'tk_med', name: '天下一醫師・萬能藥', path: '醫師', summary: '試過幾百種草根樹皮之後，你調出了一帖什麼病都能救一救的藥，並把方子抄給了每一個來問的人。' }); return { ok: true, message: '調出 ' + n + ' 帖藥。' }; } f.med--; if (a === 'sell') { s.gold += 30 + L * 6; return { ok: true, message: '藥舖收下了。' }; } delete f.sick; V7Life.tire(s, -30); return { ok: true, message: '藥很苦，但身子暖了起來。' }; }, 0); mm = r && r.message || ''; if (a === 'brew') G.advanceDays(3); R(); }; });
+  }
+  window.V7Land = {
+    init: function (g, r) { G = g; R = r; loadMask().then(function () { PT = {}; }); var e = document.createElement('section'), ref = document.getElementById('siege-card'); e.className = 'card'; e.id = 'med-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>調藥</h2><div id="med-panel"></div>'; ref.parentNode.insertBefore(e, ref); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { med(); } catch (x) { console.error(x); } }; },
+    layer: layer, info: info, bind: bind, pos: pos, place: place, home: home, sub: sub, takeSub: takeSub, SEE: SEE, find: function (k) { return 'sp:z:' + k; }, _dbg: { points: points, land: land, path: path, go: go, name: name }
+  };
+})();

@@ -180,7 +180,7 @@
     if (B.round > 1) { B.o.pass(1); B.talked = 0; B.asked = 0; if (Math.random() < 0.3) B.wx = weather(); }
     ['p', 'e'].forEach(function (t) { var k = t === 'p' ? 'stock' : 'estock'; B[k] -= eat(t); if (B[k] <= 0) { B[k] = 0; units(t).forEach(function (u) { u.mor -= 14; u.sol = Math.round(u.sol * 0.97); }); log((t === 'p' ? '我軍' : '敵軍') + '斷糧了！士氣大減。'); B.u.forEach(function (u) { if (u.team === t && u.lead && !live(u)) B.leadOut = t; }); } });
     if (B.rein && --B.rein.d <= 0) { var r = B.rein; B.rein = null; r.L.forEach(function (m, i) { var u = mk(m, r.t, 50 + i + B.round); u.id = r.t + 'r' + i + B.round; u.lead = false; u.at = r.t === B.atk ? avail({ team: B.atk, type: '' })[0].i : attacked(); u.aid = 1; B.u.push(u); }); log('★ ' + (r.t === 'p' ? '我方' : '敵方') + '援軍抵達！'); }
-    if (B.role === 'def' || !B.o.relief || B.erein || Math.random() > 0.05) return; B.erein = 1; var R = B.o.relief(); if (R.length) { B.rein = { t: 'e', d: 3, L: R }; log('探馬來報：敵方援軍 3 日後抵達。'); }
+    if (B.role === 'def' || !B.o.relief || B.erein || Math.random() > (B.o.rp == null ? 0.05 : B.o.rp)) return; B.erein = 1; var R = B.o.relief(); if (R.length) { B.rein = { t: 'e', d: 3, L: R }; log('探馬來報：敵方援軍 3 日後抵達。'); }
   }
   function attacked() { var g = B.gates.filter(function (g) { return g.hp > 0 && g.open; }).sort(function (a, b) { return foesAt(b.i, B.atk === 'p' ? 'e' : 'p').length - foesAt(a.i, B.atk === 'p' ? 'e' : 'p').length; })[0]; return g ? g.i : B.gates.length - 1; }
   function gateHit(u, g, mult, n, under) {
