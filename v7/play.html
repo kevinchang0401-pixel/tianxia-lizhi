@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>天下立志傳 v7.35 — 尾張風雲（試玩）</title>
+  <title>天下立志傳 v7.36 — 尾張風雲（試玩）</title>
   <style>
     :root {
       --bg: #f6f1e7;
@@ -163,7 +163,7 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>天下立志傳 v7.35・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
+        <h1>天下立志傳 v7.36・尾張風雲</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
         <small id="status-line">載入資料中...</small>
       </div>
       <div class="toolbar">
@@ -250,6 +250,7 @@
   <script src="./js/v7_diplomacy.js?v=728"></script>
   <script src="./js/v7_naisei.js?v=731"></script>
   <script src="./js/v7_retainers.js?v=734"></script>
+  <script src="./js/v7_debate.js?v=736"></script>
   <script src="./js/v7_calendar.js?v=733"></script>
   <script src="./js/v7_dialogue.js?v=715"></script>
   <script>
@@ -389,6 +390,7 @@
         if (window.V7Diplomacy) V7Diplomacy.init(game, render);
         if (window.V7Naisei) V7Naisei.init(game, render);
         if (window.V7Retainers) V7Retainers.init(game, render);
+        if (window.V7Debate) V7Debate.init(game, render);
         if (window.V7Calendar) V7Calendar.init(game, render);
         if (window.V7Dialogue) V7Dialogue.init(game, render);
       } catch (err) {

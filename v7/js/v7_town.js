@@ -11,7 +11,7 @@
     { id: 'sakaba', n: '酒場', ic: '🍶', bg: 'bg_tavern_jp', kp: 'keeper_tavern_jp', who: '酒場老闆娘', line: '喲，客官來啦！想打聽消息、結交朋友，坐下慢慢說。', items: [{ t: '生涯路線', node: 'path-card' }, { t: '會議・主命', node: 'hyojo-card' }, { t: '結緣', act: 'act_bond' }, { t: '結緣・婚約', tab: 'bond' }, { t: '人物名鑑', tab: 'dex' }] },
     { id: 'dojo', n: '道場', ic: '⚔️', bg: 'bg_dojo_jp', kp: 'keeper_dojo_jp', who: '道場師範', line: '來得好。想練劍、拜師還是比試？', items: [{ t: '修行', act: 'act_train' }, { t: '拜師', tab: 'train' }, { t: '武道大會', tab: 'arena' }, { t: '格子戰', node: 'grid2-card' }] },
     { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }] },
-    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
+    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'debate-card' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
     { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養一個月，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
