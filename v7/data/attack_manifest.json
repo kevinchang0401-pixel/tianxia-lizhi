@@ -1,5 +1,5 @@
 {
- "version": "v7.24",
+ "version": "v7.26",
  "source_cmd": "CMD-230 修正（對齊線上 repo assets/art2/manifest.json v695）",
  "description": "CMD-225 三姿勢攻擊圖與 CMD-226 攻擊影片（指揮Claude 轉 webp/mp4 放 assets/art2/atk、atkv）",
  "count": 224,

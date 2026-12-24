@@ -20,7 +20,7 @@
 
   function load() {
     if (D && K) return Promise.resolve();
-    return Promise.all([fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); }), fetch('./data/v7_kuni.json?v=724').then(function (r) { return r.json(); })])
+    return Promise.all([fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); }), fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); })])
       .then(function (a) { D = a[0]; K = a[1]; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); });
   }
   function rankLv() { var s = G.getState(); return (s.career && s.career.rankLevel) || 0; }
