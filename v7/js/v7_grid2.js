@@ -185,17 +185,18 @@
     if (/鎌/.test(name || '')) return 'chain'; if (/苦無|手裡劍|忍刀/.test(name || '')) return 'kunai'; if (!w) return 'blade'; if (w.id === 'claw') return 'claw'; if (w.id === 'wp_shinobi') return 'kunai';
     return { 劍術: 'blade', 打擊: 'blade', 槍術: 'spear', 弓術: 'bow', 砲術: 'gun', 忍術: 'kunai', 兵法: 'talis', 符術: 'talis', 禮法: 'talis' }[w.art] || 'blade';
   }
-  function skLv(sk, cls) { sk = sk || {}; return cls === 'talis' ? Math.max(lv5(sk.禮法), lv5(sk.兵法)) : cls === 'kunai' || cls === 'chain' ? Math.max(lv5(sk.忍術), lv5(sk.馬術)) : lv5(sk[{ blade: '劍術', spear: '槍術', bow: '弓術', gun: '砲術', claw: '劍術' }[cls]]); }
+  function skLv(sk, cls) { sk = sk || {}; return cls === 'talis' ? Math.max(lv5(sk.禮法), lv5(sk.兵法)) : cls === 'kunai' || cls === 'chain' ? (sk.忍術 != null ? lv5(sk.忍術) : lv5(sk.馬術)) : lv5(sk[{ blade: '劍術', spear: '槍術', bow: '弓術', gun: '砲術', claw: '劍術' }[cls]]); }
   function toDuel(core, u) {
     var st = core.state, hero = u.id === 'player', c = hero ? null : core.getCharacterById(String(u.id).replace(/^e_/, '')) || (core.data.characters || []).filter(function (x) { return x.name === u.name; })[0];
     var cls = clsOf(u.w), sk = hero ? st.skills : c ? c['技藝熟練'] : null, name = '';
     if (c && cls === 'blade' && /忍|伊賀|甲賀|根來/.test((c.tag || '') + c.name)) cls = c.id.charCodeAt(c.id.length - 1) % 2 ? 'chain' : 'kunai';
     var d = { id: u.id, name: u.name, side: u.side, kind: u.kind, cls: cls, img: u.img, hp: u.hp, maxhp: u.maxhp, atk: u.atk, def: u.def, pH: u.pH, pY: u.pY, boss: u.boss, famous: !!c,
       str: hero ? (st.abil || {}).武力 || 40 : c ? c['武力'] : u.boss ? Math.min(95, 45 + u.atk * 1.4) : u.kind === 'yokai' ? 52 : 40 + u.lv10 * 3, lv: sk ? skLv(sk, cls) : Math.min(4, Math.round(u.lv10 / 2)) };
-    if (sk) { d.tac = lv5(sk.兵法); d.med = lv5(sk.醫術); d.calc = lv5(sk.算術); d.nego = lv5(sk.交涉); d.nin = cls === 'kunai' || cls === 'chain' ? d.lv : Math.max(0, Math.max(lv5(sk.忍術), lv5(sk.馬術)) - 1); }
+    if (sk) { d.tac = lv5(sk.兵法); d.med = lv5(sk.醫術); d.calc = lv5(sk.算術); d.nego = lv5(sk.交涉); d.nin = cls === 'kunai' || cls === 'chain' ? d.lv : (sk.忍術 != null ? lv5(sk.忍術) : Math.max(0, lv5(sk.馬術) - 1)); }
     var t = c ? (c.tag || '') + c.name : ''; d.spr = hero ? (st.gender === 'f' ? 'hero_female' : 'hero_male') : /僧|法主|寺|上人|道士|仙/.test(t) ? 'npc_monk' : /姬|正室|賢母|女|夫人|御前/.test(t) ? 'npc_miko' : !c || /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai';
     if (/shutendoji|boss_eclipse|boss_oni/.test(u.img || '')) d.anim = 'demonlord';
     if (hero) {
+      if (window.V7Life) { d.known = V7Life.cards(st); var ill = !!st.flags.sick; d.hp = Math.max(1, Math.round(d.maxhp * (0.35 + 0.65 * V7Life.vit(st) / 100))); if (ill) { d.str = Math.round(d.str / 2); d.atk *= 0.6; } }
       var it = core.data.items || [], own = (st.inventory || []).slice(), eq = st.equipped && st.equipped['武器']; if (eq && own.indexOf(eq) < 0) own.unshift(eq);
       var cur = it.filter(function (i) { return i.id === eq; })[0], bv = cur ? +cur['基本值'] || 0 : 0;
       d.weapons = own.map(function (id) { return it.filter(function (i) { return i.id === id && i['部位'] === '武器'; })[0]; }).filter(Boolean).map(function (i) { var k = clsOf(DATA.tm[R(weaponFromName(i.name))], i.name); return { name: i.name, cls: k, lv: skLv(sk, k), atk: u.atk + ((+i['基本值'] || 0) - bv) * 0.25, on: i.id === eq }; });
@@ -207,7 +208,8 @@
   function play(core, render, b, title, scene, auto) {
     if (window.V7Duel.busy) return Promise.resolve();
     var A = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), E = b.units.filter(function (u) { return u.side === 'e'; }).slice(0, 6), U = A.concat(E).map(function (u) { return toDuel(core, u); });
-    B = b; return V7Duel.fight({ units: U, title: title, scene: scene, flee: b.scen !== 'cup', auto: auto, weapons: U[0].weapons, pay: function (n) { core.state.gold = Math.max(0, core.state.gold - n); } }).then(function (r) { B.over = r; finish(core, render); return r; });
+    var hp0 = U[0].hp / U[0].maxhp, mine = U[0].id === 'player';
+    B = b; return V7Duel.fight({ units: U, title: title, scene: scene, flee: b.scen !== 'cup', auto: auto, weapons: U[0].weapons, pay: function (n) { core.state.gold = Math.max(0, core.state.gold - n); } }).then(function (r) { if (mine && window.V7Life) V7Life.tire(core.state, Math.max(3, (hp0 - Math.max(0, U[0].hp) / U[0].maxhp) * 45)); B.over = r; finish(core, render); return r; });
   }
   function start(core, render, scen) {
     if (B) return; if (scen === 'arena') return cup(core, render); loadData().then(function () { var C = Arena.castles[scen]; return play(core, render, build(core, scen, null), C ? C.name : scen === 'arena' ? '武道大會' : '討伐山賊', C ? 'castle' : scen === 'arena' ? 'dojo' : 'field'); });
@@ -223,6 +225,21 @@
       r = await play(core, render, b, '武道大會　' + ['首戰', '準決勝', '決勝'][i] + '：' + e.name, 'dojo');
     }
     B = { over: r, scen: 'arena', units: [] }; finish(core, render);
+  }
+  /* 連戰：依序打倒 ids，全勝才算贏 */
+  async function tourney(core, render, ids, title, done) {
+    if (B) return; await loadData(); var i, r = 'win', w = 0;
+    for (i = 0; i < ids.length && r === 'win'; i++) { var b = build(core, 'arena', null), e = charUnit(core, ids[i], 'e'); b.units = [b.units[0], e]; b.scen = 'cup'; r = await play(core, render, b, title + '　第 ' + (i + 1) + ' 戰：' + e.name, 'dojo'); if (r === 'win') w++; }
+    render(); done(r, w);
+  }
+  /* 路邊的架：o = { n 人數, lv 1~10, name, title, solo 不帶同伴, ally 助拳者名字, scene, done(勝,逃) } */
+  function brawl(core, render, o) {
+    return loadData().then(function () {
+      if (B) return; var b = build(core, null, null), a = b.units.filter(function (u) { return u.side === 'a'; }), bi = ['troop_ronin', 'troop_ninja'], i, L = o.solo ? [a[0]] : a.slice(0, 4), wp = ['katana', 'yari', 'katana', 'bow'];
+      if (o.ally) L.push(Object.assign(mkUnit({ id: 'ally', name: o.ally, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 70, atk: 18, def: 0 }), { lv10: 3 }));
+      for (i = 0; i < o.n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: o.name + (o.n > 1 ? i + 1 : ''), side: 'e', kind: 'human', wid: o.cls === 'kunai' ? 'wp_shinobi' : wp[(i + rnd(3)) % 4], img: '../assets/art2/troop/' + bi[o.cls ? 1 : i % 2] + '.webp', hp: 62 + o.lv * 6 + rnd(12), atk: 15 + o.lv * 2.2, def: 0 }), { lv10: o.lv }));
+      b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field');
+    });
   }
   function startDuel(core, render, o) {
     return loadData().then(function () {
@@ -265,7 +282,7 @@
   };
   window.V7Grid2 = {
     get busy() { return !!B; },
-    draw: draw, startDuel: startDuel,
+    draw: draw, startDuel: startDuel, brawl: brawl, tourney: tourney,
     _dbg: { load: loadData, build: build, toDuel: toDuel, charUnit: charUnit, get DATA() { return DATA; } }
   };
 })();

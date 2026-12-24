@@ -61,7 +61,7 @@
   function foes(u) { return B.U.filter(function (v) { return v.hp > 0 && v.side !== u.side; }); }
   function pals(u) { return B.U.filter(function (v) { return v.hp > 0 && v.side === u.side; }); }
   function inArc(u, v, x, y, f) { var c = C[u.cls], p = { x: x == null ? u.x : x, y: y == null ? u.y : y }, d = D(p, v); return d >= c.a && d <= c.b + 14 && (d < 30 || dA(f == null ? u.f : f, ang(p, v)) <= c.arc * D2R); }
-  function cardsOf(u) { return K.filter(function (k) { return (k.cls === u.cls || k.cls === 'any' && u.kind !== 'yokai') && (u[k.st] || 0) >= k.lv && !(k.t === 'escape' && !B.o.flee); }); }
+  function cardsOf(u) { return K.filter(function (k) { return (k.cls === u.cls || k.cls === 'any' && u.kind !== 'yokai') && (u[k.st] || 0) >= k.lv && (!u.known || u.known[k.id]) && !(k.t === 'escape' && !B.o.flee); }); }
 
   /* ---------- 傷害 ---------- */
   function power(u, v, k) {
@@ -228,7 +228,7 @@
   function menu() {
     B.phase = 'cmd'; B.sel = null; var h = B.hero, L = cardsOf(h), nf = foes(h).sort(function (a, b) { return D(h, a) - D(h, b); })[0]; cam(nf ? h.x * 0.6 + nf.x * 0.4 : h.x);
     bar('<div class="du-h"><b>點白圈內移動</b>，再點攻擊方向。</div><div class="du-b"><button data-c="stay">原地轉向</button><button data-c="guard">防禦（傷害減半、多回 1 氣）</button>' + (B.o.flee ? '<button data-c="flee">逃亡</button>' : '') + '<button data-c="auto">委任</button><button data-c="fast">' + (B.fast ? '一般速度' : '加快') + '</button></div>' +
-      '<div class="du-k">' + L.slice().sort(function (a, b) { return a.q - b.q; }).map(function (k) { return '<button class="du-card' + (k.cls === 'any' ? ' any' : '') + '" data-k="' + k.id + '"' + (okCard(h, k) ? '' : ' disabled') + '><b>' + k.n + '</b><i>' + k.q + '</i><small>' + k.d + '</small></button>'; }).join('') + (L.length ? '' : '<small>技能還不夠，沒有秘技可用。到道場修練。</small>') + '</div>');
+      '<div class="du-k">' + L.slice().sort(function (a, b) { return a.q - b.q; }).map(function (k) { return '<button class="du-card' + (k.cls === 'any' ? ' any' : '') + '" data-k="' + k.id + '"' + (okCard(h, k) ? '' : ' disabled') + '><b>' + k.n + '</b><i>' + k.q + '</i><small>' + k.d + '</small></button>'; }).join('') + (L.length ? '' : '<small>還不會這種武器的秘技。到道場拜師，或到名所冥想。</small>') + '</div>');
   }
   function onBar(e) {
     var b = e.target.closest('button'); if (!b || b.disabled || !B) return; var h = B.hero, c = b.dataset.c, k = b.dataset.k;
@@ -355,7 +355,7 @@
       while (!B.over && B.round < 60) await round(); if (!B.over) B.over = 'flee';
       var r = B.over, n = B.round; hud();
       if (!o.auto) { await wait(700); B.phase = 'end'; bar('<div class="du-h"><b>' + (r === 'win' ? '勝利' : r === 'lose' ? '落敗' : '平手') + '</b></div><div class="du-b"><button id="du-end">' + (r === 'win' ? '收刀' : '離開') + '</button></div>'); await new Promise(function (z) { done = z; $('#du-end').onclick = function (e) { e.stopPropagation(); z(); }; }); cancelAnimationFrame(raf); ov.remove(); ov = cv = cx = null; }
-      LAST = B.tr; B = null; o.rounds = n; return r;
+      LAST = B.tr; o.hero = B.hero; B = null; o.rounds = n; return r;
     })();
   }
   window.V7Duel = { fight: fight, C: C, K: K, get busy() { return !!B; }, _dbg: { get B() { return B; }, targets: targets, okCard: okCard, cardsOf: cardsOf, get last() { return LAST; } } };

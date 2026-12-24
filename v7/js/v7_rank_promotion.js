@@ -35,12 +35,12 @@
   var RANKS = [
     { level: 0, id: 'ronin',           name: '浪人',     minMerit: 0,    minFame: 0,  minLordAffinity: 0,  monthlyStipend: 0,   troopCap: 0,    perks: ['自由行動', '可投效大名仕官'] },
     { level: 1, id: 'ashigaru',        name: '足輕',     minMerit: 0,    minFame: 10, minLordAffinity: 15, monthlyStipend: 40,  troopCap: 100,  perks: ['承接基礎主命', '領取月俸'] },
-    { level: 2, id: 'ashigaru_kumigashira', name: '足輕組頭', minMerit: 200,  minFame: 20, minLordAffinity: 25, monthlyStipend: 80,  troopCap: 300,  perks: ['帶隊巡邏', '主命報酬+15%'] },
-    { level: 3, id: 'ashigaru_taisho', name: '足輕大將', minMerit: 550,  minFame: 35, minLordAffinity: 35, monthlyStipend: 140, troopCap: 600,  perks: ['參與軍議', '可申請配下武士'] },
-    { level: 4, id: 'samurai_taisho',  name: '侍大將',   minMerit: 1100,  minFame: 50, minLordAffinity: 50, monthlyStipend: 240, troopCap: 1200, perks: ['率領騎鐵精銳', '可獨當一面執行攻略'] },
-    { level: 5, id: 'busho',           name: '部將',     minMerit: 1900, minFame: 65, minLordAffinity: 60, monthlyStipend: 380, troopCap: 2000, perks: ['評定提案權', '軍費配給提升'] },
-    { level: 6, id: 'karo',            name: '家老',     minMerit: 3000, minFame: 75, minLordAffinity: 70, monthlyStipend: 550, troopCap: 3000, perks: ['主家重臣', '可舉薦同僚與聯姻'] },
-    { level: 7, id: 'castle_lord',     name: '城主',     minMerit: 4500, minFame: 85, minLordAffinity: 80, monthlyStipend: 800, troopCap: 5000, perks: ['獲封一國一城', '達成城主出路核心條件'] }
+    { level: 2, id: 'ashigaru_kumigashira', name: '足輕組頭', minMerit: 60,  minFame: 15, minLordAffinity: 25, monthlyStipend: 60,  troopCap: 300,  perks: ['帶隊巡邏', '主命報酬+15%'] },
+    { level: 3, id: 'ashigaru_taisho', name: '足輕大將', minMerit: 200,  minFame: 25, minLordAffinity: 35, monthlyStipend: 90, troopCap: 600,  perks: ['參與軍議', '可申請配下武士'] },
+    { level: 4, id: 'samurai_taisho',  name: '侍大將',   minMerit: 600,  minFame: 40, minLordAffinity: 50, monthlyStipend: 140, troopCap: 1200, perks: ['率領騎鐵精銳', '可獨當一面執行攻略'] },
+    { level: 5, id: 'busho',           name: '部將',     minMerit: 1400, minFame: 55, minLordAffinity: 60, monthlyStipend: 200, troopCap: 2000, perks: ['評定提案權', '軍費配給提升'] },
+    { level: 6, id: 'karo',            name: '家老',     minMerit: 3000, minFame: 75, minLordAffinity: 70, monthlyStipend: 300, troopCap: 3000, perks: ['主家重臣', '可舉薦同僚與聯姻'] },
+    { level: 7, id: 'castle_lord',     name: '城主',     minMerit: 4500, minFame: 85, minLordAffinity: 80, monthlyStipend: 450, troopCap: 5000, perks: ['獲封一國一城', '達成城主出路核心條件'] }
   ];
 
   function ensureCareer(playerState) {

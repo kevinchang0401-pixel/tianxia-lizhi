@@ -156,10 +156,14 @@
   /* 每件事：w 權重、ok 條件、run(s,情境) 回傳多花的天數 */
   var EV = {
     bandit: { w: 3, run: async function (s, c) {
-      var n = 3 + rnd(5), toll = Math.min(s.gold, 30 + rnd(50)), pf = clamp(ab(s, '武力') / 110 + s.stats.武藝 / 400 - n * 0.02, 0.1, 0.92), pt = clamp(ab(s, '魅力') / 160 + ab(s, '外交') / 300, 0.1, 0.8);
-      var v = await ask({ t: '山道上的盜賊', d: n + ' 個漢子堵住去路，領頭的拍著刀鞘：「留下 ' + toll + ' 貫，人可以走。」', img: CH + 'm_pirate_sengoku.webp', o: [['拔刀硬闖' + pc(pf), 'f'], ['給錢了事（−' + toll + ' 貫）', 'p'], ['勸他們散了' + pc(pt), 't'], ['掉頭繞遠路（+2 日）', 'r']] });
+      var n = 3 + rnd(5), toll = Math.min(s.gold, 30 + rnd(50)), pt = clamp(ab(s, '魅力') / 160 + ab(s, '外交') / 300, 0.1, 0.8);
+      var v = await ask({ t: '山道上的盜賊', d: n + ' 個漢子堵住去路，領頭的拍著刀鞘：「留下 ' + toll + ' 貫，人可以走。」', img: CH + 'm_pirate_sengoku.webp', o: [['拔刀硬闖（個人戰，打輸會被搶光）', 'f'], ['給錢了事（−' + toll + ' 貫）', 'p'], ['勸他們散了' + pc(pt), 't'], ['掉頭繞遠路（+2 日）', 'r']] });
       if (v === 'p') { pay(s, -toll); return 0; } if (v === 'r') return 2;
-      if (v === 'f') { if (Math.random() < pf) { var g = 40 + rnd(50); pay(s, g); fame(s, 2); up(s, '武力', 1); await tell('賊人四散', '你把領頭的打翻在地，搜出 ' + g + ' 貫。沿途村子都聽說了這件事。名望 +2、武力 +1。'); return 0; } pay(s, -toll); await tell('寡不敵眾', '你被打得灰頭土臉，錢袋也沒了（−' + toll + ' 貫），養傷 2 日。'); return 2; }
+      if (v === 'f') {
+        var w = await new Promise(function (res) { V7Grid2.brawl(G, R, { n: Math.min(3, n - 1), lv: 2 + rnd(3), name: '盜賊', title: '山道遇賊', done: function (x, fl) { setTimeout(function () { res(x ? 1 : fl ? 2 : 0); }, 30); } }); }); s = G.state;
+        if (w === 1) { var g = 40 + rnd(50); pay(s, g); fame(s, 2); up(s, '武力', 1); await tell('賊人四散', '你從賊窩搜出 ' + g + ' 貫。沿途村子都聽說了這件事。名望 +2、武力 +1。'); return 0; }
+        if (w === 2) return 1; var lost = s.gold; pay(s, -lost); if (s.flags.cargo) s.flags.cargo = null; await tell('寡不敵眾', '身上的 ' + lost + ' 貫和貨物全被搶走，養傷 2 日。（存在自宅金庫的錢沒事）'); return 2;
+      }
       if (Math.random() < pt) { fame(s, 1); up(s, '魅力', 1); await tell('放下刀子', '你說起附近正在招人開墾，幾個人面面相覷，最後把路讓開。魅力 +1、名望 +1。'); return 0; } pay(s, -toll); await tell('話不投機', '他們笑完照樣搜走了 ' + toll + ' 貫。'); return 0;
     } },
     rival: { w: 2, ok: function (s, c) { return !!(c.who = someone(s, c.k, function (x) { return (x.武力 || 0) >= 70; })); }, run: async function (s, c) {

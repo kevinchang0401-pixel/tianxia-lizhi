@@ -10,9 +10,9 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   /* 生涯路線（商人／忍者／海賊）：和仕官同一套「定期會議→主命→功勳→晉升」，各有階級、月收入與結局 */
   var PATHS = {
-    merchant: { n: '商人', meet: '寄合', boss: '商會頭', ladder: [['行商', 0], ['店主', 120], ['町年寄', 300], ['豪商', 600], ['大商人', 1000]], inc: 40, endName: '商都之主', endText: '你的商船與倉庫遍布東海道，大名也要向你借糧借錢。世人稱你為「商都之主」，一紙手形便可左右戰局。', need: function (s) { return s.stats.商才 >= 20 ? '' : '商才需 20 以上（目前 ' + s.stats.商才 + '）'; } },
-    ninja: { n: '忍者', meet: '密會', boss: '忍頭', ladder: [['下忍', 0], ['中忍', 120], ['上忍', 300], ['忍組頭', 600], ['忍之頭領', 1000]], inc: 25, endName: '影之頭領', endText: '各國的情報都在你手上流轉，連大名也不知道自己的家臣有誰是你的眼線。你成為忍眾的頭領，影子裡的天下之主。', need: function (s) { return s.stats.武藝 >= 20 ? '' : '武藝需 20 以上（目前 ' + s.stats.武藝 + '）'; } },
-    pirate: { n: '海賊', meet: '船議', boss: '船頭', ladder: [['水手', 0], ['船頭', 120], ['海賊大將', 300], ['海賊頭目', 600], ['海賊王', 1000]], inc: 30, endName: '海上之王', endText: '伊勢灣到瀨戶內的航路都插著你的旗，往來商船都要向你繳「帆別錢」。你成了海上之王。', need: function (s) { return s.stats.武藝 >= 20 || s.gold >= 300 ? '' : '武藝需 20 以上，或貫高 300 以上'; } }
+    merchant: { n: '商人', meet: '寄合', boss: '商會頭', ladder: [['見習', 0], ['手代', 300], ['番頭', 1500], ['支配人', 2600], ['當主', 4000]], inc: 40, endName: '商都之主', endText: '你的商船與倉庫遍布東海道，大名也要向你借糧借錢。世人稱你為「商都之主」，一紙手形便可左右戰局。', need: function (s) { return s.stats.商才 >= 20 ? '' : '商才需 20 以上（目前 ' + s.stats.商才 + '）'; } },
+    ninja: { n: '忍者', meet: '密會', boss: '忍頭', ladder: [['下忍', 0], ['中忍', 300], ['上忍', 1500], ['元締', 2600], ['頭目', 4000]], inc: 25, endName: '影之頭領', endText: '各國的情報都在你手上流轉，連大名也不知道自己的家臣有誰是你的眼線。你成為忍眾的頭領，影子裡的天下之主。', need: function (s) { return s.stats.武藝 >= 20 ? '' : '武藝需 20 以上（目前 ' + s.stats.武藝 + '）'; } },
+    pirate: { n: '海賊', meet: '船議', boss: '船頭', ladder: [['水夫', 0], ['水夫頭', 300], ['船頭', 1500], ['船大將', 2600], ['頭領', 4000]], inc: 30, endName: '海上之王', endText: '伊勢灣到瀨戶內的航路都插著你的旗，往來商船都要向你繳「帆別錢」。你成了海上之王。', need: function (s) { return s.stats.武藝 >= 20 || s.gold >= 300 ? '' : '武藝需 20 以上，或貫高 300 以上'; } }
   };
   function pathOf(s) { var p = s.flags && s.flags.path; return p && p.lv >= 1 ? p : null; }
   function car(s) {
@@ -26,7 +26,7 @@
   function pathPromote(s) {
     var p = pathOf(s); if (!p || (s.career && s.career.rankLevel >= 1)) return; var P = PATHS[p.id];
     while (p.lv < P.ladder.length && (p.merit || 0) >= P.ladder[p.lv][1]) { p.lv++; note(s, '晉升！你成為【' + P.ladder[p.lv - 1][0] + '】（月收入 ' + p.lv * P.inc + ' 貫）'); toast('晉升：' + P.ladder[p.lv - 1][0]); }
-    if (p.lv >= P.ladder.length && (p.merit || 0) >= 1400) G.addFeat({ id: 'end_path_' + p.id, name: P.endName, path: P.n, summary: P.endText });
+    if (p.lv >= P.ladder.length && (p.merit || 0) >= 5000) G.addFeat({ id: 'end_path_' + p.id, name: P.endName, path: P.n, summary: P.endText });
   }
   function affSum(s) { var t = 0; Object.keys(s.affinity || {}).forEach(function (k) { t += s.affinity[k] || 0; }); return t; }
   function nConq(s) { return Object.keys((s.flags && s.flags.conq) || {}).length; }

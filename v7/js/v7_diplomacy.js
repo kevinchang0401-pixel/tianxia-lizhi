@@ -37,6 +37,7 @@
     var q = K.by[ki], f = d.from != null ? d.from : ovr(s, q), D = dp(s), msg;
     if (f === me(s) || f < 0) return;
     if (D.ally[f]) { delete D.ally[f]; D.rel[f] = -60; s.stats.名望 = Math.max(0, s.stats.名望 - 8); D.infamy += 10; msg = '背棄與 ' + K.fac[f].n + ' 的同盟攻下 ' + q.n + '國！關係 −60、名望 −8、惡名 +10'; }
+    else if (window.V7Life && V7Life.just(s, f)) { D.rel[f] = (D.rel[f] || 0) - 10; msg = '奉治罰綸旨攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國，名正言順'; }
     else if ((D.rel[f] || 0) >= -20) { D.infamy += 5; s.stats.名望 = Math.max(0, s.stats.名望 - 3); D.rel[f] = (D.rel[f] || 0) - 15; msg = '無故出兵攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國，惡名 +5、名望 −3、關係 −15'; }
     else { D.rel[f] -= 10; msg = '以對方敵對為由攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國（出兵有理，無惡名）'; }
     logIt(s, msg); if (d.core._pushLog) d.core._pushLog('【外交】' + msg);

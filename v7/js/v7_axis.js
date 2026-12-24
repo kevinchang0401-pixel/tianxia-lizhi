@@ -26,7 +26,7 @@
   function cn(k) { return K().by[k] && K().by[k].land === 'cn'; }
   function kn(k) { return K().by[k].n + (cn(k) ? '' : '國'); }
   function log(s, t) { G._pushLog(t); }
-  function ab(s, k) { return (s.abil && s.abil[k]) || 40; }
+  function ab(s, k) { return Math.round(((s.abil && s.abil[k]) || 40) * (window.V7Life ? V7Life.sickF(s) : 1)); }
   function sk(s, k) { return (s.skills && s.skills[k]) || 0; }
   function up(s, k, n) { if (s.abil && s.abil[k] != null) s.abil[k] = clamp(s.abil[k] + n, 0, 100); }
 
@@ -85,7 +85,7 @@
       if (mode === 'rush') { v *= 1.9; t = '夜探城內，'; } else t = '在酒肆與市集打聽，';
       if (Math.random() < risk) { m.log.unshift('行跡敗露！守將拔刀追來。'); var g = V7Kuni.garrison(s, m.kuni, 4), b = g[rnd(g.length)]; if (b) { V7Grid2.startDuel(G, R, { bId: b.id, done: function (won, flee) { var mm = G.state.flags.meirei; if (!mm) return; if (won) { mm.prog += 35; mm.log.unshift('擊退' + b.name + '，還搶到一份布防圖（+35）。'); } else if (flee) { mm.prog = Math.max(0, mm.prog - 10); mm.log.unshift('趁亂脫身，線索斷了一些（−10）。'); } else { mm.prog = Math.floor(mm.prog / 2); G.state.gold = Math.max(0, G.state.gold - 40); mm.log.unshift('被' + b.name + '拿下，花 40 貫才贖身，情報去了一半。'); } spend(5); R(); } }); return; } }
     }
-    v = Math.round(v); m.prog += v; m.log.unshift(s.month + '月' + day(s) + '日　' + t + '進度 +' + v); if (m.log.length > 6) m.log.length = 6; spend(5); R();
+    v = Math.round(v); m.prog += v; if (window.V7Life) V7Life.tire(s, mode === 'rush' ? 9 : 4); m.log.unshift(s.month + '月' + day(s) + '日　' + t + '進度 +' + v); if (m.log.length > 6) m.log.length = 6; spend(5); R();
   }
   function buy(n) {
     var s = G.state, m = s.flags.meirei, k = here(s); if (!m) return; var r = m.k === 'rice', p = r ? ricePrice(s, k) : gunPrice(s, k), hg = (s.flags.hag || {})[m.k + k + ':' + absM(s)]; if (hg) p = Math.round(p * hg * 100) / 100;
@@ -133,7 +133,7 @@
   function boss(s) { var c = car(s); if (rank(s) >= 1) return { n: s.career.lordName, i: img(s.career.lordId) }; return { n: c.lordName, i: null }; }
   function council() {
     var s = G.state, c = car(s), B = boss(s), nm = V7Hyojo.meetName(s), ttl = s.year + '年' + s.month + '月　' + nm + '（' + kn(home(s)) + '）', m = s.flags.meirei;
-    s.flags.hyM = absM(s); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); }
+    s.flags.hyM = absM(s); if (day(s) > 5 && s.flags.joinM !== absM(s)) V7Hyojo.addMerit(s, -8, '評定遲到，被當眾責備'); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); }
     function step1() { // 上次主命的評價
       if (!m) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「諸位到齊了。' + (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。') + '」', btns: [['聽候吩咐', promo]] });
       var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
@@ -191,9 +191,9 @@
   /* ================= 主命面板 ================= */
   function draw() {
     var box = $('hyojo-panel'); if (!box || !K()) return; var s = G.state, c = car(s), m = s.flags.meirei, h = '', k = here(s), hk = home(s), nm = V7Hyojo.meetName(s);
-    if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月上旬在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
-    if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。之後每逢奇數月上旬有定期會議與主命。</p>'; return; }
-    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（奇數月上旬）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
+    if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月 1～5 日在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
+    if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。之後每逢奇數月 1～5 日有定期會議與主命。</p>'; return; }
+    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（奇數月 1～5 日）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
     if (m && m.k && make0(m)) {
       var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
       h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>剩 ' + Math.max(0, left) + ' 天</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
@@ -208,7 +208,7 @@
       else if (m.k === 'siege') h += m.prog >= 1 ? '<p>城已攻下，回去覆命。</p>' : '<p><button class="btn-primary" id="ax-go">率軍攻打' + esc(K().by[m.kuni].castle) + '</button></p>';
       else if (m.k === 'sea') h += '<p>到「商家」的船塢出海迎戰。</p>';
       h += (m.log || []).length ? '<div style="font-size:13px;color:#444;margin-top:4px">' + m.log.map(esc).join('<br>') + '</div>' : ''; h += '</div>';
-    } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月上旬。</p>';
+    } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月 1～5 日。</p>';
     h += '<p style="color:#a33;min-height:1.2em">' + esc(wmsg) + '</p><details><summary>近期紀錄（完成 ' + (s.flags.meireiDone || 0) + ' 件）</summary><small>' + (s.flags.hyojoLog || []).map(esc).join('<br>') + '</small></details>'; box.innerHTML = h; css();
     box.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { stint(b.dataset.w); }; }); box.querySelectorAll('[data-by]').forEach(function (b) { b.onclick = function () { buy(+b.dataset.by); }; }); box.querySelectorAll('[data-hg]').forEach(function (b) { b.onclick = haggle; }); box.querySelectorAll('[data-pv]').forEach(function (b) { b.onclick = function () { persuade(b.dataset.pv); }; });
     var g = $('ax-go'); if (g) g.onclick = function () { sortie(m.kuni); };
