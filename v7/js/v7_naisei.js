@@ -25,6 +25,15 @@
     }, 0);
     msg = res && res.message || ''; R();
   }
+  /* 兵糧：領國每月產糧（農業×8）、家臣每人吃 3、兵力每百人吃 1；糧不足時兵力 −10%、家臣忠誠 −3。1 貫買 2 糧。 */
+  function foodOf(s) { return s.flags.food == null ? 100 : s.flags.food; }
+  function foodTick(core) {
+    var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}), ret = (s.flags.ret && s.flags.ret.list) || []; if (!ids.length && !ret.length) return;
+    var inc = 0, use = ret.length * 3; ids.forEach(function (i) { var d = dom(s, i); inc += d.a * 8; use += Math.round(d.t / 100); });
+    var f = foodOf(s) + inc - use; s.flags.food = Math.max(0, f);
+    if (f < 0) { ids.forEach(function (i) { var d = dom(s, i); d.t = Math.round(d.t * 0.9); }); ret.forEach(function (m) { m.loy = Math.max(0, m.loy - 3); }); core._pushLog('【兵糧】糧食不足！兵力 −10%、家臣忠誠 −3。'); }
+  }
+  function buyFood() { var res = G.runSystem(function (s) { if (s.gold < 100) return { ok: false, message: '貫高不足（200 糧需 100 貫）。' }; s.gold -= 100; s.flags.food = foodOf(s) + 200; return { ok: true, message: '買進 200 糧（−100 貫）。' }; }, 0); msg = res && res.message || ''; R(); }
   function power(d) { return (d.t || 0) + (d.w || 0) * 150 + d.o * 2 + (d.lb || 0); }
   function invade(core) {
     var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}); if (!ids.length || !K) return;
@@ -39,6 +48,8 @@
   function draw() {
     var box = $('naisei-panel'); if (!box || !K) return; var s = G.getState(), ids = Object.keys((s.flags && s.flags.conq) || {}), h = '';
     if (!ids.length) { box.innerHTML = '<p>你還沒有領地。攻城戰（以攻方）攻下敵國後，該國會成為你的領地，這裡可以下內政指令。領地會受到不友好勢力來攻，要記得徵兵、築城、安民。</p>'; return; }
+    var inc0 = 0, use0 = (((s.flags.ret || {}).list) || []).length * 3; ids.forEach(function (i) { var d = dom(s, i); inc0 += d.a * 8; use0 += Math.round(d.t / 100); });
+    h += '<p><b>兵糧 ' + (s.flags.food == null ? 100 : s.flags.food) + '</b>　每月產 ' + inc0 + '、耗 ' + use0 + '（家臣每人 3、兵每百人 1）　<button id="nc-food">買糧 200（100 貫）</button></p>';
     h += '<p style="font-size:13px;color:#555">每個指令花一筆錢、不佔月份。防衛力＝兵力＋城防×150＋治安×2；每月約 12% 機率有不友好的勢力來攻。</p>';
     ids.forEach(function (i) {
       var d = dom(s, i), q = K.by[i];
@@ -46,6 +57,7 @@
         Object.keys(CMD).map(function (k) { var why = CMD[k].ok(d); return '<button data-nc="' + k + '" data-i="' + i + '"' + (why || s.gold < CMD[k].cost ? ' disabled title="' + esc(why) + '"' : '') + '>' + CMD[k].n + '（' + CMD[k].cost + '）</button>'; }).join(' ') + '</div>';
     });
     h += '<p style="color:#a33;min-height:1.3em">' + esc(msg) + '</p>'; box.innerHTML = h;
+    var bf = $('nc-food'); if (bf) bf.onclick = buyFood;
     box.querySelectorAll('button[data-nc]').forEach(function (b) { b.onclick = function () { doCmd(b.dataset.nc, +b.dataset.i); }; });
   }
   function build() {
@@ -58,7 +70,7 @@
     var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
     if (C.prototype._advanceMonth._nai) return;
     var orig = C.prototype._advanceMonth;
-    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) invade(this); } catch (e) { console.error('v7 naisei', e); } return r; };
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) { foodTick(this); invade(this); } } catch (e) { console.error('v7 naisei', e); } return r; };
     C.prototype._advanceMonth._nai = 1;
   })();
   window.V7Naisei = {

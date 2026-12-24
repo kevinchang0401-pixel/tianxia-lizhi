@@ -19,6 +19,9 @@
     if (s.career && s.career.rankLevel >= 1) return s.career;
     var p = pathOf(s); if (!p) return null; var P = PATHS[p.id]; p.rankLevel = p.lv; p.rankName = P.ladder[p.lv - 1][0]; p.lordName = P.boss; p.lordId = null; return p;
   }
+  var CN_RANK = { '足輕': '兵卒', '足輕組頭': '伍長', '足輕大將': '都伯', '侍大將': '校尉', '部將': '中郎將', '家老': '長史', '城主': '太守', '浪人': '遊俠' };
+  var KL = null; fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) { KL = {}; j.kuni.forEach(function (q) { KL[q.i] = q.land; }); }).catch(function () { });
+  function rankShow(s, n) { var k = s.flags && s.flags.kuni; return KL && k != null && KL[k] === 'cn' && CN_RANK[n] ? CN_RANK[n] + '（' + n + '）' : n; }
   function meetName(s) { var p = pathOf(s); return p && !(s.career && s.career.rankLevel >= 1) ? PATHS[p.id].meet : '評定'; }
   function pathPromote(s) {
     var p = pathOf(s); if (!p || (s.career && s.career.rankLevel >= 1)) return; var P = PATHS[p.id];
@@ -81,7 +84,7 @@
   function draw() {
     var box = $('hyojo-panel'); if (!box) return; var s = G.getState(), c = car(s);
     if (!c) { box.innerHTML = '<p>你還沒有身分。到「城」仕官成為家臣，或到「酒場」加入商人、忍者、海賊的路線，之後每逢奇數月會有定期會議（評定／寄合／密會／船議）與主命。</p>'; return; }
-    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(c.rankName || '') + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（奇數月' + meetName(s) + '）</p>';
+    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（奇數月' + meetName(s) + '）</p>';
     if (m) { var left = m.due - absM(s); h += '<div style="border:2px solid #d9b45a;border-radius:8px;padding:8px;background:#fff8e6"><b>現任主命</b>：' + esc(m.text) + '<br>報酬：功勳 +' + m.merit + '　剩餘 ' + Math.max(0, left + 1) + ' 個月（逾期功勳 −15）</div>'; }
     else h += '<p>目前沒有主命。下個奇數月的評定會下達新主命。</p>';
     var did = s.flags.propM === absM(s);
