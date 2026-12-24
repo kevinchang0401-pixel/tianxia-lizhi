@@ -225,6 +225,7 @@
   }
   function goalCell(t) {
     var role = roleOf(t), m = S.map;
+    if (m.field) { var nr = foes(t).sort(function (a, b) { return dist(t, a) - dist(t, b); })[0]; return nr ? { x: nr.x, y: nr.y } : { x: t.x, y: t.y }; } // 野戰：雙方都朝最近的敵軍推進
     if (role === 'atk') {
       var gates = Object.keys(S.structs).filter(function (k) { return S.structs[k].type === 'G' && S.structs[k].hp > 0; });
       if (gates.length) { var gs = gates.map(function (k) { var p = k.split(','); return { x: +p[0], y: +p[1] }; }).sort(function (a, b) { return dist(t, a) - dist(t, b); })[0]; return { x: gs.x, y: gs.y - 0 }; }
@@ -242,7 +243,7 @@
       if (f) sc += 100 + (1 - f.soldiers / f.max) * 40 + adv(t, f) * 10; if (st) sc += 60 + (st.sc.type === 'G' ? 40 : 0);
       sc -= dist(c, g) * (role === 'atk' && g === S.map.honmaru ? 5 : 3) + (TERR[terrainAt(c.x, c.y)] ? TERR[terrainAt(c.x, c.y)][1] - 1 : 0); sc += (TERR[terrainAt(c.x, c.y)] ? TERR[terrainAt(c.x, c.y)][2] : 0) * 0.2;
       if (role === 'def' && !f && dist(g, t) === 0) sc += 5;
-      if (role === 'def' && c.x !== t.x || role === 'def' && c.y !== t.y) { var nf = foes(t).some(function (u) { return dist(c, u) <= t.range + 1; }); if (!nf) sc -= 30; }
+      if (!S.map.field && (role === 'def' && c.x !== t.x || role === 'def' && c.y !== t.y)) { var nf = foes(t).some(function (u) { return dist(c, u) <= t.range + 1; }); if (!nf) sc -= 30; }
       if (sc > bs) { bs = sc; best = c; }
     });
     o.mx = best.x; o.my = best.y;
@@ -382,7 +383,7 @@
     var box = $('siege-panel'); if (!box || !core) return; css();
     if (!S) { menu(box, core); return; }
     var sel = UI.sel, h = '';
-    h += '<div class="sgside"><div class="sgbox"><b>' + esc(S.map.name) + '</b>（' + esc(S.map.castleType) + '・難度 ' + S.diff + '）第 ' + S.round + '／' + S.maxRounds + ' 回合・我軍' + (S.role === 'atk' ? '攻城' : '守城') + '<br><small>' + (S.role === 'atk' ? '破門或破牆後佔領本丸（金色格）；全滅守軍也算勝。' : '守滿 ' + S.maxRounds + ' 回合，或擊退全部攻城部隊。') + '</small></div></div>';
+    h += '<div class="sgside"><div class="sgbox"><b>' + esc(S.map.name) + '</b>（' + esc(S.map.castleType) + '・難度 ' + S.diff + '）第 ' + S.round + '／' + S.maxRounds + ' 回合・我軍' + (S.map.field ? (S.role === 'atk' ? '主攻' : '迎擊') : (S.role === 'atk' ? '攻城' : '守城')) + '<br><small>' + (S.map.field ? (S.role === 'atk' ? '殲滅敵軍全部部隊即勝；撐過 ' + S.maxRounds + ' 回合未能殲滅則敗。' : '撐過 ' + S.maxRounds + ' 回合，或擊潰敵軍全部部隊。') : S.role === 'atk' ? '破門或破牆後佔領本丸（金色格）；全滅守軍也算勝。' : '守滿 ' + S.maxRounds + ' 回合，或擊退全部攻城部隊。') + '</small></div></div>';
     h += '<div class="sgwrap"><div class="sgboard" id="sg-board" style="width:' + GW * CELL + 'px;height:' + GH * CELL + 'px">' + boardHtml() + '</div></div>';
     h += '<div class="sgside"><div class="sgbox" id="sg-info">' + infoHtml() + '</div><div class="sgbox"><b>本回合指令</b><br>' + S.troops.filter(function (t) { return t.team === 'p' && t.soldiers > 0 && t.morale > 0; }).map(function (t) { return '<div>' + esc(t.name) + '隊（兵' + t.soldiers + '・氣' + t.morale + '）：' + esc(orderText(t)) + '</div>'; }).join('') +
       (S.over ? '<button id="sg-end" class="btn-primary">結算（推進 1 個月）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>') + '</div></div>';
@@ -482,8 +483,8 @@
         var g = Math.round((200 + 150 * d) * mult), f = Math.round((4 + d * 2) * mult), mr = Math.round(60 * d * mult);
         s.gold += g; s.stats.名望 = Math.min(100, s.stats.名望 + f); if (s.abil) { s.abil.統御 = Math.min(100, s.abil.統御 + 2); s.abil.智力 = Math.min(100, s.abil.智力 + 1); }
         if (s.career) s.career.merit = (s.career.merit || 0) + mr;
-        msg = (S.role === 'atk' ? '攻下' : '守住') + m.name + '！貫高 +' + g + '、名望 +' + f + '、功勳 +' + mr + '、統御 +2。' + (S.mission ? '（軍議任務加成）' : '');
-      } else { var l = Math.min(s.gold, 80); s.gold -= l; s.stats.名望 = Math.max(0, s.stats.名望 - 3); msg = (S.role === 'atk' ? '攻城失敗' : '守城失敗') + '，損失 ' + l + ' 貫、名望 -3。'; }
+        msg = (m.field ? (S.role === 'atk' ? '野戰大勝：' : '野戰擊退來犯：') : (S.role === 'atk' ? '攻下' : '守住')) + m.name + '！貫高 +' + g + '、名望 +' + f + '、功勳 +' + mr + '、統御 +2。' + (S.mission ? '（軍議任務加成）' : '');
+      } else { var l = Math.min(s.gold, 80); s.gold -= l; s.stats.名望 = Math.max(0, s.stats.名望 - 3); msg = (m.field ? '野戰敗北' : S.role === 'atk' ? '攻城失敗' : '守城失敗') + '，損失 ' + l + ' 貫、名望 -3。'; }
       return { ok: true, message: msg };
     }, 1);
     try { window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: m.id, role: S.role, won: won, core: core } })); } catch (e) { }

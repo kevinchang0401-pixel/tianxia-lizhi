@@ -1,1397 +1,1734 @@
 {
-  "version": "1.0",
-  "generatedAt": "2026-12-20T18:35:00+08:00",
-  "specRef": "CMD-236 / CMD-237 / CMD-238",
-  "terrainLegend": {
-    ".": {
-      "code": "plain",
-      "name": "平地",
-      "moveCost": 1,
-      "defBonus": 0
-    },
-    "R": {
-      "code": "road",
-      "name": "官道",
-      "moveCost": 1,
-      "defBonus": 0
-    },
-    "F": {
-      "code": "forest",
-      "name": "林地",
-      "moveCost": 2,
-      "defBonus": 15
-    },
-    "H": {
-      "code": "hill",
-      "name": "高地",
-      "moveCost": 2,
-      "defBonus": 20
-    },
-    "M": {
-      "code": "moat",
-      "name": "護城河",
-      "moveCost": 3,
-      "defBonus": -10
-    },
-    "W": {
-      "code": "wall",
-      "name": "城牆",
-      "moveCost": 99,
-      "defBonus": 35,
-      "destructible": true
-    },
-    "G": {
-      "code": "gate",
-      "name": "城門",
-      "moveCost": 99,
-      "defBonus": 25,
-      "destructible": true
-    },
-    "T": {
-      "code": "tower",
-      "name": "箭櫓",
-      "moveCost": 99,
-      "defBonus": 30,
-      "destructible": true
-    },
-    "C": {
-      "code": "courtyard",
-      "name": "城內",
-      "moveCost": 1,
-      "defBonus": 10
-    },
-    "K": {
-      "code": "honmaru",
-      "name": "本丸",
-      "moveCost": 1,
-      "defBonus": 30,
-      "captureTarget": true
-    }
+ "version": "1.0",
+ "generatedAt": "2026-12-20T18:35:00+08:00",
+ "specRef": "CMD-236 / CMD-237 / CMD-238",
+ "terrainLegend": {
+  ".": {
+   "code": "plain",
+   "name": "平地",
+   "moveCost": 1,
+   "defBonus": 0
   },
-  "demonCastlePolicy": {
-    "armySiegeAllowed": false,
-    "fallbackMode": "grid_battle_v2",
-    "reason": "妖魔城受結界阻隔，不可發動軍隊攻城，改以格子戰 v2 突入。"
+  "R": {
+   "code": "road",
+   "name": "官道",
+   "moveCost": 1,
+   "defBonus": 0
   },
-  "count": 10,
-  "maps": [
+  "F": {
+   "code": "forest",
+   "name": "林地",
+   "moveCost": 2,
+   "defBonus": 15
+  },
+  "H": {
+   "code": "hill",
+   "name": "高地",
+   "moveCost": 2,
+   "defBonus": 20
+  },
+  "M": {
+   "code": "moat",
+   "name": "護城河",
+   "moveCost": 3,
+   "defBonus": -10
+  },
+  "W": {
+   "code": "wall",
+   "name": "城牆",
+   "moveCost": 99,
+   "defBonus": 35,
+   "destructible": true
+  },
+  "G": {
+   "code": "gate",
+   "name": "城門",
+   "moveCost": 99,
+   "defBonus": 25,
+   "destructible": true
+  },
+  "T": {
+   "code": "tower",
+   "name": "箭櫓",
+   "moveCost": 99,
+   "defBonus": 30,
+   "destructible": true
+  },
+  "C": {
+   "code": "courtyard",
+   "name": "城內",
+   "moveCost": 1,
+   "defBonus": 10
+  },
+  "K": {
+   "code": "honmaru",
+   "name": "本丸",
+   "moveCost": 1,
+   "defBonus": 30,
+   "captureTarget": true
+  }
+ },
+ "demonCastlePolicy": {
+  "armySiegeAllowed": false,
+  "fallbackMode": "grid_battle_v2",
+  "reason": "妖魔城受結界阻隔，不可發動軍隊攻城，改以格子戰 v2 突入。"
+ },
+ "count": 14,
+ "maps": [
+  {
+   "id": "siege_01_hirajiro",
+   "name": "清洲平城",
+   "era": "戰國",
+   "castleType": "平城",
+   "difficulty": 1,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 600,
+   "wallHp": 450,
+   "towerHp": 320,
+   "honmaru": {
+    "x": 5,
+    "y": 5
+   },
+   "gates": [
     {
-      "id": "siege_01_hirajiro",
-      "name": "清洲平城",
-      "era": "戰國",
-      "castleType": "平城",
-      "difficulty": 1,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 600,
-      "wallHp": 450,
-      "towerHp": 320,
-      "honmaru": {
-        "x": 5,
-        "y": 5
-      },
-      "gates": [
-        {
-          "x": 6,
-          "y": 3,
-          "hp": 600,
-          "maxHp": 600
-        },
-        {
-          "x": 7,
-          "y": 3,
-          "hp": 600,
-          "maxHp": 600
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 3,
-          "hp": 320,
-          "maxHp": 320,
-          "atk": 38,
-          "range": 2
-        },
-        {
-          "x": 10,
-          "y": 3,
-          "hp": 320,
-          "maxHp": 320,
-          "atk": 38,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 7,
-          "hp": 320,
-          "maxHp": 320,
-          "atk": 38,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 7,
-          "hp": 320,
-          "maxHp": 320,
-          "atk": 38,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 2,
-          "y": 0
-        },
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 8,
-          "y": 0
-        },
-        {
-          "x": 10,
-          "y": 0
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 4
-        },
-        {
-          "x": 6,
-          "y": 4
-        },
-        {
-          "x": 4,
-          "y": 5
-        },
-        {
-          "x": 7,
-          "y": 5
-        },
-        {
-          "x": 5,
-          "y": 6
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "陰",
-        "微雨"
-      ],
-      "specialRule": "平地開闊，衝車與騎兵推進無地形減速。",
-      "terrainRows": [
-        "............",
-        "..RR....RR..",
-        "..MMMMMMMM..",
-        "..WTWWGGWWT.",
-        "..WCCCCCCW..",
-        "..WCCKKCCW..",
-        "..WCCCCCCW..",
-        "..WTWWWWWT..",
-        "..MMMMMMMM..",
-        "............"
-      ]
+     "x": 6,
+     "y": 3,
+     "hp": 600,
+     "maxHp": 600
     },
     {
-      "id": "siege_02_yamajiro",
-      "name": "霞霧山城",
-      "era": "戰國",
-      "castleType": "山城",
-      "difficulty": 3,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 850,
-      "wallHp": 700,
-      "towerHp": 420,
-      "honmaru": {
-        "x": 4,
-        "y": 5
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 850,
-          "maxHp": 850
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 3,
-          "hp": 420,
-          "maxHp": 420,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 7,
-          "y": 3,
-          "hp": 420,
-          "maxHp": 420,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 6,
-          "hp": 420,
-          "maxHp": 420,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 7,
-          "y": 6,
-          "hp": 420,
-          "maxHp": 420,
-          "atk": 50,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 3,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 8,
-          "y": 0
-        },
-        {
-          "x": 2,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 4
-        },
-        {
-          "x": 6,
-          "y": 4
-        },
-        {
-          "x": 4,
-          "y": 5
-        },
-        {
-          "x": 5,
-          "y": 6
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "濃霧",
-        "豪雨"
-      ],
-      "specialRule": "高地守軍射程+1；濃霧回合弓矢命中率-15%。",
-      "terrainRows": [
-        "F..R....R..F",
-        "HH.R.HH.R.HH",
-        ".HWWWGWWHH..",
-        ".HWTCCCTWH..",
-        "..WCCCCW.H..",
-        "..WCKKCW....",
-        "..WTCCWT....",
-        "..WWWWWW....",
-        "HHH....HHH..",
-        "FF......FF.."
-      ]
-    },
-    {
-      "id": "siege_03_hirayama",
-      "name": "織錦平山城",
-      "era": "戰國",
-      "castleType": "平山城",
-      "difficulty": 2,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 750,
-      "wallHp": 600,
-      "towerHp": 380,
-      "honmaru": {
-        "x": 5,
-        "y": 5
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 750,
-          "maxHp": 750
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 750,
-          "maxHp": 750
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 3,
-          "hp": 380,
-          "maxHp": 380,
-          "atk": 44,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 3,
-          "hp": 380,
-          "maxHp": 380,
-          "atk": 44,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 6,
-          "hp": 380,
-          "maxHp": 380,
-          "atk": 44,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 6,
-          "hp": 380,
-          "maxHp": 380,
-          "atk": 44,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 3,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 5
-        },
-        {
-          "x": 7,
-          "y": 5
-        },
-        {
-          "x": 5,
-          "y": 6
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "強風",
-        "微雨"
-      ],
-      "specialRule": "內外雙重城廓，破外門後須繞開內牆或破牆進攻。",
-      "terrainRows": [
-        "....RRRR....",
-        "..F.RRRR.F..",
-        ".MMWWGGWWMM.",
-        ".MWTCCCCWTM.",
-        ".MWCCWWCCWM.",
-        ".MWC.KK.CWM.",
-        ".MWTCCCCWTM.",
-        ".MMWWWWWWMM.",
-        "....HHHH....",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_04_mizujiro",
-      "name": "潮汐水城",
-      "era": "戰國",
-      "castleType": "水城",
-      "difficulty": 3,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 800,
-      "wallHp": 650,
-      "towerHp": 400,
-      "honmaru": {
-        "x": 5,
-        "y": 4
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 800,
-          "maxHp": 800
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 800,
-          "maxHp": 800
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 3,
-          "hp": 400,
-          "maxHp": 400,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 3,
-          "hp": 400,
-          "maxHp": 400,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 6,
-          "hp": 400,
-          "maxHp": 400,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 6,
-          "hp": 400,
-          "maxHp": 400,
-          "atk": 50,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 4
-        },
-        {
-          "x": 7,
-          "y": 4
-        },
-        {
-          "x": 5,
-          "y": 5
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "豪雨",
-        "濃霧"
-      ],
-      "specialRule": "三面環水，水計成功率+20%；攻城兵器移動力-1。",
-      "terrainRows": [
-        "MM..RRRR..MM",
-        "MM..RRRR..MM",
-        "MMMWWGGWWMMM",
-        "MMWTCCCCWTMM",
-        "MMWCCKKCCWMM",
-        "MMWCCCCCCWMM",
-        "MMWTWWWWWTMM",
-        "MMMMMMMMMMMM",
-        "MM........MM",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_05_renkaku",
-      "name": "金鱗巨城",
-      "era": "戰國",
-      "castleType": "連郭大城",
-      "difficulty": 5,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 1100,
-      "wallHp": 900,
-      "towerHp": 520,
-      "honmaru": {
-        "x": 5,
-        "y": 5
-      },
-      "gates": [
-        {
-          "x": 4,
-          "y": 2,
-          "hp": 1100,
-          "maxHp": 1100
-        },
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 1100,
-          "maxHp": 1100
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 1100,
-          "maxHp": 1100
-        },
-        {
-          "x": 7,
-          "y": 2,
-          "hp": 1100,
-          "maxHp": 1100
-        }
-      ],
-      "towers": [
-        {
-          "x": 2,
-          "y": 2,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 2,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 4,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 4,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 2,
-          "y": 7,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 10,
-          "y": 7,
-          "hp": 520,
-          "maxHp": 520,
-          "atk": 62,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 2,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 9,
-          "y": 0
-        },
-        {
-          "x": 4,
-          "y": 0
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 4,
-          "y": 3
-        },
-        {
-          "x": 7,
-          "y": 3
-        },
-        {
-          "x": 5,
-          "y": 5
-        },
-        {
-          "x": 6,
-          "y": 5
-        },
-        {
-          "x": 5,
-          "y": 6
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "陰",
-        "強風"
-      ],
-      "specialRule": "四門六櫓大城，每回合守方箭櫓齊射；須集中破點。",
-      "terrainRows": [
-        "..R..RR..R..",
-        ".MMMMMMMMMM.",
-        ".WTWGGGGWTW.",
-        ".WCCCCCCCCW.",
-        ".WWTWWWWWTW.",
-        ".WCCCKKCCCW.",
-        ".WCCCCCCCCW.",
-        ".WTWWWWWWWT.",
-        ".MMMMMMMMMM.",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_06_hulao",
-      "name": "虎哮雄關",
-      "era": "三國",
-      "castleType": "關隘城",
-      "difficulty": 4,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 1050,
-      "wallHp": 880,
-      "towerHp": 480,
-      "honmaru": {
-        "x": 5,
-        "y": 4
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 1050,
-          "maxHp": 1050
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 1050,
-          "maxHp": 1050
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 2,
-          "hp": 480,
-          "maxHp": 480,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 8,
-          "y": 2,
-          "hp": 480,
-          "maxHp": 480,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 5,
-          "hp": 480,
-          "maxHp": 480,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 5,
-          "hp": 480,
-          "maxHp": 480,
-          "atk": 56,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 4
-        },
-        {
-          "x": 7,
-          "y": 4
-        },
-        {
-          "x": 5,
-          "y": 4
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "強風",
-        "陰"
-      ],
-      "specialRule": "兩翼絕壁僅中路可進，單挑勝利時敵全軍士氣額外-12。",
-      "terrainRows": [
-        "HHH.RRRR.HHH",
-        "HH..RRRR..HH",
-        "HHWTWGGWTWHH",
-        "HHWCCCCCCWHH",
-        "HHWCCKKCCWHH",
-        "HHWTWWWWWTWH",
-        "HH..RRRR..HH",
-        "HHH.RRRR.HHH",
-        "HHH......HHH",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_07_luoyang",
-      "name": "中都帝城",
-      "era": "三國",
-      "castleType": "平原大城",
-      "difficulty": 5,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 1200,
-      "wallHp": 950,
-      "towerHp": 550,
-      "honmaru": {
-        "x": 5,
-        "y": 4
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 1200,
-          "maxHp": 1200
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 1200,
-          "maxHp": 1200
-        },
-        {
-          "x": 5,
-          "y": 7,
-          "hp": 1200,
-          "maxHp": 1200
-        },
-        {
-          "x": 6,
-          "y": 7,
-          "hp": 1200,
-          "maxHp": 1200
-        }
-      ],
-      "towers": [
-        {
-          "x": 2,
-          "y": 2,
-          "hp": 550,
-          "maxHp": 550,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 2,
-          "hp": 550,
-          "maxHp": 550,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 2,
-          "y": 7,
-          "hp": 550,
-          "maxHp": 550,
-          "atk": 62,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 7,
-          "hp": 550,
-          "maxHp": 550,
-          "atk": 62,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 3,
-          "y": 0
-        },
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 3,
-          "y": 4
-        },
-        {
-          "x": 8,
-          "y": 4
-        },
-        {
-          "x": 5,
-          "y": 5
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "強風",
-        "微雨"
-      ],
-      "specialRule": "南北雙門皆可進攻；強風回合火攻傷害+25%。",
-      "terrainRows": [
-        "...RRRRRR...",
-        ".MMMMMMMMMM.",
-        ".WTWWGGWWTW.",
-        ".WCCCCCCCCW.",
-        ".WCCWKKWCCW.",
-        ".WCCWCCWCCW.",
-        ".WCCCCCCCCW.",
-        ".WTWWGGWWTW.",
-        ".MMMMMMMMMM.",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_08_jingzhou",
-      "name": "江漢水寨城",
-      "era": "三國",
-      "castleType": "江防城",
-      "difficulty": 3,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 880,
-      "wallHp": 720,
-      "towerHp": 430,
-      "honmaru": {
-        "x": 5,
-        "y": 4
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 880,
-          "maxHp": 880
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 880,
-          "maxHp": 880
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 2,
-          "hp": 430,
-          "maxHp": 430,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 8,
-          "y": 2,
-          "hp": 430,
-          "maxHp": 430,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 3,
-          "y": 6,
-          "hp": 430,
-          "maxHp": 430,
-          "atk": 50,
-          "range": 2
-        },
-        {
-          "x": 9,
-          "y": 6,
-          "hp": 430,
-          "maxHp": 430,
-          "atk": 50,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 4,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 4
-        },
-        {
-          "x": 7,
-          "y": 4
-        },
-        {
-          "x": 6,
-          "y": 5
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "濃霧",
-        "豪雨"
-      ],
-      "specialRule": "水師兵種於護城河無移動懲罰，火攻於豪雨失效。",
-      "terrainRows": [
-        "MM..RRRR..MM",
-        "MMM.RRRR.MMM",
-        "MMWTWGGWTWMM",
-        "MMWCCCCCCWMM",
-        "MMWCCKKCCWMM",
-        "MMWCCCCCCWMM",
-        "MMWTWWWWWTMM",
-        "MMMMMMMMMMMM",
-        "FFFF....FFFF",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_09_jiange",
-      "name": "劍門棧道關",
-      "era": "三國",
-      "castleType": "險關山城",
-      "difficulty": 4,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 980,
-      "wallHp": 860,
-      "towerHp": 490,
-      "honmaru": {
-        "x": 5,
-        "y": 5
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 980,
-          "maxHp": 980
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 980,
-          "maxHp": 980
-        }
-      ],
-      "towers": [
-        {
-          "x": 3,
-          "y": 2,
-          "hp": 490,
-          "maxHp": 490,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 8,
-          "y": 2,
-          "hp": 490,
-          "maxHp": 490,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 4,
-          "y": 4,
-          "hp": 490,
-          "maxHp": 490,
-          "atk": 56,
-          "range": 2
-        },
-        {
-          "x": 8,
-          "y": 4,
-          "hp": 490,
-          "maxHp": 490,
-          "atk": 56,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 1
-        },
-        {
-          "x": 6,
-          "y": 1
-        },
-        {
-          "x": 4,
-          "y": 1
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 5,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 4,
-          "y": 5
-        },
-        {
-          "x": 7,
-          "y": 5
-        },
-        {
-          "x": 5,
-          "y": 6
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "濃霧",
-        "微雨"
-      ],
-      "specialRule": "棧道狹窄僅容雙隊並行，守方落石計略冷卻-1回合。",
-      "terrainRows": [
-        "HHH..RR..HHH",
-        "HHH..RR..HHH",
-        "HHWTWGGWTWHH",
-        "HHWCCCCCCWHH",
-        "HHWWTWWWTWHH",
-        "HHWCCKKCCWHH",
-        "HHWCCCCCCWHH",
-        "HHWWWWWWWWHH",
-        "HHHH....HHHH",
-        "............"
-      ]
-    },
-    {
-      "id": "siege_10_border",
-      "name": "邊境石堡",
-      "era": "共通",
-      "castleType": "小型砦城",
-      "difficulty": 1,
-      "armySiegeAllowed": true,
-      "gridWidth": 12,
-      "gridHeight": 10,
-      "maxTurns": 30,
-      "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
-      "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
-      "gateHp": 520,
-      "wallHp": 400,
-      "towerHp": 280,
-      "honmaru": {
-        "x": 5,
-        "y": 4
-      },
-      "gates": [
-        {
-          "x": 5,
-          "y": 2,
-          "hp": 520,
-          "maxHp": 520
-        },
-        {
-          "x": 6,
-          "y": 2,
-          "hp": 520,
-          "maxHp": 520
-        }
-      ],
-      "towers": [
-        {
-          "x": 4,
-          "y": 5,
-          "hp": 280,
-          "maxHp": 280,
-          "atk": 38,
-          "range": 2
-        },
-        {
-          "x": 8,
-          "y": 5,
-          "hp": 280,
-          "maxHp": 280,
-          "atk": 38,
-          "range": 2
-        }
-      ],
-      "attackerSpawns": [
-        {
-          "x": 4,
-          "y": 0
-        },
-        {
-          "x": 5,
-          "y": 0
-        },
-        {
-          "x": 6,
-          "y": 0
-        },
-        {
-          "x": 7,
-          "y": 0
-        },
-        {
-          "x": 3,
-          "y": 0
-        }
-      ],
-      "defenderSpawns": [
-        {
-          "x": 4,
-          "y": 3
-        },
-        {
-          "x": 6,
-          "y": 3
-        },
-        {
-          "x": 5,
-          "y": 4
-        },
-        {
-          "x": 4,
-          "y": 4
-        },
-        {
-          "x": 6,
-          "y": 4
-        }
-      ],
-      "weatherPool": [
-        "晴",
-        "陰",
-        "微雨"
-      ],
-      "specialRule": "侍大將初陣演練堡壘，破門即可快速決戰。",
-      "terrainRows": [
-        "............",
-        "..FFRRRRFF..",
-        "...WWGGWW...",
-        "...WCCCCW...",
-        "...WCKKCW...",
-        "...WTWWWT...",
-        "...FFFFFF...",
-        "............",
-        "............",
-        "............"
-      ]
+     "x": 7,
+     "y": 3,
+     "hp": 600,
+     "maxHp": 600
     }
-  ]
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 3,
+     "hp": 320,
+     "maxHp": 320,
+     "atk": 38,
+     "range": 2
+    },
+    {
+     "x": 10,
+     "y": 3,
+     "hp": 320,
+     "maxHp": 320,
+     "atk": 38,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 7,
+     "hp": 320,
+     "maxHp": 320,
+     "atk": 38,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 7,
+     "hp": 320,
+     "maxHp": 320,
+     "atk": 38,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 2,
+     "y": 0
+    },
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 8,
+     "y": 0
+    },
+    {
+     "x": 10,
+     "y": 0
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "陰",
+    "微雨"
+   ],
+   "specialRule": "平地開闊，衝車與騎兵推進無地形減速。",
+   "terrainRows": [
+    "............",
+    "..RR....RR..",
+    "..MMMMMMMM..",
+    "..WTWWGGWWT.",
+    "..WCCCCCCW..",
+    "..WCCKKCCW..",
+    "..WCCCCCCW..",
+    "..WTWWWWWT..",
+    "..MMMMMMMM..",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_02_yamajiro",
+   "name": "霞霧山城",
+   "era": "戰國",
+   "castleType": "山城",
+   "difficulty": 3,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 850,
+   "wallHp": 700,
+   "towerHp": 420,
+   "honmaru": {
+    "x": 4,
+    "y": 5
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 850,
+     "maxHp": 850
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 3,
+     "hp": 420,
+     "maxHp": 420,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 7,
+     "y": 3,
+     "hp": 420,
+     "maxHp": 420,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "hp": 420,
+     "maxHp": 420,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 7,
+     "y": 6,
+     "hp": 420,
+     "maxHp": 420,
+     "atk": 50,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 3,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 8,
+     "y": 0
+    },
+    {
+     "x": 2,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "濃霧",
+    "豪雨"
+   ],
+   "specialRule": "高地守軍射程+1；濃霧回合弓矢命中率-15%。",
+   "terrainRows": [
+    "F..R....R..F",
+    "HH.R.HH.R.HH",
+    ".HWWWGWWHH..",
+    ".HWTCCCTWH..",
+    "..WCCCCW.H..",
+    "..WCKKCW....",
+    "..WTCCWT....",
+    "..WWWWWW....",
+    "HHH....HHH..",
+    "FF......FF.."
+   ]
+  },
+  {
+   "id": "siege_03_hirayama",
+   "name": "織錦平山城",
+   "era": "戰國",
+   "castleType": "平山城",
+   "difficulty": 2,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 750,
+   "wallHp": 600,
+   "towerHp": 380,
+   "honmaru": {
+    "x": 5,
+    "y": 5
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 750,
+     "maxHp": 750
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 750,
+     "maxHp": 750
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 3,
+     "hp": 380,
+     "maxHp": 380,
+     "atk": 44,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "hp": 380,
+     "maxHp": 380,
+     "atk": 44,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "hp": 380,
+     "maxHp": 380,
+     "atk": 44,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "hp": 380,
+     "maxHp": 380,
+     "atk": 44,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 3,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "強風",
+    "微雨"
+   ],
+   "specialRule": "內外雙重城廓，破外門後須繞開內牆或破牆進攻。",
+   "terrainRows": [
+    "....RRRR....",
+    "..F.RRRR.F..",
+    ".MMWWGGWWMM.",
+    ".MWTCCCCWTM.",
+    ".MWCCWWCCWM.",
+    ".MWC.KK.CWM.",
+    ".MWTCCCCWTM.",
+    ".MMWWWWWWMM.",
+    "....HHHH....",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_04_mizujiro",
+   "name": "潮汐水城",
+   "era": "戰國",
+   "castleType": "水城",
+   "difficulty": 3,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 800,
+   "wallHp": 650,
+   "towerHp": 400,
+   "honmaru": {
+    "x": 5,
+    "y": 4
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 800,
+     "maxHp": 800
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 800,
+     "maxHp": 800
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 3,
+     "hp": 400,
+     "maxHp": 400,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 3,
+     "hp": 400,
+     "maxHp": 400,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "hp": 400,
+     "maxHp": 400,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "hp": 400,
+     "maxHp": 400,
+     "atk": 50,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "豪雨",
+    "濃霧"
+   ],
+   "specialRule": "三面環水，水計成功率+20%；攻城兵器移動力-1。",
+   "terrainRows": [
+    "MM..RRRR..MM",
+    "MM..RRRR..MM",
+    "MMMWWGGWWMMM",
+    "MMWTCCCCWTMM",
+    "MMWCCKKCCWMM",
+    "MMWCCCCCCWMM",
+    "MMWTWWWWWTMM",
+    "MMMMMMMMMMMM",
+    "MM........MM",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_05_renkaku",
+   "name": "金鱗巨城",
+   "era": "戰國",
+   "castleType": "連郭大城",
+   "difficulty": 5,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 1100,
+   "wallHp": 900,
+   "towerHp": 520,
+   "honmaru": {
+    "x": 5,
+    "y": 5
+   },
+   "gates": [
+    {
+     "x": 4,
+     "y": 2,
+     "hp": 1100,
+     "maxHp": 1100
+    },
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 1100,
+     "maxHp": 1100
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 1100,
+     "maxHp": 1100
+    },
+    {
+     "x": 7,
+     "y": 2,
+     "hp": 1100,
+     "maxHp": 1100
+    }
+   ],
+   "towers": [
+    {
+     "x": 2,
+     "y": 2,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 4,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 4,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 10,
+     "y": 7,
+     "hp": 520,
+     "maxHp": 520,
+     "atk": 62,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 2,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 9,
+     "y": 0
+    },
+    {
+     "x": 4,
+     "y": 0
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 7,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 5
+    },
+    {
+     "x": 6,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "陰",
+    "強風"
+   ],
+   "specialRule": "四門六櫓大城，每回合守方箭櫓齊射；須集中破點。",
+   "terrainRows": [
+    "..R..RR..R..",
+    ".MMMMMMMMMM.",
+    ".WTWGGGGWTW.",
+    ".WCCCCCCCCW.",
+    ".WWTWWWWWTW.",
+    ".WCCCKKCCCW.",
+    ".WCCCCCCCCW.",
+    ".WTWWWWWWWT.",
+    ".MMMMMMMMMM.",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_06_hulao",
+   "name": "虎哮雄關",
+   "era": "三國",
+   "castleType": "關隘城",
+   "difficulty": 4,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 1050,
+   "wallHp": 880,
+   "towerHp": 480,
+   "honmaru": {
+    "x": 5,
+    "y": 4
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 1050,
+     "maxHp": 1050
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 1050,
+     "maxHp": 1050
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 2,
+     "hp": 480,
+     "maxHp": 480,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 8,
+     "y": 2,
+     "hp": 480,
+     "maxHp": 480,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 5,
+     "hp": 480,
+     "maxHp": 480,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 5,
+     "hp": 480,
+     "maxHp": 480,
+     "atk": 56,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 4
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "強風",
+    "陰"
+   ],
+   "specialRule": "兩翼絕壁僅中路可進，單挑勝利時敵全軍士氣額外-12。",
+   "terrainRows": [
+    "HHH.RRRR.HHH",
+    "HH..RRRR..HH",
+    "HHWTWGGWTWHH",
+    "HHWCCCCCCWHH",
+    "HHWCCKKCCWHH",
+    "HHWTWWWWWTWH",
+    "HH..RRRR..HH",
+    "HHH.RRRR.HHH",
+    "HHH......HHH",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_07_luoyang",
+   "name": "中都帝城",
+   "era": "三國",
+   "castleType": "平原大城",
+   "difficulty": 5,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 1200,
+   "wallHp": 950,
+   "towerHp": 550,
+   "honmaru": {
+    "x": 5,
+    "y": 4
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 1200,
+     "maxHp": 1200
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 1200,
+     "maxHp": 1200
+    },
+    {
+     "x": 5,
+     "y": 7,
+     "hp": 1200,
+     "maxHp": 1200
+    },
+    {
+     "x": 6,
+     "y": 7,
+     "hp": 1200,
+     "maxHp": 1200
+    }
+   ],
+   "towers": [
+    {
+     "x": 2,
+     "y": 2,
+     "hp": 550,
+     "maxHp": 550,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 2,
+     "hp": 550,
+     "maxHp": 550,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 2,
+     "y": 7,
+     "hp": 550,
+     "maxHp": 550,
+     "atk": 62,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 7,
+     "hp": 550,
+     "maxHp": 550,
+     "atk": 62,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 3,
+     "y": 0
+    },
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 3,
+     "y": 4
+    },
+    {
+     "x": 8,
+     "y": 4
+    },
+    {
+     "x": 5,
+     "y": 5
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "強風",
+    "微雨"
+   ],
+   "specialRule": "南北雙門皆可進攻；強風回合火攻傷害+25%。",
+   "terrainRows": [
+    "...RRRRRR...",
+    ".MMMMMMMMMM.",
+    ".WTWWGGWWTW.",
+    ".WCCCCCCCCW.",
+    ".WCCWKKWCCW.",
+    ".WCCWCCWCCW.",
+    ".WCCCCCCCCW.",
+    ".WTWWGGWWTW.",
+    ".MMMMMMMMMM.",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_08_jingzhou",
+   "name": "江漢水寨城",
+   "era": "三國",
+   "castleType": "江防城",
+   "difficulty": 3,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 880,
+   "wallHp": 720,
+   "towerHp": 430,
+   "honmaru": {
+    "x": 5,
+    "y": 4
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 880,
+     "maxHp": 880
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 880,
+     "maxHp": 880
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 2,
+     "hp": 430,
+     "maxHp": 430,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 8,
+     "y": 2,
+     "hp": 430,
+     "maxHp": 430,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 3,
+     "y": 6,
+     "hp": 430,
+     "maxHp": 430,
+     "atk": 50,
+     "range": 2
+    },
+    {
+     "x": 9,
+     "y": 6,
+     "hp": 430,
+     "maxHp": 430,
+     "atk": 50,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 4,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 7,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 5
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "濃霧",
+    "豪雨"
+   ],
+   "specialRule": "水師兵種於護城河無移動懲罰，火攻於豪雨失效。",
+   "terrainRows": [
+    "MM..RRRR..MM",
+    "MMM.RRRR.MMM",
+    "MMWTWGGWTWMM",
+    "MMWCCCCCCWMM",
+    "MMWCCKKCCWMM",
+    "MMWCCCCCCWMM",
+    "MMWTWWWWWTMM",
+    "MMMMMMMMMMMM",
+    "FFFF....FFFF",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_09_jiange",
+   "name": "劍門棧道關",
+   "era": "三國",
+   "castleType": "險關山城",
+   "difficulty": 4,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 980,
+   "wallHp": 860,
+   "towerHp": 490,
+   "honmaru": {
+    "x": 5,
+    "y": 5
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 980,
+     "maxHp": 980
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 980,
+     "maxHp": 980
+    }
+   ],
+   "towers": [
+    {
+     "x": 3,
+     "y": 2,
+     "hp": 490,
+     "maxHp": 490,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 8,
+     "y": 2,
+     "hp": 490,
+     "maxHp": 490,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 4,
+     "y": 4,
+     "hp": 490,
+     "maxHp": 490,
+     "atk": 56,
+     "range": 2
+    },
+    {
+     "x": 8,
+     "y": 4,
+     "hp": 490,
+     "maxHp": 490,
+     "atk": 56,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 1
+    },
+    {
+     "x": 6,
+     "y": 1
+    },
+    {
+     "x": 4,
+     "y": 1
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 5,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 4,
+     "y": 5
+    },
+    {
+     "x": 7,
+     "y": 5
+    },
+    {
+     "x": 5,
+     "y": 6
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "濃霧",
+    "微雨"
+   ],
+   "specialRule": "棧道狹窄僅容雙隊並行，守方落石計略冷卻-1回合。",
+   "terrainRows": [
+    "HHH..RR..HHH",
+    "HHH..RR..HHH",
+    "HHWTWGGWTWHH",
+    "HHWCCCCCCWHH",
+    "HHWWTWWWTWHH",
+    "HHWCCKKCCWHH",
+    "HHWCCCCCCWHH",
+    "HHWWWWWWWWHH",
+    "HHHH....HHHH",
+    "............"
+   ]
+  },
+  {
+   "id": "siege_10_border",
+   "name": "邊境石堡",
+   "era": "共通",
+   "castleType": "小型砦城",
+   "difficulty": 1,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 30,
+   "winConditionAttacker": "破門或破牆後佔領本丸（或全滅守軍）",
+   "winConditionDefender": "守滿30回合或擊退全部攻城部隊",
+   "gateHp": 520,
+   "wallHp": 400,
+   "towerHp": 280,
+   "honmaru": {
+    "x": 5,
+    "y": 4
+   },
+   "gates": [
+    {
+     "x": 5,
+     "y": 2,
+     "hp": 520,
+     "maxHp": 520
+    },
+    {
+     "x": 6,
+     "y": 2,
+     "hp": 520,
+     "maxHp": 520
+    }
+   ],
+   "towers": [
+    {
+     "x": 4,
+     "y": 5,
+     "hp": 280,
+     "maxHp": 280,
+     "atk": 38,
+     "range": 2
+    },
+    {
+     "x": 8,
+     "y": 5,
+     "hp": 280,
+     "maxHp": 280,
+     "atk": 38,
+     "range": 2
+    }
+   ],
+   "attackerSpawns": [
+    {
+     "x": 4,
+     "y": 0
+    },
+    {
+     "x": 5,
+     "y": 0
+    },
+    {
+     "x": 6,
+     "y": 0
+    },
+    {
+     "x": 7,
+     "y": 0
+    },
+    {
+     "x": 3,
+     "y": 0
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 4,
+     "y": 3
+    },
+    {
+     "x": 6,
+     "y": 3
+    },
+    {
+     "x": 5,
+     "y": 4
+    },
+    {
+     "x": 4,
+     "y": 4
+    },
+    {
+     "x": 6,
+     "y": 4
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "陰",
+    "微雨"
+   ],
+   "specialRule": "侍大將初陣演練堡壘，破門即可快速決戰。",
+   "terrainRows": [
+    "............",
+    "..FFRRRRFF..",
+    "...WWGGWW...",
+    "...WCCCCW...",
+    "...WCKKCW...",
+    "...WTWWWT...",
+    "...FFFFFF...",
+    "............",
+    "............",
+    "............"
+   ]
+  },
+  {
+   "id": "field_01_plain",
+   "name": "尾張野原會戰",
+   "era": "戰國",
+   "castleType": "野戰",
+   "field": true,
+   "difficulty": 1,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 20,
+   "winConditionAttacker": "殲滅敵軍全部部隊",
+   "winConditionDefender": "撐過20回合或擊退敵軍",
+   "gateHp": 0,
+   "wallHp": 0,
+   "towerHp": 0,
+   "honmaru": {
+    "x": 6,
+    "y": 5
+   },
+   "gates": [],
+   "towers": [],
+   "attackerSpawns": [
+    {
+     "x": 1,
+     "y": 1
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 1,
+     "y": 5
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 10,
+     "y": 1
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 7
+    },
+    {
+     "x": 10,
+     "y": 8
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "陰"
+   ],
+   "specialRule": "一馬平川，騎馬的衝擊最強。",
+   "terrainRows": [
+    "............",
+    "............",
+    "..F.....F...",
+    "............",
+    ".....RR.....",
+    "....RRRR....",
+    ".....RR.....",
+    "............",
+    "...F....F...",
+    "............"
+   ]
+  },
+  {
+   "id": "field_02_river",
+   "name": "木曾川渡河戰",
+   "era": "戰國",
+   "castleType": "野戰",
+   "field": true,
+   "difficulty": 2,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 20,
+   "winConditionAttacker": "殲滅敵軍全部部隊",
+   "winConditionDefender": "撐過20回合或擊退敵軍",
+   "gateHp": 0,
+   "wallHp": 0,
+   "towerHp": 0,
+   "honmaru": {
+    "x": 6,
+    "y": 5
+   },
+   "gates": [],
+   "towers": [],
+   "attackerSpawns": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 0,
+     "y": 2
+    },
+    {
+     "x": 0,
+     "y": 4
+    },
+    {
+     "x": 0,
+     "y": 6
+    },
+    {
+     "x": 0,
+     "y": 9
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 11,
+     "y": 0
+    },
+    {
+     "x": 11,
+     "y": 2
+    },
+    {
+     "x": 11,
+     "y": 4
+    },
+    {
+     "x": 11,
+     "y": 6
+    },
+    {
+     "x": 11,
+     "y": 9
+    }
+   ],
+   "weatherPool": [
+    "陰",
+    "微雨"
+   ],
+   "specialRule": "河川分隔，只有中央淺灘可以通行。",
+   "terrainRows": [
+    "............",
+    "....MMMM....",
+    "MMMMM..MMMMM",
+    "....MM......",
+    "....MM..F...",
+    "....MM..F...",
+    "....MM......",
+    "MMMMM..MMMMM",
+    "....MMMM....",
+    "............"
+   ]
+  },
+  {
+   "id": "field_03_forest",
+   "name": "桶狹間山道",
+   "era": "戰國",
+   "castleType": "野戰",
+   "field": true,
+   "difficulty": 2,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 20,
+   "winConditionAttacker": "殲滅敵軍全部部隊",
+   "winConditionDefender": "撐過20回合或擊退敵軍",
+   "gateHp": 0,
+   "wallHp": 0,
+   "towerHp": 0,
+   "honmaru": {
+    "x": 6,
+    "y": 5
+   },
+   "gates": [],
+   "towers": [],
+   "attackerSpawns": [
+    {
+     "x": 1,
+     "y": 2
+    },
+    {
+     "x": 1,
+     "y": 4
+    },
+    {
+     "x": 1,
+     "y": 6
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 10,
+     "y": 1
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 6
+    },
+    {
+     "x": 10,
+     "y": 8
+    }
+   ],
+   "weatherPool": [
+    "陰",
+    "微雨",
+    "霧"
+   ],
+   "specialRule": "林道狹窄，鐵砲與弓在林中占優勢，騎馬難行。",
+   "terrainRows": [
+    "..HH....FF..",
+    "..HH...FFF..",
+    "...F..FFF...",
+    "..FF.FFF....",
+    "...FFF.F....",
+    "....FFFF.R..",
+    "...F.FF..RR.",
+    "..FF....RR..",
+    "..F.....R...",
+    "............"
+   ]
+  },
+  {
+   "id": "field_04_hill",
+   "name": "關原高地決戰",
+   "era": "戰國",
+   "castleType": "野戰",
+   "field": true,
+   "difficulty": 3,
+   "armySiegeAllowed": true,
+   "gridWidth": 12,
+   "gridHeight": 10,
+   "maxTurns": 20,
+   "winConditionAttacker": "殲滅敵軍全部部隊",
+   "winConditionDefender": "撐過20回合或擊退敵軍",
+   "gateHp": 0,
+   "wallHp": 0,
+   "towerHp": 0,
+   "honmaru": {
+    "x": 6,
+    "y": 5
+   },
+   "gates": [],
+   "towers": [],
+   "attackerSpawns": [
+    {
+     "x": 1,
+     "y": 1
+    },
+    {
+     "x": 1,
+     "y": 3
+    },
+    {
+     "x": 1,
+     "y": 5
+    },
+    {
+     "x": 1,
+     "y": 7
+    },
+    {
+     "x": 1,
+     "y": 8
+    }
+   ],
+   "defenderSpawns": [
+    {
+     "x": 10,
+     "y": 1
+    },
+    {
+     "x": 10,
+     "y": 3
+    },
+    {
+     "x": 10,
+     "y": 5
+    },
+    {
+     "x": 10,
+     "y": 7
+    },
+    {
+     "x": 10,
+     "y": 8
+    }
+   ],
+   "weatherPool": [
+    "晴",
+    "陰"
+   ],
+   "specialRule": "兩側高地，先佔高地者防禦 +20。",
+   "terrainRows": [
+    "HHH.......HH",
+    "HHH......HHH",
+    "HH....F...HH",
+    "...F......H.",
+    "....RRRR....",
+    "....RRRR....",
+    ".H......F...",
+    "HH...F...HH.",
+    "HHH.....HHH.",
+    "HHHH...HHHH"
+   ]
+  }
+ ]
 }
