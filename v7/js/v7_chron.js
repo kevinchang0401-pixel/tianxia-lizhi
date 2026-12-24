@@ -60,7 +60,7 @@
   function log(t) { G._pushLog(t); }
   function year(e) { return isC(e) ? '建安・章武之世（' + e[1] + ' 年）' : e[1] + ' 年'; }
   function tick(s) {
-    var c = st(s), n = absM(s); if (c.p) { settle(s, get(c.p), false); }
+    var c = st(s), n = absM(s); if (s.year === 1621 && s.month === 12 && !c.end) c.end = 1; if (c.p) { settle(s, get(c.p), false); }
     E.forEach(function (e) {
       if (c.d[e[0]]) return; var t = at(e); if (t < n) { c.d[e[0]] = 'n'; return; }
       if (t === n + 1 && ok(s, e)) { log('【風聲】' + kn(e[3]) + '有大事將起：' + e[7]); V7Hyojo.toast('風聲：下個月' + kn(e[3]) + '恐有大事'); }
@@ -79,7 +79,7 @@
   }
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
-    var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
+    var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (c && c.end === 1 && !c.p && !s.pendingEventId && !s.ending && !V7Campaign.busy && !V7War.busy && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return era(s, c); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
     var a = fid(e[4]), b = fid(e[5]), me = V7Kuni.myFac(s), d = (s.flags.kuni || 0) === e[3] ? 0 : V7Map.days(s.flags.kuni || 0, e[3]) || 99, can = d <= 10 && !s.flags.sick, B = [], A = [], hon = e[0] === 'honnoji', o = V7Kuni.owner(s, e[3]);
     if (can && !hon && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + e[x[1] === 'a' ? 4 : 5] + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
     if (can && hon) { B.push('衝進火場救人' + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
@@ -93,6 +93,11 @@
     }
     var t = settle(s, e, flip); if (r && pick !== 'a' && !hon && !r.won) t = '你們沒能擋住。' + t; if (flip) G.addFeat({ id: 'chr_' + e[0], name: '改寫・' + e[6], path: '武士', summary: V7Hero.name() + '在' + e[6] + '讓天下走上了另一條路。' });
     await V7SanCamp.card('<h2>' + esc(e[6]) + (flip ? '・改寫' : '') + '</h2><p>' + esc(t) + '</p>' + (r ? '<p style="font-size:17px;color:#ffe27a">' + esc(r.t || '') + '</p>' : ''), ['繼續']); if (pick) G.advanceDays(3); R();
+  }
+  async function era(s, c) { // 1621 年末：故事的期限。可以就此落幕，也可以接著活到最後
+    asking = 1; var F = (s.flags.feats || []), n = Object.keys(s.flags.conq || {}).length, x = Object.keys(c.d).filter(function (k) { return c.d[k] === 'x'; }).length;
+    var i = await V7SanCamp.card('<h2>元和偃武</h2><p>1621 年的冬天，已經很久沒有人聽見法螺了。' + esc(V7Hero.name()) + '回頭看這六十年。</p><p style="font-size:17px">功名 ' + F.length + ' 件' + (F.length ? '，最近的一件是「' + esc(F[F.length - 1].name) + '」' : '') + '<br>領有 ' + n + ' 國　名望 ' + s.stats.名望 + '<br>改寫過 ' + x + ' 段歷史</p>', ['在這裡落幕', '日子還長，繼續過下去']); c.end = 2; s = G.state;
+    if (i === 0) s.ending = { id: 'end_1621', name: '元和偃武', path: '一生', summary: V7Hero.name() + '活過了整個亂世。' + (x ? '有 ' + x + ' 段歷史，因為這個人而走了另一條路。' : '史書上沒有幾行字寫到這個名字，但走過的人都記得。') }; R();
   }
   function reward(s, f, r, e) {
     var good = r.won || r.alive && r.kill > 250, l = V7Kuni.lordOf(f), me = V7Kuni.myFac(s); if (!good) { r.t = '你在亂軍中負傷退下。'; return; }

@@ -180,7 +180,7 @@
   function check() {
     var s = G.state; if (!s || !K() || busy()) return;
     if (rank(s) >= 1 && home(s) == null) { var ln = s.career.lordName; s.career = null; s.flags.meirei = null; s.flags.peers = null; log(s, '【主家滅亡】' + ln + '失去了所有領國。你又成了浪人。'); V7Hyojo.toast('主家滅亡，你成了浪人'); R(); return; }
-    if (dueNow(s) && here(s) === home(s)) { if (indep(s)) hostCouncil(); else council(); }
+    if (dueNow(s) && here(s) === home(s) && !(window.V7Land && V7Land.mach(s) != null)) { if (indep(s)) hostCouncil(); else council(); }
   }
   function miss(s) { // 上旬過了還沒出席
     if (s.flags.camp) return; // 出征在外不算缺席

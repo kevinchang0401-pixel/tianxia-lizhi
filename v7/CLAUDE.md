@@ -85,3 +85,4 @@
 - v7.56：`v7_guild.js` 據點攻防共用 `clash()`，敵襲存在 `flags.gd.hit`；忍者／海賊召集月在 `flags.callM`，判斷會議月一律用 `V7Hyojo.meetNow(s)`，不要再寫 `month % 2`。各模組 CSS 前綴與 style id 不可重複（`wr-` 只屬 v7_war，`zy-` 屬 v7_sancamp；撞名曾讓合戰畫面失去樣式）。
 - v7.57：`v7_chron.js`（`V7Chron`，狀態 `flags.chr`）史實大事年表，三國年份 +1360 對應西元；軍團方針 `corps[].mode` 為 atk/join/dual/feint/guard/hold，會攻兵力記在 `camp.jc`。
 - v7.58：`v7_clan.js` 新增造園 `clan.deco`、旅行、隱居 `m.ret`、結魂代碼（`codeOf`/`readCode`，匯入一律清洗名字並驗數值）；`v7_clanwar.js` 迷宮由樓層固定種子產生，已探明的格子存 `clan.maps`，`beat()` 每 1.1 秒讓妖物走一步。
+- v7.59：町在 `v7_land.js`（點型別 `m`，`flags.mach`＝人在哪國的町，`V7Land.mach(s)`；`flags.mlv` 繁榮）。人在町裡時不開評定，`enter()` 會攔下城與自宅。1621 年末結局在 `v7_chron.js` 的 `era()`。

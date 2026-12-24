@@ -13,7 +13,7 @@
     { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }, { t: '特技・師事', node: 'san-card', sn: 'sk' }] },
     { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'san-card', sn: 'fun' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
-    { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '船塢・海戰', node: 'sea-card' }, { t: '馬市與鐵砲舖', node: 'arms-card' }, { t: '座的工作', node: 'job-card' }, { t: '商圈・海域', node: 'guild-card' }, { t: '御用商人', node: 'goyo-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
+    { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '町之市', node: 'machi-card' }, { t: '船塢・海戰', node: 'sea-card' }, { t: '馬市與鐵砲舖', node: 'arms-card' }, { t: '座的工作', node: 'job-card' }, { t: '商圈・海域', node: 'guild-card' }, { t: '御用商人', node: 'goyo-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
     { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }, { t: '調藥', node: 'med-card' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '名所冥想', node: 'zen-card' }, { t: '降鬼一族', node: 'clan-card' }, { t: '降鬼之道', node: 'oni-card' }, { t: '妖怪收服', node: 'yk-card' }, { t: '妖魔城', tab: 'castle' }, { t: '個人戰', node: 'grid2-card' }] },
     { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '政廳政務', node: 'san-card', sn: 'gov' }, { t: '說客', node: 'san-card', sn: 'env' }, { t: '戰役', node: 'san-card', sn: 'camp' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '天下大事', node: 'chron-card' }, { t: '朝廷', node: 'court-card' }, { t: '領國經營', node: 'nobu-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '合戰演習', node: 'siege-card' }] },
@@ -94,7 +94,7 @@
     var FX = { 春: ['#f7b6c8', '❀'], 秋: ['#d2691e', '❦'], 冬: ['#ffffff', '●'], 夏: night() ? ['#fff58a', '●'] : null }[se];
     if (FX) for (var q = 0; q < 22; q++) fx += '<span style="left:' + Math.round(Math.random() * 100) + '%;color:' + FX[0] + ';font-size:' + (se === '冬' || se === '夏' ? 5 + Math.random() * 5 : 10 + Math.random() * 8) + 'px;animation-duration:' + (6 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 12).toFixed(1) + 's' + (se === '夏' ? ';animation-name:twfly;text-shadow:0 0 6px #ff0' : '') + '">' + FX[1] + '</span>';
     var ak = awayKuni();
-    wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div>' + (ak ? '<div class="tw-kuni">' + esc(ak.n) + '國・' + esc(ak.castle) + ' 城下</div>' : '');
+    wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div>' + (ak ? '<div class="tw-kuni">' + esc(ak.n) + '國・' + esc(ak.castle) + ' 城下</div>' : ''); var mk = window.V7Land && V7Land.mach(G.state); if (mk != null) { var tk = wd.querySelector('.tw-kuni') || document.createElement('div'); tk.className = 'tw-kuni'; tk.textContent = V7Kuni.K.by[mk].n + '國・' + V7Land.machiName(mk) + ' 町'; wd.appendChild(tk); }
     // 主角
     hero.y = hero.ty = 0.55; if (hero.x == null || hero.x > W.w) hero.x = hero.tx = facX[0] + 120;
     var hc = window.V7Hero && V7Hero.cid() && G.getCharacterById(V7Hero.cid()); hero.spr = 1; hero.el = fig('hero', SPR + (hc && /miko/.test(sprOf(hc)) || st && st.gender === 'f' ? 'hero_female' : 'hero_male') + '.webp', window.V7Hero ? V7Hero.name() : '主角', 1); wd.appendChild(hero.el); place(hero);
@@ -166,7 +166,11 @@
   /* ---------- 室內 ---------- */
   function restoreNodes() { moved.forEach(function (m) { if (m.parent) m.parent.insertBefore(m.node, m.next && m.next.parentNode === m.parent ? m.next : null); }); moved = []; var sc = $('sys-tabs'); if (sc) sc.style.display = ''; }
   function takeNode(id, dest) { var n = $(id); if (!n) return false; moved.push({ node: n, parent: n.parentNode, next: n.nextSibling }); dest.appendChild(n); return true; }
-  function enter(i) {
+  function enter(i, then) { // 人在町裡時沒有城與自宅，要先走回去
+    var k = window.V7Land && V7Land.mach(G.state); if (k != null && /^(shiro|ie)$/.test(FAC[i].id)) { V7SanCamp.card('<h2>' + esc(V7Land.machiName(k)) + '</h2><p>這裡是町，沒有城，也沒有你的宅子。回' + esc(V7Kuni.K.by[k].castle) + '要走 ' + V7Land.castleD(G.state) + ' 日。</p>', ['走回去', '留在町裡']).then(function (a) { if (a === 0) { V7Land.toCastle(); showTown(); enter0(i); if (then) then(); } }); return; }
+    enter0(i); if (then) then();
+  }
+  function enter0(i) {
     inFac = i; var f = FAC[i], host = $('sc-view');
     var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.id];
     if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: f.kp.replace(/_jp$/, '_cn') });
@@ -214,7 +218,7 @@
     var s = G.getState(); if (!s) return '';
     var loc = G.getLocationById(s.locationId);
     return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 + (window.V7Life ? '　體力 <b>' + Math.round(V7Life.vit(s)) + '</b>' + (s.flags.sick ? ' <b style="color:#a33">生病</b>' : '') : '') +
-      (awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
+      (window.V7Land && V7Land.mach(s) != null ? '　所在：<b>' + esc(V7Kuni.K.by[V7Land.mach(s)].n) + '・' + esc(V7Land.machiName(V7Land.mach(s))) + '（町）</b>' : awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
   }
   function refresh() {
     st = G.getState(); if (!st || !$('sc-hud')) return;
@@ -236,12 +240,12 @@
     $('sc-classic').onclick = function () { document.body.classList.toggle('scene-mode'); };
     $('sc-t-town').onclick = function () { if (window.V7Map && window.V7Map.hide) window.V7Map.hide(); showTown(); };
     $('sc-t-home').onclick = function () { if (window.V7Map && window.V7Map.hide) window.V7Map.hide(); openFac('ie', 'home-card'); };
-    var mb = $('sc-t-map'); mb.onclick = function () { if (window.V7Map) { restoreNodes(); inFac = null; window.V7Map.show($('sc-view'), G, R); $('sc-t-town').classList.remove('on'); mb.classList.add('on'); } else alert('大地圖還在趕工中。'); };
+    var mb = $('sc-t-map'); mb.onclick = function () { if (window.V7Map) { restoreNodes(); inFac = null; var lv = window.V7Land && V7Land.leave(); window.V7Map.show($('sc-view'), G, R); if (lv) V7Map.open(lv); $('sc-t-town').classList.remove('on'); mb.classList.add('on'); } else alert('大地圖還在趕工中。'); };
     showTown(); refresh();
     var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
   function showTown() { if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
-  function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i); var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }
+  function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i, function () { var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }); }
   window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
 })();
