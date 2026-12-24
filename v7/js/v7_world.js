@@ -51,8 +51,8 @@
     return i >= 0 ? i : /豐臣|織田|前田/.test(h) ? 0 : K.by[kuniOf(c)].f;
   }
   /* 一國的守將：住在該國的武將優先，再補同勢力的人 */
-  function garrison(s, k, n) {
-    if (!K) return []; var land = K.by[k].land, f = owner(s, k), L = G.data.characters.filter(function (c) { return (land === 'cn') === (c.world === '三國') && !taken(s, c.id); });
+  function garrison(s, k, n, foe) { // foe：改找這一家的人（守城時的來犯者）
+    if (!K) return []; var land = K.by[k].land, f = foe != null ? foe : owner(s, k), L = G.data.characters.filter(function (c) { return (land === 'cn') === (c.world === '三國') && !taken(s, c.id); });
     function near(c) { var h = kuniOf(c), a = affil(c); return a === f ? (h === k ? 0 : 1) : a == null && h === k ? 1 : a === myFac(s) && a !== f ? 9 : 2; }
     return L.map(function (c) { return [near(c), -((c.統御 || 0) + (c.武力 || 0)), c]; }).filter(function (x) { return x[0] < 9; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, n || 5).map(function (x) { return x[2]; });
   }

@@ -1,7 +1,7 @@
 /* v7.31 領地內政與防衛（對應信長之野望一類的「內政指令＋兵力＋被攻擊」玩法；規則與文字皆自寫）。
  * 用到的資料：s.flags.conq（攻下的國）、s.flags.dom[國]={a農業,c商業,o治安}（v7_map.js 定義）；本檔另加 d.t 兵力、d.w 城防等級。
  * 指令（一次花一筆錢，不佔月份）：開墾、振興商業、安民、徵兵、築城。
- * 防衛：每月有機率被不友好的勢力來攻；比較防衛力（兵力＋城防×150＋治安×2）與敵軍戰力，擋住得名望，守不住該國易主。 */
+ * 防衛：v7.41 起由 v7_roads.js 的敵軍行軍、圍城決定；防衛力（兵力＋城防×150＋治安×2）決定無人馳援時守不守得住。 */
 (function () {
   'use strict';
   var G, R, K = null, msg = '';
@@ -35,16 +35,6 @@
   }
   function buyFood() { var res = G.runSystem(function (s) { if (s.gold < 100) return { ok: false, message: '貫高不足（200 糧需 100 貫）。' }; s.gold -= 100; s.flags.food = foodOf(s) + 200; return { ok: true, message: '買進 200 糧（−100 貫）。' }; }, 0); msg = res && res.message || ''; R(); }
   function power(d) { return (d.t || 0) + (d.w || 0) * 150 + d.o * 2 + (d.lb || 0); }
-  function invade(core) {
-    var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}); if (!ids.length || !K) return;
-    if (Math.random() > 0.12) return;
-    var i = ids[rnd(ids.length)], q = K.by[i]; if (!q) return;
-    var D = s.flags.dipl || { rel: {}, ally: {} }, cand = []; K.fac.forEach(function (x, f) { if (f === V7Kuni.myFac(s) || D.ally[f]) return; var own = K.kuni.filter(function (k) { return ((s.flags.facOv || {})[k.i] != null ? s.flags.facOv[k.i] : k.f) === f && !(s.flags.conq || {})[k.i]; }).length; if (own > 0 && (D.rel[f] || 0) < 20) cand.push([f, own]); });
-    if (!cand.length) return; var c = cand[rnd(cand.length)], f = c[0], atk = 250 + c[1] * 45 + rnd(250), d = dom(s, i), df = power(d) + rnd(120);
-    var nm = K.fac[f].n, t0 = s.year + '年' + s.month + '月：';
-    if (df >= atk) { d.t = Math.max(100, Math.round(d.t * 0.8)); s.stats.名望 = Math.min(100, s.stats.名望 + 2); core._pushLog(t0 + '【防衛】' + nm + '來攻' + q.n + '國，守軍擊退來犯（防衛 ' + df + '／敵 ' + atk + '），名望 +2，兵力損耗兩成。'); }
-    else { delete s.flags.conq[i]; delete s.flags.dom[i]; s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[i] = f; s.stats.名望 = Math.max(0, s.stats.名望 - 3); core._pushLog(t0 + '【防衛】' + nm + '攻陷了你的' + q.n + '國（防衛 ' + df + '／敵 ' + atk + '），領地失守，名望 −3。'); }
-  }
   function draw() {
     var box = $('naisei-panel'); if (!box || !K) return; var s = G.getState(), ids = Object.keys((s.flags && s.flags.conq) || {}), h = '';
     if (!ids.length) { box.innerHTML = '<p>你還沒有領地。攻城戰（以攻方）攻下敵國後，該國會成為你的領地，這裡可以下內政指令。領地會受到不友好勢力來攻，要記得徵兵、築城、安民。</p>'; return; }
@@ -70,11 +60,11 @@
     var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
     if (C.prototype._advanceMonth._nai) return;
     var orig = C.prototype._advanceMonth;
-    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) { foodTick(this); invade(this); } } catch (e) { console.error('v7 naisei', e); } return r; };
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) { foodTick(this); } } catch (e) { console.error('v7 naisei', e); } return r; };
     C.prototype._advanceMonth._nai = 1;
   })();
-  window.V7Naisei = {
+  window.V7Naisei = { power: function (s, i) { return power(dom(s, i)); }, dom: function (s, i) { return dom(s, i); },
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
-    _dbg: { get G() { return G; }, invade: function () { invade(G); }, dom: function (i) { return dom(G.state, i); } }
+    _dbg: { get G() { return G; }, dom: function (i) { return dom(G.state, i); } }
   };
 })();

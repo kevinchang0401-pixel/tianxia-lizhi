@@ -26,31 +26,10 @@
   function attitude(r) { return r >= 60 ? '親密' : r >= 30 ? '友好' : r > -20 ? '中立' : r > -50 ? '疏遠' : '敵對'; }
   function logIt(s, t) { var L = dp(s).log; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 12) L.length = 12; }
 
-  function neighbors(s) { // 回傳相鄰（街道相連、同陸地、勢力不同、都不是玩家領地）的國配對
-    var out = [];
-    K.roads.forEach(function (r) {
-      var a = K.by[r[0]], b = K.by[r[1]]; if (!a || !b || a.land !== b.land) return;
-      if (conqd(s, a) || conqd(s, b)) return; var fa = ovr(s, a), fb = ovr(s, b); if (fa === fb) return;
-      out.push([a, b]);
-    });
-    return out;
-  }
   function warTick(core) {
     var s = core.state; if (!K) return; var d = dp(s);
     Object.keys(d.rel).forEach(function (f) { var v = d.rel[f], b = d.base[f] || 0; if (d.ally[f]) return; if (v > b) d.rel[f] = v - 1; else if (v < b) d.rel[f] = v + 1; });
-    var pairs = neighbors(s); if (!pairs.length) return;
-    var n = Math.random() < 0.4 ? 1 : 0; if (Math.random() < 0.12) n++;
-    for (var i = 0; i < n; i++) {
-      var p = pairs[rnd(pairs.length)], a = p[0], b = p[1], fa = ovr(s, a), fb = ovr(s, b);
-      var ca = owns(s, fa).length, cb = owns(s, fb).length, pa = (ca + 1) / (ca + cb + 2);
-      if ((fa === me(s) || fb === me(s)) && Math.random() < 0.6) continue; // 主家的戰事多半等主角參與
-      var hist = K.scen === 'sengoku'; if (!hist && ca <= 1 && cb <= 1) continue; var win = Math.random() < pa; if (!hist && (win ? cb <= 1 : ca <= 1)) win = !win;
-      if ((win ? cb : ca) <= 1 && ((win ? fb : fa) === me(s) || s.year < 1563 || Math.random() < 0.5)) continue; // 主家不會自己滅亡；開局三年內沒有大名滅亡
-      var W1 = win ? fa : fb, L1 = win ? fb : fa, tgt = win ? b : a; if (L1 === me(s) && V7Kuni.capital(s, L1) === tgt.i) continue; // 主家的本城不會在戰報裡默默丟掉
-      s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[tgt.i] = W1;
-      var left = owns(s, L1).length;
-      logIt(s, K.fac[W1].n + ' 攻下 ' + K.fac[L1].n + ' 的 ' + tgt.n + '國（' + tgt.castle + '）' + (left === 0 ? '，' + K.fac[L1].n + ' 滅亡' : ''));
-    }
+    // v7.41：開戰與易主改由 v7_roads.js 的行軍、圍城決定
   }
   function ev(e) {
     var d = e.detail || {}; if (!d.won || d.role !== 'atk' || !d.core || !K) return;

@@ -314,5 +314,5 @@
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); banner(); setTimeout(check, 30); } catch (e) { console.error(e); } };
     Promise.all(['art_map', 'temp_art'].map(function (f) { return fetch('./data/' + f + '.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); })).then(function (a) { art = Object.assign({}, a[1].map || {}, a[0].map || a[0].characters || a[0]); if (first) newGame(true); else R(); });
   }
-  window.V7Axis = { init: init, newGame: newGame, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, stint: stint, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
+  window.V7Axis = { init: init, face: function (id) { return img(id); }, newGame: newGame, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, stint: stint, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
 })();

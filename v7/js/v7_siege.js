@@ -88,7 +88,7 @@
     });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; }).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); });
     var en = [], ne = Math.min(5, n + (diff >= 3 ? 1 : 0));
-    if (MENU.kuni != null && window.V7Kuni && V7Kuni.K) { var gs0 = V7Kuni.garrison(st, MENU.kuni, 5).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); }); if (gs0.length) all = gs0.concat(all.filter(function (c) { return gs0.indexOf(c) < 0; })); map = Object.assign({}, map, { name: V7Kuni.K.by[MENU.kuni].castle }); }
+    if (MENU.kuni != null && window.V7Kuni && V7Kuni.K) { var gs0 = V7Kuni.garrison(st, MENU.kuni, 5, role === 'def' ? MENU.foe : null).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); }); if (gs0.length) all = gs0.concat(all.filter(function (c) { return gs0.indexOf(c) < 0; })); map = Object.assign({}, map, { name: V7Kuni.K.by[MENU.kuni].castle }); }
     for (i = 0; i < ne; i++) {
       var t2 = charTroop(core, all[i].id, 'e', (role === 'def' ? 0.85 + diff * 0.14 : 0.6 + diff * 0.1)); t2.team = 'e'; t2.id = 'e_' + all[i].id;
       if (role === 'def') { var wsel = ['sw_01_ram', 'sw_04_trebuchet', 'sw_03_siege_tower', 'sw_02_ladder', 'sw_06_fire_cannon'][i]; t2.sw = DATA.sws.filter(function (w) { return w.id === wsel; })[0] || null; if (t2.sw) { t2.mov = t2.sw.move; t2.range = t2.sw.range; t2.sd = t2.sw.structureDmg; t2.swDef = t2.sw.defBonus; } }
@@ -509,7 +509,7 @@
   }
 
   window.V7Siege = {
-    draw: draw, get busy() { return !!S; }, preset: function (mapId, role, kuni) { MENU.mapId = mapId; MENU.role = role; MENU.kuni = kuni == null ? null : kuni; if (!S && CORE) draw(CORE, RENDER); },
+    draw: draw, get busy() { return !!S; }, preset: function (mapId, role, kuni, foe) { MENU.foe = foe == null ? null : foe; MENU.mapId = mapId; MENU.role = role; MENU.kuni = kuni == null ? null : kuni; if (!S && CORE) draw(CORE, RENDER); },
     _dbg: { get S() { return S; }, load: loadData, maxTeams: maxTeams,
       run: function (mapId, role) { return loadData().then(function () { MENU.setup = setupDefault(CORE); launch(CORE, mapId, role, false); S.fast = true; return null; }); },
       step: function () { S.auto = true; return resolveRound(CORE, RENDER).then(function () { S && (S.auto = false); }); },
