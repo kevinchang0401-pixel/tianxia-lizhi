@@ -14,6 +14,7 @@
   function K() { return V7Kuni.K; }
   function here(s) { var k = s.flags.kuni; return k == null || !K().by[k] ? 0 : k; }
   function cn(k) { return K().by[k].land === 'cn'; }
+  function fcn(f) { return (K().fac[f] || {}).n || '地方勢力'; }
   function kn(k) { return K().by[k].n + (cn(k) ? '' : '國'); }
   function ab(s, k) { return (s.abil && s.abil[k]) || 40; }
   function sk(s, k) { return (s.skills && s.skills[k]) || 0; }
@@ -103,7 +104,13 @@
     L.push({ g: '座', k: 'debt', days: 20, pay: Math.round(45 + base * 0.5), hot: rnd(3), t: '討債：城裡有人欠錢不還' });
     L.push({ g: '酒場', k: 'bandit', days: 25, n: 2 + rnd(2), pay: Math.round(80 + base), t: '山賊退治：近郊有賊窩' }); L.push({ g: '酒場', k: 'guard', days: 25, pay: Math.round(55 + base * 0.6), t: '用心棒：替店家守十天場子' });
     t = near(s, k, 2, 4); if (t != null) { h = hops(k, t); L.push({ g: '酒場', k: 'escort', to: t, days: 14 + h * 9, pay: Math.round(75 + h * 32 + base * 0.4), t: '商人護衛：護送商隊到' + kn(t) }); }
-    L.push({ g: '酒場', k: 'revenge', days: 25, n: 1, pay: Math.round(90 + base), t: '助太刀：幫人報仇，對手武藝不低' }); return s.flags.jobs = { key: key, L: L };
+    L.push({ g: '酒場', k: 'revenge', days: 25, n: 1, pay: Math.round(90 + base), t: '助太刀：幫人報仇，對手武藝不低' });
+    t = near(s, k, 1, 3); if (t != null) { h = hops(k, t); L.push({ g: '座', k: 'treasure', to: t, days: 30 + h * 14, pay: Math.round(110 + h * 34 + base * 0.6), n: 0, t: '尋寶：聽說' + kn(t) + '有件失落的' + ['茶入', '名刀', '古鏡', '經卷', '香爐'][rnd(5)] }); }
+    var W = warNear(s, k); if (W) { h = hops(k, W.to); L.push({ g: '酒場', k: 'merc', to: W.to, f: W.f, foe: W.foe, days: 25 + h * 10, pay: Math.round(130 + h * 26 + base), t: '助陣：到' + kn(W.to) + '替' + fcn(W.f) + '打' + fcn(W.foe) }); }
+    return s.flags.jobs = { key: key, L: L };
+  }
+  function warNear(s, k) { // 附近兩家相鄰的勢力：替攻方出陣。不碰自己的主家與領地
+    var me = V7Kuni.myFac(s), L = []; K().kuni.forEach(function (q) { if (q.land !== K().by[k].land) return; var o = V7Kuni.owner(s, q.i), h = hops(k, q.i); if (o == null || o < 0 || o === me || h > 3) return; V7Kuni.neighbors(q.i).forEach(function (j) { var f = V7Kuni.owner(s, j); if (f != null && f >= 0 && f !== o && f !== me) L.push({ to: q.i, f: f, foe: o }); }); }); return L.length ? L[rnd(L.length)] : null;
   }
   function endJob(s, ok, t) { var j = s.flags.job; s.flags.job = null; if (ok) { s.gold += j.pay; fame(s, 1); s.flags.jobN = (s.flags.jobN || 0) + 1; return { ok: true, message: t + '酬勞 ' + j.pay + ' 貫、名望 +1。' }; } fame(s, -1); return { ok: true, message: t + '這份差事砸了，名望 −1。' }; }
   function drawJob() {
@@ -111,7 +118,8 @@
     if (j) {
       var left = j.due - absD(s); h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:8px 12px;background:#fff8e6"><b>' + esc(j.t) + '</b>　酬勞 ' + j.pay + ' 貫　剩 <b>' + left + '</b> 日<br>'; var B1 = function (d, t) { return '<button class="btn-primary" data-j="' + d + '"' + dis + '>' + t + '</button> '; };
       if (j.k === 'carry' || j.k === 'escort') h += k === j.to ? B1('arrive', '交差') : '到' + kn(j.to) + '交差。'; else if (j.k === 'survey') h += !j.seen ? (k === j.to ? B1('look', '走訪市集（3 日）') : '先去' + kn(j.to) + '。') : k === j.from ? B1('report', '回報') : '回' + kn(j.from) + '報告。';
-      else if (k !== j.from) h += '得回到' + kn(j.from) + '才能動手。'; else if (j.k === 'debt') h += '對方是個' + ['吃軟不吃硬的老實人', '欺善怕惡的無賴', '滿口歪理的算盤精'][j.hot] + '。<br>' + B1('d0', '好言相勸（交涉）') + B1('d1', '拍桌威嚇（武力）') + B1('d2', '把帳一筆筆算清（算術）'); else h += B1('fight', j.k === 'guard' ? '開始守夜（10 日）' : '動身');
+      else if (j.k === 'treasure') h += j.got ? (k === j.from ? B1('deal', '交貨') : '東西到手了，回' + kn(j.from) + '交給座頭。') : k === j.to ? B1('ask', '向耆老打聽（3 日）') + B1('dig', '去找（5 日）') + '　線索 ' + j.n + '／3' : '先去' + kn(j.to) + '。';
+      else if (j.k === 'merc') h += k === j.to ? B1('war', '披掛上陣') : '到' + kn(j.to) + '的軍營報到。'; else if (k !== j.from) h += '得回到' + kn(j.from) + '才能動手。'; else if (j.k === 'debt') h += '對方是個' + ['吃軟不吃硬的老實人', '欺善怕惡的無賴', '滿口歪理的算盤精'][j.hot] + '。<br>' + B1('d0', '好言相勸（交涉）') + B1('d1', '拍桌威嚇（武力）') + B1('d2', '把帳一筆筆算清（算術）'); else h += B1('fight', j.k === 'guard' ? '開始守夜（10 日）' : '動身');
       h += '<br><button data-j="quit"' + dis + '>推掉（名望 −1）</button></div>';
     } else h += ['座', '酒場'].map(function (g) { return '<p><b>' + g + '的委託</b></p>' + B.L.filter(function (x) { return x.g === g; }).map(function (x) { return '<div style="margin:3px 0"><button data-tk="' + B.L.indexOf(x) + '"' + dis + '>接下</button> ' + esc(x.t) + '　<b>' + x.pay + '</b> 貫，' + x.days + ' 日內</div>'; }).join(''); }).join('');
     h += '<p class="lf-m">' + (msg.job || '') + '</p><p>體力 <b>' + Math.round(vit(s)) + '</b>' + (s.flags.sick ? '　<b style="color:#a33">生病中</b>' : '') + '　<button data-inn="1"' + dis + '>投宿三晚（12 貫，體力 +30）</button></p>';
@@ -124,6 +132,11 @@
     if (a === 'quit') return act('job', function (st) { return endJob(st, false, '你推掉了差事。'); }, 0);
     if (a === 'look') return act('job', function (st) { st.flags.job.seen = 1; up(st, '算術', 1); return { ok: true, message: '記下了' + K().by[j.to].sp + '的行情。回去報告吧。' }; }, 3);
     if (a === 'report') return act('job', function (st) { return endJob(st, true, '座頭連連點頭。'); }, 0);
+    if (a === 'deal') return act('job', function (st) { return endJob(st, true, '座頭捧著看了半天，捨不得放下。'); }, 0);
+    if (a === 'ask') return act('job', function (st) { var x = st.flags.job, ok = Math.random() < cl(0.35 + (sk(st, '交涉') + ab(st, '智力')) / 260, 0.35, 0.95); if (ok) { x.n = Math.min(3, x.n + 1); up(st, '交涉', 1); } return { ok: true, message: ok ? ['老僧說，寺裡的舊帳冊提過它。', '賣茶婆婆記得那戶人家搬去了山腳。', '樵夫指了指谷底：「就在那棵歪松下面。」'][x.n - 1] : '問了一圈，各說各話。' }; }, 3);
+    if (a === 'dig') { if (Math.random() < 0.12 + j.n * 0.24) { var got = function (st) { st.flags.job.got = 1; return { ok: true, message: '東西到手了！' }; }; return Math.random() < 0.4 ? V7Grid2.brawl(G, R, { n: 2, lv: 3, name: '盜墓賊', title: '有人搶先一步', solo: 1, done: function (w) { act('job', w ? got : function (st) { return endJob(st, false, '東西被搶走了。'); }, 5); } }) : act('job', got, 5); } return act('job', function (st) { tire(st, 6); return { ok: true, message: '挖了半天，只有石頭。先多打聽線索比較好。' }; }, 5); }
+    if (a === 'war') { if (V7Kuni.owner(s, j.to) !== j.foe) return act('job', function (st) { st.flags.job = null; st.gold += 30; return { ok: true, message: '這座城已經易主，仗不用打了。對方付了路費 30 貫。' }; }, 0);
+      return V7Campaign.serve(j.to, 'atk', j.f, j.foe).then(function (r) { act('job', function (st) { if (!r) { st.flags.job = null; return { ok: true, message: '兩軍對望了幾日，各自收兵。這趟白跑了。' }; } up(st, '兵法', r.won ? 2 : 1); if (r.won && r.kill > 150) st.flags.job.pay = Math.round(st.flags.job.pay * 1.3); return endJob(st, r.won, r.won ? (r.kill > 150 ? '你的備隊殺得最兇，軍奉行多添了三成賞錢。' : '打贏了，軍奉行當場發錢。') : '這一仗打輸了。'); }, 5); }); }
     if (a === 'arrive') { if (j.k === 'escort' && !j.amb) { j.amb = 1; return V7Grid2.brawl(G, R, { n: 2 + rnd(2), lv: 3, name: '劫匪', title: '商隊遇襲：保護商隊主人', ally: '商隊主人', vip: 1, done: function (w) { act('job', function (st) { return endJob(st, w, w ? '擊退埋伏，商隊平安進城。' : '商隊主人受了重傷，貨也被搶走了。'); }, 1); } }); } return act('job', function (st) { return endJob(st, true, '貨物點交完畢。'); }, 0); }
     if (a[0] === 'd') { var w = +a[1], sc = [sk(s, '交涉') * 0.6 + ab(s, '外交') * 0.4, ab(s, '武力'), sk(s, '算術') * 0.6 + ab(s, '智力') * 0.4][w], p = cl(0.12 + sc / 160 + (w === j.hot ? 0.35 : 0), 0.1, 0.95); if (Math.random() < p) return act('job', function (st) { up(st, ['交涉', '劍術', '算術'][w], 1); return endJob(st, true, '對方乖乖還錢。'); }, 3); if (w !== 1) { j.hot = rnd(3); return act('job', function () { return { ok: true, message: '白費唇舌，改天再來。' }; }, 3); } return V7Grid2.brawl(G, R, { n: 2, lv: 2, name: '打手', title: '討債惹出麻煩', solo: 1, done: function (x) { act('job', function (st) { return endJob(st, x, x ? '打手全躺下，欠債的當場還錢。' : '反被打了出來。'); }, 3); } }); }
     if (j.k === 'guard' && Math.random() < 0.35) return act('job', function (st) { return endJob(st, true, '十天平安無事。'); }, 10);
