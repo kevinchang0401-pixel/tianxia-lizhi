@@ -78,3 +78,4 @@
 - v7.49（降鬼一族模式）：`v7_clan.js`（`flags.clan` 自有月曆 `t`，不動主遊戲時間；族人、交神、壽命、職業 `JOB`、奧義 `ART`、術 `SP`、神明 `GOD`）與 `v7_clanwar.js`（迷宮 `LOC`、回合戰、選考試合、大王）。入口在寺社。模擬用 `V7ClanWar._dbg.fast(true)`；自動遊玩約 8～14 年解咒。
 - v7.50（三國志10 第一批）：`v7_sanduel.js`（`V7SanDuel.duel／debate` 全螢幕單挑與舌戰，`_dbg.fast(true)` 可自動模擬）、`v7_san.js`（`flags.san`：`xp` 經驗、`sk` 特技、`q` 依賴、`dm` 單挑方式）。`V7Grid2.startDuel` 在三國線預設改走三招對決；`V7San.warCards()` 把特技接到合戰卡。舊的 `v7_debate.js` 已無入口。
 - v7.51（三國志10 第二批）：`v7_sancamp.js`（`V7SanCamp`：戰役 `flags.cw`，可存檔接續，`_dbg.fast(true)` 可自動模擬；三國名場面 `SC`，進度在 `flags.san.sc`）。兩者都掛在 `san-card` 的分頁。戰役攻下的城一律發 `v7siege` 事件結算。
+- v7.52：`v7_house.js`（`V7House`，狀態 `flags.hs`）＝主君壽命與繼位＋直談、相性、主義、家寶、婚配、役職、14 項新政策。透過 `V7Nobu._x` 擴充領國經營的分頁／指令／政策；`V7Kuni.lordOf` 會先讀 `flags.hs.lord`，所以不要再寫死各家家主 id。

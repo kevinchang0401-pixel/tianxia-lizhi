@@ -103,7 +103,7 @@
     C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) monthTick(this); } catch (e) { console.error('v7 ret', e); } return r; };
     C.prototype._advanceMonth._ret = 1;
   })();
-  window.V7Retainers = {
+  window.V7Retainers = { cap: cap,
     cap: function (s) { return cap(s); }, sync: syncLord,
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
     _dbg: { get G() { return G; }, rt: function () { return rt(G.state); }, tick: function () { monthTick(G); }, cap: function () { return cap(G.state); } }

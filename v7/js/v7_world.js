@@ -39,7 +39,7 @@
   }
   function chr(id) { return G ? G.getCharacterById(id) : null; }
   function owner(s, i) { var f = s.flags || {}; if (f.conq && f.conq[i]) return -1; return f.facOv && f.facOv[i] != null ? f.facOv[i] : K.by[i].f; } // -1＝主角自己的領地
-  function lordOf(f) { if (!K || !K.fac[f]) return null; if (CN_LORD[f]) return CN_LORD[f]; if (K.fac[f].lordId) return K.fac[f].lordId; return f === 0 ? 'sg_001' : 'lord_' + f; }
+  function lordOf(f) { if (!K || !K.fac[f]) return null; var hs = G && G.state && G.state.flags && G.state.flags.hs; if (hs && hs.lord[f]) return hs.lord[f]; if (CN_LORD[f]) return CN_LORD[f]; if (K.fac[f].lordId) return K.fac[f].lordId; return f === 0 ? 'sg_001' : 'lord_' + f; }
   function kuniOf(c) { if (!c) return 0; if (CASTLE[c.初始據點] != null) return CASTLE[c.初始據點]; if (K) { var q = K.kuni.filter(function (k) { return k.n === c.初始據點; })[0]; if (q) return q.i; } return 0; }
   function heroId(s) { return s && s.hero && s.hero.cid; }
   /* 被斬首的人從名冊移到墓園，之後不會再出現；換存檔或重開時還原 */
