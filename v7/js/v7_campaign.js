@@ -222,6 +222,12 @@ var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle 
     var r = await V7War.battle({ kind: field ? 'field' : 'castle', k: k, ter: K().by[k].ter, role: role, own: 1, foe: foe, name: K().by[k].n + (field ? '野戰' : '攻城戰'), box: A.box, mine: U, en: unitsFrom(th, role === 'atk' && !field ? 330 : 430), typeOf: bestType, wall: 100, size: 's', stock: 300, estock: 220, pass: function () {}, aid: function () { return []; }, relief: function () { return []; } }); A.close();
     var m = r.mine.filter(function (x) { return x.cid === 'player'; })[0]; if (window.V7Life) V7Life.tire(G.state, m && m.wound ? 35 : 15); r.alive = m && !m.out; r.kill = r.kill || 0; return r;
   }
+  /* 運糧：護送荷馱隊穿過圍城軍，送進城就解圍 */
+  async function supply(k, f, foe) {
+    var s = G.state, me = V7Hero.cid(), us = V7Kuni.garrison(s, k, 14, f).filter(function (c) { return V7Kuni.affil(c) === f && c.id !== me; }).slice(0, 2), th = V7Kuni.garrison(s, k, 14, foe).filter(function (c) { return V7Kuni.affil(c) === foe; }).slice(0, 3); if (!th.length) th = V7Kuni.garrison(s, k, 2, foe); us = us.filter(function (c) { return !th.includes(c); }); var my = 320 + V7Axis.cmdRank(s) * 90, A = arena('運糧：把兵糧送進' + K().by[k].castle);
+    var U = [{ cid: 'player', type: bestType('player'), sol: my, max: my, mor: 100 }, { cid: 'player', n: '荷馱', cart: 1, type: '足輕', sol: 260, max: 260, mor: 100, ab: { 統: 50, 武: 40, 智: 40 } }].concat(unitsFrom(us, 360));
+    var r = await V7War.battle({ kind: 'field', cart: 1, k: k, ter: K().by[k].ter, role: 'atk', foe: foe, name: K().by[k].n + '運糧', box: A.box, mine: U, en: unitsFrom(th, 360), typeOf: bestType, pass: function () {}, aid: function () { return []; }, relief: function () { return []; } }); A.close(); if (window.V7Life) V7Life.tire(G.state, 18); return r;
+  }
   /* 商家：馬市與鐵砲舖。鐵砲、大筒只有名匠聚集之地有貨 */
   var GUNK = { 10: 1, 11: 1, 4: 1, 5: 1, 43: 1, 52: 1, 20: 1, 60: 1, 16: 1 }, amsg = '';
   function shop() {
@@ -233,7 +239,7 @@ var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle 
   }
   function drop() { G.state.flags.camp = null; }
   function leave(won, why) { var C = camp(), s = G.state; refund(C); if (C.arm) V7Roads.arms(s).forEach(function (x) { delete x.hold; }); drop(); close(); R(); }
-  window.V7Campaign = {
+  window.V7Campaign = { supply: supply,
     init: function (game, render) { G = game; R = render; V7War.bind(game); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { shop(); V7Kuni.syncDead(G.state); if (camp() && !ov && !V7Axis.open && !G.state.ending) { var C = camp(); if (C.aft) G.state.flags.camp = null; else show(); } } catch (e) { console.error(e); } }; },
     open: open, serve: serve, arena: arena, arms: arms, ARM: ARM, get busy() { return !!ov; }, _dbg: { camp: camp, act: act, siegeAct: siegeAct, total: total, cost: cost, show: show, PLAN: PLAN, sum: sum }
   };

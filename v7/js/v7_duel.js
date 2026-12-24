@@ -168,7 +168,7 @@
     var want = (c.a + c.b) / 2 + (c.b > 170 ? c.b * 0.2 : 0);
     pts.forEach(function (p) {
       if (blocked(u, p)) return; var s = 0, hit = 0;
-      F.forEach(function (v) { var d = D(p, v); if (d >= c.a + 6 && d <= c.b) { var w = power(u, v, 1), z = w * (w >= v.hp ? 1.8 : 1) * (v.clone ? 0.3 : 1) + (1 - v.hp / v.maxhp) * 6; if (z > hit) hit = z; }
+      F.forEach(function (v) { var d = D(p, v); if (d >= c.a + 6 && d <= c.b) { var w = power(u, v, 1), z = w * (w >= v.hp ? 1.8 : 1) * (v.clone ? 0.3 : 1) * (v.vip ? 1.35 : 1) + (1 - v.hp / v.maxhp) * 6; if (z > hit) hit = z; }
         if (!v.used && !(v.stun > 0) && !(v.lock > 0) && inArc(v, p)) s -= power(v, u, 1) * (C[v.cls].b > 170 ? 0.15 : 0.6); if (c.b > 170 && d < 105) s -= 7; });
       var nd = Math.min.apply(null, F.map(function (v) { return Math.abs(D(p, v) - want); })); s += hit * 1.3 - nd * 0.07 - D(p, u) * 0.004 + Math.random() * 3; if (!best || s > best.s) best = { x: p.x, y: p.y, s: s };
     });
@@ -186,7 +186,7 @@
   /* ---------- 回合 ---------- */
   function over() {
     if (B.over) return true; var h = B.hero;
-    if (h.hp <= 0) B.over = 'lose'; else if (!B.U.some(function (u) { return u.side === 'e' && u.hp > 0 && !u.clone; })) B.over = 'win'; return !!B.over;
+    if (h.hp <= 0) B.over = 'lose'; else if (B.U.some(function (u) { return u.vip && u.hp <= 0; })) { B.over = 'lose'; log('要保護的人倒下了……'); } else if (!B.U.some(function (u) { return u.side === 'e' && u.hp > 0 && !u.clone; })) B.over = 'win'; return !!B.over;
   }
   async function round() {
     B.round++; B.U = B.U.filter(function (u) { return u.hp > 0 || !u.clone; });

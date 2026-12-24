@@ -79,3 +79,4 @@
 - v7.50（三國志10 第一批）：`v7_sanduel.js`（`V7SanDuel.duel／debate` 全螢幕單挑與舌戰，`_dbg.fast(true)` 可自動模擬）、`v7_san.js`（`flags.san`：`xp` 經驗、`sk` 特技、`q` 依賴、`dm` 單挑方式）。`V7Grid2.startDuel` 在三國線預設改走三招對決；`V7San.warCards()` 把特技接到合戰卡。舊的 `v7_debate.js` 已無入口。
 - v7.51（三國志10 第二批）：`v7_sancamp.js`（`V7SanCamp`：戰役 `flags.cw`，可存檔接續，`_dbg.fast(true)` 可自動模擬；三國名場面 `SC`，進度在 `flags.san.sc`）。兩者都掛在 `san-card` 的分頁。戰役攻下的城一律發 `v7siege` 事件結算。
 - v7.52：`v7_house.js`（`V7House`，狀態 `flags.hs`）＝主君壽命與繼位＋直談、相性、主義、家寶、婚配、役職、14 項新政策。透過 `V7Nobu._x` 擴充領國經營的分頁／指令／政策；`V7Kuni.lordOf` 會先讀 `flags.hs.lord`，所以不要再寫死各家家主 id。
+- v7.53：野戰要所與退路（`B.keys`／`B.back`）、運糧解圍（`V7Campaign.supply`，野戰選項 `cart:1`）、護衛戰（`V7Grid2.brawl` 的 `vip:1`）、第二特產（國號＋1000）與販路（`flags.routes`、`flags.rtry`）。

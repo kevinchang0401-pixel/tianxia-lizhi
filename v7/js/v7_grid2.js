@@ -207,7 +207,7 @@
   }
   function play(core, render, b, title, scene, auto) {
     if (window.V7Duel.busy) return Promise.resolve();
-    var A = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), E = b.units.filter(function (u) { return u.side === 'e'; }).slice(0, 6), U = A.concat(E).map(function (u) { return toDuel(core, u); });
+    var A = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), E = b.units.filter(function (u) { return u.side === 'e'; }).slice(0, 6), U = A.concat(E).map(function (u) { return toDuel(core, u); }); if (b.duel && b.duel.vip) U.forEach(function (u) { if (u.id === 'ally') { u.vip = 1; u.hp = u.maxhp = Math.round(u.maxhp * 1.3); } });
     var hp0 = U[0].hp / U[0].maxhp, mine = U[0].id === 'player';
     B = b; return V7Duel.fight({ units: U, title: title, scene: scene, flee: b.scen !== 'cup', auto: auto, weapons: U[0].weapons, pay: function (n) { core.state.gold = Math.max(0, core.state.gold - n); } }).then(function (r) { if (mine && window.V7Life) V7Life.tire(core.state, Math.max(3, (hp0 - Math.max(0, U[0].hp) / U[0].maxhp) * 45)); B.over = r; finish(core, render); return r; });
   }
