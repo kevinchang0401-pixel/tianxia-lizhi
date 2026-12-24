@@ -128,7 +128,7 @@
     ]));
   }
   function viewTea(box, st) {
-    var guests = Object.keys(st.affinity).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
+    var guests = window.V7World.filterIds(Object.keys(st.affinity)).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     tc.getTiers().forEach(function (t) {
       var g = guests.slice(0, t.maxGuests);
       box.appendChild(row('<b>' + esc(t.name) + '</b>　' + t.cost + ' 貫｜邀請：' + g.map(function (x) { return face(x, 28) + esc(nm(x)); }).join('、'), [
@@ -186,7 +186,7 @@
     });
   }
   function viewCastle(box, st) {
-    var allies = Object.keys(st.affinity).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
+    var allies = window.V7World.filterIds(Object.keys(st.affinity)).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
     var p = document.createElement('p'); p.className = 'v7note';
     p.innerHTML = '同行：' + allies.map(function (x) { return face(x, 28) + esc(nm(x)); }).join('、') + '（好感最高兩位）｜你的對妖戰力 ' + eq.calculateBonuses(st).vsDemonPower;
     box.appendChild(p);

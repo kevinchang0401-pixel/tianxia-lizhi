@@ -211,6 +211,10 @@
       return { ok: false, message: '尚有待處理事件，請先呼叫 resolveEvent(choiceIndex)。', state: this.getState() };
     }
 
+    // v7.27：結緣對象要和所在世界一致（在中原只能拜訪三國人物，反之亦然）
+    if (actionId === 'act_bond' && typeof window !== 'undefined' && window.V7World && (!targetNpcId || !window.V7World.same(targetNpcId)) && (targetNpcId || window.V7World.inCn())) {
+      return { ok: false, message: '這裡還沒有可拜訪的人。先在城下町點名人搭話，結識後就能拜訪。', state: this.getState() };
+    }
     var action = this.getActionById(actionId);
     if (!action) {
       return { ok: false, message: '無效行動：' + actionId };
@@ -480,3 +484,12 @@
   V7Core.SAVE_KEY = SAVE_KEY;
   return V7Core;
 });
+
+/* v7.27：同一世界篩選（人在中原只列三國人物，在日本只列戰國人物）。給結緣、茶會、同行等名單共用。 */
+(function () {
+  if (typeof window === 'undefined') return;
+  function inCn() { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(); return !!(k && k.land === 'cn'); }
+  // 三國人物的 id 一律是 sk_ 開頭（v7.20 起），也接受人物物件（看 world 欄）
+  function same(x) { var sk = (x && typeof x === 'object') ? (x.world === '三國' || /^sk_/.test(x.id || '')) : /^sk_/.test(String(x)); return inCn() ? sk : !sk; }
+  window.V7World = { inCn: inCn, same: same, filterIds: function (ids) { return (ids || []).filter(same); } };
+})();

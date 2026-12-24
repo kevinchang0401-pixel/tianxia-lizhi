@@ -190,7 +190,7 @@
     if (a === 'rest') return '<p>在醫館靜養一個月：花 30 貫，最弱的一項能力 +1，並補回精神。</p><button class="btn-primary" id="tw-do">調養（30 貫）</button>';
     var act = G.data.actions.filter(function (x) { return x.id === a; })[0]; if (!act) return '';
     h = '<p><b>' + esc(act.name) + '</b>：' + esc(act.description) + (act.goldCost ? '（-' + act.goldCost + ' 貫）' : '') + '</p>';
-    if (a === 'act_bond') h += '<p>拜訪對象：<select id="tw-npc">' + Object.keys(s.affinity).map(function (id) { var c = G.getCharacterById(id); return '<option value="' + id + '">' + esc(c ? c.name : id) + '（好感 ' + s.affinity[id] + '）</option>'; }).join('') + '</select></p>';
+    if (a === 'act_bond') h += '<p>拜訪對象：<select id="tw-npc">' + (function (ids) { return ids.length ? ids.map(function (id) { var c = G.getCharacterById(id); return '<option value="' + id + '">' + esc(c ? c.name : id) + '（好感 ' + s.affinity[id] + '）</option>'; }).join('') : '<option value="">（這裡還沒結識的人）</option>'; })(window.V7World.filterIds(Object.keys(s.affinity))) + '</select></p>';
     return h + '<button class="btn-primary" id="tw-do"' + (s.pendingEventId || s.ending ? ' disabled' : '') + '>執行（推進 1 個月）</button>';
   }
   function wireAct(body, a) {
@@ -202,6 +202,7 @@
           if (s.gold < 30) return { ok: false, message: '貫高不足（需 30 貫）。' }; s.gold -= 30; var ab = s.abil || {}, k = ['統御', '武力', '智力', '政治', '外交', '魅力'].sort(function (x, y) { return (ab[x] || 0) - (ab[y] || 0); })[0];
           if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); return { ok: true, message: '靜養一個月，精神煥發。' + k + ' +1。' };
         }, 1);
+      } else if (a === 'act_bond' && !($('tw-npc') && $('tw-npc').value)) { r = { ok: false, message: '這裡還沒有結識的人。先在城下町點名人搭話，結識後就能拜訪。' };
       } else { var sel = $('tw-npc'); r = G.performAction(a, sel ? sel.value : null); }
       if (mm && r) mm.textContent = r.message || r.summary || (r.log && (r.log.message || r.log)) || (r.ok ? '完成。' : ''); R();
     };

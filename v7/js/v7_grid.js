@@ -65,7 +65,7 @@
     try { if (window.V7Equipment) { var cb = new window.V7Equipment(core.data.items).calculateBonuses(st); eqb = { atk: Math.round(cb.baseValue * 0.25), def: Math.round(cb.baseValue * 0.08), hp: Math.round(cb.baseValue * 0.5), human: cb.humanBonusPct, yokai: cb.demonBonusPct }; } } catch (e) { }
     var sp = st.sp && st.sp.劍術 ? '無影一閃' : '重斬';
     units.push({ id: 'player', name: '主角', side: 'a', hp: Math.round(70 + (ab.統御 || 40) * 0.5) + eqb.hp, atk: Math.round(12 + (ab.武力 || 40) * 0.35) + eqb.atk, def: eqb.def, pH: eqb.human, pY: eqb.yokai, mov: 3, skill: sp, cd: 0, img: HERO });
-    var ids = Object.keys(st.affinity).filter(function (k) { return core.getCharacterById(k); })
+    var ids = Object.keys(st.affinity).filter(function (k) { return core.getCharacterById(k) && (!window.V7World || window.V7World.same(k)); })
       .sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
     ids.forEach(function (id) { units.push(mkAlly(core, core.getCharacterById(id), st)); });
     for (i = 0; i < units.length; i++) { units[i].x = 0; units[i].y = [1, 2, 3][i]; units[i].maxhp = units[i].hp; }

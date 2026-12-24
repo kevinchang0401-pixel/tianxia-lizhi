@@ -249,7 +249,7 @@
       qi: 40, maxqi: 56 + Math.round((ab.智力 || 40) / 8), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
     hero.lv10 = hl; hero.sig = st.sp && st.sp.劍術 ? '無影一閃' : null;
     units.push(hero);
-    var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
+    var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k); return c && sameWorld(c); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; });
     for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0) pool.push(all[i].id);
     pool.slice(0, nA).forEach(function (id) { units.push(charUnit(core, id, 'a')); });
