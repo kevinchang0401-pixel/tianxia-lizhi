@@ -83,3 +83,4 @@
 - v7.54：市街戰（`V7Campaign` 的 `fight(C,false,true)`，合戰選項 `town:1`，只在中國本城）；依賴增至 83 種。
 - v7.55：每國第二座支城（地圖點型別 `u`，`flags.subs['國號u']`，`V7Land.subName(k,2)`），硝石 `flags.nit`、火藥 `flags.pow`。
 - v7.56：`v7_guild.js` 據點攻防共用 `clash()`，敵襲存在 `flags.gd.hit`；忍者／海賊召集月在 `flags.callM`，判斷會議月一律用 `V7Hyojo.meetNow(s)`，不要再寫 `month % 2`。各模組 CSS 前綴與 style id 不可重複（`wr-` 只屬 v7_war，`zy-` 屬 v7_sancamp；撞名曾讓合戰畫面失去樣式）。
+- v7.57：`v7_chron.js`（`V7Chron`，狀態 `flags.chr`）史實大事年表，三國年份 +1360 對應西元；軍團方針 `corps[].mode` 為 atk/join/dual/feint/guard/hold，會攻兵力記在 `camp.jc`。
