@@ -114,7 +114,7 @@
     burn: ['燒討', '武力', 140, 1, 45, '夜裡燒掉敵城的糧倉'], wreck: ['破壞', '武力', 140, 1, 45, '派人鑿壞敵城石垣，攻城會輕鬆些'], calm: ['國眾懷柔', '魅力', 80, 1, 30, '帶些禮物去見國眾，先談談交情'], join: ['國眾取込', '魅力', 180, 1, 60, '時機成熟，讓國眾正式歸附']
   };
   function foesNear(s) { var D = dip(s), o = [], me = V7Kuni.myFac(s); K().kuni.forEach(function (x) { if (V7Kuni.owner(s, x.i) !== me && !(s.flags.conq || {})[x.i]) return; V7Kuni.neighbors(x.i).forEach(function (j) { var f = V7Kuni.owner(s, j); if (f !== -1 && f !== me && f != null && !(D.ally || {})[f] && o.indexOf(j) < 0) o.push(j); }); }); return o; }
-  function odds(c, a, t) { return cl(0.2 + (c[a] || 40) / 135 + (t === 'pull' ? -0.25 : t === 'join' ? 0.1 : 0), 0.15, 0.92); }
+  function odds(c, a, t) { return cl((window.V7San && V7San.has('軍師') ? 0.3 : 0.2) + (c[a] || 40) / 135 + (t === 'pull' ? -0.25 : t === 'join' ? 0.1 : 0), 0.15, 0.92); }
   function makeProp(s, m, not) {
     var c = chr(m.id), near = foesNear(s), kok = []; if (!c) return null; conq(s).forEach(function (k) { ca(s, k).d.forEach(function (d, j) { if (!d.o) kok.push([k, j, d.a]); }); });
     var L = Object.keys(PLOTS).filter(function (t) { return t !== not && (/rumor|riot|burn|wreck|pull/.test(t) ? near.length : /calm|join/.test(t) ? kok.some(function (x) { return t === 'join' ? x[2] >= 60 : x[2] < 100; }) : 1); }), w = L.map(function (t) { return Math.pow((c[PLOTS[t][1]] || 40) / 50, 3) * (t === 'hire' ? 0.6 : 1); }), r = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), i = 0; while (i < L.length - 1 && (r -= w[i]) > 0) i++;

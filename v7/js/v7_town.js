@@ -8,15 +8,15 @@
   'use strict';
   var G = null, R = null, artMap = {}, st = null;
   var FAC = [
-    { id: 'sakaba', n: '酒場', ic: '🍶', bg: 'bg_tavern_jp', kp: 'keeper_tavern_jp', who: '酒場老闆娘', line: '喲，客官來啦！想打聽消息、結交朋友，坐下慢慢說。', items: [{ t: '生涯路線', node: 'path-card' }, { t: '接工作・投宿', node: 'job-card' }, { t: '賭場', node: 'bet-card' }, { t: '會議・主命', node: 'hyojo-card' }, { t: '群雄版圖', node: 'guild-card' }, { t: '結緣', act: 'act_bond' }, { t: '結緣・婚約', tab: 'bond' }, { t: '人物名鑑', tab: 'dex' }] },
-    { id: 'dojo', n: '道場', ic: '⚔️', bg: 'bg_dojo_jp', kp: 'keeper_dojo_jp', who: '道場師範', line: '來得好。想練劍、拜師還是比試？', items: [{ t: '名將單挑', node: 'duel-card' }, { t: '流派・秘技', node: 'ryu-card' }, { t: '修行', act: 'act_train' }, { t: '忍里', node: 'sato-card' }, { t: '拜師', tab: 'train' }, { t: '個人戰（山賊、武道大會）', node: 'grid2-card' }] },
-    { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }] },
-    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'debate-card' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
+    { id: 'sakaba', n: '酒場', ic: '🍶', bg: 'bg_tavern_jp', kp: 'keeper_tavern_jp', who: '酒場老闆娘', line: '喲，客官來啦！想打聽消息、結交朋友，坐下慢慢說。', items: [{ t: '生涯路線', node: 'path-card' }, { t: '接工作・投宿', node: 'job-card' }, { t: '賭場', node: 'bet-card' }, { t: '會議・主命', node: 'hyojo-card' }, { t: '依賴・酒宴', node: 'san-card', sn: 'req' }, { t: '群雄版圖', node: 'guild-card' }, { t: '結緣', act: 'act_bond' }, { t: '結緣・婚約', tab: 'bond' }, { t: '人物名鑑', tab: 'dex' }] },
+    { id: 'dojo', n: '道場', ic: '⚔️', bg: 'bg_dojo_jp', kp: 'keeper_dojo_jp', who: '道場師範', line: '來得好。想練劍、拜師還是比試？', items: [{ t: '名將單挑', node: 'duel-card' }, { t: '切磋（三招對決）', node: 'san-card', sn: 'fun' }, { t: '流派・秘技', node: 'ryu-card' }, { t: '修行', act: 'act_train' }, { t: '忍里', node: 'sato-card' }, { t: '拜師', tab: 'train' }, { t: '個人戰（山賊、武道大會）', node: 'grid2-card' }] },
+    { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }, { t: '特技・師事', node: 'san-card', sn: 'sk' }] },
+    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'san-card', sn: 'fun' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '船塢・海戰', node: 'sea-card' }, { t: '馬市與鐵砲舖', node: 'arms-card' }, { t: '座的工作', node: 'job-card' }, { t: '商圈・海域', node: 'guild-card' }, { t: '御用商人', node: 'goyo-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
     { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }, { t: '調藥', node: 'med-card' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '名所冥想', node: 'zen-card' }, { t: '降鬼一族', node: 'clan-card' }, { t: '降鬼之道', node: 'oni-card' }, { t: '妖怪收服', node: 'yk-card' }, { t: '妖魔城', tab: 'castle' }, { t: '個人戰', node: 'grid2-card' }] },
-    { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '朝廷', node: 'court-card' }, { t: '領國經營', node: 'nobu-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '合戰演習', node: 'siege-card' }] },
+    { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '政廳政務', node: 'san-card', sn: 'gov' }, { t: '說客', node: 'san-card', sn: 'env' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '朝廷', node: 'court-card' }, { t: '領國經營', node: 'nobu-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '合戰演習', node: 'siege-card' }] },
     { id: 'ie', hid: 1, n: '自宅', ic: '🏠', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '管家', line: '您回來了。熱水燒好了，先歇一歇吧。', items: [{ t: '自宅', node: 'home-card' }] }
   ];
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，十來天就能恢復精神。'];
@@ -183,7 +183,7 @@
     [].forEach.call(bar.children, function (c) { c.classList.remove('active'); }); btn.classList.add('active');
     restoreNodes(); var body = $('tw-intbody'); body.innerHTML = ''; var mm = $('tw-msg'); if (mm) mm.textContent = '';
     if (it.tab) { var sc = $('sys-card'); if (sc && window.V7Systems && window.V7Systems.setTab) { moved.push({ node: sc, parent: sc.parentNode, next: sc.nextSibling }); body.appendChild(sc); var tb = $('sys-tabs'); if (tb) tb.style.display = 'none'; var h2 = sc.querySelector('h2'); if (h2) h2.style.display = 'none'; window.V7Systems.setTab(it.tab); } }
-    else if (it.node) { var nd = $(it.node); if (nd) { takeNode(it.node, body); nd.style.gridColumn = ''; } }
+    else if (it.node) { var nd = $(it.node); if (nd) { if (it.sn) V7San.tab(it.sn); takeNode(it.node, body); nd.style.gridColumn = ''; if (it.sn) V7San.draw(); } }
     else if (it.act) { body.innerHTML = actHtml(it.act); wireAct(body, it.act); }
   }
   function actHtml(a) {
