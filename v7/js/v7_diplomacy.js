@@ -5,7 +5,7 @@
  * 出兵理由：以攻方攻下敵城時，若對方是同盟→背盟（關係 −60、名望 −8、惡名 +10）；若關係 ≥ −20（對方沒有惹你）→無故出兵（惡名 +5、名望 −3）；敵對（< −20）則有正當理由。 */
 (function () {
   'use strict';
-  var G, R, K = null, W = null, lastMsg = '';
+  var G, R, K = null, W = null, lastMsg = '', CREST = { 1: 'crest_shiodou', 2: 'crest_sakuraho', 3: 'crest_endan', 4: 'crest_genfu', 5: 'crest_shimokage' }; /* 降鬼七家家紋（Gemini 圖，v6 同款） */
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
@@ -83,7 +83,7 @@
     h += '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#eee"><th>勢力</th><th>領國</th><th>關係</th><th>操作</th></tr>';
     K.fac.forEach(function (x, f) {
       if (f === 0) return; var n = owns(s, f).length, r = relOf(s, f), ally = d.ally[f];
-      h += '<tr style="border-top:1px solid #ddd"><td><span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> <b>' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br><small>' + esc(x.lord || '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
+      h += '<tr style="border-top:1px solid #ddd"><td style="min-width:220px">' + (CREST[f] ? '<img src="../assets/art2/crest/' + CREST[f] + '.webp" alt="" style="width:34px;height:34px;vertical-align:middle;margin-right:6px;border-radius:50%;background:#fff">' : '<span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> ') + '<b style="color:' + x.c + '">' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br><small>家主 ' + esc(x.lord || '') + (x.per ? '・' + esc(x.per) : '') + (x.motto ? '<br>「' + esc(x.motto) + '」' : '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
         (n ? '<button data-dp="gift" data-f="' + f + '">贈禮 100 貫</button> ' + (ally ? '<button data-dp="break" data-f="' + f + '">解盟</button>' : '<button data-dp="ally" data-f="' + f + '"' + (rank >= 3 ? '' : ' disabled title="需足輕大將以上"') + '>提議同盟</button>') : '') + '</td></tr>';
     });
     h += '</table></div><div id="dp-msg" style="min-height:1.4em;color:#a33;margin:6px 0">' + esc(lastMsg) + '</div><h3 style="margin:6px 0">勢力戰報</h3><div style="font-size:13px;color:#444">' + (d.log.length ? d.log.map(esc).join('<br>') : '尚無戰事。每個月各勢力可能開戰、易主。') + '</div>';
