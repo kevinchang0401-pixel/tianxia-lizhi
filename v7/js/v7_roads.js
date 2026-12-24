@@ -55,7 +55,7 @@
   function hold(s, x, why) { var o = V7Kuni.owner(s, x.b); drop(s, x); if (o === -1) { var dm = V7Naisei.dom(s, x.b); dm.t = Math.max(100, Math.round(dm.t * 0.8)); fame(s, 2); } var t = fn(o) + ' 在 ' + kn(x.b) + ' 擊退 ' + fn(x.f) + (why ? '（' + why + '）' : ''); news(s, t); if (o === -1 || o === V7Kuni.myFac(s)) G._pushLog('【軍情】' + t + '。'); }
   function tick(s) { // 過一天
     arms(s).slice().forEach(function (x) {
-      if (x.hold || s.flags.camp && s.flags.camp.k === x.b) return; var o = V7Kuni.owner(s, x.b); if (o === x.f || V7Kuni.owner(s, x.a) !== x.f && !x.siege) { drop(s, x); return; } // 目標已是自己的，或出發地失守就撤兵
+      if (x.hold && !s.flags.camp && !serving) delete x.hold; if (x.hold || s.flags.camp && s.flags.camp.k === x.b) return; var o = V7Kuni.owner(s, x.b); if (o === x.f || V7Kuni.owner(s, x.a) !== x.f && !x.siege) { drop(s, x); return; } // 目標已是自己的，或出發地失守就撤兵
       if (x.d < x.n) { x.d++; if (x.d >= x.n && (o === -1 || o === V7Kuni.myFac(s))) { G._pushLog('【軍情】' + fn(x.f) + '圍住了' + K().by[x.b].castle + '，' + SIEGE + ' 日內見分曉。'); } return; }
       if (++x.siege >= SIEGE) { if (Math.random() < odds(s, x)) fall(s, x); else hold(s, x); }
     });
@@ -84,17 +84,19 @@
     var me = V7Kuni.myFac(s), o = V7Kuni.owner(s, x.b), L = [], lv = V7Axis.cmdRank(s), at = here(s) === x.b || here(s) === x.a, on = x.d >= x.n;
     var mineDef = o === -1 || me != null && o === me, mineAtk = me != null && x.f === me;
     if (mineDef && lv >= 3) L.push(['def', '入城領軍，守住' + K().by[x.b].castle, here(s) === x.b, '要先趕到' + kn(x.b)]);
+    if (mineDef && lv >= 3 && !on) L.push(['cut', '率軍出境，半路迎擊', at, '要先趕到' + kn(x.a) + '或' + kn(x.b)]);
     if (mineAtk && lv >= 4 && o !== -1) L.push(['atk', '以先鋒身分領軍攻城', on && at, on ? '要先趕到' + kn(x.a) + '或' + kn(x.b) : '軍隊還在路上，圍城後才能攻打']);
     if (!mineAtk && !(o === -1 && !me)) L.push(['hd', (mineDef ? '親自' : '陣借：') + '上城頭助守（5 日）', on && here(s) === x.b, on ? '要先趕到' + kn(x.b) : '敵軍未到']);
     if (!mineDef) L.push(['ha', (mineAtk ? '從軍' : '陣借：投' + fn(x.f) + '陣中') + '助攻（5 日）', on && at, on ? '要先趕到戰場附近' : '軍隊還在路上，圍城後才能參陣']);
     return L;
   }
-  function joinWar(id, k) {
+  var serving = 0;
+  async function joinWar(id, k) {
     var s = G.state, x = arms(s).find(function (y) { return y.id === id; }); if (!x) return;
-    if (k === 'def' || k === 'atk') { arms(s).forEach(function (y) { delete y.hold; }); x.hold = 1; V7Campaign.open(x.b, k, k === 'def' ? x.f : null, x.id); return; }
-    var f = k === 'ha' ? x.f : V7Kuni.owner(s, x.b), me = V7Kuni.myFac(s), p = clamp((ab(s, '武力') * 0.5 + s.stats.武藝 * 0.3 + ab(s, '統御') * 0.2) / 100 + sk(s, '兵法') * 0.04, 0.15, 0.93), lord = f >= 0 ? V7Kuni.lordOf(f) : null, nm = fn(f), good = Math.random() < p, t;
-    x.help = clamp((x.help || 0) + (k === 'ha' ? 1 : -1) * (good ? 0.16 : 0.04), -0.5, 0.5);
-    if (good) { up(s, '武力', 1); fame(s, 2); if (f !== me && f !== -1) { var g = 60 + rnd(60); pay(s, g); t = '你在亂軍中斬將奪旗！' + nm + '賞 ' + g + ' 貫，名望 +2'; } else { t = '你在亂軍中斬將奪旗！名望 +2'; if (rank(s) >= 1) { V7Hyojo.addMerit(s, 18, '參陣' + kn(x.b) + '立功'); t += '、功勳 +18'; } } if (lord && s.affinity) { s.affinity[lord] = clamp((s.affinity[lord] || 0) + 5, 0, 100); t += '，家主好感 +5'; } }
+    if (k === 'def' || k === 'atk' || k === 'cut') { arms(s).forEach(function (y) { delete y.hold; }); x.hold = 1; V7Campaign.open(x.b, k === 'cut' ? 'def' : k, k === 'atk' ? null : x.f, x.id, k === 'cut'); return; }
+    var f = k === 'ha' ? x.f : V7Kuni.owner(s, x.b), me = V7Kuni.myFac(s), foe0 = k === 'ha' ? V7Kuni.owner(s, x.b) : x.f; x.hold = 1; if (serving) return; serving = 1; var r = null; try { r = await V7Campaign.serve(x.b, k === 'ha' ? 'atk' : 'def', f, foe0); } finally { serving = 0; delete x.hold; } s = G.state; if (!r || arms(s).indexOf(x) < 0 && !arms(s).some(function (y) { return y.id === x.id; })) { R(); return; } x = arms(s).find(function (y) { return y.id === id; }); var lord = f >= 0 ? V7Kuni.lordOf(f) : null, nm = fn(f), good = r.won || r.alive && r.kill > 250, t;
+    x.help = clamp((x.help || 0) + (k === 'ha' ? 1 : -1) * (r.won ? 0.4 : good ? 0.1 : -0.08), -0.5, 0.5);
+    if (good) { up(s, '武力', 1); fame(s, 2); if (f !== me && f !== -1) { var g = 60 + rnd(60); pay(s, g); t = (r.won ? '打了勝仗，' : '') + '你的備隊殺敵 ' + r.kill + '！' + nm + '賞 ' + g + ' 貫，名望 +2'; } else { t = (r.won ? '打了勝仗，' : '') + '你的備隊殺敵 ' + r.kill + '！名望 +2'; if (rank(s) >= 1) { V7Hyojo.addMerit(s, r.won ? 45 : 18, '參陣' + kn(x.b) + '立功'); t += '、功勳 +' + (r.won ? 45 : 18); } } if (lord && s.affinity) { s.affinity[lord] = clamp((s.affinity[lord] || 0) + 5, 0, 100); t += '，家主好感 +5'; } }
     else { t = '混戰中負傷退下，沒撈到什麼功勞。武藝 −1'; s.stats.武藝 = Math.max(0, s.stats.武藝 - 1); }
     var foe = k === 'ha' ? V7Kuni.owner(s, x.b) : x.f; if (foe >= 0 && foe !== me && s.flags.dipl) s.flags.dipl.rel[foe] = clamp((s.flags.dipl.rel[foe] || 0) - 4, -100, 100);
     G._pushLog('【參陣】' + kn(x.b) + '：' + t + '。'); G.advanceDays(5); toast(t); R();

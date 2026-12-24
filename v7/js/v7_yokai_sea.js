@@ -38,40 +38,32 @@
     box.querySelectorAll('[data-yr]').forEach(function (b) { b.onclick = function () { free(b.dataset.yr); }; });
   }
   /* 海戰 */
-  var SHIPS = [{ n: '小早船', cost: 120, hp: 60, atk: 12 }, { n: '關船', cost: 300, hp: 110, atk: 22 }, { n: '安宅船', cost: 600, hp: 180, atk: 34 }];
+  var SHIPS = [{ n: '小早船', cost: 120, hp: 60, atk: 12 }, { n: '關船', cost: 300, hp: 110, atk: 22 }, { n: '安宅船', cost: 600, hp: 180, atk: 34 }, { n: '鐵甲船', cost: 1200, hp: 240, atk: 50 }];
   function seaF(s) { s.flags.sea = s.flags.sea || { ships: [], win: 0 }; return s.flags.sea; }
   function buyShip(i) { var res = G.runSystem(function (s) { var sh = SHIPS[i], f = seaF(s); if (f.ships.length >= 4) return { ok: false, message: '船塢最多 4 艘。' }; if (s.gold < sh.cost) return { ok: false, message: '造船需要 ' + sh.cost + ' 貫。' }; s.gold -= sh.cost; f.ships.push(i); return { ok: true, message: '造好一艘' + sh.n + '。' }; }, 0); smsg = res && res.message || ''; R(); }
   function fleet(s) { var f = seaF(s), hp = 0, atk = 0; f.ships.forEach(function (i) { hp += SHIPS[i].hp; atk += SHIPS[i].atk; }); atk += bonus(s, 'sea') + Math.round(s.stats.武藝 / 10); return { hp: hp, atk: atk }; }
-  function start(lv) {
-    var s = G.getState(), fl = fleet(s); if (!fl.hp) { smsg = '沒有船，先去船塢造船。'; R(); return; }
-    sb = { lv: lv, me: fl.hp, max: fl.hp, atk: fl.atk, en: 60 + lv * 70, emax: 60 + lv * 70, eatk: 12 + lv * 10, round: 1, last: null, log: ['與' + ['海賊小隊', '海賊船團', '倭寇大艦隊'][lv] + '遭遇！'] }; R();
-  }
-  var MOVE = { c: '砲擊', b: '接舷', d: '迴避' }, BEAT = { c: 'd', b: 'c', d: 'b' }; /* 砲擊勝迴避、接舷勝砲擊、迴避勝接舷 */
-  function seaMove(m) {
-    var o = ['c', 'b', 'd'][rnd(3)]; if (sb.last && Math.random() < 0.4) o = sb.last; sb.last = m;
-    var win = BEAT[m] === o, lose = BEAT[o] === m, d;
-    if (win) { d = Math.round(sb.atk * (1.4 + Math.random() * 0.4)); sb.en -= d; sb.log.push('第 ' + sb.round + ' 輪：我' + MOVE[m] + '、敵' + MOVE[o] + '，壓制成功，敵船 −' + d + '。'); }
-    else if (lose) { d = Math.round(sb.eatk * (1.2 + Math.random() * 0.4)); sb.me -= d; sb.log.push('第 ' + sb.round + ' 輪：我' + MOVE[m] + '、敵' + MOVE[o] + '，被壓制，我船 −' + d + '。'); }
-    else { d = Math.round(sb.atk * 0.5); sb.en -= d; var e = Math.round(sb.eatk * 0.5); sb.me -= e; sb.log.push('第 ' + sb.round + ' 輪：雙方同招互有損傷（敵 −' + d + '、我 −' + e + '）。'); }
-    sb.round++; if (sb.en <= 0 || sb.me <= 0 || sb.round > 8) finish(sb.en <= 0 ? 'win' : sb.me <= 0 ? 'lose' : (sb.en / sb.emax < sb.me / sb.max ? 'win' : 'lose')); else R();
-  }
-  function finish(r) {
-    var lv = sb.lv, res = G.runSystem(function (s) {
-      var f = seaF(s); if (r === 'win') { var g = [150, 320, 600][lv]; s.gold += g; s.stats.名望 = Math.min(100, s.stats.名望 + [1, 2, 4][lv]); f.win++; if (s.career && s.career.rankLevel >= 1) s.career.merit = (s.career.merit || 0) + [10, 25, 50][lv]; f.ships = f.ships.map(function () { return arguments[0]; }); return { ok: true, message: '海戰大勝！戰利品 ' + g + ' 貫、名望 +' + [1, 2, 4][lv] + '。' }; }
-      if (f.ships.length) f.ships.shift(); return { ok: true, message: '戰敗，旗艦沉沒（失去最舊的一艘船）。' };
-    }, 0); smsg = res && res.message || ''; sb = null; R();
+  /* v7.45：海戰改成真的打一場——每艘船是一隊，在海上棋盤移動、射擊、接舷 */
+  var FOES = [['海賊小隊', 2, 170, 45], ['海賊船團', 3, 270, 60], ['倭寇大艦隊', 5, 340, 72]], KIND = ['關船', '關船', '安宅船', '鐵甲船'], MEN = [190, 300, 400, 450];
+  async function start(lv) {
+    var s = G.state, f = seaF(s), F = FOES[lv]; if (sb) return; if (!f.ships.length) { smsg = '沒有船，先去船塢造船。'; R(); return; }
+    var order = f.ships.map(function (t, i) { return [t, i]; }).sort(function (a, b) { return b[0] - a[0]; }), ret = (((s.flags.ret || {}).list) || []).slice(), up = 1 + bonus(s, 'sea') / 100;
+    var mine = order.map(function (o, i) { var c = i ? ret[i - 1] : null, n = Math.round(MEN[o[0]] * up); return { cid: i ? (c ? c.id : 'mate' + i) : 'player', n: i && !c ? '船頭' + '二三四'.charAt(i - 1) : null, type: KIND[o[0]], sol: n, max: n, mor: 100 }; });
+    var en = [], i; for (i = 0; i < F[1]; i++) en.push({ cid: 'foe' + i, n: i ? '賊船' + '一二三四'.charAt(i - 1) : F[0] + '頭目', ab: { 統: F[3] + rnd(12), 武: F[3] + rnd(16), 智: F[3] - 5 + rnd(10), 魅: 40, sk: { 水軍: lv * 20 + 40, 兵法: lv * 20 + 20, 砲術: lv * 20 } }, type: i === 0 && lv === 2 ? '安宅船' : i % 3 === 2 ? '安宅船' : '關船', sol: F[2], max: F[2], mor: 95 });
+    sb = 1; var A = V7Campaign.arena('海戰：' + F[0]), r; try { r = await V7War.battle({ kind: 'field', ter: '海', role: 'atk', name: F[0], k: s.flags.kuni || 0, box: A.box, mine: mine, en: en, typeOf: function () { return '關船'; }, pass: function () {}, aid: function () { return []; }, relief: function () { return []; } }); } finally { A.close(); sb = null; }
+    var res = G.runSystem(function (s) {
+      var f = seaF(s), keep = [], sunk = 0; r.mine.forEach(function (m, i) { if (m.out && !(r.won ? Math.random() < 0.6 : Math.random() < 0.3)) sunk++; else keep.push(order[i][0]); }); f.ships = keep; if (window.V7Life) V7Life.tire(s, 12);
+      var sk = s.skills || {}; if (sk.水軍 != null) sk.水軍 = Math.min(100, sk.水軍 + (r.won ? 4 : 2)); var t = sunk ? '沉了 ' + sunk + ' 艘船。' : '';
+      if (!r.won) return { ok: true, message: '海戰失利，' + (r.quit ? '你掉頭就走。' : '船隊被打散了。') + t };
+      var g = [150, 320, 600][lv]; s.gold += g; s.stats.名望 = Math.min(100, s.stats.名望 + [1, 2, 4][lv]); f.win++; if (s.career && s.career.rankLevel >= 1) s.career.merit = (s.career.merit || 0) + [10, 25, 50][lv];
+      return { ok: true, message: '海戰大勝！戰利品 ' + g + ' 貫、名望 +' + [1, 2, 4][lv] + '。' + t };
+    }, 0); smsg = res && res.message || ''; R();
   }
   function drawS() {
     var box = $('sea-panel'); if (!box) return; var s = G.getState(), f = s.flags.sea || { ships: [], win: 0 }, h = '', fl = fleet(s);
-    if (sb) { h += '<p><b>海戰</b>　第 ' + Math.min(sb.round, 8) + '／8 輪　我方 <b>' + Math.max(0, sb.me) + '／' + sb.max + '</b>　敵方 <b>' + Math.max(0, sb.en) + '／' + sb.emax + '</b></p><p>砲擊勝迴避、接舷勝砲擊、迴避勝接舷：<button data-sm="c">砲擊</button> <button data-sm="b">接舷</button> <button data-sm="d">迴避</button> <button id="sea-fl">撤退（算戰敗）</button></p><div style="font-size:13px">' + sb.log.slice(-5).map(esc).join('<br>') + '</div>'; }
-    else {
-      h += '<p>船隊：' + (f.ships.length ? f.ships.map(function (i) { return SHIPS[i].n; }).join('、') : '無') + '　總耐久 ' + fl.hp + '、火力 ' + fl.atk + '　海戰勝利 ' + f.win + ' 次</p><p>造船：' + SHIPS.map(function (x, i) { return '<button data-bs="' + i + '">' + x.n + ' ' + x.cost + '貫</button>'; }).join(' ') + '</p><p>出海迎戰：' + ['海賊小隊', '海賊船團', '倭寇大艦隊'].map(function (n, i) { return '<button data-sl="' + i + '">' + n + '</button>'; }).join(' ') + '</p>';
-    }
+    h += '<p>船隊：' + (f.ships.length ? f.ships.map(function (i) { return SHIPS[i].n; }).join('、') : '無') + '　總耐久 ' + fl.hp + '、火力 ' + fl.atk + '　海戰勝利 ' + f.win + ' 次</p><p>造船：' + SHIPS.map(function (x, i) { return '<button data-bs="' + i + '">' + x.n + ' ' + x.cost + '貫</button>'; }).join(' ') + '</p><p>出海迎戰：' + ['海賊小隊', '海賊船團', '倭寇大艦隊'].map(function (n, i) { return '<button data-sl="' + i + '">' + n + '</button>'; }).join(' ') + '</p>';
     h += '<p style="color:#a33;min-height:1.3em">' + esc(smsg) + '</p>'; box.innerHTML = h;
     box.querySelectorAll('[data-bs]').forEach(function (b) { b.onclick = function () { buyShip(+b.dataset.bs); }; });
     box.querySelectorAll('[data-sl]').forEach(function (b) { b.onclick = function () { start(+b.dataset.sl); }; });
-    box.querySelectorAll('[data-sm]').forEach(function (b) { b.onclick = function () { seaMove(b.dataset.sm); }; });
-    var x = $('sea-fl'); if (x) x.onclick = function () { finish('lose'); };
   }
   function build() {
     if ($('yk-card')) return; var ref = $('oni-card');
@@ -83,5 +75,5 @@
     C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { var s = this.state, g = bonus(s, 'gold'); if (g) { s.gold += g * (months || 1); } var f = ykF(s); Object.keys(f.own).forEach(function (k) { var y = Y(k); if (y && y.st) for (var i = 0; i < (months || 1); i++) if (Math.random() < (y.p || 0.1) * f.own[k]) s.stats[y.st] = Math.min(100, s.stats[y.st] + 1); }); } catch (e) { console.error('v7 yk', e); } return r; };
     C.prototype._advanceMonth._yk = 1;
   })();
-  window.V7YokaiSea = { init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { drawY(); drawS(); } catch (e) { console.error(e); } }; drawY(); drawS(); }, _dbg: { get G() { return G; }, tame: tame, start: start, seaMove: seaMove, buyShip: buyShip } };
+  window.V7YokaiSea = { init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { drawY(); drawS(); } catch (e) { console.error(e); } }; drawY(); drawS(); }, _dbg: { get G() { return G; }, tame: tame, start: start, buyShip: buyShip } };
 })();
