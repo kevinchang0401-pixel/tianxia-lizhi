@@ -245,7 +245,7 @@ var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle 
   }
   function drop() { G.state.flags.camp = null; }
   function leave(won, why) { var C = camp(), s = G.state; refund(C); if (C.arm) V7Roads.arms(s).forEach(function (x) { delete x.hold; }); drop(); close(); R(); }
-  window.V7Campaign = { supply: supply,
+  window.V7Campaign = { supply: supply, best: bestType,
     init: function (game, render) { G = game; R = render; V7War.bind(game); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { shop(); V7Kuni.syncDead(G.state); if (camp() && !ov && !V7Axis.open && !G.state.ending) { var C = camp(); if (C.aft) G.state.flags.camp = null; else show(); } } catch (e) { console.error(e); } }; },
     open: open, serve: serve, arena: arena, arms: arms, ARM: ARM, get busy() { return !!ov; }, _dbg: { camp: camp, act: act, siegeAct: siegeAct, total: total, cost: cost, show: show, PLAN: PLAN, sum: sum }
   };

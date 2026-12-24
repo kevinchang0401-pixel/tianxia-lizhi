@@ -38,7 +38,7 @@
   function who(id) { var s = G.state; if (id === 'player') { var ab = s.abil || {}, sk = s.skills || {}; var q = window.V7Life ? V7Life.sickF(s) * (V7Life.vit(s) < 30 ? 0.8 : 1) : 1; return { name: V7Hero.name(), img: V7Hero.img(), 統: Math.round((ab.統御 || 40) * q), 武: Math.round((ab.武力 || 40) * q), 智: Math.round((ab.智力 || 40) * q), 魅: ab.魅力 || 40, 政: ab.政治 || 40, sk: sk }; } var c = G.getCharacterById(id) || {}; return { name: c.name, img: V7Axis.face(id), 統: c.統御 || 50, 武: c.武力 || 50, 智: c.智力 || 50, 魅: c.魅力 || 50, sk: c.技藝熟練 || {} }; }
   function lvOf(w, k) { return Math.floor(((w.sk || {})[k] || 0) / 20); }
   function mk(o, team, i) {
-    var w = Object.assign(who(o.cid), o.ab || {}), t = T[o.type] ? o.type : '足輕', u = { id: team + i, cid: o.cid, n: o.n || w.name, img: w.img, team: team, type: t, sol: o.sol, max: Math.max(o.max || 0, o.sol, 1), mor: clamp(o.mor, 1, 120), 統: w.統, 武: w.武, 智: w.智, 魅: w.魅, 政: w.政 || 50, lead: i === 0, st: {}, bonus: 0, x: 0, y: 0 };
+    var w = Object.assign(who(o.cid), o.ab || {}), t = T[o.type] ? o.type : '足輕', u = { id: team + i, cid: o.cid, n: o.n || w.name, img: o.img || w.img, team: team, type: t, sol: o.sol, max: Math.max(o.max || 0, o.sol, 1), mor: clamp(o.mor, 1, 120), 統: w.統, 武: w.武, 智: w.智, 魅: w.魅, 政: w.政 || 50, lead: i === 0, st: {}, bonus: 0, x: 0, y: 0 };
     u.lv = lvOf(w, T[t].k); u.tac = lvOf(w, '兵法'); u.nin = lvOf(w, '忍術'); u.gun = lvOf(w, '砲術'); u.bow = lvOf(w, '弓術'); u.gmax = 4 + Math.min(5, u.tac) + (u.智 >= 80 ? 1 : 0); u.g = Math.ceil(u.gmax / 2); u.cards = cardsOf(u); u.turn = o.cid === B.traitor; if (o.cart) { u.cart = 1; u.cards = []; u.img = '../assets/art2/town/folk/farmer_m_young.webp'; } return u;
   }
   function live(u) { return u.sol > 0 && u.mor > 0 && !u.gone; }
