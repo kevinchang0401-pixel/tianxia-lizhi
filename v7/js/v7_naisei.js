@@ -8,7 +8,7 @@
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
-  function load() { if (K) return Promise.resolve(); return fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) { K = j; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); }); }
+  function load() { if (K) return Promise.resolve(); return V7Kuni.load().then(function (j) { K = j;  }); }
   function dom(s, i) { var f = s.flags; if (!f.dom) f.dom = {}; var d = f.dom[i]; if (!d) d = f.dom[i] = { a: 3, c: 3, o: 50 }; if (d.t == null) d.t = 300; if (d.w == null) d.w = 0; return d; }
   var CMD = {
     till: { n: '開墾', cost: 150, ok: function (d) { return d.a < 10 ? '' : '農業已達上限 10'; }, run: function (d) { d.a++; return '農業 +1'; } },
@@ -39,7 +39,7 @@
     var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}); if (!ids.length || !K) return;
     if (Math.random() > 0.12) return;
     var i = ids[rnd(ids.length)], q = K.by[i]; if (!q) return;
-    var D = s.flags.dipl || { rel: {}, ally: {} }, cand = []; K.fac.forEach(function (x, f) { if (f === 0 || D.ally[f]) return; var own = K.kuni.filter(function (k) { return ((s.flags.facOv || {})[k.i] != null ? s.flags.facOv[k.i] : k.f) === f && !(s.flags.conq || {})[k.i]; }).length; if (own > 0 && (D.rel[f] || 0) < 20) cand.push([f, own]); });
+    var D = s.flags.dipl || { rel: {}, ally: {} }, cand = []; K.fac.forEach(function (x, f) { if (f === V7Kuni.myFac(s) || D.ally[f]) return; var own = K.kuni.filter(function (k) { return ((s.flags.facOv || {})[k.i] != null ? s.flags.facOv[k.i] : k.f) === f && !(s.flags.conq || {})[k.i]; }).length; if (own > 0 && (D.rel[f] || 0) < 20) cand.push([f, own]); });
     if (!cand.length) return; var c = cand[rnd(cand.length)], f = c[0], atk = 250 + c[1] * 45 + rnd(250), d = dom(s, i), df = power(d) + rnd(120);
     var nm = K.fac[f].n, t0 = s.year + '年' + s.month + '月：';
     if (df >= atk) { d.t = Math.max(100, Math.round(d.t * 0.8)); s.stats.名望 = Math.min(100, s.stats.名望 + 2); core._pushLog(t0 + '【防衛】' + nm + '來攻' + q.n + '國，守軍擊退來犯（防衛 ' + df + '／敵 ' + atk + '），名望 +2，兵力損耗兩成。'); }

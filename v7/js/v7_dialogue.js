@@ -32,7 +32,7 @@
   function npcName(id) { var c = G.getCharacterById && G.getCharacterById(id); return c ? c.name : ''; }
   function figs(a, speaker) {
     var h = '';
-    h += '<img class="dlg-fig L' + (speaker === 'hero' ? ' on' : '') + '" src="' + HERO + '" alt="">';
+    h += '<img class="dlg-fig L' + (speaker === 'hero' ? ' on' : '') + '" src="' + (window.V7Hero ? V7Hero.img() : HERO) + '" alt="">';
     if (a.npc) h += '<img class="dlg-fig R' + (speaker === 'npc' ? ' on' : '') + '" src="' + a.npc.img + '" alt="" onerror="this.style.display=\'none\'">';
     return h;
   }

@@ -152,7 +152,7 @@
         if ((s.abil[LINK[sk]] || 0) < 70) return { ok: false, message: LINK[sk] + '需達 70 以上。' };
         if (s.gold < 300) return { ok: false, message: '貫高不足（閉關領悟需要 300 貫）。' };
         s.gold -= 300; s.sp[sk] = true;
-        return { ok: true, message: '閉關一月，領悟特殊技「' + SPECIAL[sk] + '」！' + sk + '上限提升到 Lv5。' };
+        return { ok: true, message: '閉關十日，領悟特殊技「' + SPECIAL[sk] + '」！' + sk + '上限提升到 Lv5。' };
       }, 1);
     },
     // 畫面

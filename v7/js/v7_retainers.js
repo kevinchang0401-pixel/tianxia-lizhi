@@ -8,7 +8,7 @@
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
-  function load() { if (K) return Promise.resolve(); return fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) { K = j; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); }); }
+  function load() { if (K) return Promise.resolve(); return V7Kuni.load().then(function (j) { K = j;  }); }
   function chr(id) { return (G.data.characters || []).filter(function (c) { return c.id === id; })[0]; }
   function rt(s) { var f = s.flags; if (!f.ret) f.ret = { list: [], pool: [], poolM: '' }; return f.ret; }
   function rank(s) { return (s.career && s.career.rankLevel) || 0; }
@@ -20,7 +20,7 @@
   function refreshPool(s) {
     var r = rt(s), key = s.year + ':' + s.month + ':' + (inCn(s) ? 'cn' : 'jp'); if (r.poolM === key && r.pool.length) return;
     var world = inCn(s) ? '三國' : null;
-    var all = (G.data.characters || []).filter(function (c) { return c.id !== 'sg_001' && !isMine(s, c.id) && (world ? c.world === '三國' : c.world !== '三國'); });
+    var all = (G.data.characters || []).filter(function (c) { return !V7Kuni.taken(s, c.id) && !(V7Kuni.K && V7Kuni.K.fac.some(function (x, f) { return !x.hide && V7Kuni.lordOf(f) === c.id; })) && (world ? c.world === '三國' : c.world !== '三國'); });
     r.pool = all.sort(function () { return Math.random() - 0.5; }).slice(0, 10).map(function (c) { return c.id; }); r.poolM = key;
   }
   function recruit(id) {

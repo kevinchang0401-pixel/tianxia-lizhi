@@ -39,7 +39,7 @@
     })();
     return dataP;
   }
-  function rankLv(core) { return (core.state.career && core.state.career.rankLevel) || 0; }
+  function rankLv(core) { return window.V7Axis ? V7Axis.cmdRank(core.state) : (core.state.career && core.state.career.rankLevel) || 0; }
   function maxTeams(core) { var r = rankLv(core); return r >= 6 ? 5 : r === 5 ? 4 : r === 4 ? 3 : 0; }
 
   /* ---------- 建立戰場 ---------- */
@@ -64,7 +64,7 @@
   function heroTroop(core) {
     var ab = core.state.abil || {}, sk = core.state.skills || {};
     var type = (sk.馬術 || 0) >= 60 ? '騎馬' : (sk.砲術 || 0) >= 60 ? '鐵砲' : (sk.弓術 || 0) >= 60 ? '弓足輕' : (sk.槍術 || 0) >= 60 ? '槍足輕' : '足輕';
-    return mkTroop({ id: 'p_player', cid: 'player', name: '主角', team: 'p', img: HERO, soldiers: Math.round(250 + (ab.統御 || 40) * 5), atk: ab.武力 || 40, def: ab.統御 || 40, int: ab.智力 || 40, spd: 10, type: type });
+    return mkTroop({ id: 'p_player', cid: 'player', name: (window.V7Hero ? V7Hero.name() : '主角'), team: 'p', img: (window.V7Hero ? V7Hero.img() : HERO), soldiers: Math.round(250 + (ab.統御 || 40) * 5), atk: ab.武力 || 40, def: ab.統御 || 40, int: ab.智力 || 40, spd: 10, type: type });
   }
   function terrainAt(x, y) { return S.cells[y] && S.cells[y][x]; }
   function structAt(x, y) { return S.structs[key(x, y)] || null; }
@@ -88,6 +88,7 @@
     });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; }).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); });
     var en = [], ne = Math.min(5, n + (diff >= 3 ? 1 : 0));
+    if (MENU.kuni != null && window.V7Kuni && V7Kuni.K) { var gs0 = V7Kuni.garrison(st, MENU.kuni, 5).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); }); if (gs0.length) all = gs0.concat(all.filter(function (c) { return gs0.indexOf(c) < 0; })); map = Object.assign({}, map, { name: V7Kuni.K.by[MENU.kuni].castle }); }
     for (i = 0; i < ne; i++) {
       var t2 = charTroop(core, all[i].id, 'e', (role === 'def' ? 0.85 + diff * 0.14 : 0.6 + diff * 0.1)); t2.team = 'e'; t2.id = 'e_' + all[i].id;
       if (role === 'def') { var wsel = ['sw_01_ram', 'sw_04_trebuchet', 'sw_03_siege_tower', 'sw_02_ladder', 'sw_06_fire_cannon'][i]; t2.sw = DATA.sws.filter(function (w) { return w.id === wsel; })[0] || null; if (t2.sw) { t2.mov = t2.sw.move; t2.range = t2.sw.range; t2.sd = t2.sw.structureDmg; t2.swDef = t2.sw.defBonus; } }
@@ -96,7 +97,7 @@
     var mySp = role === 'atk' ? map.attackerSpawns : map.defenderSpawns, enSp = role === 'atk' ? map.defenderSpawns : map.attackerSpawns;
     mine.forEach(function (t, i) { var sp = mySp[i % mySp.length]; t.x = sp.x; t.y = sp.y; });
     en.forEach(function (t, i) { var sp = enSp[i % enSp.length]; t.x = sp.x; t.y = sp.y; });
-    return { map: map, cells: cells, structs: structs, troops: mine.concat(en), role: role, cards: dealCards(role, map), cardRound: 0, playerTeam: 'p', round: 1, maxRounds: map.maxTurns || 30, orders: {}, log: ['【' + map.name + '】' + (role === 'atk' ? '我軍攻城！' : '我軍守城！') + '我方 ' + mine.length + ' 部隊，敵方 ' + en.length + ' 部隊。' + (map.specialRule ? '特殊規則：' + map.specialRule : '')], over: null, mission: !!mission, phase: 'plan', diff: diff, fast: false };
+    return { map: map, kuni: MENU.kuni, from: MENU.kuni != null ? V7Kuni.owner(st, MENU.kuni) : null, cells: cells, structs: structs, troops: mine.concat(en), role: role, cards: dealCards(role, map), cardRound: 0, playerTeam: 'p', round: 1, maxRounds: map.maxTurns || 30, orders: {}, log: ['【' + map.name + '】' + (role === 'atk' ? '我軍攻城！' : '我軍守城！') + '我方 ' + mine.length + ' 部隊，敵方 ' + en.length + ' 部隊。' + (map.specialRule ? '特殊規則：' + map.specialRule : '')], over: null, mission: !!mission, phase: 'plan', diff: diff, fast: false };
   }
 
   /* ---------- 移動 ---------- */
@@ -400,7 +401,7 @@
     h += '<div class="sgside"><div class="sgbox"><b>' + esc(S.map.name) + '</b>（' + esc(S.map.castleType) + '・難度 ' + S.diff + '）第 ' + S.round + '／' + S.maxRounds + ' 回合・我軍' + (S.map.field ? (S.role === 'atk' ? '主攻' : '迎擊') : (S.role === 'atk' ? '攻城' : '守城')) + '<br><small>' + (S.map.field ? (S.role === 'atk' ? '殲滅敵軍全部部隊即勝；撐過 ' + S.maxRounds + ' 回合未能殲滅則敗。' : '撐過 ' + S.maxRounds + ' 回合，或擊潰敵軍全部部隊。') : S.role === 'atk' ? '破門或破牆後佔領本丸（金色格）；全滅守軍也算勝。' : '守滿 ' + S.maxRounds + ' 回合，或擊退全部攻城部隊。') + '</small></div></div>';
     h += '<div class="sgwrap"><div class="sgboard" id="sg-board" style="width:' + GW * CELL + 'px;height:' + GH * CELL + 'px">' + boardHtml() + '</div></div>';
     h += '<div class="sgside"><div class="sgbox" id="sg-info">' + infoHtml() + '</div><div class="sgbox"><b>本回合指令</b><br>' + S.troops.filter(function (t) { return t.team === 'p' && t.soldiers > 0 && t.morale > 0; }).map(function (t) { return '<div>' + esc(t.name) + '隊（兵' + t.soldiers + '・氣' + t.morale + '）：' + esc(orderText(t)) + '</div>'; }).join('') +
-      (S.over ? '<button id="sg-end" class="btn-primary">結算（推進 1 個月）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>') + '</div></div>';
+      (S.over ? '<button id="sg-end" class="btn-primary">結算（10 日）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>') + '</div></div>';
     h += '<div class="sgbox"><b>特技卡</b>（每場限用一次、每回合最多一張）<br>' + (S.cards || []).map(function (cd, i) { var c = cardOf(cd.id); return '<button data-card="' + i + '"' + (cd.used || S.cardRound === S.round || S.over || busy || S.phase !== 'plan' ? ' disabled' : '') + ' title="' + esc(c.d) + '" style="margin:2px;' + (cd.used ? 'opacity:.4' : '') + '">🃏 ' + esc(c.n) + (cd.used ? '（已用）' : '') + '<br><small>' + esc(c.d) + '</small></button>'; }).join('') + '</div>';
     h += '<div class="sglog" id="sg-log">' + S.log.slice(-9).map(esc).join('<br>') + '</div>';
     box.innerHTML = h;
@@ -449,7 +450,7 @@
 
   /* ---------- 選單 ---------- */
   var MENU = { mapId: null, role: 'atk', setup: null };
-  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return cn ? c.world === '三國' : c.world !== '三國'; }
+  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return !(window.V7Hero && V7Hero.cid() === c.id) && (cn ? c.world === '三國' : c.world !== '三國'); }
   function setupDefault(core) {
     var st = core.state, n = maxTeams(core), ids = Object.keys(st.affinity || {}).filter(function (k) { return core.getCharacterById(k); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).filter(sameWorld).sort(function (a, b) { return (b['統御'] + b['武力']) - (a['統御'] + a['武力']); });
@@ -469,7 +470,7 @@
     if (mission) h += '<p><b>本月軍議任務：</b>' + (mission.role === 'atk' ? '攻打' : '防守') + '「' + esc(mapName(mission.mapId)) + '」（完成獎勵 ×1.5）　<button id="sg-m" class="btn-primary"' + (locked ? ' disabled' : '') + '>接下任務</button></p>';
     h += '<p>戰場：<select id="sg-map">' + DATA.maps.map(function (m) { return '<option value="' + m.id + '"' + (m.id === MENU.mapId ? ' selected' : '') + '>' + esc(m.name + '（' + m.castleType + '・難度' + m.difficulty + '）') + '</option>'; }).join('') + '</select>　立場：<select id="sg-role"><option value="atk"' + (MENU.role === 'atk' ? ' selected' : '') + '>攻城</option><option value="def"' + (MENU.role === 'def' ? ' selected' : '') + '>守城</option></select></p>';
     h += '<div>' + MENU.setup.map(function (s, i) {
-      var nm = s.cid === 'player' ? '主角' : core.getCharacterById(s.cid).name;
+      var nm = s.cid === 'player' ? (window.V7Hero ? V7Hero.name() : '主角') : core.getCharacterById(s.cid).name;
       return '<div>部隊' + (i + 1) + '：<b>' + esc(nm) + '</b>　兵種 <select data-i="' + i + '" data-f="type">' + Object.keys(TTYPE).map(function (k) { return '<option' + (k === s.type ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>' +
         (MENU.role === 'atk' ? '　攻城兵器 <select data-i="' + i + '" data-f="sw"><option value="">（無）</option>' + DATA.sws.map(function (w) { return '<option value="' + w.id + '"' + (w.id === s.sw ? ' selected' : '') + '>' + esc(w.name + '・' + w.role) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     }).join('') + '</div>';
@@ -503,12 +504,12 @@
       } else { var l = Math.min(s.gold, 80); s.gold -= l; s.stats.名望 = Math.max(0, s.stats.名望 - 3); msg = (m.field ? '野戰敗北' : S.role === 'atk' ? '攻城失敗' : '守城失敗') + '，損失 ' + l + ' 貫、名望 -3。'; }
       return { ok: true, message: msg };
     }, 1);
-    try { window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: m.id, role: S.role, won: won, core: core } })); } catch (e) { }
-    MENU.msg = msg; S = null; if (RENDER) RENDER();
+    try { window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: m.id, kuni: S.kuni, from: S.from, role: S.role, won: won, core: core } })); } catch (e) { }
+    MENU.msg = msg; MENU.kuni = null; S = null; if (RENDER) RENDER();
   }
 
   window.V7Siege = {
-    draw: draw, preset: function (mapId, role) { MENU.mapId = mapId; MENU.role = role; if (!S && CORE) draw(CORE, RENDER); },
+    draw: draw, get busy() { return !!S; }, preset: function (mapId, role, kuni) { MENU.mapId = mapId; MENU.role = role; MENU.kuni = kuni == null ? null : kuni; if (!S && CORE) draw(CORE, RENDER); },
     _dbg: { get S() { return S; }, load: loadData, maxTeams: maxTeams,
       run: function (mapId, role) { return loadData().then(function () { MENU.setup = setupDefault(CORE); launch(CORE, mapId, role, false); S.fast = true; return null; }); },
       step: function () { S.auto = true; return resolveRound(CORE, RENDER).then(function () { S && (S.auto = false); }); },

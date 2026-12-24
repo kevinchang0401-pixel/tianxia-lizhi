@@ -21,7 +21,7 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sgn(n) { return n > 0 ? 1 : n < 0 ? -1 : 0; }
-  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return cn ? c.world === '三國' : c.world !== '三國'; }
+  function sameWorld(c) { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(), cn = !!(k && k.land === 'cn'); return !(window.V7Hero && V7Hero.cid() === c.id) && (cn ? c.world === '三國' : c.world !== '三國'); }
 
 
   /* ---------- 武器資料（內建原創；CMD-234 交件後由 JSON 覆蓋） ---------- */
@@ -245,7 +245,7 @@
     var st = core.state, ab = st.abil || {}, sk = st.skills || {}, eq = eqBonus(core), units = [], i;
     var hw = DATA.tm[heroW] ? heroW : R(weaponFromName(eq.name)), wt = DATA.tm[hw];
     var hl = Math.min(10, (window.V7Abil ? window.V7Abil.lv(lvOf(sk, wt.art)) : 1) * 2 + (st.sp && st.sp[wt.art] ? 0 : 0)); if (hl < 1) hl = 1;
-    var hero = mkUnit({ id: 'player', name: '主角', side: 'a', wid: hw, img: HERO, hp: Math.round(75 + (ab.統御 || 40) * 0.55) + eq.hp, atk: Math.round(10 + (wt.type === '術' ? ab.智力 || 40 : ab.武力 || 40) * 0.36) + eq.atk, def: eq.def, pH: eq.h, pY: eq.y,
+    var hero = mkUnit({ id: 'player', name: (window.V7Hero ? V7Hero.name() : '主角'), side: 'a', wid: hw, img: (window.V7Hero ? V7Hero.img() : HERO), hp: Math.round(75 + (ab.統御 || 40) * 0.55) + eq.hp, atk: Math.round(10 + (wt.type === '術' ? ab.智力 || 40 : ab.武力 || 40) * 0.36) + eq.atk, def: eq.def, pH: eq.h, pY: eq.y,
       qi: 40, maxqi: 56 + Math.round((ab.智力 || 40) / 8), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
     hero.lv10 = hl; hero.sig = st.sp && st.sp.劍術 ? '無影一閃' : null;
     units.push(hero);
@@ -536,7 +536,7 @@
     }
     B.render = render;
     box.innerHTML = orderHtml() + '<div class="g2wrap"><div class="g2board" id="g2-board" style="width:' + COLS * CELL + 'px;height:' + ROWS * CELL + 'px">' + boardHtml() + '</div></div><div class="g2bar" id="g2-bar">' + barHtml() + '</div>' + cardsHtml() +
-      '<div class="g2log" id="g2-log">' + B.log.slice(-6).map(esc).join('<br>') + '</div>' + (B.over ? '<button id="g2-end" class="btn-primary">' + (B.scen === 'duel' ? '單挑結束' : '結算（推進 1 個月）') + '</button>' : '');
+      '<div class="g2log" id="g2-log">' + B.log.slice(-6).map(esc).join('<br>') + '</div>' + (B.over ? '<button id="g2-end" class="btn-primary">' + (B.scen === 'duel' ? '單挑結束' : '結算（10 日）') + '</button>' : '');
     $('g2-board').onclick = function (e) { onBoard(e, core, render); };
     var bar = $('g2-bar'); if (bar) bar.onclick = function (e) {
       var b = e.target.closest('button[data-g]'); if (!b || b.disabled || busy) return; var g = b.dataset.g; if (g === 'flee') { B.over = 'flee'; log('你選擇逃亡，雙方罷戰（平手）。'); draw(); return; }
@@ -562,13 +562,13 @@
       var e = charUnit(core, o.bId, 'e'); e.hp = e.maxhp = Math.round(e.maxhp * 1.1);
       a.x = 1; a.y = 3; e.x = COLS - 2; e.y = 4;
       b.units = [a, e]; b.scen = 'duel'; b.duel = o; b.log = ['陣前單挑！' + a.name + ' 對 ' + e.name + '。']; b.potion = 1;
-      B = b; busy = false; draw(core, render); nextTurn(core, render);
+      B = b; busy = false; showOverlay(); draw(core, render); nextTurn(core, render);
     });
   }
   /* ---------- 結算 ---------- */
   function finish(core, render) {
     var won = B.over === 'win', flee = B.over === 'flee', msg, scen = B.scen, C = Arena.castles[scen];
-    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : flee ? '逃離單挑，平手。' : '單挑落敗…'; B = null; render(); if (dn) dn(won); return; }
+    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : flee ? '逃離單挑，平手。' : '單挑落敗…'; B = null; hideOverlay(); render(); if (dn) dn(won, flee); return; }
     core.runSystem(function (s) {
       if (won && C) {
         s.gold += C.gold; s.stats.名望 = Math.min(100, s.stats.名望 + C.fame);
@@ -595,7 +595,16 @@
     oni_fort: { name: '鬼哭砦', need: 'fox_castle', boss: '鬼哭砦主', vkey: 'yokai_oni_boss', bimg: '../assets/art/boss_oni.jpg', gimg: '../assets/art/unit_oni.jpg', hp: 170, atk: 25, ghp: 100, gatk: 20, gold: 500, fame: 8, drop: 'SR' },
     eclipse_keep: { name: '蝕月天守', need: 'oni_fort', boss: '蝕月大妖', bimg: '../assets/art2/p/boss_eclipse.webp', gimg: '../assets/art/unit_wraith.jpg', hp: 230, atk: 31, ghp: 120, gatk: 24, gold: 900, fame: 12, drop: 'UR' }
   };
+  /* v7.40：單挑可能從任何畫面觸發。面板不在畫面上時，用全螢幕覆蓋層打，打完歸位（先前在攻城戰單挑會看不到戰場而卡住） */
+  var OV = null;
+  function showOverlay() {
+    var c = $('grid2-card'); if (OV || !c || c.offsetParent) return;
+    OV = { p: c.parentNode, n: c.nextSibling, d: document.createElement('div') }; OV.d.style.cssText = 'position:fixed;inset:0;z-index:8500;background:#000b;overflow:auto;padding:10px';
+    c.style.maxWidth = '960px'; c.style.margin = '0 auto'; OV.d.appendChild(c); document.body.appendChild(OV.d);
+  }
+  function hideOverlay() { if (!OV) return; var c = $('grid2-card'); if (c) { c.style.maxWidth = c.style.margin = ''; OV.p.insertBefore(c, OV.n && OV.n.parentNode === OV.p ? OV.n : null); } OV.d.remove(); OV = null; }
   window.V7Grid2 = {
+    get busy() { return !!B; },
     draw: draw, startDuel: startDuel,
     _dbg: { get B() { return B; }, calc: calc, areaCells: areaCells, shapeOf: shapeOf, optionsOf: optionsOf, load: loadData, aiAct: aiAct, nextTurn: nextTurn, cast: cast, build: function (c, s, w) { return loadData().then(function () { return build(c, s, w); }); }, setB: function (b) { B = b; }, kick: function () { if (B && B.cur && B.cur.side === 'a' && !busy) { B.auto = B.fast = true; busy = true; var u = B.cur; return aiAct(u).then(function () { busy = false; return endTurn(CORE, RENDER); }); } return null; }, run: function (scen) { return loadData().then(function () { B = build(CORE, scen, null); B.auto = B.fast = true; busy = false; draw(); return nextTurn(CORE, RENDER); }); }, auto: function (v) { if (B) { B.auto = v; B.fast = v; } } }
   };

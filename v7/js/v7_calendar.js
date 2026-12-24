@@ -7,12 +7,8 @@
   function $(i) { return document.getElementById(i); }
   function xun(d) { return d <= 10 ? '上旬' : d <= 20 ? '中旬' : '下旬'; }
   function pass(n) {
-    var res = G.runSystem(function (s) {
-      var f = s.flags, tot = (f.travelDays || 0) + n; f.travelDays = tot % 30; s._calMonths = Math.floor(tot / 30); return { ok: true };
-    }, 0);
-    if (res && res.ok === false) { R(); return; }
-    var s2 = G.state, m = s2._calMonths || 0; delete s2._calMonths;
-    if (m > 0) G.runSystem(function () { return { ok: true }; }, m);
+    if (G.state.pendingEventId || G.state.ending) { R(); return; }
+    G.advanceDays(n); var ev = G._checkEventTrigger(); if (ev && !G.state.pendingEventId) G.state.pendingEventId = ev.id; else G.checkEnding();
     R();
   }
   function chip() {

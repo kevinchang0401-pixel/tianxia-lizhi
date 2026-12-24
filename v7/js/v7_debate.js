@@ -58,5 +58,5 @@
     sec.innerHTML = '<h2>舌戰（武將對論）</h2><div id="debate-panel"></div>';
     var ref = $('ret-card') || $('siege-card'); if (ref && ref.parentNode) ref.parentNode.insertBefore(sec, ref); else document.body.appendChild(sec);
   }
-  window.V7Debate = { init: function (game, render) { G = game; R = render; build(); fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) { KB = {}; j.kuni.forEach(function (q) { KB[q.i] = q; }); cand = null; }); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }, _dbg: { get D() { return D; }, start: start, pick: pick } };
+  window.V7Debate = { init: function (game, render) { G = game; R = render; build(); V7Kuni.load().then(function (j) { KB = {}; j.kuni.forEach(function (q) { KB[q.i] = q; }); cand = null; }); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }, _dbg: { get D() { return D; }, start: start, pick: pick } };
 })();

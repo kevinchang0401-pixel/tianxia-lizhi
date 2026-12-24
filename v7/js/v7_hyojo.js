@@ -20,13 +20,13 @@
     var p = pathOf(s); if (!p) return null; var P = PATHS[p.id]; p.rankLevel = p.lv; p.rankName = P.ladder[p.lv - 1][0]; p.lordName = P.boss; p.lordId = null; return p;
   }
   var CN_RANK = { '足輕': '兵卒', '足輕組頭': '伍長', '足輕大將': '都伯', '侍大將': '校尉', '部將': '中郎將', '家老': '長史', '城主': '太守', '浪人': '遊俠' };
-  var KL = null; fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }).then(function (j) { KL = {}; j.kuni.forEach(function (q) { KL[q.i] = q.land; }); }).catch(function () { });
+  var KL = null; V7Kuni.load().then(function (j) { KL = {}; j.kuni.forEach(function (q) { KL[q.i] = q.land; }); }).catch(function () { });
   function rankShow(s, n) { var k = s.flags && s.flags.kuni; return KL && k != null && KL[k] === 'cn' && CN_RANK[n] ? CN_RANK[n] + '（' + n + '）' : n; }
   function meetName(s) { var p = pathOf(s); return p && !(s.career && s.career.rankLevel >= 1) ? PATHS[p.id].meet : '評定'; }
   function pathPromote(s) {
     var p = pathOf(s); if (!p || (s.career && s.career.rankLevel >= 1)) return; var P = PATHS[p.id];
     while (p.lv < P.ladder.length && (p.merit || 0) >= P.ladder[p.lv][1]) { p.lv++; note(s, '晉升！你成為【' + P.ladder[p.lv - 1][0] + '】（月收入 ' + p.lv * P.inc + ' 貫）'); toast('晉升：' + P.ladder[p.lv - 1][0]); }
-    if (p.lv >= P.ladder.length && (p.merit || 0) >= 1400 && !s.ending) { s.ending = { id: 'end_path_' + p.id, name: P.endName, path: P.n, summary: P.endText }; }
+    if (p.lv >= P.ladder.length && (p.merit || 0) >= 1400) G.addFeat({ id: 'end_path_' + p.id, name: P.endName, path: P.n, summary: P.endText });
   }
   function affSum(s) { var t = 0; Object.keys(s.affinity || {}).forEach(function (k) { t += s.affinity[k] || 0; }); return t; }
   function nConq(s) { return Object.keys((s.flags && s.flags.conq) || {}).length; }
@@ -63,8 +63,7 @@
   function monthTick(core) {
     var s = core.state; if (!car(s)) return;
     var pp = pathOf(s); if (pp && !(s.career && s.career.rankLevel >= 1)) { var inc = pp.lv * PATHS[pp.id].inc; s.gold += inc; note(s, '本月收入 +' + inc + ' 貫'); }
-    judge(s);
-    if (s.month % 2 === 1 && !s.flags.meirei) issue(s);
+    /* v7.40：會議與主命改由 v7_axis.js 進行 */
   }
   function toast(t) {
     var sc = $('scene-card') || document.body, d = document.createElement('div');
@@ -98,7 +97,7 @@
       if (st.flags.path && st.flags.path.lv >= 1) return { ok: false, message: '你已經選了路線。' };
       var why = P.need(st); if (why) return { ok: false, message: '條件不足：' + why };
       if (id === 'merchant') { if (st.gold < 100) return { ok: false, message: '入會金需要 100 貫。' }; st.gold -= 100; }
-      st.flags.path = { id: id, lv: 1, merit: 0 }; note(st, '加入' + P.n + '路線，成為【' + P.ladder[0][0] + '】'); return { ok: true, message: '你成為' + P.ladder[0][0] + '，每月有收入，奇數月' + P.meet + '會下達主命。' };
+      st.flags.path = { id: id, lv: 1, merit: 0, home: st.flags.kuni || 0 }; note(st, '加入' + P.n + '路線，成為【' + P.ladder[0][0] + '】'); return { ok: true, message: '你成為' + P.ladder[0][0] + '，每月有收入，奇數月' + P.meet + '會下達主命。' };
     }, 0);
     pathMsg = res && res.message || ''; R();
   }
@@ -129,7 +128,8 @@
     C.prototype._advanceMonth._hyojo = 1;
   })();
   window.V7Hyojo = {
-    init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { var s = G.state; if (s && car(s) && s.flags.meirei) { var k = kindOf(s.flags.meirei.k); if (k && k.ok(s, s.flags.meirei)) { judge(s); } } draw(); drawPath(); } catch (e) { console.error(e); } }; draw(); drawPath(); },
+    init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { var s = G.state; drawPath(); } catch (e) { console.error(e); } }; drawPath(); },
+    car: function (s) { return car(s); }, pathOf: function (s) { return pathOf(s); }, meetName: function (s) { return meetName(s); }, addMerit: function (s, n, w) { addMerit(s, n, w); }, rankShow: function (s, n) { return rankShow(s, n); }, toast: function (t) { toast(t); }, PATHS: PATHS,
     _dbg: { get G() { return G; }, issue: function () { issue(G.state); }, tick: function () { monthTick(G); }, KINDS: KINDS }
   };
 })();

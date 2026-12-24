@@ -20,10 +20,10 @@
 
   function load() {
     if (D && K) return Promise.resolve();
-    return Promise.all([fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); }), fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); })])
-      .then(function (a) { D = a[0]; K = a[1]; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); });
+    return Promise.all([fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); }), V7Kuni.load()])
+      .then(function (a) { D = a[0]; K = a[1];  });
   }
-  function rankLv() { var s = G.getState(); return (s.career && s.career.rankLevel) || 0; }
+  function rankLv() { return V7Axis.cmdRank(G.state); }
   function tf(s) { if (!s.flags) s.flags = {}; return s.flags; }
   function curKuni(s) { var k = tf(s).kuni; return k == null || !K.by[k] ? 0 : k; }
   function conq(s) { var f = tf(s); if (!f.conq) f.conq = {}; return f.conq; }
@@ -80,7 +80,7 @@
         (far && view === 'jp' ? '' : T(q.x, q.y + r + 15 * u, 14, u, (conq(s)[q.i] ? '★' : '') + esc(q.n) + (vb[2] < 1000 ? '・' + esc(q.castle) : ''), '#2a1a08')) + '</g>';
     });
     if (view === 'cn') { var fp0 = flagPos(s); g.innerHTML = h + (landOf(cur) === 'cn' ? '<g id="mp-flag" style="transition:transform .45s linear;transform:translate(' + fp0[0] + 'px,' + fp0[1] + 'px);pointer-events:none"><g transform="scale(' + u + ')"><line x1="0" y1="-4" x2="0" y2="-46" stroke="#3a2614" stroke-width="3"/><path d="M0 -46 L32 -38 L0 -28 Z" fill="#c0392b" stroke="#6b1a12" stroke-width="2"/><text x="10" y="-34" font-size="11" fill="#fff" font-weight="bold">主</text></g></g>' : ''); return; }
-    if (rankLv() >= 4 && vb[2] < 1300) Object.keys(D.siege).forEach(function (k) {
+    if (false) Object.keys(D.siege).forEach(function (k) {
       var p = [D.siege[k][0] + 16 * u, D.siege[k][1] + 10 * u]; if (D.siegeKuni && conq(s)[D.siegeKuni[k]]) return;
       h += '<g class="mp-pt" data-k="siege:' + k + '" style="cursor:pointer"><path d="M' + p[0] + ' ' + (p[1] + 10 * u) + ' L' + p[0] + ' ' + (p[1] - 16 * u) + ' L' + (p[0] + 18 * u) + ' ' + (p[1] - 9 * u) + ' L' + p[0] + ' ' + (p[1] - 2 * u) + '" fill="#c0392b" stroke="#6b1a12" stroke-width="' + 1.5 * u + '"/>' + (near ? T(p[0], p[1] + 24 * u, 12, u, esc(mapName(k)), '#5a1a12') : '') + '</g>';
     });
@@ -112,7 +112,7 @@
     if (!vb) vb = clampVb(curKuni(s) === 0 && view === 'jp' ? D.home : view !== ck.land ? [0, 0, D.viewBox[0]] : [ck.x - 380, ck.y - 260, 760]);
     if (!yokai) spawnYokai(s);
     var W = D.viewBox[0], H = D.viewBox[1];
-    host.innerHTML = '<p style="margin:2px 0;font-size:13px;color:#665"><b>目前所在：' + esc(curKuni(s) === 0 ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : ck.n + '・' + ck.castle + '（遠行中）') + '</b>　' + se + '　本月已過 ' + d + ' 天。' + (view === 'cn' ? '<b>中原</b>：' : '') + '點國看資訊、沿街道遠行（⛵＝港口，可搭船往' + (view === 'cn' ? '日本' : '中原') + '）；★＝你的領地；紫圈＝妖魔城，紫菱＝遊蕩妖魔' + (rankLv() >= 4 ? '，紅旗＝攻城目標' : '') + '。滾輪或雙指縮放、拖曳移動。</p>' +
+    host.innerHTML = '<p style="margin:2px 0;font-size:13px;color:#665"><b>目前所在：' + esc(curKuni(s) === 0 ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : ck.n + '・' + ck.castle + '（遠行中）') + '</b>　' + se + '　本月已過 ' + d + ' 天。' + (view === 'cn' ? '<b>中原</b>：' : '') + '點國看資訊、沿街道遠行（⛵＝港口，可搭船往' + (view === 'cn' ? '日本' : '中原') + '）；★＝你的領地；紫圈＝妖魔城，紫菱＝遊蕩妖魔' + (rankLv() >= 4 ? '；點相鄰敵國可出兵' : '') + '。滾輪或雙指縮放、拖曳移動。</p>' +
       '<div style="position:relative"><svg id="mp-svg" viewBox="' + vb.join(' ') + '" style="width:100%;aspect-ratio:1000/680;display:block;border-radius:10px;border:2px solid #6b5630;background:#cfc2a0;touch-action:none;cursor:grab" xmlns="' + NS + '">' +
       (view === 'cn' ? cnBg(W, H) : '<image href="' + D.image + '" x="0" y="0" width="' + W + '" height="' + H + '"/>') + '<rect width="' + W + '" height="' + H + '" fill="' + TINT[se] + '" pointer-events="none"/><g id="mp-layer"></g></svg>' +
       '<div style="position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px">' +
@@ -158,6 +158,7 @@
         (q.i === cur ? '<br><b>你目前在這裡。</b>' : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + rt[0] + ' 天' + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">進入城下町</button>';
       else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + rt[0] + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '');
+      var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>';
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
       h = '<b>' + esc(loc.name) + '</b>（' + esc(loc.type) + '）　修行×' + loc.bonuses.修行 + '・經商×' + loc.bonuses.經商 + '・結緣×' + loc.bonuses.結緣 + '<br>' + esc(loc.description) + '<br>' +
@@ -173,6 +174,7 @@
     box.innerHTML = h;
     var b;
     if ((b = $('mp-enter'))) b.onclick = function () { window.V7Town.show(); };
+    if ((b = $('mp-war'))) b.onclick = function () { V7Axis.sortie(+k); };
     if ((b = $('mp-zoomowari'))) b.onclick = function () { setVb(D.home); };
     if ((b = $('mp-go'))) b.onclick = function () { travelLoc(k); };
     if ((b = $('mp-trip'))) b.onclick = function () { trip(+k); };
@@ -186,9 +188,7 @@
     (function step() { var fl = $('mp-flag'); if (i >= points.length || !fl) { busy = false; done(); return; } fl.style.transform = 'translate(' + points[i][0] + 'px,' + points[i][1] + 'px)'; i++; setTimeout(step, 480); })();
   }
   function spend(n, msg) {
-    var fl = tf(G.state), tot = (fl.travelDays || 0) + n, months = Math.floor(tot / 30); fl.travelDays = tot % 30;
-    if (months > 0) G.runSystem(function () { return { ok: true, message: '路上花了 ' + n + ' 天，月份推進。' }; }, months);
-    var st = G.getState(); if (st.logs) st.logs.unshift(msg);
+    G.advanceDays(n); G._pushLog(msg); var ev = !G.state.pendingEventId && G._checkEventTrigger(); if (ev) G.state.pendingEventId = ev.id;
   }
   function trip(to) {
     var s = G.getState(), rt = route(curKuni(s), to); if (rt[0] == null) return;
@@ -245,9 +245,10 @@
   window.addEventListener('v7siege', function (e) {
     var d = e.detail || {}; if (!d.won || d.role !== 'atk' || !d.core) return;
     load().then(function () {
-      var ki = D.siegeKuni && D.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
-      var s = d.core.state, c = conq(s); if (c[ki]) return; c[ki] = 1; dom(s, ki);
-      d.core._pushLog(s.year + '年' + s.month + '月：攻下' + K.by[ki].n + '國・' + K.by[ki].castle + '，納入你的領地！每月可收年貢。');
+      var ki = d.kuni != null ? d.kuni : D.siegeKuni && D.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
+      var s = d.core.state, c = conq(s); if (c[ki]) return; var give = V7Axis.spoils(s, ki);
+      if (give) { c[ki] = 1; dom(s, ki); }
+      d.core._pushLog(s.year + '年' + s.month + '月：攻下' + K.by[ki].n + '國・' + K.by[ki].castle + (give ? '，成為你的領地！每月可收年貢。' : '，納入主家版圖。'));
       if (R) R();
     });
   });
@@ -255,6 +256,7 @@
     show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
     hide: function () { host = null; },
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && !busy) { drawLayer(); info(); } },
+    bind: function (game) { G = game; return load(); }, days: function (a, b) { return route(a, b)[0]; }, _dbg: { trip: function (k) { trip(k); } },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }
   };
 })();

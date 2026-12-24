@@ -18,7 +18,7 @@
   function legacyTick() {
     var s = G.state; if (!s) return;
     if (s.ending && !s.flags.legacySaved) { var L = legacy() || { gen: 1, lp: 0 }, add = lpOf(s); saveLegacy({ gen: L.gen + 1, lp: Math.min(120, Math.round(L.lp * 0.5 + add)), last: s.ending.name }); s.flags.legacySaved = 1; s.flags.legacyGain = add; }
-    if (!s.flags.legacyApplied && s.turn <= 1 && s.year === 1560 && s.month === 1) {
+    if (!s.flags.legacyApplied && s.turn <= 1) {
       var L2 = legacy(); s.flags.legacyApplied = 1;
       if (L2 && L2.lp > 0) { var b = Math.min(10, Math.floor(L2.lp / 8)); ['武藝', '商才', '名望'].forEach(function (k) { s.stats[k] = Math.min(100, s.stats[k] + b); }); s.gold += L2.lp * 10; s.flags.gen = L2.gen; if (G._pushLog) G._pushLog('【傳承】第 ' + L2.gen + ' 代開始。繼承前代（' + (L2.last || '') + '）的聲望：三項能力 +' + b + '、貫高 +' + L2.lp * 10 + '。'); }
     }

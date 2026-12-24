@@ -45,7 +45,7 @@
   // v7.3 成長放慢：數值越高越難漲（約 27 個月專心才到 85），至少 +1
   function grow(cur, base) {
     if (base <= 0) return base;
-    return Math.max(1, Math.round(base * 0.6 * (100 - cur) / 100));
+    var v = base * 0.5 * (100 - cur) / 100, n = Math.floor(v); return n + (Math.random() < v - n ? 1 : 0); // v7.40：越接近頂點越常毫無寸進
   }
 
   function deepClone(obj) {
@@ -136,7 +136,7 @@
     this.state = {
       version: SAVE_VERSION,
       playerName: opts.playerName || '無名浪人',
-      scenario: opts.scenario || '1560 尾張風雲',
+      scenario: opts.scenario || '亂世',
       year: 1560,
       month: 1,
       turn: 1,
@@ -162,9 +162,7 @@
       triggeredEvents: [],
       pendingEventId: null,
       ending: null,
-      logs: [
-        '1560年1月：你以「' + (opts.playerName || '無名浪人') + '」之身抵達' + (startLoc ? startLoc.name : '清洲城') + '，立志在三年內闖出名號！'
-      ]
+      logs: ['1560年1月：' + (opts.playerName || '無名浪人') + '踏上了亂世之路。']
     };
     return this.getState();
   };
@@ -234,14 +232,14 @@
     var summaryParts = [];
     ['武藝', '商才', '名望'].forEach(function (key) {
       if (gains[key]) {
-        var delta = grow(this.state.stats[key], gains[key] * mult);
+        var delta = grow(this.state.stats[key], gains[key] * mult * 0.5);
         this.state.stats[key] = clamp(this.state.stats[key] + delta, 0, 100);
         summaryParts.push(key + ' +' + delta);
       }
     }, this);
 
     if (gains.gold) {
-      var goldDelta = Math.round(gains.gold * mult + this.state.stats.商才 * 2);
+      var goldDelta = Math.round((gains.gold * mult + this.state.stats.商才 * 2) * 0.22);
       this.state.gold += goldDelta;
       summaryParts.push('金錢 +' + goldDelta + ' 貫');
     }
@@ -257,7 +255,7 @@
     var bondedNpc = null;
     if (gains.affinity) {
       var npcId = targetNpcId || (loc && loc.npcs && loc.npcs[0]) || 'sg_001';
-      var affDelta = Math.round(gains.affinity * mult);
+      var affDelta = Math.round(gains.affinity * mult * 0.6);
       this.state.affinity[npcId] = clamp((this.state.affinity[npcId] || 0) + affDelta, 0, 100);
       bondedNpc = this.getCharacterById(npcId);
       summaryParts.push((bondedNpc ? bondedNpc.name : npcId) + ' 好感 +' + affDelta);
@@ -267,7 +265,7 @@
     this._pushLog(dateLabel + ' 於' + (loc ? loc.name : '') + '執行【' + action.name + '】：' + summaryParts.join('、') + '。');
 
     // 推進月份
-    this._advanceMonth(action.timeCostMonths || 1);
+    this.advanceDays(10 * (action.timeCostMonths || 1));
 
     // 檢查是否觸發戰國事件
     var evt = this._checkEventTrigger();
@@ -359,7 +357,7 @@
     Object.keys(st.skills).forEach(function (k) { st.skills[k] = clamp(Math.round(st.skills[k]), 0, 100); });
     Object.keys(st.affinity).forEach(function (k) { st.affinity[k] = clamp(Math.round(st.affinity[k]), 0, 100); });
     if (res.ok !== false && months > 0) {
-      this._advanceMonth(months);
+      this.advanceDays(months * 10);
       var evt = this._checkEventTrigger();
       if (evt) st.pendingEventId = evt.id; else this.checkEnding();
     }
@@ -390,12 +388,10 @@
       if (req.minSwordSkill && (s.skills.劍術 || 0) < req.minSwordSkill) pass = false;
       if (req.maxAffinity && maxAff < req.maxAffinity) pass = false;
       if (req.bondedCount && bondedCount < req.bondedCount) pass = false;
-      if (req.monthReached && s.turn <= req.monthReached) pass = false;
+      if (req.monthReached) pass = false; // v7.40：不再三年到期就結束
 
       if (pass) {
-        s.ending = deepClone(end);
-        this._pushLog('★ 達成結局【' + end.name + '】！' + end.summary);
-        return s.ending;
+        this.addFeat(end);
       }
     }
     return null;
@@ -409,6 +405,23 @@
       this.state.month -= 12;
       this.state.year += 1;
     }
+  };
+
+  /**
+   * v7.40：以「日」計時。一次活動 10 日，滿 30 日才換月（日數和大地圖旅行共用 flags.travelDays）。
+   */
+  V7Core.prototype.advanceDays = function (days) {
+    var f = this.state.flags, tot = (f.travelDays || 0) + Math.round(days || 0);
+    f.travelDays = tot % 30;
+    for (var m = Math.floor(tot / 30); m > 0; m--) this._advanceMonth(1);
+  };
+
+  /** v7.40：達成某條出路只是「功名」，可以繼續玩；要不要就此隱退由玩家決定（state.ending 只在隱退時寫入）。 */
+  V7Core.prototype.addFeat = function (end) {
+    var f = this.state.flags; f.feats = f.feats || [];
+    if (f.feats.some(function (x) { return x.id === end.id; })) return false;
+    f.feats.push({ id: end.id, name: end.name, path: end.path, summary: end.summary, y: this.state.year, m: this.state.month });
+    f.featNew = end.id; this._pushLog('★ 功成名就【' + end.name + '】！' + end.summary); return true;
   };
 
   V7Core.prototype._checkEventTrigger = function () {
@@ -490,6 +503,6 @@
   if (typeof window === 'undefined') return;
   function inCn() { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(); return !!(k && k.land === 'cn'); }
   // 三國人物的 id 一律是 sk_ 開頭（v7.20 起），也接受人物物件（看 world 欄）
-  function same(x) { var sk = (x && typeof x === 'object') ? (x.world === '三國' || /^sk_/.test(x.id || '')) : /^sk_/.test(String(x)); return inCn() ? sk : !sk; }
+  function same(x) { if (window.V7Hero && V7Hero.cid() && V7Hero.cid() === ((x && x.id) || x)) return false; var sk = (x && typeof x === 'object') ? (x.world === '三國' || /^sk_/.test(x.id || '')) : /^sk_/.test(String(x)); return inCn() ? sk : !sk; }
   window.V7World = { inCn: inCn, same: same, filterIds: function (ids) { return (ids || []).filter(same); } };
 })();

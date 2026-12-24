@@ -14,8 +14,8 @@
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function nm(id) { if (id === 'player') return '主角'; var c = G.getCharacterById(id); return c ? c.name : id; }
-  function art(id) { return id === 'player' ? HERO : (artMap[id] ? '../' + artMap[id] : null); }
+  function nm(id) { if (id === 'player') return (window.V7Hero ? V7Hero.name() : '主角'); var c = G.getCharacterById(id); return c ? c.name : id; }
+  function art(id) { return id === 'player' ? (window.V7Hero ? V7Hero.img() : HERO) : (artMap[id] ? '../' + artMap[id] : null); }
   function face(id, size) {
     var u = art(id), s = size || 44;
     return u ? '<img class="v7f" src="' + esc(u) + '" style="width:' + s + 'px;height:' + Math.round(s * 1.25) + 'px" alt="">'
@@ -74,24 +74,12 @@
       var aff = st.affinity[m.id] || 0;
       box.appendChild(row(face(m.id) + '<b>' + esc(m.name) + '</b>　' + skillSel + ' ' + ((m['技藝熟練'] || {})[skillSel] || m.skillLevel || '') + '｜好感 ' + aff, [
         btn('送禮（50貫）', function () { run(function (s) { return rl.giveGift(s, m.id, { name: '土產', value: 50 }, m.name); }, 0); }),
-        btn('拜師（1月）', function () { run(function (s) { return mt.trainWithMaster(s, m.id, skillSel); }, 1); })
+        btn('拜師（10日）', function () { run(function (s) { return mt.trainWithMaster(s, m.id, skillSel); }, 1); })
       ]));
     });
   }
   function viewCareer(box, st) {
-    var c = st.career;
-    if (!c || !c.lordId) {
-      box.appendChild(row(face('sg_001') + '尚未仕官。仕官需名望與主君好感（織田信長）。', [btn('仕官織田家', function () { run(function (s) { return rp.joinLord(s, 'sg_001', '織田信長'); }, 0); })]));
-      return;
-    }
-    var nx = rp.getNextRank ? rp.getNextRank(st) : null;
-    box.appendChild(row(face(c.lordId) + '主君 <b>' + esc(c.lordName) + '</b>｜身分 <b>' + esc(c.rankName) + '</b>｜功勳 ' + (c.merit || 0) +
-      (nx && nx.name ? '<br><span class="v7note">下一階 ' + esc(nx.name) + '：功勳 ' + nx.minMerit + '、名望 ' + nx.minFame + '、主君好感 ' + nx.minLordAffinity + '</span>' : ''), [
-      btn('執行主命（1月）', function () {
-        run(function (s) { var gain = 30 + Math.round(s.stats['武藝'] / 4 + s.stats['名望'] / 4); var r = rp.addMerit(s, gain, '主命'); var p = rp.collectStipend(s); s.affinity[c.lordId] = (s.affinity[c.lordId] || 0) + 2; r.message = '完成主命：功勳 +' + gain + '，領月俸 ' + ((p && p.stipend) || 0) + ' 貫' + (r.eligibleForPromotion ? '，已可申請晉升！' : '。'); return r; }, 1);
-      }),
-      btn('申請晉升', function () { run(function (s) { return rp.tryPromote(s); }, 0); })
-    ]));
+    V7Axis.careerView(box, row, btn, face, run);
   }
   function viewShop(box, st) {
     var h = document.createElement('p'); h.className = 'v7note'; h.textContent = '特產行情（本月）：在產地便宜買，到需求高的據點賣。不花月份。'; box.appendChild(h);
@@ -121,7 +109,7 @@
     box.appendChild(row(face(id, 70) + '<b>' + esc(nm(id)) + '</b>　好感 ' + aff + '（' + esc(stage && stage.name || stage) + '）' +
       ((rel.bondedIds || []).indexOf(id) >= 0 ? '　★知己' : '') + (rel.spouseId === id ? '　♥配偶' : '') +
       '<br><span class="v7note">對象用上方「結緣拜訪對象」切換。知己需好感 60，成親需好感 85、名望 40、聘禮 200 貫。</span>', [
-      btn('談心（1月）', function () { run(function (s) { return rl.talk(s, id, nm(id)); }, 1); }),
+      btn('談心（10日）', function () { run(function (s) { return rl.talk(s, id, nm(id)); }, 1); }),
       btn('送禮（100貫）', function () { run(function (s) { return rl.giveGift(s, id, { name: '名物', value: 100 }, nm(id)); }, 0); }),
       btn('結為知己', function () { run(function (s) { return rl.formBond(s, id, nm(id)); }, 0); }),
       btn('求婚', function () { run(function (s) { return rl.proposeMarriage(s, id, nm(id)); }, 0); })
@@ -132,12 +120,12 @@
     tc.getTiers().forEach(function (t) {
       var g = guests.slice(0, t.maxGuests);
       box.appendChild(row('<b>' + esc(t.name) + '</b>　' + t.cost + ' 貫｜邀請：' + g.map(function (x) { return face(x, 28) + esc(nm(x)); }).join('、'), [
-        btn('舉辦（1月）', function () { run(function (s) { return tc.hostTeaParty(s, t.id, g, {}); }, 1); })
+        btn('舉辦（10日）', function () { run(function (s) { return tc.hostTeaParty(s, t.id, g, {}); }, 1); })
       ]));
     });
   }
   function viewArena(box, st) {
-    box.appendChild(row('御前武道大會：8 人單淘汰。奪冠可得 600 貫、名望、武藝。', [btn('參加（1月）', function () { arena(); })]));
+    box.appendChild(row('御前武道大會：8 人單淘汰。奪冠可得 600 貫、名望、武藝。', [btn('參加（10日）', function () { arena(); })]));
     var stg = document.createElement('div'); stg.id = 'v7-stage'; stg.className = 'v7stage';
     stg.style.backgroundImage = 'url(' + (to.getArenaBackground ? to.getArenaBackground() : '../assets/art2/bg/bg_dojo_jp.webp') + ')';
     stg.innerHTML = '<div class="v7side" id="v7-a"></div><div class="v7vs" id="v7-vs">　</div><div class="v7side" id="v7-b"></div>'; box.appendChild(stg);
@@ -193,7 +181,7 @@
     dc.getCastles().forEach(function (c) {
       var done = st.flags && st.flags.clearedCastles && st.flags.clearedCastles.indexOf(c.id) >= 0;
       box.appendChild(row('<b>' + esc(c.name) + '</b>　難度 ' + c.difficulty + '｜建議戰力 ' + c.recommendedPower + '｜獎勵 ' + c.reward.gold + ' 貫' + (done ? '　★已攻克' : ''), [
-        btn('討伐（1月）', function () { raid(c, allies); })
+        btn('討伐（10日）', function () { raid(c, allies); })
       ]));
     });
     var stg = document.createElement('div'); stg.id = 'v7-stage'; stg.className = 'v7stage';
@@ -251,6 +239,7 @@
   }
 
   window.V7Systems = {
+    say: function (r) { say(r); },
     setTab: function (t) { tab = t; say(null); R(); },
     init: async function (game, render) {
       G = game; R = render;

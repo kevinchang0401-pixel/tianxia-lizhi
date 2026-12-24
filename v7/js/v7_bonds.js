@@ -46,14 +46,13 @@
   }
   /* 名將單挑 */
   function pickOps(s) {
-    var key = s.year + ':' + s.month; if (ops && ops.k === key) return ops.l;
-    var all = (G.data.characters || []).filter(function (c) { return c.world === '三國' && (c.武力 || 0) >= 70; }), mine = rt(s).list.map(function (x) { return x.id; }), l = [];
+    var key = s.year + ':' + s.month + ':' + (window.V7World && V7World.inCn()); if (ops && ops.k === key) return ops.l;
+    var all = (G.data.characters || []).filter(function (c) { return (c.world === '三國') === !!(window.V7World && V7World.inCn()) && !V7Kuni.taken(s, c.id) && (c.武力 || 0) >= 70; }), mine = rt(s).list.map(function (x) { return x.id; }), l = [];
     all = all.filter(function (c) { return mine.indexOf(c.id) < 0; }); for (var i = 0; i < 5 && all.length; i++) l.push(all.splice(Math.floor(Math.random() * all.length), 1)[0].id);
     ops = { k: key, l: l }; return l;
   }
   function challenge(id) {
     var s = G.getState(); if (!window.V7Grid2) { duelMsg = '格子戰尚未載入。'; R(); return; }
-    document.body.classList.remove('scene-mode');
     V7Grid2.startDuel(G, R, { bId: id, done: function (won) {
       var res = G.runSystem(function (st) {
         var c = chr(id), f = st.flags; f.duelWin = f.duelWin || {};

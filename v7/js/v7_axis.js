@@ -1,0 +1,318 @@
+/* v7.40 主軸：選主角 → 投效或自立 → 每兩個月一次評定領主命 → 在期限內奔走 → 論功升遷 → 成家立業或逐鹿天下 → 隱退傳給下一代。
+ * 核心取捨：60 天要分給主命、修行、人脈與賺錢；做到剛好就收手，還是超額拿大功；穩紮穩打，還是趕工冒險。
+ * 規則與文字皆自寫。狀態：flags.meirei（主命）、flags.hyM（已出席的評定月）、flags.peers（同僚功勳）、career.fac（主家勢力）、s.hero（主角）。 */
+(function () {
+  'use strict';
+  var G, R, art = {}, ov = null, rp = null, wmsg = '';
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function absM(s) { return s.year * 12 + s.month; }
+  function day(s) { return (s.flags.travelDays || 0) + 1; }
+  function K() { return V7Kuni.K; }
+  function here(s) { var k = s.flags.kuni; return k == null || !K().by[k] ? 0 : k; }
+  function chr(id) { return G.getCharacterById(id); }
+  function img(id) { return art[id] ? '../' + art[id] : null; }
+  function rank(s) { return (s.career && s.career.rankLevel) || 0; }
+  function car(s) { return V7Hyojo.car(s); }
+  function conqs(s) { return Object.keys(s.flags.conq || {}); }
+  function indep(s) { return rank(s) < 1 && conqs(s).length > 0; }
+  function cmdRank(s) { return indep(s) ? (conqs(s).length >= 3 ? 7 : 5) : rank(s); } // 領兵資格：獨立大名比照部將以上
+  function home(s) { // 評定的地點
+    if (rank(s) >= 1) return V7Kuni.capital(s, V7Kuni.myFac(s)); if (indep(s)) { var ids = conqs(s).map(Number), k0 = s.flags.seat; return ids.indexOf(k0) >= 0 ? k0 : ids[0]; }
+    var p = V7Hyojo.pathOf(s); return p ? (p.home || 0) : null;
+  }
+  function cn(k) { return K().by[k] && K().by[k].land === 'cn'; }
+  function kn(k) { return K().by[k].n + (cn(k) ? '' : '國'); }
+  function log(s, t) { G._pushLog(t); }
+  function ab(s, k) { return (s.abil && s.abil[k]) || 40; }
+  function sk(s, k) { return (s.skills && s.skills[k]) || 0; }
+  function up(s, k, n) { if (s.abil && s.abil[k] != null) s.abil[k] = clamp(s.abil[k] + n, 0, 100); }
+
+  /* ================= 主命 ================= */
+  /* work：在本城一次做 5 天；[能力, 技藝, 說明, 順帶成長的能力] */
+  var WORK = {
+    till: { n: '開墾新田', a: '政治', s: '開墾', t: '把城外荒地開成水田', good: '老農指點了引水的訣竅', badt: '連日大雨沖垮田埂' },
+    trade: { n: '振興市集', a: '智力', s: '算術', t: '招商、定度量衡，讓市集熱鬧起來', good: '外地商隊決定常駐', badt: '兩家商號為攤位大打出手' },
+    wall: { n: '修築城防', a: '統御', s: '鍛冶', t: '加高石垣、疏浚城壕', good: '石匠頭目帶來一批好手', badt: '一段石垣塌了，得重砌' },
+    drill: { n: '操練兵卒', a: '統御', s: '兵法', t: '把新募的兵練成能上陣的隊伍', good: '兵卒士氣大振，自願加練', badt: '操練太急，傷了不少人' },
+    patrol: { n: '巡邏緝盜', a: '武力', s: '劍術', t: '肅清領內盜賊，安定人心', good: '村民主動通報賊窩', badt: '中了盜賊的埋伏' }
+  };
+  var POOL = { samurai: ['till', 'trade', 'wall', 'drill', 'patrol', 'rice', 'gun', 'spy', 'envoy', 'siege'], merchant: ['trade', 'rice', 'gun', 'envoy'], ninja: ['spy', 'spy', 'patrol', 'gun'], pirate: ['sea', 'sea', 'rice', 'patrol'] };
+  var MIN = { gun: 2, spy: 2, envoy: 3, siege: 4 };
+  var GUNS = { 10: 1, 11: 1, 4: 1, 5: 1, 43: 1, 52: 1, 20: 1, 60: 1, 16: 1 };
+  function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
+  function ricePrice(s, k) { var q = K().by[k], b = { 平原: 0.8, 雪國: 1, 沿海: 1.1, 山地: 1.3 }[q.ter] || 1, m = s.month; return Math.round(100 * b * (0.85 + hash(k + ':' + absM(s)) % 36 / 100) * (m >= 9 && m <= 11 ? 0.8 : m >= 5 && m <= 7 ? 1.25 : 1)) / 100; }
+  function stock(s, k, w) { var mk = s.flags.mk || {}, key = w + k + ':' + absM(s); return (w === 'r' ? 60 + hash('r' + key) % 70 : GUNS[k] ? 6 + hash('g' + key) % 8 : 0) - (mk[key] || 0); }
+  function take(s, k, w, n) { var key = w + k + ':' + absM(s); if (!s.flags.mk || Object.keys(s.flags.mk).length > 30) s.flags.mk = {}; s.flags.mk[key] = (s.flags.mk[key] || 0) + n; }
+  function gunPrice(s, k) { return 8 + hash('gp' + k + ':' + absM(s)) % 5; }
+  function foes(s) { // 主家（或自己）領地旁的敵國
+    var f = V7Kuni.myFac(s), out = {}, ally = (s.flags.dipl || {}).ally || {}; if (f == null) f = -9;
+    K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (o !== f && o !== -1) return; V7Kuni.neighbors(q.i).forEach(function (j) { var p = V7Kuni.owner(s, j); if (p !== f && p !== -1 && !ally[p] && K().by[j].land === q.land) out[j] = 1; }); });
+    return Object.keys(out).map(Number);
+  }
+  function others(s) { var f = V7Kuni.myFac(s), hk = home(s), land = K().by[hk == null ? here(s) : hk].land, seen = {}; K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (q.land === land && o >= 0 && o !== f && V7Kuni.capital(s, o) != null) seen[o] = 1; }); return Object.keys(seen).map(Number); }
+  function make(s, k) {
+    var r = Math.max(1, car(s).rankLevel), m = { k: k, prog: 0, t0: absM(s), due: absM(s) + 2, merit: 0, log: [] }, t, f;
+    if (WORK[k]) { m.goal = 90 + r * 20; m.merit = 45 + r * 5; m.text = WORK[k].n + '：' + WORK[k].t + '。'; }
+    else if (k === 'rice') { m.goal = 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }
+    else if (k === 'gun') { m.goal = 6 + r * 4; m.fund = m.goal * 11; m.merit = 60 + r * 8; m.text = '採買鐵砲：帶回 ' + m.goal + ' 挺。只有少數大匠聚集之地有貨。'; }
+    else if (k === 'spy') { t = foes(s); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.goal = 100; m.merit = 70 + r * 6; m.text = '潛入' + kn(m.kuni) + '（' + K().by[m.kuni].castle + '），摸清城防與兵力。'; }
+    else if (k === 'envoy') { f = others(s); if (!f.length) return null; m.fac = f[rnd(f.length)]; m.kuni = V7Kuni.capital(s, m.fac); m.goal = 100; m.merit = 65 + r * 6; m.text = '出使' + K().fac[m.fac].n + '（' + kn(m.kuni) + '），說動對方與我方交好。'; }
+    else if (k === 'siege') { t = foes(s); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.goal = 1; m.merit = 160 + r * 20; m.text = '出兵攻取' + kn(m.kuni) + '（' + K().by[m.kuni].castle + '）。'; }
+    else if (k === 'sea') { m.goal = 1 + (r >= 3 ? 1 : 0); m.base = (s.flags.sea || {}).win || 0; m.merit = 70 + r * 8; m.text = '掃蕩敵船：在海戰中取勝 ' + m.goal + ' 次。'; }
+    return m;
+  }
+  function options(s) {
+    var c = car(s), id = c === s.career ? 'samurai' : c.id, r = c.rankLevel, L = POOL[id].filter(function (k) { return r >= (MIN[k] || 1) || id !== 'samurai'; }).sort(function () { return Math.random() - 0.5; }), out = [], used = {};
+    L.forEach(function (k) { if (out.length >= 3 || used[k]) return; var m = make(s, k); if (m) { used[k] = 1; out.push(m); } }); return out;
+  }
+  function kname(k) { return WORK[k] ? WORK[k].n : { rice: '採買軍糧', gun: '採買鐵砲', spy: '敵國偵察', envoy: '出使外交', siege: '攻城略地', sea: '掃蕩敵船' }[k] || k; }
+  function prog(s, m) { return m.k === 'sea' ? ((s.flags.sea || {}).win || 0) - m.base : m.prog; }
+
+  /* 做事：5 天一次。穩＝固定進度；趕＝六成機率近兩倍、四成幾乎白做 */
+  function spend(days) { G.advanceDays(days); if (!G.state.pendingEventId) { var ev = G._checkEventTrigger(); if (ev) G.state.pendingEventId = ev.id; else G.checkEnding(); } }
+  function stint(mode) {
+    var s = G.state, m = s.flags.meirei; if (!m || s.pendingEventId || s.ending) return; var W = WORK[m.k], v, t = '';
+    if (W) {
+      v = 12 + ab(s, W.a) * 0.18 + sk(s, W.s) * 0.12; v *= 0.85 + Math.random() * 0.3;
+      if (mode === 'rush') { if (Math.random() < 0.6) { v *= 1.9; t = '趕工奏效！'; } else { v *= 0.25; t = '趕得太急，' + W.badt + '。'; } }
+      else if (Math.random() < 0.14) { v += 10; t = W.good + '。'; } else if (Math.random() < 0.08) { v *= 0.5; t = W.badt + '。'; }
+      G.runSystem(function (st) { st.skills[W.s] = clamp((st.skills[W.s] || 0) + 1, 0, 100); if (Math.random() < 0.35) up(st, W.a, 1); return { ok: true }; }, 0);
+    } else if (m.k === 'spy') {
+      v = 14 + ab(s, '智力') * 0.2 + sk(s, '交涉') * 0.1; var risk = mode === 'rush' ? 0.38 : 0.12; risk *= 1.3 - ab(s, '智力') / 150;
+      if (mode === 'rush') { v *= 1.9; t = '夜探城內，'; } else t = '在酒肆與市集打聽，';
+      if (Math.random() < risk) { m.log.unshift('行跡敗露！守將拔刀追來。'); var g = V7Kuni.garrison(s, m.kuni, 4), b = g[rnd(g.length)]; if (b) { V7Grid2.startDuel(G, R, { bId: b.id, done: function (won, flee) { var mm = G.state.flags.meirei; if (!mm) return; if (won) { mm.prog += 35; mm.log.unshift('擊退' + b.name + '，還搶到一份布防圖（+35）。'); } else if (flee) { mm.prog = Math.max(0, mm.prog - 10); mm.log.unshift('趁亂脫身，線索斷了一些（−10）。'); } else { mm.prog = Math.floor(mm.prog / 2); G.state.gold = Math.max(0, G.state.gold - 40); mm.log.unshift('被' + b.name + '拿下，花 40 貫才贖身，情報去了一半。'); } spend(5); R(); } }); return; } }
+    }
+    v = Math.round(v); m.prog += v; m.log.unshift(s.month + '月' + day(s) + '日　' + t + '進度 +' + v); if (m.log.length > 6) m.log.length = 6; spend(5); R();
+  }
+  function buy(n) {
+    var s = G.state, m = s.flags.meirei, k = here(s); if (!m) return; var r = m.k === 'rice', p = r ? ricePrice(s, k) : gunPrice(s, k), hg = (s.flags.hag || {})[m.k + k + ':' + absM(s)]; if (hg) p = Math.round(p * hg * 100) / 100;
+    n = Math.min(n, stock(s, k, r ? 'r' : 'g')); if (n < 1) return; var c = Math.ceil(p * n); if (m.fund + s.gold < c) { wmsg = '公款加上自己的錢也不夠（需 ' + c + ' 貫）。'; R(); return; }
+    var own = Math.max(0, c - m.fund); m.fund = Math.max(0, m.fund - c); s.gold -= own; m.prog += n; take(s, k, r ? 'r' : 'g', n); m.log.unshift('在' + kn(k) + '買進 ' + n + (r ? ' 石' : ' 挺') + '，每' + (r ? '石 ' : '挺 ') + p + ' 貫' + (own ? '（自掏腰包 ' + own + '）' : '') + '。'); if (m.log.length > 6) m.log.length = 6; wmsg = ''; R();
+  }
+  function haggle() {
+    var s = G.state, m = s.flags.meirei, k = here(s), key = m.k + k + ':' + absM(s); s.flags.hag = s.flags.hag || {}; if (s.flags.hag[key]) return; if (Object.keys(s.flags.hag).length > 20) s.flags.hag = {};
+    var p = clamp(0.25 + sk(s, '交涉') / 200 + ab(s, '外交') / 220, 0.2, 0.85), ok = Math.random() < p; s.flags.hag[key] = ok ? 0.8 : 1.1;
+    m.log.unshift(ok ? '一番討價還價，掌櫃答應便宜兩成。' : '話說僵了，掌櫃反而漲了一成。'); G.runSystem(function (st) { st.skills.交涉 = clamp((st.skills.交涉 || 0) + 1, 0, 100); return { ok: true }; }, 0); spend(1); R();
+  }
+  function persuade(way) { // 出使：三種說法看對方家主脾氣
+    var s = G.state, m = s.flags.meirei, l = chr(V7Kuni.lordOf(m.fac)) || {}, like = ['利', '情', '威'][hash('lk' + m.fac) % 3], a = way === '利' ? ab(s, '智力') : way === '情' ? ab(s, '魅力') : ab(s, '武力');
+    var v = 12 + a * 0.2 + ab(s, '外交') * 0.15 + sk(s, '交涉') * 0.1, t; if (way === like) { v *= 1.8; t = (l.name || '家主') + '連連點頭。'; } else if (Math.random() < 0.35) { v = -8; t = (l.name || '家主') + '臉色一沉。'; } else t = (l.name || '家主') + '不置可否。';
+    v = Math.round(v); m.prog = Math.max(0, m.prog + v); m.log.unshift('以「' + { 利: '利害', 情: '情義', 威: '武威' }[way] + '」相勸：' + t + (v >= 0 ? '+' : '') + v); if (m.log.length > 6) m.log.length = 6;
+    if (m.prog >= 100 && !m.rel) { m.rel = 1; var d = s.flags.dipl; if (d) d.rel[m.fac] = clamp((d.rel[m.fac] || 0) + 25, -100, 100); m.log.unshift('雙方互換誓書，關係 +25。'); } spend(4); R();
+  }
+
+  /* ================= 評定 ================= */
+  function css() {
+    if ($('ax-css')) return; var e = document.createElement('style'); e.id = 'ax-css';
+    e.textContent = '#ax-ov{position:fixed;inset:0;z-index:8800;background:#000c;display:flex;align-items:center;justify-content:center;font-family:"Microsoft JhengHei",sans-serif}#ax-st{position:relative;width:min(97vw,1000px);height:min(94vh,680px);border-radius:12px;overflow:hidden;background:#2a2118 center/cover;color:#fff;display:flex;flex-direction:column}' +
+      '#ax-st:before{content:"";position:absolute;inset:0;background:linear-gradient(#0003,#000b)}#ax-hd{position:relative;padding:10px 16px;font-size:18px;font-weight:700;color:#ffe9b0;text-shadow:0 1px 3px #000}#ax-mid{position:relative;flex:1;min-height:0;display:flex;gap:12px;align-items:flex-end;padding:0 14px}' +
+      '#ax-l{height:88%;max-width:30%;object-fit:cover;object-position:top;border-radius:10px 10px 0 0;box-shadow:0 0 20px #000}#ax-side{flex:1;align-self:stretch;overflow:auto;padding:4px 2px}' +
+      '#ax-box{position:relative;margin:0 14px 12px;background:#161018f2;border:2px solid #d9b45a;border-radius:10px;padding:10px 14px;max-height:52%;overflow:auto}#ax-box b.n{color:#ffd97a}.ax-t{font-size:16px;line-height:1.65}' +
+      '.ax-b{display:block;width:100%;margin-top:6px;text-align:left;background:#3a2a10;color:#ffe9b0;border:1px solid #d9b45a;border-radius:8px;padding:8px 12px;font:15px/1.5 inherit;cursor:pointer}.ax-b:hover:not(:disabled){background:#5a4018}.ax-b:disabled{opacity:.45;cursor:default}.ax-b small{color:#d8c79a}' +
+      '.ax-peer{display:flex;align-items:center;gap:8px;background:#0008;border-radius:8px;padding:4px 8px;margin:4px 0;font-size:14px}.ax-peer img{width:34px;height:42px;object-fit:cover;object-position:top;border-radius:5px}.ax-peer.me{outline:2px solid #ffd97a}' +
+      '.ax-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.ax-c{background:#fff8e6;color:#222;border:2px solid #b8a273;border-radius:8px;padding:4px;text-align:center;cursor:pointer;font-size:13px}.ax-c.on{border-color:#c0392b;box-shadow:0 0 0 2px #c0392b}.ax-c img,.ax-c i{width:100%;height:92px;object-fit:cover;object-position:top;border-radius:5px;display:block;background:#e8dcc4;font:700 34px/92px serif;color:#8a6d3b}' +
+      '.ax-ng{width:min(97vw,1000px);height:min(94vh,720px);background:#f6efdf;color:#222;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column}.ax-ng h2{margin:0 0 6px;color:#8a3b1e}.ax-ng .bd{flex:1;min-height:0;overflow:auto}.ax-tab{padding:6px 14px;border:1px solid #b8a273;background:#fff;border-radius:8px;margin-right:6px;cursor:pointer;font-size:15px}.ax-tab.on{background:#8a3b1e;color:#fff}' +
+      '.ax-pg{height:12px;background:#e4d9bd;border-radius:6px;overflow:hidden;margin:6px 0;position:relative}.ax-pg i{display:block;height:100%;background:#0f7a5a}.ax-pg u{position:absolute;top:0;bottom:0;width:2px;background:#c0392b}@media(max-width:640px){#ax-l{height:52%}#ax-box{max-height:60%}}';
+    document.head.appendChild(e);
+  }
+  function close() { if (ov) { ov.remove(); ov = null; } }
+  function stage(o) { // {ttl,img,side,name,text,btns:[[html,fn,disabled]]}
+    css(); close(); ov = document.createElement('div'); ov.id = 'ax-ov'; var bg = o.bg || (cn(here(G.state)) ? 'bg_council_cn' : 'bg_council_jp');
+    ov.innerHTML = '<div id="ax-st" style="background-image:url(../assets/art2/bg/' + bg + '.webp)"><div id="ax-hd">' + esc(o.ttl) + '</div><div id="ax-mid">' + (o.img ? '<img id="ax-l" src="' + esc(o.img) + '" alt="">' : '') + '<div id="ax-side">' + (o.side || '') + '</div></div><div id="ax-box"><div class="ax-t">' + (o.name ? '<b class="n">' + esc(o.name) + '</b><br>' : '') + o.text + '</div></div></div>';
+    document.body.appendChild(ov); var bx = $('ax-box'); (o.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'ax-b'; e.innerHTML = b[0]; e.disabled = !!b[2]; e.onclick = b[1]; bx.appendChild(e); });
+  }
+  function peersOf(s) { // 同僚與功勳
+    var f = s.flags, hk = home(s); if (hk == null) return [];
+    if (!f.peers || f.peersFac !== V7Kuni.myFac(s)) { f.peers = {}; f.peersFac = V7Kuni.myFac(s); V7Kuni.garrison(s, hk, 6).filter(function (c) { return c.id !== s.career.lordId; }).slice(0, 5).forEach(function (c, i) { f.peers[c.id] = Math.round((s.career.merit || 0) * (0.6 + i * 0.25) + rnd(60)); }); }
+    return Object.keys(f.peers).map(function (id) { return { id: id, n: (chr(id) || {}).name || id, m: f.peers[id] }; }).concat([{ me: 1, n: V7Hero.name(), m: s.career.merit || 0 }]).sort(function (a, b) { return b.m - a.m; });
+  }
+  function peerHtml(s) { return rank(s) < 1 ? '' : '<div style="font-weight:700;margin:2px 0">席次（累計功勳）</div>' + peersOf(s).map(function (p, i) { var u = p.me ? V7Hero.img() : img(p.id); return '<div class="ax-peer' + (p.me ? ' me' : '') + '">' + (i + 1) + '　' + (u ? '<img src="' + esc(u) + '" alt="">' : '') + esc(p.n) + '<span style="margin-left:auto">' + p.m + '</span></div>'; }).join(''); }
+  function boss(s) { var c = car(s); if (rank(s) >= 1) return { n: s.career.lordName, i: img(s.career.lordId) }; return { n: c.lordName, i: null }; }
+  function council() {
+    var s = G.state, c = car(s), B = boss(s), nm = V7Hyojo.meetName(s), ttl = s.year + '年' + s.month + '月　' + nm + '（' + kn(home(s)) + '）', m = s.flags.meirei;
+    s.flags.hyM = absM(s); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); }
+    function step1() { // 上次主命的評價
+      if (!m) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「諸位到齊了。' + (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。') + '」', btns: [['聽候吩咐', promo]] });
+      var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
+      if (r >= 1.5 && !/^(siege|envoy|sea)$/.test(m.k)) { mer = Math.round(m.merit * 1.5); t = '「做得比吩咐的還多！這份功勞，我記下了。」'; }
+      else if (r >= 1) { mer = m.merit; t = '「好，交代的事都辦妥了。」'; } else if (r >= 0.5) { mer = Math.round(m.merit * 0.3); t = '「只做了一半？念你盡力，這次不追究。」'; } else { mer = -20; t = '「這點事都辦不好，叫我怎麼把重任交給你？」'; }
+      if (r >= 1 && m.fund > 0) { mer += Math.round(m.fund / 15); t += '<br>省下的公款 ' + Math.round(m.fund) + ' 貫，主君另記一功。'; }
+      if (r >= 1) { s.flags.meireiDone = (s.flags.meireiDone || 0) + 1; s.stats.名望 = clamp(s.stats.名望 + 2, 0, 100); s.gold += 20 * c.rankLevel; } if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) + (r >= 1 ? 6 : r >= 0.5 ? 0 : -5), 0, 100);
+      V7Hyojo.addMerit(s, mer, (r >= 1 ? '完成' : r >= 0.5 ? '半途' : '未達成') + '主命「' + kname(m.k) + '」'); m = null;
+      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: t + '<br><b>功勳 ' + (mer >= 0 ? '+' : '') + mer + '</b>' + (r >= 1 ? '、名望 +2、賞金 ' + 20 * c.rankLevel + ' 貫' : ''), btns: [['退回席上', promo]] });
+    }
+    function promo() {
+      if (rank(s) >= 1) { var q = rp.tryPromote(s); if (q.ok) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「' + V7Hero.name() + '屢立功勞，從今日起升為<b>' + esc(V7Hyojo.rankShow(s, q.rank.name)) + '</b>！」<br>月俸 ' + q.rank.monthlyStipend + ' 貫' + (q.rank.level === 4 ? '。<b>今後可以領軍出陣。</b>' : q.rank.level === 5 ? '。<b>攻下的第一座城可作為你的領地。</b>' : q.rank.level === 7 ? '。<b>可以擁有領國，也可以選擇自立。</b>' : ''), btns: [['叩謝主君', ask]] }); }
+      ask();
+    }
+    function ask() { // 提案：猜主君現在想聽什麼
+      var hot = ['內政', '軍事', '外交'][hash('h' + absM(s) + (c.lordId || c.id)) % 3], hint = { 內政: '「倉裡的米，今年總覺得少了些……」', 軍事: '「邊境的探子回報，鄰國又在集結。」', 外交: '「四面皆敵，睡也睡不安穩。」' }[hot];
+      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: hint + '<br>主君環視眾人。<b>要提出意見嗎？</b>（說中主君的心事更容易被採納，被駁回會扣一點好感）', btns: [['內政', '政治', '增產興業，充實倉廩'], ['軍事', '統御', '整軍經武，先發制人'], ['外交', '外交', '遠交近攻，結好鄰邦']].map(function (o) {
+        return ['「' + o[2] + '」　<small>靠' + o[1] + ' ' + ab(s, o[1]) + '</small>', function () { var p = clamp(ab(s, o[1]) / 130 + (o[0] === hot ? 0.35 : -0.15), 0.05, 0.95), ok = Math.random() < p, n = 18 + c.rankLevel * 5; if (ok) V7Hyojo.addMerit(s, n, '意見獲採納'); else if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) - 2, 0, 100); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: ok ? '「說得好！就照你的意思辦。」<br><b>功勳 +' + n + '</b>' : '「此事容後再議。」<br>座上有人掩嘴偷笑。', btns: [['退回席上', orders]] }); }];
+      }).concat([['保持沉默', orders]]) });
+    }
+    function orders() {
+      var L = options(s); if (!L.length) L = [make(s, 'patrol')];
+      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「接下來兩個月，誰願意擔下這些差事？」<br><small>完成得功勳；做到一倍半有大功；做不到一半會被責罰。</small>', btns: L.map(function (m) {
+        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前。在「城」或「酒場」的' + nm + '・主命辦理。</small>', btns: [['領命退下', end]] }); }];
+      }).concat([['這次先不接（留時間給自己）', function () { log(s, '【' + nm + '】這次沒有接主命。'); end(); }]]) });
+    }
+    function end() { close(); spend(1); R(); }
+    step1();
+  }
+  /* 獨立後由你主持評定：家臣各提一案，擇一或二施行 */
+  function hostCouncil() {
+    var s = G.state, ids = conqs(s), L = ((s.flags.ret || {}).list || []), ttl = s.year + '年' + s.month + '月　評定（你坐主位）', n = L.length >= 5 ? 2 : 1, seat = home(s); s.flags.hyM = absM(s);
+    var who = L.map(function (m) { return chr(m.id); }).filter(Boolean); if (!who.length) who = [{ name: '老臣', 政治: 50, 統御: 50, 智力: 50, 外交: 50 }];
+    function best(k) { return who.slice().sort(function (a, b) { return (b[k] || 0) - (a[k] || 0); })[0]; }
+    function eff(c, k) { return (c[k] || 50) >= 80 ? 2 : 1; }
+    var props = [['政治', '普請新田', function (c) { var e = eff(c, '政治'); ids.forEach(function (i) { var d = V7Naisei._dbg.dom(i); d.a = Math.min(10, d.a + e); }); return '各國農業 +' + e; }, 120], ['智力', '開設樂市', function (c) { var e = eff(c, '智力'); ids.forEach(function (i) { var d = V7Naisei._dbg.dom(i); d.c = Math.min(10, d.c + e); }); return '各國商業 +' + e; }, 120], ['統御', '徵召農兵', function (c) { var e = eff(c, '統御') * 200; ids.forEach(function (i) { var d = V7Naisei._dbg.dom(i); d.t = Math.min(2000, d.t + e); d.o = Math.max(10, d.o - 4); }); return '各國兵力 +' + e + '、治安 −4%'; }, 150], ['外交', '遣使修好', function (c) { var d = s.flags.dipl, e = eff(c, '外交') * 8; if (d) others(s).forEach(function (f) { d.rel[f] = clamp((d.rel[f] || 0) + e, -100, 100); }); return '與各家關係 +' + e; }, 100]].sort(function () { return Math.random() - 0.5; }).slice(0, 3);
+    function show(t) {
+      stage({ ttl: ttl, img: V7Hero.img(), side: '<div style="font-weight:700">家臣</div>' + (L.map(function (m) { return '<div class="ax-peer">' + (img(m.id) ? '<img src="' + img(m.id) + '" alt="">' : '') + esc(chr(m.id).name) + '<span style="margin-left:auto">忠誠 ' + m.loy + '</span></div>'; }).join('') || '（還沒有家臣，先由城中老臣代勞）'), text: (t ? '<b>' + t + '</b><br>' : '') + '家臣各自獻策，這次還能採納 <b>' + n + '</b> 案。提案者能力 80 以上，成效加倍。', btns: props.map(function (p, i) { var c = best(p[0]); return ['<b>' + esc(c.name) + '</b>：「請准許' + p[1] + '。」　<small>' + p[0] + ' ' + (c[p[0]] || 50) + '・費用 ' + p[3] + ' 貫</small>', function () { s.gold -= p[3]; var r = p[2](c); L.forEach(function (m) { if (m.id === c.id) m.loy = Math.min(100, m.loy + 5); }); log(s, '【評定】採納' + c.name + '的' + p[1] + '：' + r + '。'); props.splice(i, 1); n--; if (n > 0) show(r); else { stage({ ttl: ttl, img: V7Hero.img(), text: '眾人領命。<b>' + r + '</b>', btns: [['散會', function () { close(); spend(1); R(); }]] }); } }, s.gold < p[3]]; }).concat([['到此為止', function () { close(); spend(1); R(); }]]) });
+    }
+    if (seat == null) return; show('');
+  }
+  function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov'); }
+  function dueNow(s) { return s && !s.ending && !s.pendingEventId && s.month % 2 === 1 && day(s) <= 10 && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
+  function check() {
+    var s = G.state; if (!s || !K() || busy()) return;
+    if (rank(s) >= 1 && home(s) == null) { var ln = s.career.lordName; s.career = null; s.flags.meirei = null; s.flags.peers = null; log(s, '【主家滅亡】' + ln + '失去了所有領國。你又成了浪人。'); V7Hyojo.toast('主家滅亡，你成了浪人'); R(); return; }
+    if (dueNow(s) && here(s) === home(s)) { if (indep(s)) hostCouncil(); else council(); }
+  }
+  function miss(s) { // 上旬過了還沒出席
+    if (s.month % 2 !== 1 || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; s.flags.hyM = absM(s);
+    if (s.flags.joinM === absM(s)) return; var m = s.flags.meirei; s.flags.meirei = null; V7Hyojo.addMerit(s, m ? -30 : -15, '缺席' + V7Hyojo.meetName(s) + (m ? '，主命作廢' : '')); if (rank(s) >= 1) s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) - 4, 0, 100); V7Hyojo.toast('錯過了' + V7Hyojo.meetName(s) + '（功勳下降）');
+  }
+
+  /* ================= 主命面板 ================= */
+  function draw() {
+    var box = $('hyojo-panel'); if (!box || !K()) return; var s = G.state, c = car(s), m = s.flags.meirei, h = '', k = here(s), hk = home(s), nm = V7Hyojo.meetName(s);
+    if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月上旬在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
+    if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。之後每逢奇數月上旬有定期會議與主命。</p>'; return; }
+    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（奇數月上旬）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
+    if (m && m.k && make0(m)) {
+      var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
+      h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>剩 ' + Math.max(0, left) + ' 天</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
+      if (m.fund != null) h += '　公款剩 ' + Math.round(m.fund) + ' 貫'; h += '<br>';
+      if (WORK[m.k]) h += k === hk ? '<p><button class="btn-primary" data-w="steady"' + (lock ? ' disabled' : '') + '>穩紮穩打（5 天）</button> <button class="btn-primary" data-w="rush"' + (lock ? ' disabled' : '') + '>趕工（5 天，六成機率近兩倍，否則幾乎白做）</button></p><small>靠' + WORK[m.k].a + ' ' + ab(s, WORK[m.k].a) + '、' + WORK[m.k].s + ' ' + sk(s, WORK[m.k].s) + '</small>' : '<p style="color:#a33">要回到' + kn(hk) + '才能辦理。</p>';
+      else if (m.k === 'rice' || m.k === 'gun') {
+        var ri = m.k === 'rice', st = stock(s, k, ri ? 'r' : 'g'), pr = ri ? ricePrice(s, k) : gunPrice(s, k), hg = (s.flags.hag || {})[m.k + k + ':' + absM(s)], u = ri ? '石' : '挺'; if (hg) pr = Math.round(pr * hg * 100) / 100;
+        h += st > 0 ? '<p>' + kn(k) + '：每' + u + ' <b>' + pr + '</b> 貫，本月存量 <b>' + st + '</b> ' + u + '<br>' + (ri ? [10, 50, 999] : [1, 5, 99]).map(function (n) { return '<button data-by="' + n + '">買 ' + (n > 98 ? '全部' : n) + '</button> '; }).join('') + '<button data-hg="1"' + (hg ? ' disabled' : '') + '>議價（1 天，成功便宜兩成，失敗貴一成）</button></p>' : '<p>' + kn(k) + (ri ? '這個月的餘米已經買光，換個地方或等下個月。' : '沒有鐵砲可買。') + '</p>';
+        h += ri ? '<small>平原米賤、山地米貴，秋收後便宜。隔壁：' + V7Kuni.neighbors(k).slice(0, 4).map(function (j) { return kn(j) + ' ' + ricePrice(s, j); }).join('、') + '</small>' : '<small>產地：' + Object.keys(GUNS).filter(function (j) { return cn(+j) === cn(k); }).map(function (j) { return kn(+j); }).join('、') + '</small>';
+      } else if (m.k === 'spy') h += k === m.kuni ? '<p><button class="btn-primary" data-w="steady">市井打聽（5 天，較安全）</button> <button class="btn-primary" data-w="rush">夜探城內（5 天，快但容易被發現）</button></p><small>被發現就要和守將單挑</small>' : '<p>從大地圖前往<b>' + kn(m.kuni) + '</b>。</p>';
+      else if (m.k === 'envoy') h += k === m.kuni ? (m.prog >= 100 ? '<p>談成了，回去覆命吧。</p>' : '<p>向' + esc((chr(V7Kuni.lordOf(m.fac)) || {}).name || '家主') + '進言（每次 4 天，猜中對方脾氣事半功倍）：<br><button data-pv="利">曉以利害（智力）</button> <button data-pv="情">動以情義（魅力）</button> <button data-pv="威">示以武威（武力）</button></p>') : '<p>從大地圖前往<b>' + kn(m.kuni) + '</b>。</p>';
+      else if (m.k === 'siege') h += m.prog >= 1 ? '<p>城已攻下，回去覆命。</p>' : '<p><button class="btn-primary" id="ax-go">率軍攻打' + esc(K().by[m.kuni].castle) + '</button></p>';
+      else if (m.k === 'sea') h += '<p>到「商家」的船塢出海迎戰。</p>';
+      h += (m.log || []).length ? '<div style="font-size:13px;color:#444;margin-top:4px">' + m.log.map(esc).join('<br>') + '</div>' : ''; h += '</div>';
+    } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月上旬。</p>';
+    h += '<p style="color:#a33;min-height:1.2em">' + esc(wmsg) + '</p><details><summary>近期紀錄（完成 ' + (s.flags.meireiDone || 0) + ' 件）</summary><small>' + (s.flags.hyojoLog || []).map(esc).join('<br>') + '</small></details>'; box.innerHTML = h; css();
+    box.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { stint(b.dataset.w); }; }); box.querySelectorAll('[data-by]').forEach(function (b) { b.onclick = function () { buy(+b.dataset.by); }; }); box.querySelectorAll('[data-hg]').forEach(function (b) { b.onclick = haggle; }); box.querySelectorAll('[data-pv]').forEach(function (b) { b.onclick = function () { persuade(b.dataset.pv); }; });
+    var g = $('ax-go'); if (g) g.onclick = function () { sortie(m.kuni); };
+  }
+  function make0(m) { return WORK[m.k] || /^(rice|gun|spy|envoy|siege|sea)$/.test(m.k); } // 舊版主命種類一律作廢
+
+  /* ================= 出兵與戰果 ================= */
+  function sortieInfo(s, k) {
+    var f = V7Kuni.myFac(s), o = V7Kuni.owner(s, k); if (o === -1 || o === f) return { ok: false, why: '' }; var r = cmdRank(s), m = s.flags.meirei;
+    if (f == null) return { ok: false, why: '沒有主家也沒有領地，無兵可出。' }; if (r < 4) return { ok: false, why: '侍大將以上才能領軍。' };
+    if (((s.flags.dipl || {}).ally || {})[o]) return { ok: false, why: '對方是盟友，要先解除同盟。' }; if (foes(s).indexOf(k) < 0) return { ok: false, why: '沒有和我方領地相鄰，軍隊過不去。' };
+    if (r === 4 && !(m && m.k === 'siege' && m.kuni === k)) return { ok: false, why: '侍大將要有主命才能出兵；部將以上可以自行請戰。' }; return { ok: true };
+  }
+  function siegeMap(k) { var q = K().by[k], cap = K().kuni.some(function (x) { return V7Kuni.capital(G.state, V7Kuni.owner(G.state, k)) === k; }); if (q.land === 'cn') return { 平原: 'siege_07_luoyang', 山地: 'siege_09_jiange', 沿海: 'siege_08_jingzhou', 雪國: 'siege_06_hulao' }[q.ter] || 'siege_10_border'; return cap && q.ter === '平原' ? 'siege_05_renkaku' : { 平原: 'siege_01_hirajiro', 山地: 'siege_02_yamajiro', 沿海: 'siege_04_mizujiro', 雪國: 'siege_03_hirayama' }[q.ter] || 'siege_10_border'; }
+  function sortie(k) { var i = sortieInfo(G.state, k); if (!i.ok) { V7Hyojo.toast(i.why); return; } V7Siege.preset(siegeMap(k), 'atk', k); V7Town.openFac('shiro', 'siege-card'); }
+  function spoils(s, k) { // 攻下的國歸誰：獨立＝自己；家臣依身分有領地上限，其餘歸主家
+    var f = V7Kuni.myFac(s); if (f == null || f < 0) return true; var lim = { 5: 1, 6: 2, 7: 99 }[rank(s)] || 0; if (conqs(s).length < lim) return true;
+    s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[k] = f; return false;
+  }
+  window.addEventListener('v7siege', function (e) { var d = e.detail || {}, s = G && G.state, m = s && s.flags.meirei; if (d.won && d.role === 'atk' && m && m.k === 'siege' && m.kuni === d.kuni) { m.prog = 1; m.log.unshift('攻下' + K().by[d.kuni].castle + '！'); } setTimeout(function () { unify(G.state); R(); }, 50); });
+  function unify(s) { if (!s || !K()) return; var f = V7Kuni.myFac(s); if (f == null) return; ['jp', 'cn'].forEach(function (l) { if (K().kuni.every(function (q) { if (q.land !== l) return true; var o = V7Kuni.owner(s, q.i); return o === -1 || o === f; })) G.addFeat({ id: 'end_unify_' + l, name: l === 'jp' ? '天下布武・一統日本' : '九州歸一・一統中原', path: '霸業', summary: f === -1 ? '群雄俯首，烽煙止息。你從一介無名之身，走到了天下的頂端。' : '主家終成霸業，而天下人都知道，這片江山有一半是你打下來的。' }); }); }
+
+  /* ================= 仕官・自立 ================= */
+  function join(f, cb) {
+    var lid = V7Kuni.lordOf(f), l = chr(lid), r = G.runSystem(function (s) { if (V7Hyojo.pathOf(s)) return { ok: false, message: '你已走上' + V7Hyojo.PATHS[s.flags.path.id].n + '之路。' }; var q = rp.joinLord(s, lid, l ? l.name : '家主'); if (q.ok) { s.career.fac = f; s.flags.peers = null; s.flags.joinM = absM(s); } return q; }, 0); return r;
+  }
+  function careerView(box, row, btn, face, run) {
+    var s = G.state, k = here(s), o = V7Kuni.owner(s, k), c = s.career;
+    if (indep(s)) { box.appendChild(row('<b>獨立大名</b>　領國 ' + conqs(s).length + '：' + conqs(s).map(function (i) { return kn(i); }).join('、') + '<br><span class="v7note">在大地圖點相鄰敵國即可出兵。內政、外交、家臣都在這座城裡處理。</span>', [])); return feats(box, row, btn); }
+    if (!c || !c.lordId) {
+      if (o === -1) box.appendChild(row('這裡是你自己的領地。', [])); else {
+        var lid = V7Kuni.lordOf(o), l = chr(lid) || { name: '家主' }, a = s.affinity[lid] || 0;
+        box.appendChild(row(face(lid, 60) + '<b>' + esc(K().fac[o].n) + '</b>　家主 ' + esc(l.name) + '（好感 ' + a + '）<br><span class="v7note">仕官條件：家主好感 15 以上。想投效別家，就走到別家的領國去。</span>', [
+          btn('拜謁（5 日）', function () { run(function (st) { var g = 4 + Math.round(ab(st, '魅力') / 12 + st.stats.名望 / 15); st.affinity[lid] = clamp((st.affinity[lid] || 0) + g, 0, 100); G.advanceDays(5); return { ok: true, message: l.name + '對你的印象不錯，好感 +' + g + '。' }; }, 0); }), btn('請求仕官', function () { var q = join(o); R(); V7Systems.say(q); }, a < 15)]));
+      } return feats(box, row, btn);
+    }
+    var nx = rp.getNextRank(s), hk = home(s), info = rp.getRankInfo(c.rankLevel);
+    box.appendChild(row(face(c.lordId, 60) + '主君 <b>' + esc(c.lordName) + '</b>（好感 ' + (s.affinity[c.lordId] || 0) + '）｜<b>' + esc(V7Hyojo.rankShow(s, c.rankName)) + '</b>｜功勳 ' + (c.merit || 0) + '｜月俸 ' + info.monthlyStipend + ' 貫<br>' + (nx ? '<span class="v7note">下一階 ' + esc(nx.name) + '：功勳 ' + nx.minMerit + '、名望 ' + nx.minFame + '、主君好感 ' + nx.minLordAffinity + '。條件齊了，評定席上會宣布升遷。</span>' : ''), [
+      btn('拜謁主君（5 日）', function () { run(function (st) { if (here(st) !== hk) return { ok: false, message: '主君在' + kn(hk) + '。' }; var g = 3 + Math.round(ab(st, '魅力') / 20); st.affinity[c.lordId] = clamp((st.affinity[c.lordId] || 0) + g, 0, 100); G.advanceDays(5); return { ok: true, message: '陪主君下棋閒談，好感 +' + g + '。' }; }, 0); }),
+      btn('請辭（名望 −5）', function () { if (!confirm('確定離開' + c.lordName + '？功勳會歸零。')) return; run(function (st) { st.affinity[c.lordId] = clamp((st.affinity[c.lordId] || 0) - 25, 0, 100); st.stats.名望 = clamp(st.stats.名望 - 5, 0, 100); var f = c.fac || 0; Object.keys(st.flags.conq || {}).forEach(function (i) { delete st.flags.conq[i]; st.flags.facOv = st.flags.facOv || {}; st.flags.facOv[i] = f; }); st.career = null; st.flags.meirei = null; st.flags.peers = null; return { ok: true, message: '你交還領地與俸祿，重新成為浪人。' }; }, 0); })
+    ].concat(c.rankLevel >= 7 && conqs(s).length ? [btn('舉旗自立', function () { if (!confirm('背離' + c.lordName + '自立？你的領地會留下，但主家會成為死敵。')) return; run(function (st) { var f = c.fac || 0; st.career = null; st.flags.meirei = null; st.flags.peers = null; var d = st.flags.dipl; if (d) { d.rel[f] = -80; d.infamy = (d.infamy || 0) + 8; } st.affinity[c.lordId] = 0; return { ok: true, message: '你扯下主家的旗幟，升起了自己的家紋。天下多了一位大名！' }; }, 0); })] : [])));
+    feats(box, row, btn);
+  }
+  function feats(box, row, btn) { var L = G.state.flags.feats || []; if (L.length) box.appendChild(row('<b>已達成的功名</b>　' + L.map(function (x) { return esc(x.name) + '（' + x.y + '年）'; }).join('、') + '<br><span class="v7note">隨時可以功成身退，把家業傳給下一代。</span>', [btn('隱退', function () { retire(L[L.length - 1]); })])); }
+  function retire(f) { if (!confirm('就此隱退，由下一代繼承？')) return; var s = G.state; s.ending = { id: f.id, name: f.name, path: f.path, summary: f.summary + '（' + V7Hero.name() + '，享年' + age(s) + '歲前隱退。）' }; R(); }
+  function age(s) { return ((s.hero && s.hero.age) || 20) + s.year - (s.flags.y0 || 1560); }
+  function banner() {
+    var p = $('ending-panel'), s = G.state; if (!p || s.ending) return; var id = s.flags.featNew, f = id && (s.flags.feats || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+    p.style.display = 'block'; p.innerHTML = '<h2>★ 功成名就：' + esc(f.name) + '</h2><p>' + esc(f.summary) + '</p><button class="btn-primary" id="ax-ct">志在四方，繼續遊歷</button> <button id="ax-rt">就此隱退，傳給下一代</button>'; $('ax-ct').onclick = function () { delete s.flags.featNew; R(); }; $('ax-rt').onclick = function () { retire(f); };
+  }
+
+  /* ================= 選主角 ================= */
+  var JOBS = { samurai: ['武士', { 統御: 8, 武力: 12 }, { 劍術: 15, 兵法: 10 }], merchant: ['商人', { 智力: 10, 外交: 8 }, { 算術: 18, 交涉: 12 }], ninja: ['忍者', { 武力: 8, 智力: 10 }, { 劍術: 12, 馬術: 8 }], pirate: ['海賊', { 武力: 10, 統御: 8 }, { 砲術: 14, 槍術: 8 }], exorcist: ['退魔師', { 智力: 10, 武力: 6 }, { 禮法: 16, 劍術: 6 }], doctor: ['醫者', { 智力: 12, 魅力: 6 }, { 醫術: 20 }], smith: ['鍛冶師', { 武力: 8, 政治: 6 }, { 鍛冶: 20 }], tea: ['茶人', { 魅力: 12, 外交: 6 }, { 茶道: 20, 禮法: 8 }] };
+  var N = null;
+  function newGame(first) {
+    css(); close(); N = N || { tab: 'jp', cid: 'sg_019', scen: 'sengoku', job: 'samurai', sex: 'm', w: 'sengoku', name: '', k: 0, serve: 1, q: '' }; N.first = first === true; ov = document.createElement('div'); ov.id = 'ax-ov'; document.body.appendChild(ov); page();
+  }
+  var lordFac = V7Kuni.lordFac, facOf = V7Kuni.affil;
+  function page() {
+    var st = { flags: { scen: N.scen } }, c = N.tab === 'me' ? null : chr(N.cid), h = '<div class="ax-ng"><h2>選擇主角</h2><div style="margin-bottom:6px">' + [['jp', '戰國人物'], ['cn', '三國人物'], ['me', '自創主角']].map(function (t) { return '<button class="ax-tab' + (N.tab === t[0] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '　天下：<select id="ax-sc"><option value="sengoku"' + (N.scen === 'sengoku' ? ' selected' : '') + '>群雄割據（織田、武田、上杉等 28 家）</option><option value="oni"' + (N.scen === 'oni' ? ' selected' : '') + '>降鬼七家（妖幕府之亂）</option></select>' + (N.tab !== 'me' ? '　<input id="ax-q" placeholder="找人" value="' + esc(N.q) + '" style="width:90px;padding:5px">' : '') + '</div>';
+    var old = G.state; if (K().scen !== N.scen) { G.state = st; V7Kuni.apply(); G.state = old; }
+    h += '<div class="bd">';
+    if (N.tab === 'me') {
+      h += '<p>姓名 <input id="ax-nm" value="' + esc(N.name) + '" placeholder="無名" maxlength="8" style="padding:6px;font-size:16px">　<label><input type="radio" name="sx" value="m"' + (N.sex === 'm' ? ' checked' : '') + '>男</label> <label><input type="radio" name="sx" value="f"' + (N.sex === 'f' ? ' checked' : '') + '>女</label>　起點 <select id="ax-k">' + K().kuni.filter(function (q) { return (q.land === 'cn') === (N.w === 'sanguo'); }).map(function (q) { return '<option value="' + q.i + '"' + (q.i === N.k ? ' selected' : '') + '>' + q.n + '（' + esc(K().fac[q.f].n) + '）</option>'; }).join('') + '</select>　<label><input type="radio" name="wd" value="sengoku"' + (N.w !== 'sanguo' ? ' checked' : '') + '>日本</label> <label><input type="radio" name="wd" value="sanguo"' + (N.w === 'sanguo' ? ' checked' : '') + '>中原</label></p><div class="ax-grid">' +
+        Object.keys(JOBS).map(function (j) { return '<div class="ax-c' + (N.job === j ? ' on' : '') + '" data-j="' + j + '"><img src="../assets/art2/hero/' + N.sex + '_' + j + '_' + N.w + '.webp" alt=""><b>' + JOBS[j][0] + '</b><br><small>' + Object.keys(JOBS[j][1]).join('・') + '</small></div>'; }).join('') + '</div>';
+    } else h += '<div class="ax-grid">' + G.data.characters.filter(function (x) { return (x.world === '三國') === (N.tab === 'cn') && (!N.q || (x.name + x.tag).indexOf(N.q) >= 0); }).map(function (x) { return '<div class="ax-c' + (N.cid === x.id ? ' on' : '') + '" data-c="' + x.id + '">' + (art[x.id] ? '<img loading="lazy" src="../' + art[x.id] + '" alt="">' : '<i>' + esc(x.name[0]) + '</i>') + '<b>' + esc(x.name) + '</b></div>'; }).join('') + '</div>';
+    h += '</div><div style="border-top:2px solid #b8a273;padding-top:8px;margin-top:6px">';
+    if (c) { var f = facOf(c), lord = lordFac(c.id) != null; h += '<b style="font-size:18px">' + esc(c.name) + '</b>　' + esc(c.tag) + '<br>' + ['統御', '武力', '智力', '政治', '外交', '魅力'].map(function (k) { return k + ' ' + c[k]; }).join('　') + '<br>' + (lord ? '<b>以大名身分開局</b>，統領' + esc(K().fac[f].n) + '：' + K().kuni.filter(function (q) { return q.f === f; }).map(function (q) { return q.n; }).join('、') : (f != null ? '<label><input type="radio" name="sv" value="1"' + (N.serve ? ' checked' : '') + '>在' + esc(K().fac[f].n) + '仕官</label>　' : '') + '<label><input type="radio" name="sv" value="0"' + (!N.serve || f == null ? ' checked' : '') + '>以浪人之身起步</label>'); }
+    h += '<div style="margin-top:8px"><button class="btn-primary" id="ax-ok" style="font-size:17px">開始這段人生</button> ' + (!N.first ? '<button id="ax-no" class="ax-tab">取消</button>' : '') + '</div></div></div>'; var sc = ov.querySelector('.bd'), y = sc ? sc.scrollTop : 0; ov.innerHTML = h; ov.querySelector('.bd').scrollTop = N.keep ? y : 0; N.keep = 1;
+    ov.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { N.tab = b.dataset.t; N.keep = 0; N.q = ''; if (N.tab === 'cn') N.cid = 'sk_001'; if (N.tab === 'jp') N.cid = 'sg_019'; page(); }; }); ov.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { N.cid = b.dataset.c; page(); }; }); ov.querySelectorAll('[data-j]').forEach(function (b) { b.onclick = function () { keepName(); N.job = b.dataset.j; page(); }; });
+    $('ax-sc').onchange = function () { keepName(); N.scen = this.value; page(); }; var q = $('ax-q'); if (q) q.onchange = function () { N.q = q.value.trim(); page(); }; ov.querySelectorAll('[name=sx]').forEach(function (b) { b.onchange = function () { keepName(); N.sex = b.value; page(); }; }); ov.querySelectorAll('[name=wd]').forEach(function (b) { b.onchange = function () { keepName(); N.w = b.value; N.k = N.w === 'sanguo' ? 52 : 0; page(); }; }); ov.querySelectorAll('[name=sv]').forEach(function (b) { b.onchange = function () { N.serve = +b.value; }; });
+    $('ax-ok').onclick = begin; if ($('ax-no')) $('ax-no').onclick = function () { close(); V7Kuni.apply(); R(); };
+  }
+  function keepName() { var e = $('ax-nm'); if (e) N.name = e.value.trim(); var k = $('ax-k'); if (k) N.k = +k.value; }
+  function begin() {
+    keepName(); var c = N.tab === 'me' ? null : chr(N.cid), nm = c ? c.name : N.name || '無名', s, k, f;
+    G.newGame({ playerName: nm }); s = G.state; s.flags.scen = N.scen; s.flags.y0 = s.year; V7Kuni.apply(); var ST = ['統御', '武力', '智力', '政治', '外交', '魅力'];
+    if (c) { s.hero = { cid: c.id, name: nm, img: img(c.id), age: 20 + hash(c.id) % 9 }; ST.forEach(function (x) { s.born[x] = c[x]; s.abil[x] = Math.round(c[x] * 0.72); }); Object.keys(c.技藝熟練 || {}).forEach(function (x) { s.skills[x] = Math.round(c.技藝熟練[x] * 0.55); }); k = V7Kuni.kuniOf(c); f = facOf(c); }
+    else { var J = JOBS[N.job]; s.hero = { cid: null, name: nm, img: '../assets/art2/hero/' + N.sex + '_' + N.job + '_' + N.w + '.webp', age: 18 }; s.gender = N.sex; Object.keys(J[1]).forEach(function (x) { s.born[x] += J[1][x]; s.abil[x] += J[1][x]; }); Object.keys(J[2]).forEach(function (x) { s.skills[x] = (s.skills[x] || 0) + J[2][x]; }); k = N.k; f = null; }
+    s.stats.武藝 = Math.round(10 + s.abil.武力 * 0.25); s.stats.商才 = Math.round(8 + s.abil.智力 * 0.2); s.stats.名望 = c ? 15 : 10; s.flags.kuni = k; s.affinity = {}; V7Kuni.garrison(s, k, 4).forEach(function (x) { s.affinity[x.id] = 12; });
+    var avg = ST.reduce(function (a, x) { return a + s.born[x]; }, 0) / 6;
+    if (c && lordFac(c.id) != null) {
+      var own = K().kuni.filter(function (q) { return q.f === f; }).map(function (q) { return q.i; }); s.flags.conq = {}; own.forEach(function (i) { s.flags.conq[i] = 1; }); if (own.indexOf(k) < 0) k = own[0]; s.flags.kuni = s.flags.seat = k; s.gold = 1500; s.stats.名望 = 45; s.flags.food = 400;
+      s.flags.ret = { list: G.data.characters.filter(function (x) { return x.id !== c.id && facOf(x) === f && (x.world === '三國') === (c.world === '三國'); }).sort(function (a, b) { return b.統御 + b.武力 - a.統御 - a.武力; }).slice(0, 4).map(function (x) { return { id: x.id, loy: 80, kuni: null }; }), pool: [], poolM: '' };
+      own.forEach(function (i) { V7Naisei._dbg.dom(i).t = 700; });
+    } else if (c && f != null && N.serve) {
+      var h = V7Kuni.capital(s, f), lv = avg >= 80 ? 3 : avg >= 70 ? 2 : 1, l = V7Kuni.lordOf(f); s.affinity[l] = 40; s.stats.名望 = [15, 20, 25, 38][lv]; s.career = { lordId: l, lordName: chr(l).name, fac: f, rankLevel: lv, rankId: rp.getRankInfo(lv).id, rankName: rp.getRankInfo(lv).name, merit: rp.getRankInfo(lv).minMerit, castleName: null }; s.flags.kuni = h; k = h;
+    }
+    s.logs = [s.year + '年1月：' + nm + '（' + age(s) + ' 歲）在' + kn(k) + '展開了新的人生。']; if (N.tab === 'me') s.flags.joinM = 0; N = null; close(); if (window.V7Map && V7Map.hide) V7Map.hide(); R(); V7Town.show(); check();
+  }
+
+  /* ================= 掛接 ================= */
+  function month(s) {
+    if (rank(s) >= 1) rp.collectStipend(s); unify(s);
+    var a = age(s); if (s.month === 1) { s.flags.ageMsg = a; if (a >= 50 && Math.random() < (a - 48) * 0.03) { if (s.flags.ill) { s.ending = { id: 'end_life', name: '壽終正寢', path: '一生', summary: V7Hero.name() + '在 ' + a + ' 歲這年安然闔眼。' + ((s.flags.feats || []).length ? '世人記得的是「' + s.flags.feats[s.flags.feats.length - 1].name + '」這個名號。' : '未竟的志向，就託付給下一代。') }; } else { s.flags.ill = 1; up(s, '武力', -5); G._pushLog('【年歲】' + a + ' 歲的冬天大病一場，武力 −5。該想想身後事了。'); } } }
+  }
+  function init(game, render, first) {
+    G = game; R = render; rp = new window.V7RankPromotion(); css();
+    var P = Object.getPrototypeOf(game), adv = P.advanceDays, am = P._advanceMonth;
+    P.advanceDays = function (n) { n = Math.round(n || 0); while (n > 0 && !this.state.ending) { var d = Math.min(5, n); adv.call(this, d); n -= d; miss(this.state); } };
+    P._advanceMonth = function () { var r = am.apply(this, arguments); try { month(this.state); } catch (e) { console.error('v7 axis', e); } return r; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
+    if (game.state && game.state.ending && game.state.ending.id === 'end_wanderer') game.state.ending = null; // 舊版三年到期的存檔可以接著玩
+    if (game.state && game.state.flags.meirei && !make0(game.state.flags.meirei)) game.state.flags.meirei = null;
+    var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); banner(); setTimeout(check, 30); } catch (e) { console.error(e); } };
+    Promise.all(['art_map', 'temp_art'].map(function (f) { return fetch('./data/' + f + '.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); })).then(function (a) { art = Object.assign({}, a[1].map || {}, a[0].map || a[0].characters || a[0]); if (first) newGame(true); else R(); });
+  }
+  window.V7Axis = { init: init, newGame: newGame, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, stint: stint, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
+})();

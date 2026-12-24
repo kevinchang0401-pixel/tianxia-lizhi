@@ -14,14 +14,14 @@
     { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'debate-card' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '船塢・海戰', node: 'sea-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
-    { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養一個月，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
+    { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '降鬼之道', node: 'oni-card' }, { t: '妖怪收服', node: 'yk-card' }, { t: '妖魔城', tab: 'castle' }, { t: '格子戰', node: 'grid2-card' }] },
     { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '攻城戰', node: 'siege-card' }] }
   ];
-  var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
+  var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，十來天就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
   // [圖示, 店名, 店主稱呼, 台詞]；店內背景與店主改用既有 bg_*_cn／keeper_*_cn
-  var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養一個月吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'] };
+  var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養十日吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'] };
   var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
   var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
   // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
@@ -96,11 +96,11 @@
     wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div>' + (ak ? '<div class="tw-kuni">' + esc(ak.n) + '國・' + esc(ak.castle) + ' 城下</div>' : '');
     // 主角
     hero.y = hero.ty = 0.55; if (hero.x == null || hero.x > W.w) hero.x = hero.tx = facX[0] + 120;
-    hero.spr = 1; hero.el = fig('hero', SPR + (st && st.gender === 'f' ? 'hero_female' : 'hero_male') + '.webp', '主角', 1); wd.appendChild(hero.el); place(hero);
+    var hc = window.V7Hero && V7Hero.cid() && G.getCharacterById(V7Hero.cid()); hero.spr = 1; hero.el = fig('hero', SPR + (hc && /miko/.test(sprOf(hc)) || st && st.gender === 'f' ? 'hero_female' : 'hero_male') + '.webp', window.V7Hero ? V7Hero.name() : '主角', 1); wd.appendChild(hero.el); place(hero);
     // 路人
     npcs = [];
     var ak = awayKuni(), cnL = !!(ak && ak.land === 'cn'), here = ak ? ak.n || ak.name : null;
-    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && (cnL ? c.world === '三國' : c.world !== '三國'); }).sort(function (a, b) { return ((here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
+    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && !(window.V7Hero && V7Hero.cid() === c.id) && (cnL ? c.world === '三國' : c.world !== '三國'); }).sort(function (a, b) { return ((here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
     chars.forEach(function (c, i) {
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
       n.spr = 1; n.el = fig('npc', SPR + sprOf(c) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
@@ -187,11 +187,11 @@
   }
   function actHtml(a) {
     var s = G.getState(), h = '';
-    if (a === 'rest') return '<p>在醫館靜養一個月：花 30 貫，最弱的一項能力 +1，並補回精神。</p><button class="btn-primary" id="tw-do">調養（30 貫）</button>';
+    if (a === 'rest') return '<p>在醫館靜養十日：花 30 貫，最弱的一項能力 +1，並補回精神。</p><button class="btn-primary" id="tw-do">調養（30 貫）</button>';
     var act = G.data.actions.filter(function (x) { return x.id === a; })[0]; if (!act) return '';
     h = '<p><b>' + esc(act.name) + '</b>：' + esc(act.description) + (act.goldCost ? '（-' + act.goldCost + ' 貫）' : '') + '</p>';
     if (a === 'act_bond') h += '<p>拜訪對象：<select id="tw-npc">' + (function (ids) { return ids.length ? ids.map(function (id) { var c = G.getCharacterById(id); return '<option value="' + id + '">' + esc(c ? c.name : id) + '（好感 ' + s.affinity[id] + '）</option>'; }).join('') : '<option value="">（這裡還沒結識的人）</option>'; })(window.V7World.filterIds(Object.keys(s.affinity))) + '</select></p>';
-    return h + '<button class="btn-primary" id="tw-do"' + (s.pendingEventId || s.ending ? ' disabled' : '') + '>執行（推進 1 個月）</button>';
+    return h + '<button class="btn-primary" id="tw-do"' + (s.pendingEventId || s.ending ? ' disabled' : '') + '>執行（10 日）</button>';
   }
   function wireAct(body, a) {
     var b = $('tw-do'); if (!b) return;
@@ -200,7 +200,7 @@
       if (a === 'rest') {
         r = G.runSystem(function (s) {
           if (s.gold < 30) return { ok: false, message: '貫高不足（需 30 貫）。' }; s.gold -= 30; var ab = s.abil || {}, k = ['統御', '武力', '智力', '政治', '外交', '魅力'].sort(function (x, y) { return (ab[x] || 0) - (ab[y] || 0); })[0];
-          if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); return { ok: true, message: '靜養一個月，精神煥發。' + k + ' +1。' };
+          if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); return { ok: true, message: '靜養十日，精神煥發。' + k + ' +1。' };
         }, 1);
       } else if (a === 'act_bond' && !($('tw-npc') && $('tw-npc').value)) { r = { ok: false, message: '這裡還沒有結識的人。先在城下町點名人搭話，結識後就能拜訪。' };
       } else { var sel = $('tw-npc'); r = G.performAction(a, sel ? sel.value : null); }
@@ -212,7 +212,7 @@
   function hudText() {
     var s = G.getState(); if (!s) return '';
     var loc = G.getLocationById(s.locationId);
-    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）第 ' + s.turn + '/' + G.data.maxMonths + ' 月　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 +
+    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 +
       (awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>（遠行中，回尾張請用大地圖）' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
   }
   function refresh() {

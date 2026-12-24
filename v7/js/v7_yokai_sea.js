@@ -7,12 +7,12 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   var YK = [
     { id: 'kitsune', n: '小狐火', r: 1, eff: '月入 +15 貫', gold: 15 },
-    { id: 'tanuki', n: '化狸', r: 1, eff: '商才每 3 級 +1（上限 +3）', st: '商才' },
+    { id: 'tanuki', n: '化狸', r: 1, eff: '每月 10%×等級 機率商才 +1', st: '商才' },
     { id: 'kappa', n: '河童', r: 2, eff: '海戰火力 +2／級', sea: 1 },
-    { id: 'tengu', n: '小天狗', r: 2, eff: '武藝每 3 級 +1（上限 +3）', st: '武藝' },
+    { id: 'tengu', n: '小天狗', r: 2, eff: '每月 10%×等級 機率武藝 +1', st: '武藝' },
     { id: 'yukionna', n: '雪女', r: 3, eff: '月入 +30 貫', gold: 30 },
-    { id: 'oni', n: '赤鬼', r: 3, eff: '武藝每 2 級 +1（上限 +4）', st: '武藝' },
-    { id: 'nue', n: '鵺', r: 4, eff: '名望每 3 級 +1（上限 +3）、月入 +20', st: '名望', gold: 20 },
+    { id: 'oni', n: '赤鬼', r: 3, eff: '每月 15%×等級 機率武藝 +1', st: '武藝', p: 0.15 },
+    { id: 'nue', n: '鵺', r: 4, eff: '每月 10%×等級 機率名望 +1、月入 +20', st: '名望', gold: 20 },
     { id: 'ryu', n: '小龍神', r: 5, eff: '海戰火力 +4／級、月入 +40', sea: 2, gold: 40 }
   ];
   function Y(id) { return YK.filter(function (y) { return y.id === id; })[0]; }
@@ -80,7 +80,7 @@
   (function hook() {
     var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
     if (C.prototype._advanceMonth._yk) return; var orig = C.prototype._advanceMonth;
-    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { var s = this.state, g = bonus(s, 'gold'); if (g) { s.gold += g * (months || 1); } var f = ykF(s); Object.keys(f.own).forEach(function (k) { var y = Y(k); if (y && y.st) s.stats[y.st] = Math.max(s.stats[y.st], s.stats[y.st]); }); } catch (e) { console.error('v7 yk', e); } return r; };
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { var s = this.state, g = bonus(s, 'gold'); if (g) { s.gold += g * (months || 1); } var f = ykF(s); Object.keys(f.own).forEach(function (k) { var y = Y(k); if (y && y.st) for (var i = 0; i < (months || 1); i++) if (Math.random() < (y.p || 0.1) * f.own[k]) s.stats[y.st] = Math.min(100, s.stats[y.st] + 1); }); } catch (e) { console.error('v7 yk', e); } return r; };
     C.prototype._advanceMonth._yk = 1;
   })();
   window.V7YokaiSea = { init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { drawY(); drawS(); } catch (e) { console.error(e); } }; drawY(); drawS(); }, _dbg: { get G() { return G; }, tame: tame, start: start, seaMove: seaMove, buyShip: buyShip } };

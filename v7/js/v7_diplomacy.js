@@ -11,7 +11,7 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   function load() {
     if (K) return Promise.resolve();
-    return Promise.all([fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }), fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); })]).then(function (a) { K = a[0]; W = a[1]; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); });
+    return Promise.all([V7Kuni.load(), fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); })]).then(function (a) { K = a[0]; W = a[1];  });
   }
   function dp(s) {
     var f = s.flags, d = f.dipl;
@@ -21,6 +21,7 @@
   function ovr(s, q) { var o = s.flags.facOv; return o && o[q.i] != null ? o[q.i] : q.f; }
   function conqd(s, q) { return s.flags.conq && s.flags.conq[q.i]; }
   function owns(s, f) { return K.kuni.filter(function (q) { return !conqd(s, q) && ovr(s, q) === f; }); }
+  function me(s) { return V7Kuni.myFac(s); }
   function relOf(s, f) { return dp(s).rel[f] || 0; }
   function attitude(r) { return r >= 60 ? '親密' : r >= 30 ? '友好' : r > -20 ? '中立' : r > -50 ? '疏遠' : '敵對'; }
   function logIt(s, t) { var L = dp(s).log; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 12) L.length = 12; }
@@ -29,7 +30,7 @@
     var out = [];
     K.roads.forEach(function (r) {
       var a = K.by[r[0]], b = K.by[r[1]]; if (!a || !b || a.land !== b.land) return;
-      if (conqd(s, a) || conqd(s, b)) return; var fa = ovr(s, a), fb = ovr(s, b); if (fa === fb || fa === 0 || fb === 0) return;
+      if (conqd(s, a) || conqd(s, b)) return; var fa = ovr(s, a), fb = ovr(s, b); if (fa === fb) return;
       out.push([a, b]);
     });
     return out;
@@ -38,11 +39,14 @@
     var s = core.state; if (!K) return; var d = dp(s);
     Object.keys(d.rel).forEach(function (f) { var v = d.rel[f], b = d.base[f] || 0; if (d.ally[f]) return; if (v > b) d.rel[f] = v - 1; else if (v < b) d.rel[f] = v + 1; });
     var pairs = neighbors(s); if (!pairs.length) return;
-    var n = Math.random() < 0.22 ? 1 : 0; if (Math.random() < 0.05) n++;
+    var n = Math.random() < 0.4 ? 1 : 0; if (Math.random() < 0.12) n++;
     for (var i = 0; i < n; i++) {
       var p = pairs[rnd(pairs.length)], a = p[0], b = p[1], fa = ovr(s, a), fb = ovr(s, b);
       var ca = owns(s, fa).length, cb = owns(s, fb).length, pa = (ca + 1) / (ca + cb + 2);
-      if (ca <= 1 && cb <= 1) continue; var win = Math.random() < pa; if (win ? cb <= 1 : ca <= 1) win = !win; var W1 = win ? fa : fb, L1 = win ? fb : fa, tgt = win ? b : a;
+      if ((fa === me(s) || fb === me(s)) && Math.random() < 0.6) continue; // 主家的戰事多半等主角參與
+      var hist = K.scen === 'sengoku'; if (!hist && ca <= 1 && cb <= 1) continue; var win = Math.random() < pa; if (!hist && (win ? cb <= 1 : ca <= 1)) win = !win;
+      if ((win ? cb : ca) <= 1 && ((win ? fb : fa) === me(s) || s.year < 1563 || Math.random() < 0.5)) continue; // 主家不會自己滅亡；開局三年內沒有大名滅亡
+      var W1 = win ? fa : fb, L1 = win ? fb : fa, tgt = win ? b : a; if (L1 === me(s) && V7Kuni.capital(s, L1) === tgt.i) continue; // 主家的本城不會在戰報裡默默丟掉
       s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[tgt.i] = W1;
       var left = owns(s, L1).length;
       logIt(s, K.fac[W1].n + ' 攻下 ' + K.fac[L1].n + ' 的 ' + tgt.n + '國（' + tgt.castle + '）' + (left === 0 ? '，' + K.fac[L1].n + ' 滅亡' : ''));
@@ -50,9 +54,9 @@
   }
   function ev(e) {
     var d = e.detail || {}; if (!d.won || d.role !== 'atk' || !d.core || !K) return;
-    var s = d.core.state, ki = W && W.siegeKuni && W.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
-    var q = K.by[ki], f = ovr(s, q), D = dp(s), msg;
-    if (f === 0) return;
+    var s = d.core.state, ki = d.kuni != null ? d.kuni : W && W.siegeKuni && W.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
+    var q = K.by[ki], f = d.from != null ? d.from : ovr(s, q), D = dp(s), msg;
+    if (f === me(s) || f < 0) return;
     if (D.ally[f]) { delete D.ally[f]; D.rel[f] = -60; s.stats.名望 = Math.max(0, s.stats.名望 - 8); D.infamy += 10; msg = '背棄與 ' + K.fac[f].n + ' 的同盟攻下 ' + q.n + '國！關係 −60、名望 −8、惡名 +10'; }
     else if ((D.rel[f] || 0) >= -20) { D.infamy += 5; s.stats.名望 = Math.max(0, s.stats.名望 - 3); D.rel[f] = (D.rel[f] || 0) - 15; msg = '無故出兵攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國，惡名 +5、名望 −3、關係 −15'; }
     else { D.rel[f] -= 10; msg = '以對方敵對為由攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國（出兵有理，無惡名）'; }
@@ -82,7 +86,7 @@
     h += '<p>惡名 <b>' + d.infamy + '</b>　（無故出兵、背盟會累積惡名；身分晉升以名望與功勳為主）　同盟：' + (Object.keys(d.ally).map(function (f) { return esc(K.fac[f].n); }).join('、') || '無') + '</p>';
     h += '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#eee"><th>勢力</th><th>領國</th><th>關係</th><th>操作</th></tr>';
     K.fac.forEach(function (x, f) {
-      if (f === 0) return; var n = owns(s, f).length, r = relOf(s, f), ally = d.ally[f];
+      if (x.hide || f === me(s)) return; var n = owns(s, f).length, r = relOf(s, f), ally = d.ally[f];
       h += '<tr style="border-top:1px solid #ddd"><td style="min-width:220px">' + (CREST[f] ? '<img src="../assets/art2/crest/' + CREST[f] + '.webp" alt="" style="width:34px;height:34px;vertical-align:middle;margin-right:6px;border-radius:50%;background:#fff">' : '<span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> ') + '<b style="color:' + x.c + '">' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br><small>家主 ' + esc(x.lord || '') + (x.per ? '・' + esc(x.per) : '') + (x.motto ? '<br>「' + esc(x.motto) + '」' : '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
         (n ? '<button data-dp="gift" data-f="' + f + '">贈禮 100 貫</button> ' + (ally ? '<button data-dp="break" data-f="' + f + '">解盟</button>' : '<button data-dp="ally" data-f="' + f + '"' + (rank >= 3 ? '' : ' disabled title="需足輕大將以上"') + '>提議同盟</button>') : '') + '</td></tr>';
     });
