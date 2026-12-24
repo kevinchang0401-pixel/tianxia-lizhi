@@ -8,7 +8,23 @@
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
-  function car(s) { return s.career && s.career.rankLevel >= 1 ? s.career : null; }
+  /* 生涯路線（商人／忍者／海賊）：和仕官同一套「定期會議→主命→功勳→晉升」，各有階級、月收入與結局 */
+  var PATHS = {
+    merchant: { n: '商人', meet: '寄合', boss: '商會頭', ladder: [['行商', 0], ['店主', 120], ['町年寄', 300], ['豪商', 600], ['大商人', 1000]], inc: 40, endName: '商都之主', endText: '你的商船與倉庫遍布東海道，大名也要向你借糧借錢。世人稱你為「商都之主」，一紙手形便可左右戰局。', need: function (s) { return s.stats.商才 >= 20 ? '' : '商才需 20 以上（目前 ' + s.stats.商才 + '）'; } },
+    ninja: { n: '忍者', meet: '密會', boss: '忍頭', ladder: [['下忍', 0], ['中忍', 120], ['上忍', 300], ['忍組頭', 600], ['忍之頭領', 1000]], inc: 25, endName: '影之頭領', endText: '各國的情報都在你手上流轉，連大名也不知道自己的家臣有誰是你的眼線。你成為忍眾的頭領，影子裡的天下之主。', need: function (s) { return s.stats.武藝 >= 20 ? '' : '武藝需 20 以上（目前 ' + s.stats.武藝 + '）'; } },
+    pirate: { n: '海賊', meet: '船議', boss: '船頭', ladder: [['水手', 0], ['船頭', 120], ['海賊大將', 300], ['海賊頭目', 600], ['海賊王', 1000]], inc: 30, endName: '海上之王', endText: '伊勢灣到瀨戶內的航路都插著你的旗，往來商船都要向你繳「帆別錢」。你成了海上之王。', need: function (s) { return s.stats.武藝 >= 20 || s.gold >= 300 ? '' : '武藝需 20 以上，或貫高 300 以上'; } }
+  };
+  function pathOf(s) { var p = s.flags && s.flags.path; return p && p.lv >= 1 ? p : null; }
+  function car(s) {
+    if (s.career && s.career.rankLevel >= 1) return s.career;
+    var p = pathOf(s); if (!p) return null; var P = PATHS[p.id]; p.rankLevel = p.lv; p.rankName = P.ladder[p.lv - 1][0]; p.lordName = P.boss; p.lordId = null; return p;
+  }
+  function meetName(s) { var p = pathOf(s); return p && !(s.career && s.career.rankLevel >= 1) ? PATHS[p.id].meet : '評定'; }
+  function pathPromote(s) {
+    var p = pathOf(s); if (!p || (s.career && s.career.rankLevel >= 1)) return; var P = PATHS[p.id];
+    while (p.lv < P.ladder.length && (p.merit || 0) >= P.ladder[p.lv][1]) { p.lv++; note(s, '晉升！你成為【' + P.ladder[p.lv - 1][0] + '】（月收入 ' + p.lv * P.inc + ' 貫）'); toast('晉升：' + P.ladder[p.lv - 1][0]); }
+    if (p.lv >= P.ladder.length && (p.merit || 0) >= 1400 && !s.ending) { s.ending = { id: 'end_path_' + p.id, name: P.endName, path: P.n, summary: P.endText }; }
+  }
   function affSum(s) { var t = 0; Object.keys(s.affinity || {}).forEach(function (k) { t += s.affinity[k] || 0; }); return t; }
   function nConq(s) { return Object.keys((s.flags && s.flags.conq) || {}).length; }
   function nCastle(s) { return ((s.flags && s.flags.clearedCastles) || []).length; }
@@ -18,23 +34,23 @@
     { k: 'train', min: 1, text: function (m) { return '鍛鍊武藝：兩個月內，武藝提高 ' + m.goal + ' 點。'; }, goal: function (s, r) { return 3; }, base: function (s) { return s.stats.武藝; }, ok: function (s, m) { return s.stats.武藝 >= m.base + m.goal; }, merit: 50 },
     { k: 'fame', min: 1, text: function (m) { return '揚名：兩個月內，名望提高 ' + m.goal + ' 點。'; }, goal: function (s, r) { return 4; }, base: function (s) { return s.stats.名望; }, ok: function (s, m) { return s.stats.名望 >= m.base + m.goal; }, merit: 50 },
     { k: 'bond', min: 2, text: function (m) { return '結交人脈：兩個月內，與人們的好感合計提高 ' + m.goal + '。'; }, goal: function (s, r) { return 12; }, base: affSum, ok: function (s, m) { return affSum(s) >= m.base + m.goal; }, merit: 55 },
-    { k: 'castle', min: 3, text: function (m) { return '討妖：兩個月內，攻陷一座妖魔城。'; }, goal: function () { return 1; }, base: nCastle, ok: function (s, m) { return nCastle(s) >= m.base + 1; }, merit: 90 },
-    { k: 'siege', min: 4, text: function (m) { return '攻城略地：兩個月內，以攻方身分攻下一座敵城。'; }, goal: function () { return 1; }, base: nConq, ok: function (s, m) { return nConq(s) >= m.base + 1; }, merit: 140 }
+    { k: 'castle', min: 3, p: ['samurai', 'pirate'], text: function (m) { return '討妖：兩個月內，攻陷一座妖魔城。'; }, goal: function () { return 1; }, base: nCastle, ok: function (s, m) { return nCastle(s) >= m.base + 1; }, merit: 90 },
+    { k: 'siege', min: 4, p: ['samurai'], text: function (m) { return '攻城略地：兩個月內，以攻方身分攻下一座敵城。'; }, goal: function () { return 1; }, base: nConq, ok: function (s, m) { return nConq(s) >= m.base + 1; }, merit: 140 }
   ];
   function kindOf(k) { return KINDS.filter(function (x) { return x.k === k; })[0]; }
   function addMerit(s, n, why) {
     var c = car(s); if (!c) return; c.merit = Math.max(0, (c.merit || 0) + n);
-    note(s, (n >= 0 ? '功勳 +' : '功勳 ') + n + '：' + why);
+    note(s, (n >= 0 ? '功勳 +' : '功勳 ') + n + '：' + why); pathPromote(s);
   }
   function note(s, t) { var L = s.flags.hyojoLog = s.flags.hyojoLog || []; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 8) L.length = 8; if (G && G._pushLog) G._pushLog('【評定】' + t); }
   function absM(s) { return s.year * 12 + s.month; }
 
   function issue(s) {
-    var c = car(s), r = c.rankLevel, pool = KINDS.filter(function (k) { return r >= k.min; }), k = pool[rnd(pool.length)];
+    var c = car(s), r = c.rankLevel, pid = (c === s.career) ? 'samurai' : c.id, pool = KINDS.filter(function (k) { return r >= k.min && (!k.p || k.p.indexOf(pid) >= 0); }), k = pool[rnd(pool.length)];
     var m = { k: k.k, goal: k.goal(s, r), t0: absM(s), due: absM(s) + 2, base: k.base(s), merit: Math.round(k.merit * (1 + (r - 1) * 0.12)) };
     m.text = k.text(m); s.flags.meirei = m; s.flags.propM = null;
-    note(s, '評定開席。主君「' + (c.lordName || '主君') + '」下達主命：' + m.text + '（完成＋' + m.merit + ' 功勳，限 ' + (s.month + 2 > 12 ? s.month - 10 : s.month + 2) + ' 月底前）');
-    toast('評定：新主命\n' + m.text);
+    note(s, meetName(s) + '開席。' + (c === s.career ? '主君「' + (c.lordName || '主君') + '」' : PATHS[c.id].boss) + '下達主命：' + m.text + '（完成＋' + m.merit + ' 功勳，限 ' + (s.month + 2 > 12 ? s.month - 10 : s.month + 2) + ' 月底前）');
+    toast(meetName(s) + '：新主命\n' + m.text);
   }
   function judge(s) {
     var m = s.flags.meirei; if (!m) return; var k = kindOf(m.k);
@@ -43,6 +59,7 @@
   }
   function monthTick(core) {
     var s = core.state; if (!car(s)) return;
+    var pp = pathOf(s); if (pp && !(s.career && s.career.rankLevel >= 1)) { var inc = pp.lv * PATHS[pp.id].inc; s.gold += inc; note(s, '本月收入 +' + inc + ' 貫'); }
     judge(s);
     if (s.month % 2 === 1 && !s.flags.meirei) issue(s);
   }
@@ -63,16 +80,39 @@
   }
   function draw() {
     var box = $('hyojo-panel'); if (!box) return; var s = G.getState(), c = car(s);
-    if (!c) { box.innerHTML = '<p>你還沒有仕官，評定只對家臣開放。先到「仕官・晉升」投效大名，成為足輕後，每逢奇數月會有評定與主命。</p>'; return; }
-    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(c.rankName || '') + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（奇數月評定）</p>';
+    if (!c) { box.innerHTML = '<p>你還沒有身分。到「城」仕官成為家臣，或到「酒場」加入商人、忍者、海賊的路線，之後每逢奇數月會有定期會議（評定／寄合／密會／船議）與主命。</p>'; return; }
+    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(c.rankName || '') + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（奇數月' + meetName(s) + '）</p>';
     if (m) { var left = m.due - absM(s); h += '<div style="border:2px solid #d9b45a;border-radius:8px;padding:8px;background:#fff8e6"><b>現任主命</b>：' + esc(m.text) + '<br>報酬：功勳 +' + m.merit + '　剩餘 ' + Math.max(0, left + 1) + ' 個月（逾期功勳 −15）</div>'; }
     else h += '<p>目前沒有主命。下個奇數月的評定會下達新主命。</p>';
     var did = s.flags.propM === absM(s);
-    h += '<p><button class="btn-primary" id="hj-prop"' + (did ? ' disabled' : '') + '>在評定席提案（智力＋政治決定採納率）</button> ' + (did ? '本月已提案。' : '') + '</p>';
+    h += '<p><button class="btn-primary" id="hj-prop"' + (did ? ' disabled' : '') + '>在' + meetName(s) + '提案（智力＋政治決定採納率）</button> ' + (did ? '本月已提案。' : '') + '</p>';
     h += '<p style="font-size:13px;color:#555">已完成主命 ' + (s.flags.meireiDone || 0) + ' 件。' + ((s.flags.hyojoLog || []).length ? '<br>' + (s.flags.hyojoLog || []).map(esc).join('<br>') : '') + '</p>';
     box.innerHTML = h; var b = $('hj-prop'); if (b) b.onclick = propose;
   }
+  function joinPath(id) {
+    var P = PATHS[id], res = G.runSystem(function (st) {
+      if (st.career && st.career.rankLevel >= 1) return { ok: false, message: '你已經仕官，不能再走別的路線。' };
+      if (st.flags.path && st.flags.path.lv >= 1) return { ok: false, message: '你已經選了路線。' };
+      var why = P.need(st); if (why) return { ok: false, message: '條件不足：' + why };
+      if (id === 'merchant') { if (st.gold < 100) return { ok: false, message: '入會金需要 100 貫。' }; st.gold -= 100; }
+      st.flags.path = { id: id, lv: 1, merit: 0 }; note(st, '加入' + P.n + '路線，成為【' + P.ladder[0][0] + '】'); return { ok: true, message: '你成為' + P.ladder[0][0] + '，每月有收入，奇數月' + P.meet + '會下達主命。' };
+    }, 0);
+    pathMsg = res && res.message || ''; R();
+  }
+  var pathMsg = '';
+  function drawPath() {
+    var box = $('path-panel'); if (!box) return; var s = G.getState(), p = pathOf(s), sam = s.career && s.career.rankLevel >= 1, h = '';
+    if (sam) h = '<p>你已仕官為【' + esc(s.career.rankName) + '】，走武士（仕官）路線。</p>';
+    else if (p) { var P = PATHS[p.id]; h = '<p>目前路線：<b>' + P.n + '</b>　階級：<b>' + esc(P.ladder[p.lv - 1][0]) + '</b>　功勳 ' + (p.merit || 0) + (p.lv < P.ladder.length ? '（下一階【' + esc(P.ladder[p.lv][0]) + '】需 ' + P.ladder[p.lv][1] + '）' : '（最高階；功勳 1400 達成結局）') + '　月收入 ' + p.lv * P.inc + ' 貫</p><p>階級：' + P.ladder.map(function (x, i) { return (i + 1 === p.lv ? '<b>' : '') + esc(x[0]) + (i + 1 === p.lv ? '</b>' : ''); }).join(' → ') + '</p>'; }
+    else {
+      h = '<p>選一條生涯路線（只能選一條；仕官武士請到「城」）。每條路線有自己的階級、月收入、定期會議與結局。</p>';
+      Object.keys(PATHS).forEach(function (id) { var P = PATHS[id], why = P.need(s); h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + P.n + '</b>　' + P.ladder.map(function (x) { return esc(x[0]); }).join(' → ') + '<br><small>月收入 ' + P.inc + '×階級；' + P.meet + '在奇數月；結局「' + esc(P.endName) + '」' + (id === 'merchant' ? '；入會金 100 貫' : '') + '</small><br><button class="btn-primary" data-pj="' + id + '"' + (why ? ' disabled' : '') + '>加入' + P.n + '</button> ' + (why ? '<small style="color:#a33">' + esc(why) + '</small>' : '') + '</div>'; });
+    }
+    h += '<p style="color:#a33;min-height:1.3em">' + esc(pathMsg) + '</p>'; box.innerHTML = h;
+    box.querySelectorAll('button[data-pj]').forEach(function (b) { b.onclick = function () { joinPath(b.dataset.pj); }; });
+  }
   function build() {
+    if (!$('path-card')) { var sc = document.createElement('section'); sc.className = 'card'; sc.id = 'path-card'; sc.style.gridColumn = '1/-1'; sc.innerHTML = '<h2>生涯路線（商人・忍者・海賊）</h2><div id="path-panel"></div>'; var rf = $('siege-card'); if (rf && rf.parentNode) rf.parentNode.insertBefore(sc, rf); else document.body.appendChild(sc); }
     if ($('hyojo-card')) return;
     var sec = document.createElement('section'); sec.className = 'card'; sec.id = 'hyojo-card'; sec.style.gridColumn = '1/-1';
     sec.innerHTML = '<h2>評定與主命</h2><div id="hyojo-panel"></div>';
@@ -86,7 +126,7 @@
     C.prototype._advanceMonth._hyojo = 1;
   })();
   window.V7Hyojo = {
-    init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { var s = G.state; if (s && car(s) && s.flags.meirei) { var k = kindOf(s.flags.meirei.k); if (k && k.ok(s, s.flags.meirei)) { judge(s); } } draw(); } catch (e) { console.error(e); } }; draw(); },
+    init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { var s = G.state; if (s && car(s) && s.flags.meirei) { var k = kindOf(s.flags.meirei.k); if (k && k.ok(s, s.flags.meirei)) { judge(s); } } draw(); drawPath(); } catch (e) { console.error(e); } }; draw(); drawPath(); },
     _dbg: { get G() { return G; }, issue: function () { issue(G.state); }, tick: function () { monthTick(G); }, KINDS: KINDS }
   };
 })();
