@@ -52,7 +52,7 @@
 
   /* 流派：[流派名, 武器類, 第幾組] */
   var RYU = { 0: ['新陰流', 'blade', 0], 1: ['稻葉砲術', 'gun', 0], 4: ['根來砲術', 'gun', 0], 8: ['京八流', 'blade', 1], 9: ['寶藏院流槍術', 'spear', 0], 10: ['雜賀砲術', 'gun', 0], 11: ['日置流弓術', 'bow', 0], 14: ['小田原弓術', 'bow', 0], 15: ['今川流槍術', 'spear', 0], 24: ['越後長槍', 'spear', 0], 25: ['新當流', 'blade', 2], 26: ['馬庭念流', 'blade', 0], 27: ['香取神道流', 'blade', 1], 31: ['中條流', 'blade', 2], 38: ['安藝流弓術', 'bow', 0], 44: ['肥後派', 'blade', 1], 5: ['薩摩野太刀', 'blade', 2], 41: ['土佐一領槍', 'spear', 0], 43: ['南蠻砲術', 'gun', 0] };
-  var SATO = { 11: '甲賀', 3: '伊賀', 14: '風魔', 12: '透波', 13: '戶隱', 4: '根來', 28: '黑脛巾', 37: '鉢屋', 38: '座頭', 24: '軒猿', 48: '黑山', 57: '細作營', 59: '解煩營', 16: '無當', 45: '飛燕' };
+  var SATO = { 11: '甲賀', 3: '伊賀', 14: '風魔', 12: '透波', 13: '戶隱', 4: '根來', 28: '黑脛巾', 37: '鉢屋', 38: '座頭', 24: '軒猿', 48: '黑山', 57: '細作營', 59: '解煩營', 16: '無當', 45: '飛燕', 5: '山潛', 32: '偷組' };
   function school(k) {
     var r = RYU[k]; if (r) return { n: r[0], cls: r[1], g: r[2] }; var c = ['blade', 'spear', 'bow', 'blade', cn(k) ? 'talis' : 'gun'][hash('ry' + k) % 5];
     return { n: K().by[k].n + { blade: cn(k) ? '劍館' : '劍術', spear: '槍術', bow: '弓術', gun: '砲術', talis: '道法' }[c], cls: c, g: hash('g' + k) % 3 };
@@ -229,5 +229,5 @@
     P.performAction = function (a) { var s = this.state; if (a === 'act_train' && s) { if (s.flags.sick) return { ok: false, message: '生病了，不能修行。先到醫館治療。' }; if (vit(s) < 15) return { ok: false, message: '體力見底，先休養。' }; } var x = pa.apply(this, arguments); if (a === 'act_train' && x && x.ok) tire(this.state, 12); return x; }; Object.keys(pa).forEach(function (k) { P.performAction[k] = pa[k]; });
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); if (!G.state || !K()) return; [drawJob, drawBet, drawRyu, drawSato, drawHome, drawZen, drawCourt, drawGoyo].forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); };
   }
-  window.V7Life = { init: init, vit: vit, tire: tire, sickF: sickF, cards: cards, just: function (s, f) { return ((s.flags.rinji || {})[f] || 0) >= absM(s); }, _dbg: { learn: learn, school: school, teach: teach, all: all, month: month, daily: daily, board: board, thr: thr, pt: pt } };
+  window.V7Life = { SATO: SATO, init: init, vit: vit, tire: tire, sickF: sickF, cards: cards, just: function (s, f) { return ((s.flags.rinji || {})[f] || 0) >= absM(s); }, _dbg: { learn: learn, school: school, teach: teach, all: all, month: month, daily: daily, board: board, thr: thr, pt: pt } };
 })();

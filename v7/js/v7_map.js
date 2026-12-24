@@ -311,6 +311,7 @@
     });
   });
   window.V7Map = {
+    view: function (l) { return l === 'cn' ? [200, 150, 1650, 1290] : [300, 520, 1420, 940]; }, bg: function (l) { var W = D.viewBox[0], H = D.viewBox[1]; return l === 'cn' ? cnBg(W, H) : '<image href="' + D.image + '" x="0" y="0" width="' + W + '" height="' + H + '"/>'; },
     show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
     hide: function () { host = null; },
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { drawLayer(); info(); } },
