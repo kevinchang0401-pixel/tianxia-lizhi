@@ -37,7 +37,7 @@
   }
   function assign(id, kid) {
     var res = G.runSystem(function (s) {
-      var r = rt(s), m = r.list.filter(function (x) { return x.id === id; })[0]; if (!m) return { ok: false };
+      var r = rt(s), m = r.list.filter(function (x) { return x.id === id; })[0]; if (!m) return { ok: false }; if (kid !== '' && V7Nobu.rk(m) < 2) return { ok: false, message: '城主要侍大將以上。' + chr(id).name + '還是' + V7Nobu.rkName(m) + '，先到「領國經營」派去當代官或領主累積勳功。' }; if (m.kuni !== (kid === '' ? null : +kid)) V7Nobu.vacate(s, m);
       r.list.forEach(function (x) { if (kid !== '' && x.kuni === +kid && x.id !== id) x.kuni = null; });
       m.kuni = kid === '' ? null : +kid; syncLord(s);
       return { ok: true, message: kid === '' ? chr(id).name + '解除城主任命。' : chr(id).name + '就任' + K.by[kid].n + '國城主。' };
@@ -64,7 +64,7 @@
       var c = chr(m.id), sal = 20; if (s.gold >= sal) { s.gold -= sal; pay += sal; m.loy = Math.min(100, m.loy + (m.kuni != null ? 1 : 0)); } else m.loy -= 6;
       if (m.kuni != null) {
         var d = ensureDom(s, m.kuni);
-        if (d) { if (d.a < 10 && Math.random() < (c.政治 || 40) / 260) d.a++; if (d.c < 10 && Math.random() < (c.魅力 || 40) / 260) d.c++; d.t = Math.min(2000, (d.t || 0) + Math.round((c.統御 || 40) * 0.8)); if (d.o < 100 && Math.random() < 0.4) d.o++; if (d.w < 5 && Math.random() < (c.武力 || 40) / 900) d.w++; }
+        if (d) { if (d.a < 10 && Math.random() < (c.政治 || 40) / 260) d.a++; if (d.c < 10 && Math.random() < (c.魅力 || 40) / 260) d.c++; d.t = Math.min(V7Nobu.cap(s, m.kuni), (d.t || 0) + Math.round((c.統御 || 40) * 0.8)); if (d.o < 100 && Math.random() < 0.4) d.o++; if (d.w < 5 && Math.random() < (c.武力 || 40) / 900) d.w++; }
       }
       if (m.loy < 20 && Math.random() < 0.5) { r.list = r.list.filter(function (x) { return x !== m; }); core._pushLog('【家臣】' + c.name + '對你失望，離開了麾下！' + (m.kuni != null && K ? K.by[m.kuni].n + '國的城主之位出缺。' : '')); }
     });
@@ -104,7 +104,7 @@
     C.prototype._advanceMonth._ret = 1;
   })();
   window.V7Retainers = {
-    cap: function (s) { return cap(s); },
+    cap: function (s) { return cap(s); }, sync: syncLord,
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
     _dbg: { get G() { return G; }, rt: function () { return rt(G.state); }, tick: function () { monthTick(G); }, cap: function () { return cap(G.state); } }
   };

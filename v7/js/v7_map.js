@@ -271,7 +271,7 @@
   var R2 = Math.random;
   var DOM_EVT = [
     ['豐收祭', function (p) { return p.a >= 3 && R2() < .3; }, function (p, n, s) { var g = p.a * 30; s.gold += g; p.o = Math.min(100, p.o + 5); return n + '稻穗豐盈，百姓舉行豐收祭：貫 +' + g + '，治安 +5%。'; }],
-    ['凶作', function () { return R2() < .08; }, function (p, n) { p.a = Math.max(1, p.a - 1); return n + '遭逢凶作，田地荒蕪：農業 -1。'; }],
+    ['凶作', function (p, i) { return !(window.V7Nobu && V7Nobu.canal(G.state, i)) && R2() < .08; }, function (p, n) { p.a = Math.max(1, p.a - 1); return n + '遭逢凶作，田地荒蕪：農業 -1。'; }],
     ['行商隊來訪', function (p) { return p.c >= 3 && R2() < .3; }, function (p, n, s) { var g = p.c * 35; s.gold += g; return '一支行商隊在' + n + '停留交易：貫 +' + g + '。'; }],
     ['市集繁盛', function (p) { return p.c >= 5 && p.o >= 50 && R2() < .15; }, function (p, n) { p.c = Math.min(10, p.c + 1); return n + '的市集日益繁盛：商業 +1。'; }],
     ['一揆', function (p) { return p.o < 25 && p.a >= 3 && R2() < .5; }, function (p, n, s) { s.gold = Math.max(0, s.gold - 120); p.o = Math.min(100, p.o + 10); return n + '的百姓不堪重負揭竿而起，花了 120 貫安撫：治安 +10%。'; }],
@@ -289,7 +289,7 @@
     ids.forEach(function (i) { var d = dom(s, i); tax += (d.a + d.c) * 10; });
     s.gold += tax; core._pushLog(s.year + '年' + s.month + '月：領地年貢收入 ' + tax + ' 貫（' + ids.map(function (i) { return K.by[i].n; }).join('、') + '）。');
     ids.sort(function () { return R2() - .5; }).forEach(function (i) {
-      if (cnt >= 2) return; var d = dom(s, i), e = DOM_EVT.slice().sort(function () { return R2() - .5; }).find(function (e) { return e[1](d); });
+      if (cnt >= 2) return; var d = dom(s, i), e = DOM_EVT.slice().sort(function () { return R2() - .5; }).find(function (e) { return e[1](d, i); });
       if (e) { cnt++; core._pushLog(s.year + '年' + s.month + '月：【' + e[0] + '】' + e[2](d, K.by[i].n + '國', s)); }
     });
   }

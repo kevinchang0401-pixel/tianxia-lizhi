@@ -14,37 +14,37 @@
     till: { n: '開墾', cost: 150, ok: function (d) { return d.a < 10 ? '' : '農業已達上限 10'; }, run: function (d) { d.a++; return '農業 +1'; } },
     trade: { n: '振興商業', cost: 150, ok: function (d) { return d.c < 10 ? '' : '商業已達上限 10'; }, run: function (d) { d.c++; return '商業 +1'; } },
     calm: { n: '安民', cost: 80, ok: function (d) { return d.o < 100 ? '' : '治安已滿'; }, run: function (d) { d.o = Math.min(100, d.o + 10); return '治安 +10%'; } },
-    levy: { n: '徵兵', cost: 100, ok: function (d) { return d.t < 2000 ? '' : '兵力已達上限 2000'; }, run: function (d) { d.t += 200; d.o = Math.max(10, d.o - 2); return '兵力 +200（治安 −2%）'; } },
+    levy: { n: '徵兵', cost: 100, ok: function (d, i) { var c = V7Nobu.cap(G.state, i); return d.t < c ? '' : '兵力已達上限 ' + c; }, run: function (d, i, s) { var j = V7Nobu.pol(s, 'jobi'); d.t = Math.min(V7Nobu.cap(s, i), d.t + 200); if (!j) d.o = Math.max(10, d.o - 2); return '兵力 +200' + (j ? '' : '（治安 −2%）'); } },
     wall: { n: '築城', cost: 300, ok: function (d) { return d.w < 5 ? '' : '城防已達 5 級'; }, run: function (d) { d.w++; return '城防 +1 級'; } }
   };
   function doCmd(k, i) {
     var res = G.runSystem(function (s) {
-      var d = dom(s, i), c = CMD[k], why = c.ok(d); if (why) return { ok: false, message: why };
+      var d = dom(s, i), c = CMD[k], why = c.ok(d, i); if (why) return { ok: false, message: why };
       if (s.gold < c.cost) return { ok: false, message: '貫高不足（需 ' + c.cost + ' 貫）。' };
-      s.gold -= c.cost; return { ok: true, message: K.by[i].n + '國：' + c.n + '，' + c.run(d) + '（−' + c.cost + ' 貫）' };
+      s.gold -= c.cost; return { ok: true, message: K.by[i].n + '國：' + c.n + '，' + c.run(d, i, s) + '（−' + c.cost + ' 貫）' };
     }, 0);
     msg = res && res.message || ''; R();
   }
-  /* 兵糧：領國每月產糧（農業×8）、家臣每人吃 3、兵力每百人吃 1；糧不足時兵力 −10%、家臣忠誠 −3。1 貫買 2 糧。 */
+  /* 兵糧：領國每月產糧（農業×8）、家臣每人吃 3、兵力每五十人吃 1（v7.48）；糧不足時兵力 −10%、家臣忠誠 −3。1 貫買 2 糧。 */
   function foodOf(s) { return s.flags.food == null ? 100 : s.flags.food; }
   function foodTick(core) {
     var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}), ret = (s.flags.ret && s.flags.ret.list) || []; if (!ids.length && !ret.length) return;
-    var inc = 0, use = ret.length * 3; ids.forEach(function (i) { var d = dom(s, i); inc += d.a * 8; use += Math.round(d.t / 100); });
+    var inc = 0, use = ret.length * 3; ids.forEach(function (i) { var d = dom(s, i); inc += d.a * 8; use += Math.round(d.t / 50); });
     var f = foodOf(s) + inc - use; s.flags.food = Math.max(0, f);
     if (f < 0) { ids.forEach(function (i) { var d = dom(s, i); d.t = Math.round(d.t * 0.9); }); ret.forEach(function (m) { m.loy = Math.max(0, m.loy - 3); }); core._pushLog('【兵糧】糧食不足！兵力 −10%、家臣忠誠 −3。'); }
   }
-  function buyFood() { var res = G.runSystem(function (s) { if (s.gold < 100) return { ok: false, message: '貫高不足（200 糧需 100 貫）。' }; s.gold -= 100; s.flags.food = foodOf(s) + 200; return { ok: true, message: '買進 200 糧（−100 貫）。' }; }, 0); msg = res && res.message || ''; R(); }
+  function buyFood() { var res = G.runSystem(function (s) { if (s.gold < 100) return { ok: false, message: '貫高不足（200 糧需 100 貫）。' }; s.gold -= 100; var n = 200 + Math.min(6, V7Nobu.rice(s)) * 20; s.flags.food = foodOf(s) + n; return { ok: true, message: '買進 ' + n + ' 糧（−100 貫）。' }; }, 0); msg = res && res.message || ''; R(); }
   function power(d) { return (d.t || 0) + (d.w || 0) * 150 + d.o * 2 + (d.lb || 0); }
   function draw() {
     var box = $('naisei-panel'); if (!box || !K) return; var s = G.getState(), ids = Object.keys((s.flags && s.flags.conq) || {}), h = '';
     if (!ids.length) { box.innerHTML = '<p>你還沒有領地。攻城戰（以攻方）攻下敵國後，該國會成為你的領地，這裡可以下內政指令。領地會受到不友好勢力來攻，要記得徵兵、築城、安民。</p>'; return; }
-    var inc0 = 0, use0 = (((s.flags.ret || {}).list) || []).length * 3; ids.forEach(function (i) { var d = dom(s, i); inc0 += d.a * 8; use0 += Math.round(d.t / 100); });
-    h += '<p><b>兵糧 ' + (s.flags.food == null ? 100 : s.flags.food) + '</b>　每月產 ' + inc0 + '、耗 ' + use0 + '（家臣每人 3、兵每百人 1）　<button id="nc-food">買糧 200（100 貫）</button></p>';
+    var inc0 = 0, use0 = (((s.flags.ret || {}).list) || []).length * 3; ids.forEach(function (i) { var d = dom(s, i); inc0 += d.a * 8; use0 += Math.round(d.t / 50); });
+    h += '<p><b>兵糧 ' + (s.flags.food == null ? 100 : s.flags.food) + '</b>　每月產 ' + inc0 + '、耗 ' + use0 + '（家臣每人 3、兵每五十人 1）　<button id="nc-food">買糧 200（100 貫）</button></p>';
     h += '<p style="font-size:13px;color:#555">每個指令花一筆錢、不佔月份。防衛力＝兵力＋城防×150＋治安×2；每月約 12% 機率有不友好的勢力來攻。</p>';
     ids.forEach(function (i) {
       var d = dom(s, i), q = K.by[i];
-      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + esc(q.n) + '國・' + esc(q.castle) + '</b>　農業 ' + d.a + '　商業 ' + d.c + '　治安 ' + d.o + '%　兵力 ' + d.t + '　城防 ' + d.w + ' 級　<b>防衛力 ' + power(d) + '</b>' + (d.lb ? '（含城主加成 ' + d.lb + '）' : '') + '　年貢約 ' + (d.a + d.c) * 10 + ' 貫<br>' +
-        Object.keys(CMD).map(function (k) { var why = CMD[k].ok(d); return '<button data-nc="' + k + '" data-i="' + i + '"' + (why || s.gold < CMD[k].cost ? ' disabled title="' + esc(why) + '"' : '') + '>' + CMD[k].n + '（' + CMD[k].cost + '）</button>'; }).join(' ') + '</div>';
+      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + esc(q.n) + '國・' + esc(q.castle) + '</b>　農業 ' + d.a + '　商業 ' + d.c + '　治安 ' + d.o + '%　兵力 ' + d.t + '　城防 ' + d.w + ' 級　<b>防衛力 ' + (power(d) + V7Nobu.def(G.state, i)) + '</b>' + (d.lb ? '（含城主加成 ' + d.lb + '）' : '') + '　年貢約 ' + (d.a + d.c) * 10 + ' 貫<br>' +
+        Object.keys(CMD).map(function (k) { var why = CMD[k].ok(d, i); return '<button data-nc="' + k + '" data-i="' + i + '"' + (why || s.gold < CMD[k].cost ? ' disabled title="' + esc(why) + '"' : '') + '>' + CMD[k].n + '（' + CMD[k].cost + '）</button>'; }).join(' ') + '</div>';
     });
     h += '<p style="color:#a33;min-height:1.3em">' + esc(msg) + '</p>'; box.innerHTML = h;
     var bf = $('nc-food'); if (bf) bf.onclick = buyFood;
@@ -63,7 +63,7 @@
     C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) { foodTick(this); } } catch (e) { console.error('v7 naisei', e); } return r; };
     C.prototype._advanceMonth._nai = 1;
   })();
-  window.V7Naisei = { power: function (s, i) { return power(dom(s, i)); }, dom: function (s, i) { return dom(s, i); },
+  window.V7Naisei = { power: function (s, i) { return power(dom(s, i)) + (window.V7Nobu ? V7Nobu.def(s, i) : 0); }, dom: function (s, i) { return dom(s, i); },
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
     _dbg: { get G() { return G; }, dom: function (i) { return dom(G.state, i); } }
   };
