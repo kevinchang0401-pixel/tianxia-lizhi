@@ -11,7 +11,7 @@
   function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function wait(ms) { return FAST ? Promise.resolve() : new Promise(function (r) { setTimeout(r, ms); }); }
   function who(b) {
-    if (b && typeof b === 'object') return { id: null, n: b.n, img: b.img || '../assets/art2/hero/m_samurai_' + (b.cn ? 'sanguo' : 'sengoku') + '.webp', 武: b.武 || 50, 智: b.智 || 50, 魅: b.魅 || 50, sk: b.sk || [] };
+    if (b && typeof b === 'object') return { id: null, n: b.n, img: b.img != null ? b.img : '../assets/art2/hero/m_samurai_' + (b.cn ? 'sanguo' : 'sengoku') + '.webp', 武: b.武 || 50, 智: b.智 || 50, 魅: b.魅 || 50, sk: b.sk || [] };
     var c = G.getCharacterById(b); return { id: b, n: c.name, img: V7Axis.face(b) || '', 武: c.武力 || 40, 智: c.智力 || 40, 魅: Math.round(((c.魅力 || 40) + (c.外交 || 40)) / 2), sk: V7San.skillsOf(c) };
   }
   function me() { var a = G.state.abil || {}; return { me: 1, n: V7Hero.name(), img: V7Hero.img(), 武: a.武力 || 40, 智: a.智力 || 40, 魅: Math.round(((a.魅力 || 40) + (a.外交 || 40)) / 2), sk: V7San.mine() }; }
