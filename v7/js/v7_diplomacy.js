@@ -1,0 +1,111 @@
+/* v7.28 外交與勢力戰報（對應太閤5DX 的勢力、外交關係、同盟、出兵理由；規則與文字皆自寫）。
+ * 資料：data/v7_kuni.json 的 fac（勢力）與 kuni（國）、roads（街道）。狀態都放 s.flags：
+ *   dipl = { rel:{勢力:-100..100}, ally:{勢力:1}, log:[…], infamy:n }；facOv = { 國id: 勢力 }（勢力戰爭造成的易主）。
+ * 每月：關係向 0 緩和 1 點；兩勢力相鄰就可能開戰，依領國數決勝，輸家丟一國，寫進戰報。
+ * 出兵理由：以攻方攻下敵城時，若對方是同盟→背盟（關係 −60、名望 −8、惡名 +10）；若關係 ≥ −20（對方沒有惹你）→無故出兵（惡名 +5、名望 −3）；敵對（< −20）則有正當理由。 */
+(function () {
+  'use strict';
+  var G, R, K = null, W = null, lastMsg = '';
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function load() {
+    if (K) return Promise.resolve();
+    return Promise.all([fetch('./data/v7_kuni.json?v=726').then(function (r) { return r.json(); }), fetch('./data/v7_worldmap.json').then(function (r) { return r.json(); })]).then(function (a) { K = a[0]; W = a[1]; K.by = {}; K.kuni.forEach(function (q) { K.by[q.i] = q; }); });
+  }
+  function dp(s) {
+    var f = s.flags, d = f.dipl;
+    if (!d) { d = f.dipl = { rel: {}, base: {}, ally: {}, log: [], infamy: 0 }; if (K) K.fac.forEach(function (x, i) { if (i === 0) return; var t = x.dip || ''; d.rel[i] = d.base[i] = t.indexOf('友好') === 0 ? 35 : t.indexOf('敵') === 0 ? -45 : 0; }); }
+    return d;
+  }
+  function ovr(s, q) { var o = s.flags.facOv; return o && o[q.i] != null ? o[q.i] : q.f; }
+  function conqd(s, q) { return s.flags.conq && s.flags.conq[q.i]; }
+  function owns(s, f) { return K.kuni.filter(function (q) { return !conqd(s, q) && ovr(s, q) === f; }); }
+  function relOf(s, f) { return dp(s).rel[f] || 0; }
+  function attitude(r) { return r >= 60 ? '親密' : r >= 30 ? '友好' : r > -20 ? '中立' : r > -50 ? '疏遠' : '敵對'; }
+  function logIt(s, t) { var L = dp(s).log; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 12) L.length = 12; }
+
+  function neighbors(s) { // 回傳相鄰（街道相連、同陸地、勢力不同、都不是玩家領地）的國配對
+    var out = [];
+    K.roads.forEach(function (r) {
+      var a = K.by[r[0]], b = K.by[r[1]]; if (!a || !b || a.land !== b.land) return;
+      if (conqd(s, a) || conqd(s, b)) return; var fa = ovr(s, a), fb = ovr(s, b); if (fa === fb || fa === 0 || fb === 0) return;
+      out.push([a, b]);
+    });
+    return out;
+  }
+  function warTick(core) {
+    var s = core.state; if (!K) return; var d = dp(s);
+    Object.keys(d.rel).forEach(function (f) { var v = d.rel[f], b = d.base[f] || 0; if (d.ally[f]) return; if (v > b) d.rel[f] = v - 1; else if (v < b) d.rel[f] = v + 1; });
+    var pairs = neighbors(s); if (!pairs.length) return;
+    var n = Math.random() < 0.22 ? 1 : 0; if (Math.random() < 0.05) n++;
+    for (var i = 0; i < n; i++) {
+      var p = pairs[rnd(pairs.length)], a = p[0], b = p[1], fa = ovr(s, a), fb = ovr(s, b);
+      var ca = owns(s, fa).length, cb = owns(s, fb).length, pa = (ca + 1) / (ca + cb + 2);
+      if (ca <= 1 && cb <= 1) continue; var win = Math.random() < pa; if (win ? cb <= 1 : ca <= 1) win = !win; var W1 = win ? fa : fb, L1 = win ? fb : fa, tgt = win ? b : a;
+      s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[tgt.i] = W1;
+      var left = owns(s, L1).length;
+      logIt(s, K.fac[W1].n + ' 攻下 ' + K.fac[L1].n + ' 的 ' + tgt.n + '國（' + tgt.castle + '）' + (left === 0 ? '，' + K.fac[L1].n + ' 滅亡' : ''));
+    }
+  }
+  function ev(e) {
+    var d = e.detail || {}; if (!d.won || d.role !== 'atk' || !d.core || !K) return;
+    var s = d.core.state, ki = W && W.siegeKuni && W.siegeKuni[d.mapId]; if (ki == null || !K.by[ki]) return;
+    var q = K.by[ki], f = ovr(s, q), D = dp(s), msg;
+    if (f === 0) return;
+    if (D.ally[f]) { delete D.ally[f]; D.rel[f] = -60; s.stats.名望 = Math.max(0, s.stats.名望 - 8); D.infamy += 10; msg = '背棄與 ' + K.fac[f].n + ' 的同盟攻下 ' + q.n + '國！關係 −60、名望 −8、惡名 +10'; }
+    else if ((D.rel[f] || 0) >= -20) { D.infamy += 5; s.stats.名望 = Math.max(0, s.stats.名望 - 3); D.rel[f] = (D.rel[f] || 0) - 15; msg = '無故出兵攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國，惡名 +5、名望 −3、關係 −15'; }
+    else { D.rel[f] -= 10; msg = '以對方敵對為由攻下 ' + K.fac[f].n + ' 的 ' + q.n + '國（出兵有理，無惡名）'; }
+    logIt(s, msg); if (d.core._pushLog) d.core._pushLog('【外交】' + msg);
+    if (R) R();
+  }
+  function act(kind, f) {
+    var s0 = G.getState(), rank = (s0.career && s0.career.rankLevel) || 0, ab = s0.abil || {};
+    var res = G.runSystem(function (s) {
+      var d = dp(s), nm = K.fac[f].n;
+      if (kind === 'gift') { if (s.gold < 100) return { ok: false, message: '貫高不足 100。' }; s.gold -= 100; d.rel[f] = Math.min(100, (d.rel[f] || 0) + 8 + Math.floor((ab.外交 || 30) / 25)); logIt(s, '贈禮給 ' + nm + '，關係提升。'); return { ok: true, message: '贈禮給 ' + nm + '（−100 貫），關係 +' + (8 + Math.floor((ab.外交 || 30) / 25)) + '。' }; }
+      if (kind === 'ally') {
+        if (rank < 3) return { ok: false, message: '身分至少要足輕大將才能談同盟。' }; if (d.ally[f]) return { ok: false, message: '已是同盟。' }; if ((d.rel[f] || 0) < 30) return { ok: false, message: '關係要先到 30 以上（友好）。' };
+        if (s.gold < 200) return { ok: false, message: '同盟聘禮需要 200 貫。' }; s.gold -= 200;
+        var p = Math.min(0.9, (d.rel[f] / 100) * 0.7 + (ab.外交 || 30) / 250 + 0.1);
+        if (Math.random() < p) { d.ally[f] = 1; logIt(s, '與 ' + nm + ' 締結同盟！'); return { ok: true, message: '同盟成立！（出兵攻打盟友會被視為背盟）' }; }
+        d.rel[f] -= 5; return { ok: true, message: nm + ' 婉拒了同盟（聘禮 200 貫不退）。' };
+      }
+      if (kind === 'break') { delete d.ally[f]; d.rel[f] = (d.rel[f] || 0) - 20; logIt(s, '解除與 ' + nm + ' 的同盟。'); return { ok: true, message: '同盟已解除，關係 −20。' }; }
+      return { ok: false };
+    }, 0);
+    lastMsg = res && res.message || '';
+    R();
+  }
+  function draw() {
+    var box = $('dipl-panel'); if (!box || !K) return; var s = G.state, d = dp(s), h = '', rank = (s.career && s.career.rankLevel) || 0;
+    h += '<p>惡名 <b>' + d.infamy + '</b>　（無故出兵、背盟會累積惡名；身分晉升以名望與功勳為主）　同盟：' + (Object.keys(d.ally).map(function (f) { return esc(K.fac[f].n); }).join('、') || '無') + '</p>';
+    h += '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#eee"><th>勢力</th><th>領國</th><th>關係</th><th>操作</th></tr>';
+    K.fac.forEach(function (x, f) {
+      if (f === 0) return; var n = owns(s, f).length, r = relOf(s, f), ally = d.ally[f];
+      h += '<tr style="border-top:1px solid #ddd"><td><span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> <b>' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br><small>' + esc(x.lord || '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
+        (n ? '<button data-dp="gift" data-f="' + f + '">贈禮 100 貫</button> ' + (ally ? '<button data-dp="break" data-f="' + f + '">解盟</button>' : '<button data-dp="ally" data-f="' + f + '"' + (rank >= 3 ? '' : ' disabled title="需足輕大將以上"') + '>提議同盟</button>') : '') + '</td></tr>';
+    });
+    h += '</table></div><div id="dp-msg" style="min-height:1.4em;color:#a33;margin:6px 0">' + esc(lastMsg) + '</div><h3 style="margin:6px 0">勢力戰報</h3><div style="font-size:13px;color:#444">' + (d.log.length ? d.log.map(esc).join('<br>') : '尚無戰事。每個月各勢力可能開戰、易主。') + '</div>';
+    box.innerHTML = h;
+    box.querySelectorAll('button[data-dp]').forEach(function (b) { b.onclick = function () { act(b.dataset.dp, +b.dataset.f); }; });
+  }
+  function build() {
+    if ($('dipl-card')) return;
+    var sec = document.createElement('section'); sec.className = 'card'; sec.id = 'dipl-card'; sec.style.gridColumn = '1/-1';
+    sec.innerHTML = '<h2>外交・情報（勢力與戰報）</h2><div id="dipl-panel"></div>';
+    var ref = $('hyojo-card') || $('siege-card'); if (ref && ref.parentNode) ref.parentNode.insertBefore(sec, ref); else document.body.appendChild(sec);
+  }
+  (function hook() {
+    var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
+    if (C.prototype._advanceMonth._dipl) return;
+    var orig = C.prototype._advanceMonth;
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) warTick(this); } catch (e) { console.error('v7 dipl', e); } return r; };
+    C.prototype._advanceMonth._dipl = 1;
+  })();
+  window.addEventListener('v7siege', ev);
+  window.V7Diplomacy = {
+    init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
+    _dbg: { get G() { return G; }, get K() { return K; }, tick: function () { warTick(G); }, dp: function () { return dp(G.state); }, ev: ev }
+  };
+})();

@@ -27,7 +27,7 @@
   function tf(s) { if (!s.flags) s.flags = {}; return s.flags; }
   function curKuni(s) { var k = tf(s).kuni; return k == null || !K.by[k] ? 0 : k; }
   function conq(s) { var f = tf(s); if (!f.conq) f.conq = {}; return f.conq; }
-  function owner(s, q) { return conq(s)[q.i] ? ME : (K.fac[q.f] || {}); }
+  function owner(s, q) { var ov = tf(s).facOv; return conq(s)[q.i] ? ME : (K.fac[ov && ov[q.i] != null ? ov[q.i] : q.f] || {}); }
   function landOf(i) { return (K.by[i] || {}).land || 'jp'; }
   function seaLeg(seq) { for (var i = 1; i < seq.length; i++) if (landOf(seq[i]) !== landOf(seq[i - 1])) { var r = K.roads.find(function (r) { return (r[0] === seq[i] && r[1] === seq[i - 1]) || (r[1] === seq[i] && r[0] === seq[i - 1]); }); return r; } return null; }
   function fare(r) { return r ? r[3] * 30 : 0; }
