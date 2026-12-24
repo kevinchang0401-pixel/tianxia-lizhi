@@ -42,8 +42,8 @@
   function sk(s, k) { return ((s.skills || {})[k] || 0) / 20; }
   function busy() { var s = G.state; return s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy; }
 
-  /* 升到元締／船大將要眾人已有兩座以上據點（原作為三座，本作版圖較小） */
-  function canTop(s, p) { return p.id === 'merchant' ? true : p.lv !== 3 || mine(s, p.id) === 'me' || bases(s, p.id, mine(s, p.id)).length >= 2; }
+  /* 升到元締／船大將要眾人已有三座以上據點 */
+  function canTop(s, p) { return p.id === 'merchant' ? true : p.lv !== 3 || mine(s, p.id) === 'me' || bases(s, p.id, mine(s, p.id)).length >= 3; }
 
   /* ---------- 出擊 ---------- */
   function near(s, t, id) { // 離自家據點最近的敵對據點；沒有據點時，全部都能打

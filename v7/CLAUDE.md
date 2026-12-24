@@ -92,3 +92,4 @@
 - v7.63：`v7_rtwar.js` 即時會戰。包在 `V7War.battle` 外層，野戰（非市街、海戰、運糧、auto）先問即時或回合；地形與部隊由 `V7War.ground(o)` 提供；`V7RtWar.sim(o)` 可無畫面模擬平衡。
 - v7.64：`v7_rtwar.js` 加攻城（`Q.gates`、`siegeTick`、`thinkS`，12 秒算一日）與海戰；格子能不能走看 `cost(u,x,y)`。`V7War.ground` 支援城與海，`V7War.unit(o,m,team,i)` 建援軍備隊。市街、運糧仍走回合制。
 - v7.65：`v7_life.js` 工作加 `treasure`、`merc`（用 `V7Campaign.serve`）。**對照表補齊某項時，要直接改原本那一列，不要只在文末附新表**；上次因此把已完成的項目誤報成缺少。
+- v7.66：`v7_rtwar.js` 支援市街（`Q.town`，房舍 `h` 不能走，三處全佔即勝）與攻城議和 `parley()`（條件用 `V7War.TERM`，回傳 `soft/peace/terms` 同回合制）。`V7Guild.canTop` 改三座據點。運糧仍只有回合制。
