@@ -89,3 +89,4 @@
 - v7.60：`v7_host.js` 都督 `flags.tt`、放浪軍 `flags.ban`、流亡勢力 `flags.wan`、積壓（`iss.m0`）。`V7Campaign` 的自帶兵由 `V7Host.men/out/back` 補進；`serve(k,role,f,foe,{men,mor})`。
 - v7.61：`v7_clangear.js` 一族武具（`clan.box/seen/stk`、`m.eq`），戰鬥數值由 `V7ClanGear.stat(m)` 給 `ally()`；舊存檔的 `m.w/m.a` 階級在 `up()` 換成同階實物。
 - v7.62：`v7_nobu.js` 的 `GUN` 每國 4～6 郡（`ca()` 自動替舊存檔補郡），`gunMap()` 領內圖，`kok`／`kokFight` 平定國眾；`V7War` 的備隊可用 `img` 指定頭像。
+- v7.63：`v7_rtwar.js` 即時會戰。包在 `V7War.battle` 外層，野戰（非市街、海戰、運糧、auto）先問即時或回合；地形與部隊由 `V7War.ground(o)` 提供；`V7RtWar.sim(o)` 可無畫面模擬平衡。

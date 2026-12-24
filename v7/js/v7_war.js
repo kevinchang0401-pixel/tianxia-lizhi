@@ -331,5 +331,8 @@
     else if (a[0] === 'card') { var c = C[a[1]]; if (c.t === 'self' || c.t === 'all' || c.t === 'gate' || c.t === 'foes') { cast(u, a[1], c.t === 'gate' ? B.gates[u.at] : null); if (c.again) { B.mode = 'move'; u.x0 = u.x; u.y0 = u.y; draw(); return; } u.acted = 1; done(); } else { B.mode = 'card'; B.card = a[1]; draw(); } }
     else if (a[0] === 'tg') { u.acted = 1; cast(u, B.card, targets(u, B.card)[+a[1]]); delete u.st.hide; done(); }
   }
-  window.V7War = { bind: function (g) { G = g; }, battle: battle, T: T, get busy() { return !!B; }, _dbg: { get B() { return B; }, C: C, ready: ready, targets: targets, cast: cast, kill: function () { B = null; }, cmd: cmd, auto: auto, reach: reach } };
+  function ground(o) { // 給即時會戰用：同一套地形、部隊能力與底圖
+    B = { kind: 'field', role: o.role, o: o, log: [], u: [], fence: {}, trap: {}, wx: o.wx || weather(), wind: 0 }; B.map = genMap(o.ter); var u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); B.u = u; place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); keysInit(); var r = { map: B.map, wx: B.wx, u: u, keys: B.keys, src: o.box ? paint() : null }; B = null; return r;
+  }
+  window.V7War = { bind: function (g) { G = g; }, battle: battle, T: T, ground: ground, get busy() { return !!B || !!(window.V7RtWar && V7RtWar.busy); }, _dbg: { get B() { return B; }, C: C, ready: ready, targets: targets, cast: cast, kill: function () { B = null; }, cmd: cmd, auto: auto, reach: reach } };
 })();
