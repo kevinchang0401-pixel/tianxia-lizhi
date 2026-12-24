@@ -23,7 +23,7 @@
   T.關船 = { mov: 5, rng: 2, a: 1.1, s: 0.75, d: 1, c: 0, k: '水軍', ship: 1, img: 'troop_ship1', n: '快，擅長接舷戰' };
   T.安宅船 = { mov: 4, rng: 3, a: 1, s: 1.15, d: 1.25, c: 0, k: '水軍', gun: 1, ship: 1, img: 'troop_ship2', n: '高大堅固，能裝鐵砲' };
   T.鐵甲船 = { mov: 3, rng: 4, a: 0.8, s: 1.5, d: 1.5, c: 0, k: '水軍', gun: 1, big: 1, ship: 1, img: 'troop_ship3', n: '包著鐵板，大筒齊發' };
-  var TR = { r: ['道', 1, 0.7, '#d8c79a'], p: ['平地', 1, 1, '#a9c47c'], f: ['森林', 2, 1.25, '#5f8f4a'], m: ['山', 3, 1.4, '#a08a63'], w: ['河', 3, 0.7, '#6fa3cf'], b: ['橋', 1, 0.7, '#b98f5a'], c: ['城', 1, 1.2, '#cfc6b4'] };
+  var TR = { r: ['道', 1, 0.7, '#d8c79a'], p: ['平地', 1, 1, '#a9c47c'], f: ['森林', 2, 1.25, '#5f8f4a'], m: ['山', 3, 1.4, '#a08a63'], w: ['河', 3, 0.7, '#6fa3cf'], b: ['橋', 1, 0.7, '#b98f5a'], c: ['城', 1, 1.2, '#cfc6b4'], h: ['民家', 3, 1.25, '#b9a27a'] };
   var NIN = { p: 0.9, f: 1.4, m: 1.6, r: 0.6, w: 0.6 };
   var STY = { 晴: '☀', 陰: '☁', 雨: '🌧', 雪: '❄' };
   function rngOf(u) { return T[u.type].rng + (u.st.rng ? 1 : 0); }
@@ -96,6 +96,8 @@
     if (ter === '沿海' || Math.random() < 0.4) { var rx = 5 + rnd(4); for (y = 0; y < H; y++) { m[y][rx] = m[y][rx] === 'r' ? 'b' : 'w'; if (y < H - 1 && Math.random() < 0.35) { rx = clamp(rx + (Math.random() < 0.5 ? 1 : -1), 4, 9); m[y][rx] = m[y][rx] === 'r' ? 'b' : 'w'; } } if (!m.some(function (r) { return r.indexOf('b') >= 0; })) m[rnd(H)][rx] = 'b'; }
     return m;
   }
+  /* 市街：三橫三縱的街道，其餘是民家；三座官廳是勝負關鍵 */
+  function townMap() { var m = [], l = B.role === 'atk', x, y, C = l ? [2, 6, 10] : [3, 7, 11]; for (y = 0; y < H; y++) { m.push([]); for (x = 0; x < W; x++) m[y].push(y === 1 || y === 4 || y === 7 || C.indexOf(x) >= 0 ? 'r' : Math.random() < 0.12 ? 'p' : 'h'); } for (y = 0; y < H; y++) { m[y][0] = m[y][W - 1] = 'p'; } return m; }
   function seaMap() { var m = [], x, y; for (y = 0; y < H; y++) { m.push([]); for (x = 0; x < W; x++) m[y].push('w'); } for (var i = 0; i < 4; i++) { x = 4 + rnd(W - 8); y = rnd(H); [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(function (d) { if (m[y + d[1]] && Math.random() < 0.7) m[y + d[1]][x + d[0]] = Math.random() < 0.5 ? 'm' : 'f'; }); } return m; }
   function weather() { var m = G.state.month, r = Math.random(); return m === 12 || m <= 2 ? (r < 0.25 ? '雪' : r < 0.6 ? '陰' : '晴') : r < (m === 6 || m === 9 ? 0.4 : 0.18) ? '雨' : r < 0.5 ? '陰' : '晴'; }
   function fence(x, y) { return B.fence[x + ',' + y]; }
@@ -114,13 +116,13 @@
     return new Promise(function (res) {
       B = { kind: o.kind, k: o.k, name: o.name, role: o.role, atk: o.role === 'atk' ? 'p' : 'e', o: o, log: [], u: [], fence: {}, round: 1, wx: o.wx || weather(), wind: rnd(4), traitor: o.traitor, res: res, over: null, turned: 0, cur: null, mode: 'move', npc: !!o.auto, fast: !!o.auto };
       B.u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); if (o.confuse) B.u.forEach(function (u) { if (u.team === 'e') u.st.confuse = o.confuse; });
-      B.trap = {}; B.sea = o.ter === '海'; if (o.kind === 'field') { B.map = B.sea ? seaMap() : genMap(o.ter); place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); keysInit(); log(B.name + '。天氣' + B.wx + '。' + (o.cart ? '護送荷馱隊走到對面城下即勝，荷馱隊被毀就輸。' : '擊破敵軍團長即勝。')); } else castleInit(o);
+      B.trap = {}; B.sea = o.ter === '海'; if (o.kind === 'field') { B.map = B.sea ? seaMap() : o.town ? townMap() : genMap(o.ter); place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); keysInit(); log(B.name + '。天氣' + B.wx + '。' + (o.town ? (o.role === 'atk' ? '城門已破！攻佔市集、兵營、官署，或擊潰守將即勝。十二回合內拿不下就得退出城外。' : '敵軍湧入城中！守住任一官廳撐過十二回合，或擊潰敵將，就能把他們趕出去。') : o.cart ? '護送荷馱隊走到對面城下即勝，荷馱隊被毀就輸。' : '擊破敵軍團長即勝。')); } else castleInit(o);
       css(); if (o.box) { box = o.box; box.innerHTML = ''; } if (o.kind === 'field' && !o.auto) B.pic = paint(); run();
     });
   }
   /* 要所：戰場中段三處，站上去就歸己方；每處攻擊 +5%、每回合全軍士氣 +2。退路：各軍背後一格，被敵軍踩住時士氣每回合 −4、受創掉的士氣多兩成半 */
   function keysInit() {
-    B.keys = []; if (B.sea) return; [[1, 3], [3, 6], [6, 8]].forEach(function (r, i) { var L = []; for (var y = r[0] - 1; y < r[1]; y++) for (var x = 5; x < W - 5; x++) { var c = B.map[y][x]; if (c !== 'w' && !at(x, y)) L.push([x, y, c]); } if (!L.length) return; var hi = L.filter(function (q) { return q[2] === (i === 1 ? 'b' : 'm') || q[2] === 'r'; }), q = pick(hi.length && Math.random() < 0.7 ? hi : L); if (!B.keys.some(function (k) { return k.x === q[0] && k.y === q[1]; })) B.keys.push({ x: q[0], y: q[1], n: { m: '高地', f: '林中砦', r: '街道口', b: '橋頭', p: '村落' }[q[2]] || '要地', t: null }); });
+    B.keys = []; if (B.sea) return; if (B.o.town) { var la = B.role === 'atk', D = la ? 'e' : 'p'; B.keys = [[6, 1, '市集'], [6, 7, '兵營'], [10, 4, '官署']].map(function (q) { return { x: la ? q[0] : W - 1 - q[0], y: q[1], n: q[2], t: D }; }); return; } [[1, 3], [3, 6], [6, 8]].forEach(function (r, i) { var L = []; for (var y = r[0] - 1; y < r[1]; y++) for (var x = 5; x < W - 5; x++) { var c = B.map[y][x]; if (c !== 'w' && !at(x, y)) L.push([x, y, c]); } if (!L.length) return; var hi = L.filter(function (q) { return q[2] === (i === 1 ? 'b' : 'm') || q[2] === 'r'; }), q = pick(hi.length && Math.random() < 0.7 ? hi : L); if (!B.keys.some(function (k) { return k.x === q[0] && k.y === q[1]; })) B.keys.push({ x: q[0], y: q[1], n: { m: '高地', f: '林中砦', r: '街道口', b: '橋頭', p: '村落' }[q[2]] || '要地', t: null }); });
     var l = B.role === 'atk'; B.back = { p: { x: l ? 0 : W - 1, y: 4 }, e: { x: l ? W - 1 : 0, y: 4 } };
   }
   function keyN(t) { return B.keys ? B.keys.filter(function (k) { return k.t === t; }).length : 0; }
@@ -129,7 +131,7 @@
     if (!B.keys || !live(u) || u.cart) return; B.keys.forEach(function (k) { if (k.x === u.x && k.y === u.y && k.t !== u.team) { k.t = u.team; log('⚑ ' + u.n + '隊佔下要所「' + k.n + '」。'); } }); if (!B.back) return;
     ['p', 'e'].forEach(function (t) { var b = B.back[t], w = at(b.x, b.y), c = !!(w && w.team !== t); if (c && !b.cut) log('⚑ ' + w.n + '隊截斷' + (t === 'p' ? '我軍' : '敵軍') + '退路！'); if (!c && b.cut) log((t === 'p' ? '我軍' : '敵軍') + '退路恢復暢通。'); b.cut = c; });
   }
-  function keysTick() { if (!B.keys) return; ['p', 'e'].forEach(function (t) { var n = keyN(t) * 2 - (cutOff(t) ? 4 : 0); if (n) units(t).forEach(function (u) { u.mor = clamp(u.mor + n, 1, 120); }); }); }
+  function keysTick() { if (!B.keys) return; if (B.o.town && !B.over && keyN(B.atk) === B.keys.length) { B.over = B.atk === 'p' ? 'win' : 'lose'; log('市集、兵營、官署全數易手，' + (B.atk === 'p' ? '守軍' : '我軍') + '失去了立足之地。'); return; } ['p', 'e'].forEach(function (t) { var n = keyN(t) * 2 - (cutOff(t) ? 4 : 0); if (n) units(t).forEach(function (u) { u.mor = clamp(u.mor + n, 1, 120); }); }); }
   function cartGoal() { return B.role === 'atk' ? W - 1 : 0; }
   function place(team, ex) { var L = B.u.filter(function (u) { return u.team === team; }), d = ex ? -1 : 1, ys = [4, 2, 6, 1, 7]; L.forEach(function (u, i) { u.y = ys[i]; u.x = ex + d * (u.lead ? 0 : 1 + (i % 2)); if (!B.sea && B.map[u.y][u.x] === 'w') B.map[u.y][u.x] = 'p'; }); }
   function check() {
@@ -151,7 +153,7 @@
         u.g = Math.min(u.gmax, u.g + 1); if (!u.moved && !u.acted) u.bonus = Math.min(10 - T[u.type].mov, u.bonus + 1); else if (u.moved) u.bonus = 0;
         Object.keys(u.st).forEach(function (k) { if (k !== 'fort' && --u.st[k] <= 0) delete u.st[k]; }); if (B.kind === 'field') keysTake(u); draw(); await wait(200); B.u.forEach(function (v) { v.fx = ''; }); if (check()) break;
       }
-      if (B.over) break; B.round++; if (B.kind === 'field') keysTick(); if (B.kind === 'field' && B.round > 30) { B.over = B.role === 'def' ? 'win' : 'lose'; log('日落了三次，攻方只能收兵。'); }
+      if (B.over) break; B.round++; if (B.kind === 'field') keysTick(); if (B.o.town && B.round > 12 && !B.over) { B.over = B.role === 'def' ? 'win' : 'lose'; log('巷戰拖到天黑，攻方退出城外。'); } if (B.kind === 'field' && B.round > 30) { B.over = B.role === 'def' ? 'win' : 'lose'; log('日落了三次，攻方只能收兵。'); }
     }
     if (B && !B.over) B.over = B.role === 'def' ? 'win' : 'lose'; if (B) { B.cur = null; B.fin = 1; if (B.o.auto) end(); else draw(); }
   }
@@ -246,6 +248,11 @@
     c.fillStyle = snow ? '#dfe6e2' : '#a8bd78'; c.fillRect(0, 0, W * CS, H * CS); for (var i = 0; i < 2600; i++) { c.fillStyle = rr() < 0.5 ? (snow ? '#cfd9d6' : '#98b069') : (snow ? '#f2f6f4' : '#b7ca8a'); c.fillRect(rr() * W * CS, rr() * H * CS, 1 + rr() * 3, 1.2); }
     function each(k, f) { for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (k.indexOf(B.map[y][x]) >= 0) f(x, y, x * CS + CS / 2, y * CS + CS / 2); }
     function lines(k, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; each(k, function (x, y, X, Y) { c.beginPath(); c.moveTo(X, Y); c.lineTo(X, Y + 0.1); [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (d) { var q = (B.map[y + d[1]] || [])[x + d[0]], ex = x + d[0] < 0 || x + d[0] >= W || y + d[1] < 0 || y + d[1] >= H; if (k.indexOf(q) >= 0 || ex && (k === 'rb' ? d[0] : d[1])) { c.moveTo(X, Y); c.lineTo(X + d[0] * CS, Y + d[1] * CS); } }); c.stroke(); }); }
+    if (B.o.town) {
+      c.fillStyle = snow ? '#dfe3e2' : '#cdb98c'; c.fillRect(0, 0, W * CS, H * CS); for (i = 0; i < 1500; i++) { c.fillStyle = rr() < 0.5 ? '#0000000d' : '#ffffff1f'; c.fillRect(rr() * W * CS, rr() * H * CS, 2 + rr() * 3, 1.4); } lines('r', CS * 0.8, snow ? '#c9cdcb' : '#b9a272'); lines('r', CS * 0.7, snow ? '#eef1f0' : '#ddcba0');
+      each('h', function (x, y, X, Y) { for (var j = 0; j < 2; j++) { var px = X - 12 + j * 24, py = Y + 8 + rr() * 6, w = 11, r = ['#5a6068', '#6a5a4c', '#4d5a55'][Math.floor(rr() * 3)]; c.fillStyle = '#00000022'; c.fillRect(px - w + 2, py + 6, w * 2 + 2, 4); c.fillStyle = '#efe6d0'; c.fillRect(px - w + 1, py - 6, w * 2 - 2, 13); c.fillStyle = '#5b3f26'; c.fillRect(px - 3, py - 1, 6, 8); c.fillStyle = snow ? '#eef3f4' : r; c.beginPath(); c.moveTo(px - w - 3, py - 5); c.lineTo(px - w + 4, py - 17); c.lineTo(px + w - 4, py - 17); c.lineTo(px + w + 3, py - 5); c.fill(); c.fillStyle = '#00000022'; c.fillRect(px - w + 2, py - 11, w * 2 - 4, 1.5); } });
+      B.keys.forEach(function (k) { var X = k.x * CS + CS / 2, Y = k.y * CS + CS / 2; c.fillStyle = '#8f8471'; c.fillRect(X - 22, Y + 8, 44, 9); c.fillStyle = '#f4ecd8'; c.fillRect(X - 18, Y - 8, 36, 17); c.fillStyle = '#9c2f22'; [-14, -5, 5, 14].forEach(function (d) { c.fillRect(X + d - 1.5, Y - 8, 3, 17); }); c.fillStyle = snow ? '#eef3f4' : '#3f4a52'; c.beginPath(); c.moveTo(X - 25, Y - 7); c.lineTo(X - 14, Y - 21); c.lineTo(X + 14, Y - 21); c.lineTo(X + 25, Y - 7); c.fill(); c.fillStyle = '#c9a24a'; c.fillRect(X - 15, Y - 22, 30, 2.5); }); return cv.toDataURL('image/jpeg', 0.86);
+    }
     if (B.sea) { c.fillStyle = '#4f86b3'; c.fillRect(0, 0, W * CS, H * CS); c.lineWidth = 1.6; c.lineCap = 'round'; for (i = 0; i < 260; i++) { var wx = rr() * W * CS, wy = rr() * H * CS, ww = 6 + rr() * 12; c.strokeStyle = rr() < 0.5 ? '#74a9d1' : '#3f739e'; c.beginPath(); c.moveTo(wx, wy); c.quadraticCurveTo(wx + ww / 2, wy - 5, wx + ww, wy); c.stroke(); }
       [['#8fc0dc', 33], ['#e2d3a0', 28], [snow ? '#dfe6e2' : '#a8bd78', 23]].forEach(function (q) { c.fillStyle = q[0]; each('mf', function (x, y, X, Y) { c.beginPath(); c.arc(X, Y, q[1], 0, 7); c.fill(); }); }); } else lines('wb', CS * 0.92, '#7a8f63'); if (!B.sea) { lines('wb', CS * 0.78, '#5b91bd'); lines('wb', CS * 0.45, '#74a9d1'); } lines('rb', CS * 0.44, '#a58b5c'); lines('rb', CS * 0.34, '#d9c596');
     each('b', function (x, y, X, Y) { c.fillStyle = '#7a532c'; c.fillRect(X - CS * 0.5, Y - 12, CS, 24); c.fillStyle = '#a8763f'; for (var i = 0; i < 7; i++) c.fillRect(X - CS * 0.5 + i * 7.2, Y - 10, 5.6, 20); });
