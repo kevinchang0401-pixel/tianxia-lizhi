@@ -96,10 +96,24 @@
     var mySp = role === 'atk' ? map.attackerSpawns : map.defenderSpawns, enSp = role === 'atk' ? map.defenderSpawns : map.attackerSpawns;
     mine.forEach(function (t, i) { var sp = mySp[i % mySp.length]; t.x = sp.x; t.y = sp.y; });
     en.forEach(function (t, i) { var sp = enSp[i % enSp.length]; t.x = sp.x; t.y = sp.y; });
-    return { map: map, cells: cells, structs: structs, troops: mine.concat(en), role: role, playerTeam: 'p', round: 1, maxRounds: map.maxTurns || 30, orders: {}, log: ['【' + map.name + '】' + (role === 'atk' ? '我軍攻城！' : '我軍守城！') + '我方 ' + mine.length + ' 部隊，敵方 ' + en.length + ' 部隊。' + (map.specialRule ? '特殊規則：' + map.specialRule : '')], over: null, mission: !!mission, phase: 'plan', diff: diff, fast: false };
+    return { map: map, cells: cells, structs: structs, troops: mine.concat(en), role: role, cards: dealCards(role, map), cardRound: 0, playerTeam: 'p', round: 1, maxRounds: map.maxTurns || 30, orders: {}, log: ['【' + map.name + '】' + (role === 'atk' ? '我軍攻城！' : '我軍守城！') + '我方 ' + mine.length + ' 部隊，敵方 ' + en.length + ' 部隊。' + (map.specialRule ? '特殊規則：' + map.specialRule : '')], over: null, mission: !!mission, phase: 'plan', diff: diff, fast: false };
   }
 
   /* ---------- 移動 ---------- */
+  /* ---------- 合戰特技卡（原作「合戰卡」玩法：每場發 3 張、每張限用一次、每回合最多一張） ---------- */
+  var CARDS = [
+    { id: 'breach', n: '破門', d: '所有城門耐久 −45%（只限攻城戰攻方）', ok: function (role, m) { return role === 'atk' && !m.field; }, run: function () { var n = 0; Object.keys(S.structs).forEach(function (k) { var sc = S.structs[k]; if (sc.type === 'G' && sc.hp > 0) { hurtStruct(sc, k, Math.round(sc.max * 0.45)); n++; } }); log('【特技卡・破門】' + n + ' 座城門受到重創！'); } },
+    { id: 'rout', n: '潰走', d: '敵方士氣最低的部隊士氣 −35', ok: function () { return true; }, run: function () { var f = S.troops.filter(function (t) { return t.team !== 'p' && t.soldiers > 0 && t.morale > 0; }).sort(function (a, b) { return a.morale - b.morale; })[0]; if (f) { f.morale -= 35; log('【特技卡・潰走】' + f.name + '隊陣腳大亂，士氣 −35' + (f.morale <= 0 ? '，潰散！' : '。')); } } },
+    { id: 'rally', n: '鼓舞', d: '我方全部部隊士氣 +25、攻擊 ×1.15（2 回合）', ok: function () { return true; }, run: function () { S.troops.filter(function (t) { return t.team === 'p' && t.soldiers > 0; }).forEach(function (t) { t.morale = Math.min(100, t.morale + 25); t.st.atkMul = Math.max(t.st.atkMul, 1.15); t.st.atkT = Math.max(t.st.atkT, 2); }); log('【特技卡・鼓舞】全軍士氣高昂！'); } },
+    { id: 'fire', n: '火矢', d: '敵方全部部隊兵力 −8%', ok: function () { return true; }, run: function () { S.troops.filter(function (t) { return t.team !== 'p' && t.soldiers > 0 && t.morale > 0; }).forEach(function (t) { hurt(t, Math.round(t.max * 0.08), null); }); log('【特技卡・火矢】火矢如雨落在敵陣！'); } },
+    { id: 'ambush', n: '伏兵', d: '敵方兵力最多的部隊兵力 −20%、士氣 −10', ok: function () { return true; }, run: function () { var f = S.troops.filter(function (t) { return t.team !== 'p' && t.soldiers > 0 && t.morale > 0; }).sort(function (a, b) { return b.soldiers - a.soldiers; })[0]; if (f) { hurt(f, Math.round(f.max * 0.2), null); f.morale -= 10; log('【特技卡・伏兵】伏兵突起，' + f.name + '隊遭到重擊！'); } } }
+  ];
+  function dealCards(role, map) { var pool = CARDS.filter(function (c) { return c.ok(role, map); }).sort(function () { return Math.random() - 0.5; }); return pool.slice(0, 3).map(function (c) { return { id: c.id, used: false }; }); }
+  function cardOf(id) { return CARDS.filter(function (c) { return c.id === id; })[0]; }
+  function playCard(i) {
+    if (!S || S.over || S.phase !== 'plan' || busy) return; var cd = S.cards[i]; if (!cd || cd.used) return; if (S.cardRound === S.round) return;
+    cd.used = true; S.cardRound = S.round; cardOf(cd.id).run(); check(false); draw(CORE, RENDER);
+  }
   function effMov(t) { return Math.max(1, t.mov - (t.st.movT > 0 ? t.st.movPen : 0) - (S.map.castleType === '水城' && t.sw ? 1 : 0)); }
   function passCost(t, x, y) {
     var c = terrainAt(x, y); if (!c) return 99;
@@ -387,9 +401,11 @@
     h += '<div class="sgwrap"><div class="sgboard" id="sg-board" style="width:' + GW * CELL + 'px;height:' + GH * CELL + 'px">' + boardHtml() + '</div></div>';
     h += '<div class="sgside"><div class="sgbox" id="sg-info">' + infoHtml() + '</div><div class="sgbox"><b>本回合指令</b><br>' + S.troops.filter(function (t) { return t.team === 'p' && t.soldiers > 0 && t.morale > 0; }).map(function (t) { return '<div>' + esc(t.name) + '隊（兵' + t.soldiers + '・氣' + t.morale + '）：' + esc(orderText(t)) + '</div>'; }).join('') +
       (S.over ? '<button id="sg-end" class="btn-primary">結算（推進 1 個月）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>') + '</div></div>';
+    h += '<div class="sgbox"><b>特技卡</b>（每場限用一次、每回合最多一張）<br>' + (S.cards || []).map(function (cd, i) { var c = cardOf(cd.id); return '<button data-card="' + i + '"' + (cd.used || S.cardRound === S.round || S.over || busy || S.phase !== 'plan' ? ' disabled' : '') + ' title="' + esc(c.d) + '" style="margin:2px;' + (cd.used ? 'opacity:.4' : '') + '">🃏 ' + esc(c.n) + (cd.used ? '（已用）' : '') + '<br><small>' + esc(c.d) + '</small></button>'; }).join('') + '</div>';
     h += '<div class="sglog" id="sg-log">' + S.log.slice(-9).map(esc).join('<br>') + '</div>';
     box.innerHTML = h;
     var bd = $('sg-board'); bd.onclick = function (e) { onBoard(e); };
+    box.querySelectorAll('button[data-card]').forEach(function (b) { b.onclick = function () { playCard(+b.dataset.card); }; });
     var go = $('sg-go'); if (go) go.onclick = function () { resolveRound(core, RENDER); };
     var au = $('sg-auto'); if (au) au.onclick = function () { S.auto = true; resolveRound(core, RENDER).then(function () { S.auto = false; }); };
     var en = $('sg-end'); if (en) en.onclick = function () { finish(core); };
