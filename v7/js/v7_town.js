@@ -20,7 +20,8 @@
   ];
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
-  var CN_FAC = { sakaba: ['🍶', '酒肆'], dojo: ['🥋', '武館'], gaku: ['📜', '書院'], cha: ['🍵', '茶樓'], kaji: ['🔨', '鐵匠鋪'], shou: ['💰', '商號'], iyaku: ['🌿', '藥鋪'], jisha: ['☯️', '道觀'], shiro: ['🏛️', '郡府'] };
+  // [圖示, 店名, 店主稱呼, 台詞]；店內背景與店主改用既有 bg_*_cn／keeper_*_cn
+  var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養一個月吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'] };
   var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
   var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
   // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
@@ -166,6 +167,8 @@
   function takeNode(id, dest) { var n = $(id); if (!n) return false; moved.push({ node: n, parent: n.parentNode, next: n.nextSibling }); dest.appendChild(n); return true; }
   function enter(i) {
     inFac = i; var f = FAC[i], host = $('sc-view');
+    var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.id];
+    if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: f.kp.replace(/_jp$/, '_cn') });
     host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + '.webp)"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
       '<div class="tw-intbar" id="tw-intbar"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到街上</button></p>';
     var bar = $('tw-intbar');

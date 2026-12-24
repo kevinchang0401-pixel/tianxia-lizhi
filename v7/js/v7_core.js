@@ -409,9 +409,13 @@
 
   V7Core.prototype._checkEventTrigger = function () {
     var s = this.state;
+    // v7.24：人在中原時不觸發日本（尾張）事件；事件可標 land:'cn' 才會在中原出現。回日本後照常觸發。
+    var kq = (typeof window !== 'undefined' && window.V7Map && window.V7Map.kuni) ? window.V7Map.kuni() : null;
+    var inCn = !!(kq && kq.land === 'cn');
     for (var i = 0; i < this.data.events.length; i++) {
       var evt = this.data.events[i];
       if (s.triggeredEvents.indexOf(evt.id) !== -1) continue;
+      if ((evt.land === 'cn') !== inCn) continue;
       var c = evt.conditions || {};
       if (c.minMonth && s.turn < c.minMonth) continue;
       if (c.locationId && s.locationId !== c.locationId) continue;
