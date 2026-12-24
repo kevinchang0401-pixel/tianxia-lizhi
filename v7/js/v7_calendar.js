@@ -13,9 +13,9 @@
   }
   function chip() {
     var hud = $('sc-hud'); if (!hud || !G.state) return; var old = $('cal-chip'); if (old) old.remove();  /* 放在 HUD 旁邊（HUD 內容會被城下町重寫） */
-    var s = G.state, d = (s.flags.travelDays || 0) + 1, odd = s.month % 2 === 1, hy = d <= 5 && odd;
+    var s = G.state, d = (s.flags.travelDays || 0) + 1, odd = V7Hyojo.meetNow(s), hy = d <= 5 && odd;
     var sp = document.createElement('span'); sp.id = 'cal-chip'; sp.dataset.k = s.month + ':' + (s.flags.travelDays || 0); sp.style.cssText = 'margin-left:8px;white-space:nowrap';
-    sp.innerHTML = '<b>' + s.month + '月' + d + '日</b>（' + xun(d) + (hy ? '・評定日' : '') + '）<button id="cal-1" style="margin-left:4px">過一日</button><button id="cal-10" style="margin-left:2px">過一旬</button>';
+    sp.innerHTML = '<b>' + s.month + '月' + d + '日</b>（' + xun(d) + (hy ? '・' + V7Hyojo.meetName(s) + '日' : '') + '）<button id="cal-1" style="margin-left:4px">過一日</button><button id="cal-10" style="margin-left:2px">過一旬</button>';
     hud.parentNode.insertBefore(sp, hud.nextSibling);
     $('cal-1').onclick = function () { pass(1); }; $('cal-10').onclick = function () { pass(10); };
   }

@@ -51,16 +51,43 @@
     return F.filter(function (k) { return M.some(function (m) { return F.concat(M).filter(function (x) { return x !== m && d2(x, m) < d2(k, m); }).length < 4; }); });
   }
   function lent(s, t) { var p = path(s); return mine(s, t) === 'me' ? 0 : 100 + p.lv * 90; }
-  async function raid(t, k, lead) {
-    var s = G.state, g = gd(s), id = mine(s, t), foe = g[t].own[k], p = path(s); if (busy()) return; if (absD(s) - (g.last || 0) < 20) { msg = '人馬還在休整。兩次出擊至少隔 20 日。'; return R(); } if (lead && g.men + lent(s, t) < 200) { msg = '人手不到 200，先招人。'; return R(); }
-    var days = cl(V7Map.days(here(s), k) || 1, 1, 20); g.last = absD(s) + days; s.flags.kuni = k; G.advanceDays(days); s = G.state; if (s.ending) return R(); g = gd(s); if (g[t].own[k] !== foe) { msg = '趕到時，' + placeN(t, k) + '已經換了主人。'; return R(); }
-    var L = head(t, foe), size = bases(s, t, foe).length, nE = cl(2 + Math.floor(size / 2) + (hash(k) % 2), 2, 4), str = 200 + size * 35 + hash('b' + k) % 90, ty = t === 'ninja' ? ['忍者', '忍者', '足輕'] : ['安宅船', '關船', '關船'], en = [], me = [], i, base = 48 + size * 3;
+  /* 據點攻防：忍里是夜襲攻寨，海域是海戰。def＝我方守 */
+  async function clash(t, k, foe, id, lead, def) {
+    var s = G.state, g = gd(s), p = path(s), L = head(t, foe), size = bases(s, t, foe).length, nE = cl(2 + Math.floor(size / 2) + (hash(k) % 2), 2, 4), str = Math.round((200 + size * 35 + hash('b' + k) % 90) * (def ? 1.2 : 1) * (def && t === 'ninja' ? 1.25 : 1) + (def ? Math.min(1500, g.men) * (t === 'ninja' ? 0.34 : 0.18) : 0)), ty = t === 'ninja' ? ['忍者', '忍者', '足輕'] : ['安宅船', '關船', '關船'], en = [], me = [], i, base = 48 + size * 3;
     for (i = 0; i < nE; i++) en.push({ cid: i === 0 && L && L.id ? L.id : 'gf' + i, n: i === 0 ? L.name : (t === 'ninja' ? '上忍' : '船頭') + '甲乙丙丁'.charAt(i), ab: i === 0 && L && L.id ? null : { 統: base + rnd(12), 武: base + rnd(16), 智: base + rnd(16), 魅: 50, sk: { 忍術: 40 + rnd(50), 水軍: 40 + rnd(50), 兵法: 30 + rnd(40), 弓術: 40 } }, type: ty[i % 3], sol: str, max: str, mor: 100 });
     var ret = (((s.flags.ret || {}).list) || []).map(function (x) { return x.id; }), T0 = lead ? Math.min(1900, g.men + lent(s, t)) : 260 + 4 * 0, n = lead ? cl(Math.ceil(T0 / 450), 2, 4) : 4, each = lead ? Math.round(T0 / n) : 270, mt = t === 'ninja' ? '忍者' : p.lv >= 4 ? '安宅船' : '關船';
     for (i = 0; i < n; i++) { var my = lead ? i === 0 : i === 1, h = !lead && i === 0 ? head(t, id) : null, r = lead && i > 0 ? ret[i - 1] : null; me.push({ cid: my ? 'player' : h && h.id ? h.id : r || 'gm' + i, n: my || r ? null : h ? h.name : (t === 'ninja' ? '中忍' : '水夫頭') + '甲乙丙丁'.charAt(i), ab: my || r || h && h.id ? null : { 統: 55, 武: 58, 智: 55, 魅: 50, sk: { 忍術: 50, 水軍: 50, 兵法: 40, 弓術: 40 } }, type: my || i !== 2 ? mt : t === 'ninja' ? '足輕' : '關船', sol: each, max: each, mor: 100 }); }
-    var A = V7Campaign.arena((t === 'ninja' ? '夜襲 ' : '海戰 ') + placeN(t, k) + '　對 ' + gname(t, foe) + (lead ? '' : '　你只指揮自己的一隊')), res;
-    try { res = await V7War.battle({ kind: t === 'ninja' ? 'castle' : 'field', ter: '海', k: k, role: 'atk', own: lead ? 0 : 1, foe: -9, name: placeN(t, k), box: A.box, mine: me, en: en, wall: 70, size: 's', stock: 200, estock: 160, typeOf: function () { return ty[0]; }, pass: function () { }, aid: function () { return []; }, relief: function () { return []; } }); } finally { A.close(); }
-    s = G.state; g = gd(s); p = path(s); if (!p) return R(); if (lead) { var left = res.mine.reduce(function (a, x) { return a + x.sol; }, 0), rate = left / (each * n); g.men = Math.round(g.men * (0.25 + 0.75 * rate)); } if (window.V7Life) V7Life.tire(s, 15);
+    var A = V7Campaign.arena((t === 'ninja' ? (def ? '守寨 ' : '夜襲 ') : (def ? '迎擊 ' : '海戰 ')) + placeN(t, k) + '　對 ' + gname(t, foe) + (lead ? '' : '　你只指揮自己的一隊')), res;
+    try { res = await V7War.battle({ kind: t === 'ninja' ? 'castle' : 'field', ter: '海', k: k, role: def ? 'def' : 'atk', own: lead ? 0 : 1, foe: -9, name: placeN(t, k), box: A.box, mine: me, en: en, wall: def ? 45 : 70, size: 's', stock: 200, estock: 160, typeOf: function () { return ty[0]; }, pass: function () { }, aid: function () { return []; }, relief: function () { return []; } }); } finally { A.close(); }
+    return { res: res, each: each, n: n };
+  }
+  function lose(res, F, g) { var left = res.mine.reduce(function (a, x) { return a + x.sol; }, 0); g.men = Math.round(g.men * (0.25 + 0.75 * left / (F.each * F.n))); }
+  /* 頭目派手下去攻：不必親自到場，成敗看人馬與對方家底 */
+  function sendP(s, t, k) { var o = gd(s)[t].own[k]; return cl(0.3 + (gd(s).men - 450 - bases(s, t, o).length * 90) / 1800, 0.08, 0.75); }
+  function send(t, k) {
+    var s = G.state, g = gd(s), id = mine(s, t), foe = g[t].own[k]; if (busy()) return; if (absD(s) - (g.last || 0) < 20) { msg = '人馬還在休整。兩次出擊至少隔 20 日。'; return R(); } if (g.men < 200) { msg = '人手不到 200，先招人。'; return R(); }
+    var ok = Math.random() < sendP(s, t, k); g.last = absD(s); g.men = Math.round(g.men * (ok ? 0.82 : 0.65)); if (ok) { g[t].own[k] = id; s.gold += 80; V7Hyojo.addMerit(s, 60, '手下攻下' + placeN(t, k)); } msg = ok ? '手下回報：' + placeN(t, k) + '到手了，戰利品 80 貫。' : '手下灰頭土臉地回來，' + placeN(t, k) + '沒能拿下。'; msg += '人馬剩 ' + g.men + '。'; G._pushLog('【' + KD[t].n + '】' + msg); if (ok && !bases(s, t, foe).length) msg += gname(t, foe) + '就此覆滅。'; chkAll(s, t); R();
+  }
+  /* 敵襲：自己當頭目或元締時，據點被攻可以親自迎戰 */
+  function holdP(s, t, h) { return cl(0.45 + (gd(s).men - bases(s, t, h.o).length * 70 - 250) / 1600, 0.12, 0.85); }
+  function fall(s, t, h, won) {
+    var g = gd(s); g.hit = null; if (won) { V7Hyojo.addMerit(s, 80, '守住' + placeN(t, h.k)); msg = '擊退了' + gname(t, h.o) + '，' + placeN(t, h.k) + '守住了。'; } else { if (g[t].own[h.k] === mine(s, t)) g[t].own[h.k] = h.o; msg = placeN(t, h.k) + '被' + gname(t, h.o) + '奪走了。'; } G._pushLog('【' + KD[t].n + '】' + msg); V7Hyojo.toast(msg);
+  }
+  function auto(s, t, h) { var w = Math.random() < holdP(s, t, h); gd(s).men = Math.round(gd(s).men * (w ? 0.88 : 0.75)); fall(s, t, h, w); }
+  var asking = 0;
+  async function alarm() { if (asking) return; try { await alarm0(); } finally { asking = 0; } }
+  async function alarm0() {
+    var s = G.state, g = s && s.flags.gd, h = g && g.hit, p = s && path(s); if (!h) return; if (!p || p.id !== h.t || g[h.t].own[h.k] !== mine(s, h.t)) { g.hit = null; return; } if (busy() || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,.v7-ov')) return; asking = 1;
+    var t = h.t, d = here(s) === h.k ? 0 : V7Map.days(here(s), h.k) || 1, L = head(t, h.o), im = L && L.id && V7Axis.face(L.id) || '', far = d > 12;
+    var i = await V7SanCamp.card('<h3>敵襲！' + esc(placeN(t, h.k)) + '</h3>' + (im ? '<p><img src="' + esc(im) + '" alt="" style="height:150px;border-radius:8px"></p>' : '') + '<p>' + esc(gname(t, h.o)) + (L ? '的' + esc(L.name) : '') + (t === 'ninja' ? '趁夜摸進了山道，火光已經照到寨門。' : '的船隊出現在海口，帆影遮住了落日。') + '</p><p>自己的人馬 <b>' + g.men + '</b>。' + (far ? '你離得太遠（' + d + ' 日），來不及趕回去。' : d ? '趕回去要 ' + d + ' 日。' : '') + '</p>', (far ? [] : ['親自迎戰']).concat(['交給手下（守住機率 ' + Math.round(holdP(s, t, h) * 100) + '%）']));
+    s = G.state; g = gd(s); if (far || i === 1) { auto(s, t, h); return R(); }
+    s.flags.kuni = h.k; if (d) G.advanceDays(d); s = G.state; if (s.ending || !path(s)) { g.hit = null; return R(); } var F = await clash(t, h.k, h.o, mine(s, t), true, true); s = G.state; g = gd(s); lose(F.res, F, g); if (window.V7Life) V7Life.tire(s, 15); fall(s, t, h, F.res.won); R();
+  }
+  async function raid(t, k, lead) {
+    var s = G.state, g = gd(s), id = mine(s, t), foe = g[t].own[k], p = path(s); if (busy()) return; if (absD(s) - (g.last || 0) < 20) { msg = '人馬還在休整。兩次出擊至少隔 20 日。'; return R(); } if (lead && g.men + lent(s, t) < 200) { msg = '人手不到 200，先招人。'; return R(); }
+    var days = cl(V7Map.days(here(s), k) || 1, 1, 20); g.last = absD(s) + days; s.flags.kuni = k; G.advanceDays(days); s = G.state; if (s.ending) return R(); g = gd(s); if (g[t].own[k] !== foe) { msg = '趕到時，' + placeN(t, k) + '已經換了主人。'; return R(); }
+    var F = await clash(t, k, foe, id, lead, false), res = F.res;
+    s = G.state; g = gd(s); p = path(s); if (!p) return R(); if (lead) lose(res, F, g); if (window.V7Life) V7Life.tire(s, 15);
     var kk = t === 'ninja' ? '忍術' : '水軍'; if (s.skills && s.skills[kk] != null) s.skills[kk] = Math.min(100, s.skills[kk] + (res.won ? 4 : 2));
     if (res.won) { g[t].own[k] = id; V7Hyojo.addMerit(s, lead ? 180 : 90, '攻下' + placeN(t, k)); s.gold += 120; s.stats.名望 = cl(s.stats.名望 + 2, 0, 100); msg = '攻下' + placeN(t, k) + '！戰利品 120 貫、名望 +2。'; G._pushLog('【' + KD[t].n + '】' + msg); if (!bases(s, t, foe).length) { msg += gname(t, foe) + '就此覆滅。'; V7Hyojo.toast(gname(t, foe) + '覆滅了'); } chkAll(s, t); }
     else { if (Math.random() < 0.5) V7Hyojo.addMerit(s, lead ? -10 : 10, '進攻' + placeN(t, k) + '失利'); msg = '沒能拿下' + placeN(t, k) + (lead ? '，人馬剩 ' + g.men + '。' : '。'); }
@@ -91,9 +118,10 @@
 
   /* ---------- 每月：眾人之間也會互相攻打；商圈有對手追趕；收入 ---------- */
   function month(s) {
-    var g = gd(s), p = path(s); ['ninja', 'pirate'].forEach(function (t) {
+    var g = gd(s), p = path(s); if (g.hit && !asking) { if (p && p.id === g.hit.t && g[g.hit.t].own[g.hit.k] === mine(s, g.hit.t)) auto(s, g.hit.t, g.hit); else g.hit = null; } ['ninja', 'pirate'].forEach(function (t) {
       var id = p && p.id === t ? mine(s, t) : null; Object.keys(g[t].own).map(Number).forEach(function (k) {
         var o = g[t].own[k]; if (Math.random() > 0.02 || o === id && boss(s, t)) return; var F = Object.keys(g[t].own).map(Number).filter(function (x) { return land(x) === land(k) && g[t].own[x] !== o; }).sort(function (a, b) { return d2(a, k) - d2(b, k); }).slice(0, 3), x = F[rnd(F.length)]; if (x == null) return; var d = g[t].own[x], a = bases(s, t, o).length, b = bases(s, t, d).length, my = d === id && boss(s, t);
+        if (d === id && (my || p.lv >= 4) && b > 1) { if (!g.hit && Math.random() < 0.7) { g.hit = { t: t, k: x, o: o }; G._pushLog('【' + KD[t].n + '】' + gname(t, o) + '來犯' + placeN(t, x) + '！'); } return; }
         if (Math.random() > cl(0.42 + (a - b) * 0.03 - Math.max(0, a - 4) * 0.08 - (my ? Math.min(0.35, g.men / 3000) : 0), 0.08, 0.8)) { if (my) G._pushLog('【' + KD[t].n + '】' + gname(t, o) + '來犯' + placeN(t, x) + '，被你的人打退。'); return; }
         if (my && b <= 1) return; g[t].own[x] = o; if (o === id || d === id) G._pushLog('【' + KD[t].n + '】' + gname(t, o) + '奪下' + gname(t, d) + '的' + placeN(t, x) + '。');
       });
@@ -119,19 +147,19 @@
       var id = mine(s, t), A = bases(s, t, null, l), M = bases(s, t, id, l), N = near(s, t, id); if (A.indexOf(tgt) < 0) tgt = N[0] == null ? A[0] : N[0]; var o = g[t].own[tgt], top = boss(s, t), lead = p.lv >= 4 || id === 'me', w = top ? '' : whyNo(s, t);
       h = '<p>你屬於<b style="color:' + gcol(t, id) + '">' + esc(gname(t, id)) + '</b>' + (top ? '，你就是' + KD[t].top : '，' + KD[t].top + ' ' + esc(head(t, id).name)) + '　據點 <b>' + M.length + '／' + A.length + '</b>　自己的人馬 <b>' + g.men + '</b></p>' + map(s, A, function (k) { return gcol(t, g[t].own[k]); }, function (k) { return placeN(t, k); });
       h += '<p><b>' + esc(placeN(t, tgt)) + '</b>（' + q(tgt).n + '）　' + esc(gname(t, o)) + (o === id ? '（自家）' : '，頭領 ' + esc((head(t, o) || {}).name || '') + '，共 ' + bases(s, t, o).length + ' 座據點') + '</p>';
-      if (o !== id) h += N.indexOf(tgt) < 0 ? '<p>離自家據點太遠，先打近的。</p>' : p.lv < 2 && !lead ? '<p>你還是新人，沒有資格出擊。</p>' : '<p>' + (lead ? '<button class="btn-primary" data-ga="lead"' + off + '>領隊出擊（路程 ' + (V7Map.days(here(s), tgt) || 1) + ' 日，人馬 ' + Math.min(1900, g.men + lent(s, t)) + '）</button> ' : '') + (id !== 'me' ? '<button data-ga="join"' + off + '>隨隊出擊，只帶自己的一隊</button>' : '') + '</p>';
+      if (o !== id) h += N.indexOf(tgt) < 0 ? '<p>離自家據點太遠，先打近的。</p>' : p.lv < 2 && !lead ? '<p>你還是新人，沒有資格出擊。</p>' : '<p>' + (lead ? '<button class="btn-primary" data-ga="lead"' + off + '>領隊出擊（路程 ' + (V7Map.days(here(s), tgt) || 1) + ' 日，人馬 ' + Math.min(1900, g.men + lent(s, t)) + '）</button> ' : '') + (top ? '<button data-ga="send"' + off + '>派手下去攻（' + Math.round(sendP(s, t, tgt) * 100) + '%）</button> ' : '') + (id !== 'me' ? '<button data-ga="join"' + off + '>隨隊出擊，只帶自己的一隊</button>' : '') + '</p>';
       h += '<p>' + (lead ? [100, 300].map(function (n) { return '<button data-gh="' + n + '"' + (s.gold < n * 0.4 ? ' disabled' : off) + '>招 ' + n + ' 人（' + n * 0.4 + ' 貫，3 日）</button>'; }).join(' ') + ' ' : '') + (!top ? '<button data-ga="oust"' + (w ? ' disabled' : off) + '>逼頭領讓位</button>' + (w ? '<small>（' + w + '）</small>' : '') : '') + (p.lv === 4 && !top ? ' <button data-ga="split"' + off + '>帶一座據點另立門戶</button>' : '') + '</p>';
     }
     b.innerHTML = h + '<p style="color:#a33;min-height:1.3em">' + msg + '</p>';
     b.querySelectorAll('[data-gk]').forEach(function (e) { e.onclick = function () { tgt = +e.dataset.gk; msg = ''; draw(); }; }); b.querySelectorAll('[data-gv]').forEach(function (e) { e.onclick = function () { invest(tgt, +e.dataset.gv); }; }); b.querySelectorAll('[data-gh]').forEach(function (e) { e.onclick = function () { hire(+e.dataset.gh); }; });
-    b.querySelectorAll('[data-ga]').forEach(function (e) { e.onclick = function () { var a = e.dataset.ga; if (a === 'oust') oust(t); else if (a === 'split') split(t); else raid(t, tgt, a === 'lead'); }; });
+    b.querySelectorAll('[data-ga]').forEach(function (e) { e.onclick = function () { var a = e.dataset.ga; if (a === 'oust') oust(t); else if (a === 'split') split(t); else if (a === 'send') send(t, tgt); else raid(t, tgt, a === 'lead'); }; });
   }
   window.V7Guild = {
     sea: function (k) { return SEA[k] || q(k).n; }, who: function (s, t, k) { var o = gd(s)[t].own[k]; return gname(t, o) + (o === 'me' ? '' : '，頭領 ' + (head(t, o) || {}).name); },
     init: function (g, r) {
       G = g; R = r; SATO = V7Life.SATO; var e = document.createElement('section'), ref = $('siege-card'); e.className = 'card'; e.id = 'guild-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>群雄版圖</h2><div id="guild-panel"></div>'; ref.parentNode.insertBefore(e, ref);
-      var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (x) { console.error(x); } };
+      var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); alarm(); } catch (x) { console.error(x); } };
       var P = window.V7Core.prototype, o = P._advanceMonth; if (!o._gd) { P._advanceMonth = function (m) { var x = o.apply(this, arguments); try { if (K() && this.state && !this.state.ending) for (var i = 0; i < (m || 1); i++) month(this.state); } catch (er) { console.error('v7 guild', er); } return x; }; P._advanceMonth._gd = 1; }
-    }, draw: draw, canTop: canTop, _dbg: { gd: gd, raid: raid, mine: mine, bases: bases, near: near, month: month, split: split, oust: oust, set tgt(v) { tgt = v; } }
+    }, draw: draw, canTop: canTop, _dbg: { gd: gd, alarm: alarm, send: send, raid: raid, mine: mine, bases: bases, near: near, month: month, split: split, oust: oust, set tgt(v) { tgt = v; } }
   };
 })();

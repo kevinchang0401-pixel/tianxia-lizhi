@@ -133,7 +133,7 @@
   function boss(s) { var c = car(s); if (rank(s) >= 1) return { n: s.career.lordName, i: img(s.career.lordId) }; return { n: c.lordName, i: null }; }
   function council() {
     var s = G.state, c = car(s), B = boss(s), nm = V7Hyojo.meetName(s), ttl = s.year + '年' + s.month + '月　' + nm + '（' + kn(home(s)) + '）', m = s.flags.meirei;
-    s.flags.hyM = absM(s); if (day(s) > 5 && s.flags.joinM !== absM(s)) V7Hyojo.addMerit(s, -8, '評定遲到，被當眾責備'); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); }
+    s.flags.hyM = absM(s); V7Hyojo.nextCall(s); if (day(s) > 5 && s.flags.joinM !== absM(s)) V7Hyojo.addMerit(s, -8, '評定遲到，被當眾責備'); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); }
     function step1() { // 上次主命的評價
       if (!m) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「諸位到齊了。' + (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。') + '」', btns: [['聽候吩咐', promo]] });
       var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
@@ -157,7 +157,7 @@
     function orders() {
       var L = options(s); if (!L.length) L = [make(s, 'patrol')];
       stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「接下來兩個月，誰願意擔下這些差事？」<br><small>完成得功勳；做到一倍半有大功；做不到一半會被責罰。</small>', btns: L.map(function (m) {
-        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前。在「城」或「酒場」的' + nm + '・主命辦理。</small>', btns: [['領命退下', end]] }); }];
+        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：' + (V7Hyojo.irreg(s) ? '下次召集之前，至少有兩個月' : '下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前') + '。在「城」或「酒場」的' + nm + '・主命辦理。</small>', btns: [['領命退下', end]] }); }];
       }).concat([['這次先不接（留時間給自己）', function () { log(s, '【' + nm + '】這次沒有接主命。'); end(); }]]) });
     }
     function end() { close(); spend(1); R(); }
@@ -176,7 +176,7 @@
     if (seat == null) return; show('');
   }
   function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Campaign && V7Campaign.busy) || (window.V7Roads && V7Roads.open) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov'); }
-  function dueNow(s) { return s && !s.ending && !s.pendingEventId && s.month % 2 === 1 && day(s) <= 10 && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
+  function dueNow(s) { return s && !s.ending && !s.pendingEventId && V7Hyojo.meetNow(s) && day(s) <= 10 && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
   function check() {
     var s = G.state; if (!s || !K() || busy()) return;
     if (rank(s) >= 1 && home(s) == null) { var ln = s.career.lordName; s.career = null; s.flags.meirei = null; s.flags.peers = null; log(s, '【主家滅亡】' + ln + '失去了所有領國。你又成了浪人。'); V7Hyojo.toast('主家滅亡，你成了浪人'); R(); return; }
@@ -184,7 +184,7 @@
   }
   function miss(s) { // 上旬過了還沒出席
     if (s.flags.camp) return; // 出征在外不算缺席
-    if (s.month % 2 !== 1 || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; s.flags.hyM = absM(s);
+    if (!V7Hyojo.meetNow(s) || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; s.flags.hyM = absM(s); V7Hyojo.nextCall(s);
     if (s.flags.joinM === absM(s)) return; var m = s.flags.meirei; s.flags.meirei = null; V7Hyojo.addMerit(s, m ? -30 : -15, '缺席' + V7Hyojo.meetName(s) + (m ? '，主命作廢' : '')); if (rank(s) >= 1) s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) - 4, 0, 100); V7Hyojo.toast('錯過了' + V7Hyojo.meetName(s) + '（功勳下降）');
   }
 
@@ -192,11 +192,11 @@
   function draw() {
     var box = $('hyojo-panel'); if (!box || !K()) return; var s = G.state, c = car(s), m = s.flags.meirei, h = '', k = here(s), hk = home(s), nm = V7Hyojo.meetName(s);
     if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月 1～5 日在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
-    if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。之後每逢奇數月 1～5 日有定期會議與主命。</p>'; return; }
-    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（奇數月 1～5 日）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
+    if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。評定與寄合在奇數月 1～5 日，忍者與海賊由頭領不定期召集。</p>'; return; }
+    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
     if (m && m.k && make0(m)) {
       var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
-      h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>剩 ' + Math.max(0, left) + ' 天</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
+      h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>' + (V7Hyojo.irreg(s) && left <= 10 ? '隨時可能召集' : '剩 ' + Math.max(0, left) + ' 天') + '</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
       if (m.fund != null) h += '　公款剩 ' + Math.round(m.fund) + ' 貫'; h += '<br>';
       if (WORK[m.k]) h += k === hk ? '<p><button class="btn-primary" data-w="steady"' + (lock ? ' disabled' : '') + '>穩紮穩打（5 天）</button> <button class="btn-primary" data-w="rush"' + (lock ? ' disabled' : '') + '>趕工（5 天，六成機率近兩倍，否則幾乎白做）</button></p><small>靠' + WORK[m.k].a + ' ' + ab(s, WORK[m.k].a) + '、' + WORK[m.k].s + ' ' + sk(s, WORK[m.k].s) + '</small>' : '<p style="color:#a33">要回到' + kn(hk) + '才能辦理。</p>';
       else if (m.k === 'rice' || m.k === 'gun') {
@@ -208,7 +208,7 @@
       else if (m.k === 'siege') h += m.prog >= 1 ? '<p>城已攻下，回去覆命。</p>' : '<p><button class="btn-primary" id="ax-go">率軍攻打' + esc(K().by[m.kuni].castle) + '</button></p>';
       else if (m.k === 'sea') h += '<p>到「商家」的船塢出海迎戰。</p>';
       h += (m.log || []).length ? '<div style="font-size:13px;color:#444;margin-top:4px">' + m.log.map(esc).join('<br>') + '</div>' : ''; h += '</div>';
-    } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月 1～5 日。</p>';
+    } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。' + (V7Hyojo.irreg(s) ? nm + '：' + V7Hyojo.meetWhen(s) + '。' : '下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月 1～5 日。') + '</p>';
     h += '<p style="color:#a33;min-height:1.2em">' + esc(wmsg) + '</p><details><summary>近期紀錄（完成 ' + (s.flags.meireiDone || 0) + ' 件）</summary><small>' + (s.flags.hyojoLog || []).map(esc).join('<br>') + '</small></details>'; box.innerHTML = h; css();
     box.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { stint(b.dataset.w); }; }); box.querySelectorAll('[data-by]').forEach(function (b) { b.onclick = function () { buy(+b.dataset.by); }; }); box.querySelectorAll('[data-hg]').forEach(function (b) { b.onclick = haggle; }); box.querySelectorAll('[data-pv]').forEach(function (b) { b.onclick = function () { persuade(b.dataset.pv); }; });
     var g = $('ax-go'); if (g) g.onclick = function () { sortie(m.kuni); };

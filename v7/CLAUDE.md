@@ -82,3 +82,4 @@
 - v7.53：野戰要所與退路（`B.keys`／`B.back`）、運糧解圍（`V7Campaign.supply`，野戰選項 `cart:1`）、護衛戰（`V7Grid2.brawl` 的 `vip:1`）、第二特產（國號＋1000）與販路（`flags.routes`、`flags.rtry`）。
 - v7.54：市街戰（`V7Campaign` 的 `fight(C,false,true)`，合戰選項 `town:1`，只在中國本城）；依賴增至 83 種。
 - v7.55：每國第二座支城（地圖點型別 `u`，`flags.subs['國號u']`，`V7Land.subName(k,2)`），硝石 `flags.nit`、火藥 `flags.pow`。
+- v7.56：`v7_guild.js` 據點攻防共用 `clash()`，敵襲存在 `flags.gd.hit`；忍者／海賊召集月在 `flags.callM`，判斷會議月一律用 `V7Hyojo.meetNow(s)`，不要再寫 `month % 2`。各模組 CSS 前綴與 style id 不可重複（`wr-` 只屬 v7_war，`zy-` 屬 v7_sancamp；撞名曾讓合戰畫面失去樣式）。

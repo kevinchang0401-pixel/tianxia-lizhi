@@ -23,6 +23,13 @@
   var KL = null; V7Kuni.load().then(function (j) { KL = {}; j.kuni.forEach(function (q) { KL[q.i] = q.land; }); }).catch(function () { });
   function rankShow(s, n) { var k = s.flags && s.flags.kuni; return KL && k != null && KL[k] === 'cn' && CN_RANK[n] ? CN_RANK[n] + '（' + n + '）' : n; }
   function meetName(s) { var p = pathOf(s); return p && !(s.career && s.career.rankLevel >= 1) ? PATHS[p.id].meet : '評定'; }
+  /* 忍者與海賊沒有固定會期：頭領隔兩到三個月召集一次，前一個月派人送信。其餘身分逢奇數月 */
+  function irreg(s) { var p = pathOf(s); return !!p && p.id !== 'merchant' && !(s.career && s.career.rankLevel >= 1); }
+  function callAt(s) { var f = s.flags, n = s.year * 12 + s.month; if (f.callM == null || f.callM < n) f.callM = f.callM == null && s.month % 2 === 1 && !f.hyM ? n : n + 1; return f.callM; }
+  function meetNow(s) { return irreg(s) ? callAt(s) === absM(s) : s.month % 2 === 1; }
+  function nextCall(s) { if (irreg(s)) s.flags.callM = absM(s) + 2 + Math.floor(Math.random() * 2); }
+  function meetWhen(s) { if (!irreg(s)) return '奇數月 1～5 日'; var d = callAt(s) - absM(s); return d <= 0 ? '本月上旬' : d === 1 ? '已送信召集，' + (s.month % 12 + 1) + ' 月 1～5 日' : '不定期，等頭領送信'; }
+  function callTick(s) { if (!irreg(s)) return; if (callAt(s) - absM(s) === 1) { var t = '有人在門縫塞了一封短箋：' + PATHS[pathOf(s).id].boss + '召集，' + (s.month % 12 + 1) + ' 月上旬' + meetName(s) + '。'; note(s, t); toast(meetName(s) + '召集：' + (s.month % 12 + 1) + ' 月上旬'); } }
   function pathPromote(s) {
     var p = pathOf(s); if (!p || (s.career && s.career.rankLevel >= 1)) return; var P = PATHS[p.id];
     while (p.lv < P.ladder.length && (p.merit || 0) >= P.ladder[p.lv][1] && (!window.V7Guild || V7Guild.canTop(s, p))) { p.lv++; note(s, '晉升！你成為【' + P.ladder[p.lv - 1][0] + '】（月收入 ' + p.lv * P.inc + ' 貫）'); toast('晉升：' + P.ladder[p.lv - 1][0]); }
@@ -81,10 +88,10 @@
   }
   function draw() {
     var box = $('hyojo-panel'); if (!box) return; var s = G.getState(), c = car(s);
-    if (!c) { box.innerHTML = '<p>你還沒有身分。到「城」仕官成為家臣，或到「酒場」加入商人、忍者、海賊的路線，之後每逢奇數月會有定期會議（評定／寄合／密會／船議）與主命。</p>'; return; }
-    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（奇數月' + meetName(s) + '）</p>';
+    if (!c) { box.innerHTML = '<p>你還沒有身分。到「城」仕官成為家臣，或到「酒場」加入商人、忍者、海賊的路線，之後會有會議與主命：評定、寄合在奇數月，密會、船議由頭領不定期召集。</p>'; return; }
+    var m = s.flags.meirei, h = '<p>身分：<b>' + esc(rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　主君：' + esc(c.lordName || '') + '　（' + meetName(s) + '：' + meetWhen(s) + '）</p>';
     if (m) { var left = m.due - absM(s); h += '<div style="border:2px solid #d9b45a;border-radius:8px;padding:8px;background:#fff8e6"><b>現任主命</b>：' + esc(m.text) + '<br>報酬：功勳 +' + m.merit + '　剩餘 ' + Math.max(0, left + 1) + ' 個月（逾期功勳 −15）</div>'; }
-    else h += '<p>目前沒有主命。下個奇數月的評定會下達新主命。</p>';
+    else h += '<p>目前沒有主命。下次' + meetName(s) + '會下達新主命。</p>';
     var did = s.flags.propM === absM(s);
     h += '<p><button class="btn-primary" id="hj-prop"' + (did ? ' disabled' : '') + '>在' + meetName(s) + '提案（智力＋政治決定採納率）</button> ' + (did ? '本月已提案。' : '') + '</p>';
     h += '<p style="font-size:13px;color:#555">已完成主命 ' + (s.flags.meireiDone || 0) + ' 件。' + ((s.flags.hyojoLog || []).length ? '<br>' + (s.flags.hyojoLog || []).map(esc).join('<br>') : '') + '</p>';
@@ -96,7 +103,7 @@
       if (st.flags.path && st.flags.path.lv >= 1) return { ok: false, message: '你已經選了路線。' };
       var why = P.need(st); if (why) return { ok: false, message: '條件不足：' + why };
       if (id === 'merchant') { if (st.gold < 100) return { ok: false, message: '入會金需要 100 貫。' }; st.gold -= 100; }
-      st.flags.path = { id: id, lv: 1, merit: 0, home: st.flags.kuni || 0 }; note(st, '加入' + P.n + '路線，成為【' + P.ladder[0][0] + '】'); return { ok: true, message: '你成為' + P.ladder[0][0] + '，每月有收入，奇數月' + P.meet + '會下達主命。' };
+      st.flags.path = { id: id, lv: 1, merit: 0, home: st.flags.kuni || 0 }; note(st, '加入' + P.n + '路線，成為【' + P.ladder[0][0] + '】'); return { ok: true, message: '你成為' + P.ladder[0][0] + '，每月有收入，' + (id === 'merchant' ? '奇數月' : '頭領不定期召集') + P.meet + '，下達主命。' };
     }, 0);
     pathMsg = res && res.message || ''; R();
   }
@@ -107,7 +114,7 @@
     else if (p) { var P = PATHS[p.id]; h = '<p>目前路線：<b>' + P.n + '</b>　階級：<b>' + esc(P.ladder[p.lv - 1][0]) + '</b>　功勳 ' + (p.merit || 0) + (p.lv < P.ladder.length ? '（下一階【' + esc(P.ladder[p.lv][0]) + '】需 ' + P.ladder[p.lv][1] + '）' : '（最高階；功勳 1400 達成結局）') + '　月收入 ' + p.lv * P.inc + ' 貫</p><p>階級：' + P.ladder.map(function (x, i) { return (i + 1 === p.lv ? '<b>' : '') + esc(x[0]) + (i + 1 === p.lv ? '</b>' : ''); }).join(' → ') + '</p>'; }
     else {
       h = '<p>選一條生涯路線（只能選一條；仕官武士請到「城」）。每條路線有自己的階級、月收入、定期會議與結局。</p>';
-      Object.keys(PATHS).forEach(function (id) { var P = PATHS[id], why = P.need(s); h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + P.n + '</b>　' + P.ladder.map(function (x) { return esc(x[0]); }).join(' → ') + '<br><small>月收入 ' + P.inc + '×階級；' + P.meet + '在奇數月；結局「' + esc(P.endName) + '」' + (id === 'merchant' ? '；入會金 100 貫' : '') + '</small><br><button class="btn-primary" data-pj="' + id + '"' + (why ? ' disabled' : '') + '>加入' + P.n + '</button> ' + (why ? '<small style="color:#a33">' + esc(why) + '</small>' : '') + '</div>'; });
+      Object.keys(PATHS).forEach(function (id) { var P = PATHS[id], why = P.need(s); h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + P.n + '</b>　' + P.ladder.map(function (x) { return esc(x[0]); }).join(' → ') + '<br><small>月收入 ' + P.inc + '×階級；' + P.meet + (id === 'merchant' ? '在奇數月' : '不定期召集') + '；結局「' + esc(P.endName) + '」' + (id === 'merchant' ? '；入會金 100 貫' : '') + '</small><br><button class="btn-primary" data-pj="' + id + '"' + (why ? ' disabled' : '') + '>加入' + P.n + '</button> ' + (why ? '<small style="color:#a33">' + esc(why) + '</small>' : '') + '</div>'; });
     }
     h += '<p style="color:#a33;min-height:1.3em">' + esc(pathMsg) + '</p>'; box.innerHTML = h;
     box.querySelectorAll('button[data-pj]').forEach(function (b) { b.onclick = function () { joinPath(b.dataset.pj); }; });
@@ -123,12 +130,12 @@
     var C = window.V7Core; if (!C || !C.prototype || !C.prototype._advanceMonth) { setTimeout(hook, 300); return; }
     if (C.prototype._advanceMonth._hyojo) return;
     var orig = C.prototype._advanceMonth;
-    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) monthTick(this); } catch (e) { console.error('v7 hyojo', e); } return r; };
+    C.prototype._advanceMonth = function (months) { var r = orig.apply(this, arguments); try { for (var i = 0; i < (months || 1); i++) monthTick(this); callTick(this.state); } catch (e) { console.error('v7 hyojo', e); } return r; };
     C.prototype._advanceMonth._hyojo = 1;
   })();
   window.V7Hyojo = { PATHS: PATHS,
     init: function (game, render) { G = game; R = render; build(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { var s = G.state; drawPath(); } catch (e) { console.error(e); } }; drawPath(); },
-    car: function (s) { return car(s); }, pathOf: function (s) { return pathOf(s); }, meetName: function (s) { return meetName(s); }, addMerit: function (s, n, w) { addMerit(s, n, w); }, rankShow: function (s, n) { return rankShow(s, n); }, toast: function (t) { toast(t); }, PATHS: PATHS,
+    car: function (s) { return car(s); }, irreg: irreg, meetNow: meetNow, nextCall: nextCall, meetWhen: meetWhen, pathOf: function (s) { return pathOf(s); }, meetName: function (s) { return meetName(s); }, addMerit: function (s, n, w) { addMerit(s, n, w); }, rankShow: function (s, n) { return rankShow(s, n); }, toast: function (t) { toast(t); }, PATHS: PATHS,
     _dbg: { get G() { return G; }, issue: function () { issue(G.state); }, tick: function () { monthTick(G); }, KINDS: KINDS }
   };
 })();
