@@ -69,6 +69,12 @@
       '.tw-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}.tw-fx span{position:absolute;top:-20px;animation:twfall linear infinite;opacity:.85}.tw-kuni{position:absolute;left:12px;top:10px;z-index:8;background:rgba(40,25,10,.75);color:#ffe9b0;padding:3px 12px;border-radius:8px;font-size:15px;font-weight:bold;pointer-events:none}' +
       '@keyframes twfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,460px) rotate(300deg)}}@keyframes twfly{0%{top:70%;opacity:0}30%{opacity:1}100%{top:40%;transform:translateX(40px);opacity:0}}@keyframes twb{50%{transform:translateY(-5px)}}@keyframes twp{50%{opacity:.45}}@keyframes twf{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}' +
       '@media(max-width:700px){.tw-vp,.tw-world,.tw-tile{height:360px}.tw-int .dlg{width:92%;bottom:2%;font-size:13px}.tw-int .kp{height:62%;opacity:.95}.tw-sign{font-size:13px}}';
+    s.textContent += '.sc-menu{position:relative}#sc-menu-b{white-space:nowrap}#sc-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;min-width:130px;background:#1d140cf5;border:1px solid #a9843f;border-radius:8px;padding:8px}#sc-menu[hidden]{display:none}' +
+      'body.mp-full .tw-vp{position:absolute;inset:0;height:auto;border:0;border-radius:0;scrollbar-width:none}body.mp-full .tw-vp::-webkit-scrollbar{display:none}body.mp-full .tw-world,body.mp-full .tw-tile{height:100%}body.mp-full .tw-kuni{position:fixed;top:auto;margin-top:0;z-index:12;font-size:16px;border:1px solid #a9843f}body.mp-full .tw-sign{font-size:17px;padding:4px 12px;border-color:#c9a24a}body.mp-full .tw-sign small{font-size:12px}body.mp-full .tw-fig .tw-nm{font-size:13px;top:-18px;padding:1px 8px}body.mp-full .tw-say{font-size:16px;max-width:320px}' +
+      'body.mp-full #tw-log{position:absolute;left:10px;bottom:10px;z-index:8;max-width:min(640px,calc(100% - 20px));box-sizing:border-box;background:#1d140cd0;color:#f4ead6!important;border-radius:8px;padding:7px 12px;font-size:14px!important;line-height:1.55;pointer-events:none}body.mp-full #tw-log:empty,body.mp-full #tw-msg:empty{display:none}body.mp-full #tw-vp~#tw-msg{position:absolute;left:10px;bottom:100px;z-index:8;background:#fff8e8;border-radius:6px;padding:4px 10px;margin:0}' +
+      'body.mp-full #sc-view.in-fac{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:0;background:#120c07}body.mp-full .in-fac .tw-int{position:absolute;inset:0;border:0;border-radius:0;min-height:0}body.mp-full .in-fac .tw-int:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#0009 60%)}body.mp-full .in-fac .tw-int .kp{left:1%;right:auto;height:min(78%,42vw);z-index:0}body.mp-full .in-fac .tw-int .dlg{left:14px;bottom:14px;width:calc(42% - 28px);z-index:2;box-sizing:border-box;background:#1d140ce8;color:#f7edd8;border-color:#a9843f;font-size:17px;line-height:1.6;padding:10px 16px}body.mp-full .in-fac .tw-int .dlg b{color:#ffd98a}' +
+      'body.mp-full .in-fac>:not(.tw-int){grid-column:2;position:relative;z-index:2;margin:0 14px 0 0}body.mp-full .in-fac .tw-intbar{margin:12px 14px 8px 0;grid-row:1}body.mp-full .in-fac #tw-msg{grid-row:2}body.mp-full .in-fac .tw-intbody{grid-row:3}body.mp-full .in-fac>p{grid-row:4}body.mp-full .in-fac .tw-intbar button{font:16px "Microsoft JhengHei",sans-serif;background:linear-gradient(#54432e,#33281b);color:#f8eed8;border:1px solid #a9843f;border-radius:6px;padding:8px 14px;box-shadow:0 2px 5px #0007}body.mp-full .in-fac .tw-intbar button.active{background:linear-gradient(#d6a43c,#9a6a1c);color:#201303;font-weight:bold}body.mp-full .in-fac #tw-msg{color:#ffd9a0;font-size:16px;text-shadow:0 1px 3px #000}body.mp-full .in-fac .tw-intbody{overflow:auto;min-height:0;background:#fffaf0f7;color:#2a1f14;border:2px solid #a9843f;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.65;-webkit-overflow-scrolling:touch;align-self:start;max-height:100%;box-sizing:border-box}body.mp-full .in-fac .tw-intbody button:not([class]),body.mp-full .in-fac .tw-intbody select{font:15px "Microsoft JhengHei",sans-serif;padding:6px 11px;margin:2px;border:1px solid #b08d4a;border-radius:6px;background:linear-gradient(#fffdf6,#f1e4c4);color:#3a2412;cursor:pointer}body.mp-full .in-fac .tw-intbody button:disabled{opacity:.5;cursor:default}body.mp-full .in-fac .tw-intbody .card{border:0;box-shadow:none;padding:0;margin:0;background:none}body.mp-full .in-fac>p{padding:10px 0 12px}' +
+      '@media(max-width:760px),(max-aspect-ratio:1/1){body.mp-full #sc-view.in-fac{grid-template-columns:100%;grid-template-rows:27dvh auto auto minmax(0,1fr) auto}body.mp-full .in-fac .tw-int{inset:0 0 auto 0;height:calc(27dvh + 20px)}body.mp-full .in-fac .tw-int:after{background:linear-gradient(#0000 60%,#120c07)}body.mp-full .in-fac .tw-int .kp{left:auto;right:2%;height:96%}body.mp-full .in-fac .tw-int .dlg{width:62%;left:8px;bottom:24px;font-size:14px;padding:6px 10px;line-height:1.45}body.mp-full .in-fac>:not(.tw-int){grid-column:1;margin:0 8px}body.mp-full .in-fac #tw-msg{grid-row:3}body.mp-full .in-fac .tw-intbody{grid-row:4}body.mp-full .in-fac>p{grid-row:5}body.mp-full .in-fac .tw-intbar{grid-row:2;margin:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.mp-full .in-fac .tw-intbar button{white-space:nowrap;flex:none;font-size:15px;padding:7px 11px}body.mp-full .in-fac .tw-intbody{padding:10px 11px;font-size:15px}body.mp-full .in-fac>p{padding:6px 0 8px}body.mp-full .tw-sign{font-size:15px}body.mp-full #tw-log{font-size:13px!important}}';
     document.head.appendChild(s);
   }
   function layout() {
@@ -79,7 +85,7 @@
   function scaleAt(y) { return 0.9 + 0.2 * y; }
 
   function buildTown() {
-    var host = $('sc-view'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
+    var host = $('sc-view'); host.classList.remove('in-fac'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
     layout();
     var wd = $('tw-world'); wd.style.width = W.w + 'px';
     // v7.23：CMD-243 中原長街景（門位與日本版相同），人在中原時改用 _cn 街景與漢代店名
@@ -174,13 +180,13 @@
     inFac = i; var f = FAC[i], host = $('sc-view');
     var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.id];
     if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: f.kp.replace(/_jp$/, '_cn') });
-    host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + '.webp)"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
+    host.classList.add('in-fac'); host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + '.webp)"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
       '<div class="tw-intbar" id="tw-intbar"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到街上</button></p>';
     var bar = $('tw-intbar');
     f.items.forEach(function (it, k) { var b = document.createElement('button'); b.className = 'btn-loc'; b.textContent = it.t; b.onclick = function () { pick(f, it, bar, b); }; bar.appendChild(b); });
     $('tw-leave').onclick = leave; pick(f, f.items[0], bar, bar.firstChild);
     var mm = $('tw-msg'); if (mm) mm.textContent = '';
-    host.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    $('tw-intbody').scrollTop = 0;
   }
   function leave() { restoreNodes(); inFac = null; hero.x += 0; buildTown(); startLoop(); }
   function pick(f, it, bar, btn) {
@@ -235,17 +241,19 @@
   }
   function build() {
     var sec = document.createElement('section'); sec.className = 'card scene'; sec.id = 'scene-card';
-    sec.innerHTML = '<div class="sc-top"><button class="on" id="sc-t-town">城下町</button><button id="sc-t-map">大地圖</button><button id="sc-t-home">自宅</button><span class="sc-hud" id="sc-hud"></span><button id="sc-classic">舊介面</button></div><div id="sc-view"></div>';
-    var gridEl = document.querySelector('.grid'); gridEl.parentNode.insertBefore(sec, gridEl); document.body.classList.add('scene-mode');
-    $('sc-classic').onclick = function () { document.body.classList.toggle('scene-mode'); };
+    sec.innerHTML = '<div class="sc-top"><button class="on" id="sc-t-town">城下町</button><button id="sc-t-map">大地圖</button><button id="sc-t-home">自宅</button><span class="sc-hud" id="sc-hud"></span><span class="sc-menu"><button id="sc-menu-b">選單</button><span id="sc-menu" hidden><button data-mn="btn-save">存檔</button><button data-mn="btn-load">讀檔</button><button data-mn="btn-new">重新開局</button><button data-mn="old">舊介面</button><button data-mn="title">回標題</button></span></span><button id="sc-classic">新介面</button></div><div id="sc-view"></div>';
+    var gridEl = document.querySelector('.grid'); gridEl.parentNode.insertBefore(sec, gridEl); document.body.classList.add('scene-mode', 'mp-full'); if (window.V7Map && V7Map.css) V7Map.css();
+    $('sc-classic').onclick = function () { document.body.classList.add('scene-mode', 'mp-full'); showTown(); };
+    $('sc-menu-b').onclick = function (e) { e.stopPropagation(); $('sc-menu').hidden = !$('sc-menu').hidden; }; document.addEventListener('click', function () { if ($('sc-menu')) $('sc-menu').hidden = true; });
+    $('sc-menu').querySelectorAll('[data-mn]').forEach(function (b) { b.onclick = function () { var k = b.dataset.mn; if (k === 'old') { if (window.V7Map) V7Map.hide(); showTown(); document.body.classList.remove('scene-mode', 'mp-full'); } else if (k === 'title') { var a = document.querySelector('header a'); if (a) location.href = a.href; } else $(k).click(); }; });
     $('sc-t-town').onclick = function () { if (window.V7Map && window.V7Map.hide) window.V7Map.hide(); showTown(); };
     $('sc-t-home').onclick = function () { if (window.V7Map && window.V7Map.hide) window.V7Map.hide(); openFac('ie', 'home-card'); };
-    var mb = $('sc-t-map'); mb.onclick = function () { if (window.V7Map) { restoreNodes(); inFac = null; var lv = window.V7Land && V7Land.leave(); window.V7Map.show($('sc-view'), G, R); if (lv) V7Map.open(lv); $('sc-t-town').classList.remove('on'); mb.classList.add('on'); } else alert('大地圖還在趕工中。'); };
+    var mb = $('sc-t-map'); mb.onclick = function () { if (window.V7Map) { restoreNodes(); inFac = null; $('sc-view').classList.remove('in-fac'); var lv = window.V7Land && V7Land.leave(); window.V7Map.show($('sc-view'), G, R); if (lv) V7Map.open(lv); $('sc-t-town').classList.remove('on'); mb.classList.add('on'); } else alert('大地圖還在趕工中。'); };
     showTown(); refresh();
     var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
-  function showTown() { document.body.classList.remove('mp-full'); if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
+  function showTown() { if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
   function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i, function () { var f = FAC[i], bar = $('tw-intbar'); for (var k = 0; k < f.items.length; k++) if (f.items[k].node === nodeId && bar.children[k]) { pick(f, f.items[k], bar, bar.children[k]); break; } }); }
   window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
 })();

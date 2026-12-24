@@ -95,3 +95,4 @@
 - v7.66：`v7_rtwar.js` 支援市街（`Q.town`，房舍 `h` 不能走，三處全佔即勝）與攻城議和 `parley()`（條件用 `V7War.TERM`，回傳 `soft/peace/terms` 同回合制）。`V7Guild.canTop` 改三座據點。運糧仍只有回合制。
 - v7.67 戰鬥畫面重畫：新模組 `js/v7_look.js`（V7Look：戰場地形、樹、房舍、城牆天守、士兵小圖、騎馬、船，全部程式繪製，士兵取自 `assets/act`）。`v7_rtwar.js` 改全螢幕（手機畫布在上可左右捲、會自動跟隨交戰處），`v7_duel.js` 個人戰改用彩繪背景＋全身人物。數值與規則沒動。回合制合戰共用同一張地形。建築去背圖在 `assets/wm2/`。
 - v7.68 大地圖重畫：底圖 `assets/wm3/`（{jp,cn}.webp 全圖、`_xy.webp` 放大圖磚、`_land.webp` 陸地遮罩，V7Land.land 與版圖都用它），街道座標 `data/v7_paths.json`（`V7Map.along(a,b,t)` 取路上的點），城町小圖 `assets/wm2/`，圖示由 `V7Land.icons` 提供。大地圖用 `body.mp-full` 讓 #scene-card 全螢幕。豐後等貼海的城座標往陸上移。重做底圖的程式在專案檔案 `game-sync/v7/map_tools/`；移動國的座標後要重跑 roads.py。
+- v7.69 城下町、設施、自宅改全螢幕：場景模式一律帶 `body.mp-full`，設施內是 `#sc-view.in-fac`（左邊人物、右邊內容；手機上下排）。存檔、讀檔、重新開局、舊介面、回標題收進右上「選單」。

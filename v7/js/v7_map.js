@@ -169,7 +169,7 @@
     if (!view) view = ck.land || 'jp';
     if (!vb) { var p0 = flagPos(s), w0 = view !== ck.land ? 1500 : fitW(620); vb = clampVb(view !== ck.land ? around(1000, 760, w0) : around(p0[0], p0[1], w0)); }
     if (!yokai) spawnYokai(s);
-    var W = D.viewBox[0], H = D.viewBox[1]; css(); document.body.classList.add('mp-full'); drawn = null;
+    var W = D.viewBox[0], H = D.viewBox[1]; css(); drawn = null;
     host.innerHTML = '<div class="mp-w"><svg id="mp-svg" viewBox="' + vb.join(' ') + '" xmlns="' + NS + '"><defs><mask id="mp-land-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><image href="../assets/wm3/' + view + '_land.webp" x="0" y="0" width="' + W + '" height="' + H + '"/></mask></defs>' + bg(view) + '<g id="mp-tiles"></g><rect width="' + W + '" height="' + H + '" fill="' + TINT[se] + '" pointer-events="none"/><g id="mp-layer"></g></svg>' +
       '<div class="mp-top"><span class="mp-at"><b>' + esc(curKuni(s) === 0 && !flags.pos ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : (flags.pos ? V7Land.place(G.state) + '（野外）' : ck.n + '・' + ck.castle)) + '</b>　' + se + '　本月第 ' + (d + 1) + ' 天</span>' + rankBar(s) + '<div class="mp-help" id="mp-help" hidden>點城看這一國的資訊、沿街道遠行；點空地可以離開街道自由走。放大可看到支城、町、名所、忍里、海賊砦。港口可搭船往' + (view === 'cn' ? '日本' : '中原') + '。★＝你的領地，紫色光圈＝妖魔城，紫火＝遊蕩妖魔' + (rankLv() >= 4 ? '；點相鄰敵國可出兵' : '') + '。滾輪或雙指縮放、拖曳移動。</div></div>' +
       '<div class="mp-btn"><button id="mp-zi" title="放大">＋</button><button id="mp-zo" title="縮小">－</button><button id="mp-me" title="回到主角">主角</button>' + (view === 'jp' ? '<button id="mp-home" title="回到尾張">尾張</button><button id="mp-kinai" title="畿內・東海">近畿</button><button id="mp-all" title="天下全圖">天下</button><button id="mp-cn" title="看中原地圖">中原</button>' : '<button id="mp-all" title="中原全圖">全圖</button><button id="mp-jp" title="看日本地圖">日本</button>') + '<button id="mp-land" title="勢力版圖：淡色、濃色、不顯示">版圖</button><button id="mp-q" title="說明">？</button></div><button id="mp-stop" class="btn-primary" style="display:none">在下一國停下</button><div id="mp-info"></div></div>';
@@ -342,7 +342,7 @@
   window.V7Map = {
     view: function (l) { return l === 'cn' ? [200, 150, 1650, 1290] : [300, 520, 1420, 940]; }, bg: bg, along: function (a, b, t) { return along(way(a, b), t); }, zoom: function (v) { setVb(v); },
     show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
-    hide: function () { host = null; document.body.classList.remove('mp-full'); }, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
+    hide: function () { host = null; }, css: css, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
     open: function (k) { sel = k; if (host && $('mp-svg')) { drawLayer(); info(); } },
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { drawLayer(); info(); } },
