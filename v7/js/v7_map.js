@@ -188,7 +188,7 @@
     var p = sel.split(':'), t = p[0], k = p.slice(1).join(':'), h = '';
     if (t === 'kuni') {
       var q = K.by[+k], f = owner(s, q), rt = route(cur, q.i), sl = seaLeg(rt[1]), via = rt[1].slice(1, -1).map(function (i) { return K.by[i].n; });
-      h = '<b>' + esc(q.n) + '國</b>（' + esc(q.reg) + '）　本城：' + esc(q.castle) + '　支城：' + esc(q.sub) + '<br>地形：' + esc(q.ter) + '　特產：' + esc(q.sp) +
+      h = '<b>' + esc(q.n) + '國</b>（' + esc(q.reg) + '）　本城：' + esc(q.castle) + '　支城：' + esc(q.sub) + '、' + esc(V7Land.subName(q.i, 2)) + '<br>地形：' + esc(q.ter) + '　特產：' + esc(q.sp) +
         '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(f.dip || '') + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + rt[0] + ' 天' + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));

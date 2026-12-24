@@ -141,7 +141,7 @@
   function ifu(s, C, before, after, n) {
     var kill = 1 - after / Math.max(1, before), T = n >= 4 && kill > 0.55 ? 2 : n >= 3 && kill > 0.4 ? 1 : 0, f = C.foe, me = V7Kuni.myFac(s), t = [], N = nb(s); if (f < 0) return '';
     V7Kuni.neighbors(C.k).concat([C.k]).forEach(function (k) { if (V7Kuni.owner(s, k) !== f) return; weaken(s, k, { cut: [0.08, 0.14, 0.22][T], mor: [6, 12, 18][T] }); });
-    t.push('鄰近的' + fn(f) + '守軍動搖'); if (T >= 1 && !V7Land.sub(s, C.k) && Math.random() < 0.6) { V7Land.takeSub(s, C.k); t.push(q(C.k).sub + '開門歸順'); }
+    t.push('鄰近的' + fn(f) + '守軍動搖'); if (T >= 1 && !V7Land.sub(s, C.k, 1) && Math.random() < 0.6) { V7Land.takeSub(s, C.k); t.push(q(C.k).sub + '開門歸順'); }
     if (T === 2 && me != null) { var L = V7Kuni.neighbors(C.k).filter(function (k) { return V7Kuni.owner(s, k) === f && V7Kuni.capital(s, f) !== k; }); if (L.length && Math.random() < 0.45) { var k = L[rnd(L.length)]; if (me === -1) { s.flags.conq[k] = 1; dom(s, k); } else { s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[k] = me; } t.push(q(k).castle + '不戰而降，歸入' + (me === -1 ? '你的麾下' : '主家')); } if (!(s.flags.feats || {}).x) G.addFeat({ id: 'nb_ifu', name: '威風堂堂', path: '武士', summary: '一場大勝，鄰近的城池望風而動。' }); }
     conq(s).forEach(function (k) { ca(s, k).d.forEach(function (d) { if (!d.o) d.a = Math.min(100, d.a + 5 * (T + 1)); }); });
     var m = '威風「' + '小中大'[T] + '」：' + t.join('、') + '。'; log('【威風】' + m); toast('威風「' + '小中大'[T] + '」！'); return m;

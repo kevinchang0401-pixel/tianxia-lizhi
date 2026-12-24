@@ -81,3 +81,4 @@
 - v7.52：`v7_house.js`（`V7House`，狀態 `flags.hs`）＝主君壽命與繼位＋直談、相性、主義、家寶、婚配、役職、14 項新政策。透過 `V7Nobu._x` 擴充領國經營的分頁／指令／政策；`V7Kuni.lordOf` 會先讀 `flags.hs.lord`，所以不要再寫死各家家主 id。
 - v7.53：野戰要所與退路（`B.keys`／`B.back`）、運糧解圍（`V7Campaign.supply`，野戰選項 `cart:1`）、護衛戰（`V7Grid2.brawl` 的 `vip:1`）、第二特產（國號＋1000）與販路（`flags.routes`、`flags.rtry`）。
 - v7.54：市街戰（`V7Campaign` 的 `fight(C,false,true)`，合戰選項 `town:1`，只在中國本城）；依賴增至 83 種。
+- v7.55：每國第二座支城（地圖點型別 `u`，`flags.subs['國號u']`，`V7Land.subName(k,2)`），硝石 `flags.nit`、火藥 `flags.pow`。

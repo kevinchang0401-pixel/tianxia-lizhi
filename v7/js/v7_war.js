@@ -54,7 +54,7 @@
   function terr(u) { if (B.kind !== 'field') return 1; var c = B.map[u.y][u.x]; if (T[u.type].ship) return 1; return u.type === '忍者' && NIN[c] ? NIN[c] : TR[c][2]; }
   function dmg(a, d, how, mult) { // how：hit 直接、shot 射擊
     var Ta = T[a.type], Td = T[d.type], A = (0.5 + (a.統 + a.武) / 200) * (0.85 + a.lv * 0.06) * (how === 'shot' ? Ta.s : Ta.a) * terr(a) * (a.st.atk ? 1.25 : 1) * (1 + keyN(a.team) * 0.05), D = (0.5 + d.統 / 100) * Td.d * terr(d) * (d.st.def ? 1.35 : 1) * (d.st.fort ? 1.6 : 1);
-    if (how === 'shot') A *= windF(a, d); if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
+    if (how === 'shot') A *= windF(a, d); if (B.o.pow && Ta.gun && a.team === 'p') A *= 1.15; if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
     return Math.max(1, Math.round(a.sol * 0.15 * (0.5 + a.mor / 200) * A / D * rf(0.9, 1.1) * (mult || 1)));
   }
   function hurt(d, n, a, mor) {
