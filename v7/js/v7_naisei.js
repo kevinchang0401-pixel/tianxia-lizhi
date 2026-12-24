@@ -25,7 +25,7 @@
     }, 0);
     msg = res && res.message || ''; R();
   }
-  function power(d) { return (d.t || 0) + (d.w || 0) * 150 + d.o * 2; }
+  function power(d) { return (d.t || 0) + (d.w || 0) * 150 + d.o * 2 + (d.lb || 0); }
   function invade(core) {
     var s = core.state, ids = Object.keys((s.flags && s.flags.conq) || {}); if (!ids.length || !K) return;
     if (Math.random() > 0.12) return;
@@ -42,7 +42,7 @@
     h += '<p style="font-size:13px;color:#555">每個指令花一筆錢、不佔月份。防衛力＝兵力＋城防×150＋治安×2；每月約 12% 機率有不友好的勢力來攻。</p>';
     ids.forEach(function (i) {
       var d = dom(s, i), q = K.by[i];
-      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + esc(q.n) + '國・' + esc(q.castle) + '</b>　農業 ' + d.a + '　商業 ' + d.c + '　治安 ' + d.o + '%　兵力 ' + d.t + '　城防 ' + d.w + ' 級　<b>防衛力 ' + power(d) + '</b>　年貢約 ' + (d.a + d.c) * 10 + ' 貫<br>' +
+      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:6px 0"><b>' + esc(q.n) + '國・' + esc(q.castle) + '</b>　農業 ' + d.a + '　商業 ' + d.c + '　治安 ' + d.o + '%　兵力 ' + d.t + '　城防 ' + d.w + ' 級　<b>防衛力 ' + power(d) + '</b>' + (d.lb ? '（含城主加成 ' + d.lb + '）' : '') + '　年貢約 ' + (d.a + d.c) * 10 + ' 貫<br>' +
         Object.keys(CMD).map(function (k) { var why = CMD[k].ok(d); return '<button data-nc="' + k + '" data-i="' + i + '"' + (why || s.gold < CMD[k].cost ? ' disabled title="' + esc(why) + '"' : '') + '>' + CMD[k].n + '（' + CMD[k].cost + '）</button>'; }).join(' ') + '</div>';
     });
     h += '<p style="color:#a33;min-height:1.3em">' + esc(msg) + '</p>'; box.innerHTML = h;

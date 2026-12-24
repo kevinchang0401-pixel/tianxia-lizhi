@@ -138,7 +138,7 @@
 
   /* ---------- 傷害 ---------- */
   function adv(a, d) {
-    if (a.k === 'spear' && d.k === 'horse') return 1.3; if (a.k === 'horse' && (d.k === 'bow' || d.k === 'gun')) return 1.3; if ((a.k === 'bow' || a.k === 'gun') && (d.k === 'spear' || d.k === 'foot')) return 1.15;
+    if (a.k === 'spear' && d.k === 'horse') return 1.3; if (a.k === 'horse' && (d.k === 'bow' || d.k === 'gun')) return 1.3; if ((a.k === 'bow' || a.k === 'gun') && (d.k === 'spear' || d.k === 'foot')) return 1.15; if ((a.k === 'foot' || a.k === 'spear') && (d.k === 'bow' || d.k === 'gun')) return 1.15;
     if (d.k === 'spear' && a.k === 'horse') return 0.8; if ((d.k === 'bow' || d.k === 'gun') && a.k === 'horse') return 0.9; return 1;
   }
   function troopDmg(a, d, mult, ranged) {
