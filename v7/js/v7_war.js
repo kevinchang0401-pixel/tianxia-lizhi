@@ -243,7 +243,8 @@
   function auto() { B.npc = true; B.fast = true; if (B.next) B.next(); }
 
   /* ================= 畫面 ================= */
-  function paint() { // 戰場底圖：整張畫一次，山、林、河連成一片
+  function paint() { // 戰場底圖：V7Look 依地形格子畫成一整片；沒有它才用下面的簡圖
+    if (window.V7Look) return V7Look.ground(B.map, { wx: B.wx, town: B.o.town, sea: B.sea, seed: (B.o.name || '').length * 7, keys: B.keys && B.keys.map(function (k) { return { x: k.x * 50 + 25, y: k.y * 50 + 25 }; }) }).toDataURL('image/jpeg', 0.88);
     var cv = document.createElement('canvas'), z = 2; cv.width = W * CS * z; cv.height = H * CS * z; var c = cv.getContext('2d'); c.scale(z, z); var snow = B.wx === '雪', seed = 7; function rr() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
     c.fillStyle = snow ? '#dfe6e2' : '#a8bd78'; c.fillRect(0, 0, W * CS, H * CS); for (var i = 0; i < 2600; i++) { c.fillStyle = rr() < 0.5 ? (snow ? '#cfd9d6' : '#98b069') : (snow ? '#f2f6f4' : '#b7ca8a'); c.fillRect(rr() * W * CS, rr() * H * CS, 1 + rr() * 3, 1.2); }
     function each(k, f) { for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (k.indexOf(B.map[y][x]) >= 0) f(x, y, x * CS + CS / 2, y * CS + CS / 2); }
@@ -332,7 +333,7 @@
     else if (a[0] === 'tg') { u.acted = 1; cast(u, B.card, targets(u, B.card)[+a[1]]); delete u.st.hide; done(); }
   }
   function ground(o) { // 給即時會戰用：同一套地形、部隊能力與底圖
-    B = { kind: 'field', role: o.role, o: o, log: [], u: [], fence: {}, trap: {}, wx: o.wx || weather(), wind: 0 }; B.sea = o.kind === 'field' && o.ter === '海'; B.map = B.sea ? seaMap() : o.town ? townMap() : genMap(o.ter); if (o.kind === 'castle') B.map = B.map.map(function (r) { return r.map(function (c) { return /[wb]/.test(c) ? 'p' : c; }); }); var u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); B.u = u; place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); keysInit(); var r = { map: B.map, wx: B.wx, u: u, keys: o.kind === 'castle' ? [] : B.keys || [], src: null }; if (o.kind === 'castle') { B.keys = []; B.town = 0; } if (o.box) r.src = paint(); B = null; return r;
+    B = { kind: 'field', role: o.role, o: o, log: [], u: [], fence: {}, trap: {}, wx: o.wx || weather(), wind: 0 }; B.sea = o.kind === 'field' && o.ter === '海'; B.map = B.sea ? seaMap() : o.town ? townMap() : genMap(o.ter); if (o.kind === 'castle') B.map = B.map.map(function (r) { return r.map(function (c) { return /[wb]/.test(c) ? 'p' : c; }); }); var u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); B.u = u; place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); keysInit(); var r = { map: B.map, wx: B.wx, u: u, keys: o.kind === 'castle' ? [] : B.keys || [], src: null }; if (o.kind === 'castle') { B.keys = []; B.town = 0; } if (o.box && !window.V7Look) r.src = paint(); B = null; return r;
   }
   function unit(o, m, team, i) { B = { kind: 'field', role: o.role, o: o, log: [], u: [], map: [], fence: {}, trap: {}, wx: '晴', wind: 0 }; m.type = m.type || o.typeOf(m.cid); var u = mk(m, team, i); B = null; u.lead = false; return u; }
   window.V7War = { bind: function (g) { G = g; }, battle: battle, T: T, ground: ground, unit: unit, TERM: TERM, talkLv: function () { return (G.state.skills || {}).交涉 || 0; }, gold: function () { return function (n) { if (n) G.state.gold += n; return G.state.gold; }; }, get busy() { return !!B || !!(window.V7RtWar && V7RtWar.busy); }, _dbg: { get B() { return B; }, C: C, ready: ready, targets: targets, cast: cast, kill: function () { B = null; }, cmd: cmd, auto: auto, reach: reach } };

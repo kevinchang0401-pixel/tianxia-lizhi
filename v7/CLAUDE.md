@@ -93,3 +93,4 @@
 - v7.64：`v7_rtwar.js` 加攻城（`Q.gates`、`siegeTick`、`thinkS`，12 秒算一日）與海戰；格子能不能走看 `cost(u,x,y)`。`V7War.ground` 支援城與海，`V7War.unit(o,m,team,i)` 建援軍備隊。市街、運糧仍走回合制。
 - v7.65：`v7_life.js` 工作加 `treasure`、`merc`（用 `V7Campaign.serve`）。**對照表補齊某項時，要直接改原本那一列，不要只在文末附新表**；上次因此把已完成的項目誤報成缺少。
 - v7.66：`v7_rtwar.js` 支援市街（`Q.town`，房舍 `h` 不能走，三處全佔即勝）與攻城議和 `parley()`（條件用 `V7War.TERM`，回傳 `soft/peace/terms` 同回合制）。`V7Guild.canTop` 改三座據點。運糧仍只有回合制。
+- v7.67 戰鬥畫面重畫：新模組 `js/v7_look.js`（V7Look：戰場地形、樹、房舍、城牆天守、士兵小圖、騎馬、船，全部程式繪製，士兵取自 `assets/act`）。`v7_rtwar.js` 改全螢幕（手機畫布在上可左右捲、會自動跟隨交戰處），`v7_duel.js` 個人戰改用彩繪背景＋全身人物。數值與規則沒動。回合制合戰共用同一張地形。建築去背圖在 `assets/wm2/`。
