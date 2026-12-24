@@ -16,7 +16,7 @@
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
     { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養一個月，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '妖魔城', tab: 'castle' }, { t: '格子戰', node: 'grid2-card' }] },
-    { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '攻城戰', node: 'siege-card' }] }
+    { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '攻城戰', node: 'siege-card' }] }
   ];
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，一個月就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
