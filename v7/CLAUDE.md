@@ -87,3 +87,4 @@
 - v7.58：`v7_clan.js` 新增造園 `clan.deco`、旅行、隱居 `m.ret`、結魂代碼（`codeOf`/`readCode`，匯入一律清洗名字並驗數值）；`v7_clanwar.js` 迷宮由樓層固定種子產生，已探明的格子存 `clan.maps`，`beat()` 每 1.1 秒讓妖物走一步。
 - v7.59：町在 `v7_land.js`（點型別 `m`，`flags.mach`＝人在哪國的町，`V7Land.mach(s)`；`flags.mlv` 繁榮）。人在町裡時不開評定，`enter()` 會攔下城與自宅。1621 年末結局在 `v7_chron.js` 的 `era()`。
 - v7.60：`v7_host.js` 都督 `flags.tt`、放浪軍 `flags.ban`、流亡勢力 `flags.wan`、積壓（`iss.m0`）。`V7Campaign` 的自帶兵由 `V7Host.men/out/back` 補進；`serve(k,role,f,foe,{men,mor})`。
+- v7.61：`v7_clangear.js` 一族武具（`clan.box/seen/stk`、`m.eq`），戰鬥數值由 `V7ClanGear.stat(m)` 給 `ally()`；舊存檔的 `m.w/m.a` 階級在 `up()` 換成同階實物。
