@@ -42,6 +42,9 @@
   function lordOf(f) { if (!K || !K.fac[f]) return null; if (CN_LORD[f]) return CN_LORD[f]; if (K.fac[f].lordId) return K.fac[f].lordId; return f === 0 ? 'sg_001' : 'lord_' + f; }
   function kuniOf(c) { if (!c) return 0; if (CASTLE[c.初始據點] != null) return CASTLE[c.初始據點]; if (K) { var q = K.kuni.filter(function (k) { return k.n === c.初始據點; })[0]; if (q) return q.i; } return 0; }
   function heroId(s) { return s && s.hero && s.hero.cid; }
+  /* 被斬首的人從名冊移到墓園，之後不會再出現；換存檔或重開時還原 */
+  var grave = {};
+  function syncDead(s) { var d = (s && s.flags && s.flags.dead) || {}, L = G && G.data && G.data.characters; if (!L) return; Object.keys(grave).forEach(function (id) { if (!d[id]) { L.push(grave[id]); delete grave[id]; } }); Object.keys(d).forEach(function (id) { var i = L.findIndex(function (c) { return c.id === id; }); if (i >= 0) { grave[id] = L[i]; L.splice(i, 1); } }); }
   function taken(s, id) { return id === heroId(s) || (((s.flags || {}).ret || {}).list || []).some(function (m) { return m.id === id; }); }
   function lordFac(id) { for (var i = 0; i < K.fac.length; i++) if (!K.fac[i].hide && lordOf(i) === id) return i; return null; }
   /* 人物的主家：家主本人→自家；三國看勢力欄；戰國看家名；劍豪、商人、茶人等是自由身（null） */
@@ -64,8 +67,8 @@
   /* 我方勢力：仕官中＝主家（舊存檔預設 0 號），獨立且有領地＝-1，浪人＝null */
   function myFac(s) { var c = s.career; if (c && c.rankLevel >= 1) return c.fac != null ? c.fac : 0; return Object.keys((s.flags || {}).conq || {}).length ? -1 : null; }
   window.V7Kuni = {
-    myFac: myFac, lordFac: lordFac, affil: affil,
-    bind: function (game) { G = game; var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id); if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 劍術: 70, 兵法: 70 } } : null; }; },
+    syncDead: syncDead, myFac: myFac, lordFac: lordFac, affil: affil,
+    bind: function (game) { G = game; var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 劍術: 70, 兵法: 70 } } : null; }; },
     load: load, apply: function () { if (G && G.state) apply(G.state); }, get K() { return K; }, owner: owner, lordOf: lordOf, kuniOf: kuniOf, garrison: garrison, capital: capital, neighbors: neighbors, taken: taken, HOUSES: HOUSES, CASTLE: CASTLE
   };
   window.V7Hero = {

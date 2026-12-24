@@ -175,7 +175,7 @@
     }
     if (seat == null) return; show('');
   }
-  function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov'); }
+  function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Campaign && V7Campaign.busy) || (window.V7Roads && V7Roads.open) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov'); }
   function dueNow(s) { return s && !s.ending && !s.pendingEventId && s.month % 2 === 1 && day(s) <= 10 && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
   function check() {
     var s = G.state; if (!s || !K() || busy()) return;
@@ -183,6 +183,7 @@
     if (dueNow(s) && here(s) === home(s)) { if (indep(s)) hostCouncil(); else council(); }
   }
   function miss(s) { // 上旬過了還沒出席
+    if (s.flags.camp) return; // 出征在外不算缺席
     if (s.month % 2 !== 1 || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; s.flags.hyM = absM(s);
     if (s.flags.joinM === absM(s)) return; var m = s.flags.meirei; s.flags.meirei = null; V7Hyojo.addMerit(s, m ? -30 : -15, '缺席' + V7Hyojo.meetName(s) + (m ? '，主命作廢' : '')); if (rank(s) >= 1) s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) - 4, 0, 100); V7Hyojo.toast('錯過了' + V7Hyojo.meetName(s) + '（功勳下降）');
   }
@@ -222,7 +223,7 @@
     if (r === 4 && !(m && m.k === 'siege' && m.kuni === k)) return { ok: false, why: '侍大將要有主命才能出兵；部將以上可以自行請戰。' }; return { ok: true };
   }
   function siegeMap(k) { var q = K().by[k], cap = K().kuni.some(function (x) { return V7Kuni.capital(G.state, V7Kuni.owner(G.state, k)) === k; }); if (q.land === 'cn') return { 平原: 'siege_07_luoyang', 山地: 'siege_09_jiange', 沿海: 'siege_08_jingzhou', 雪國: 'siege_06_hulao' }[q.ter] || 'siege_10_border'; return cap && q.ter === '平原' ? 'siege_05_renkaku' : { 平原: 'siege_01_hirajiro', 山地: 'siege_02_yamajiro', 沿海: 'siege_04_mizujiro', 雪國: 'siege_03_hirayama' }[q.ter] || 'siege_10_border'; }
-  function sortie(k) { var i = sortieInfo(G.state, k); if (!i.ok) { V7Hyojo.toast(i.why); return; } V7Siege.preset(siegeMap(k), 'atk', k); V7Town.openFac('shiro', 'siege-card'); }
+  function sortie(k) { var i = sortieInfo(G.state, k); if (!i.ok) { V7Hyojo.toast(i.why); return; } V7Campaign.open(k, 'atk'); }
   function spoils(s, k) { // 攻下的國歸誰：獨立＝自己；家臣依身分有領地上限，其餘歸主家
     var f = V7Kuni.myFac(s); if (f == null || f < 0) return true; var lim = { 5: 1, 6: 2, 7: 99 }[rank(s)] || 0; if (conqs(s).length < lim) return true;
     s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[k] = f; return false;

@@ -142,16 +142,17 @@
     if (a.k === 'spear' && d.k === 'horse') return 1.3; if (a.k === 'horse' && (d.k === 'bow' || d.k === 'gun')) return 1.3; if ((a.k === 'bow' || a.k === 'gun') && (d.k === 'spear' || d.k === 'foot')) return 1.15; if ((a.k === 'foot' || a.k === 'spear') && (d.k === 'bow' || d.k === 'gun')) return 1.15;
     if (d.k === 'spear' && a.k === 'horse') return 0.8; if ((d.k === 'bow' || d.k === 'gun') && a.k === 'horse') return 0.9; return 1;
   }
+  function flank(a, d) { return Math.min(3, friends(a).filter(function (u) { return u !== a && dist(u, d) === 1; }).length); } // 挾擊：旁邊每多一隊友軍，傷害 +15%
   function troopDmg(a, d, mult, ranged) {
     var atkE = a.atk * a.st.atkMul, red = Math.min(0.6, d.def * d.st.defMul / 300 + (defCell(d) + d.swDef) / 100);
-    var m = a.soldiers * 0.10 * (0.6 + atkE / 100) * adv(a, d) * (0.5 + a.morale / 200) * (mult || 1) * (1 - red) * rf(0.9, 1.1);
+    var m = a.soldiers * 0.10 * (0.6 + atkE / 100) * adv(a, d) * (0.5 + a.morale / 200) * (mult || 1) * (1 + 0.15 * flank(a, d)) * (1 - red) * rf(0.9, 1.1);
     if (ranged && d.st.arrT > 0) m *= 1 - d.st.arrowRes / 100;
     return Math.max(1, Math.round(m));
   }
   function hurt(d, n, src) {
     var before = d.soldiers; d.soldiers = Math.max(0, d.soldiers - n); var lost = before - d.soldiers;
     d.morale -= Math.round(lost / d.max * 55 + 2);
-    if (d.soldiers <= 0 || d.morale <= 0) { log('　' + d.name + '隊潰滅！'); if (src) src.morale = Math.min(100, src.morale + 8); }
+    if (d.soldiers <= 0 || d.morale <= 0) { log('　' + d.name + '隊潰滅！'); if (d.lead && !d.fell) { d.fell = 1; S.troops.forEach(function (u) { if (u.team === d.team && u !== d) u.morale -= 25; }); log('　★ ' + (d.team === 'p' ? '我軍' : '敵軍') + '總大將敗走，全軍動搖！士氣 −25'); } if (src) src.morale = Math.min(100, src.morale + 8); }
   }
   function hurtStruct(sc, key0, n) {
     if (!sc || sc.hp <= 0) return; sc.hp = Math.max(0, sc.hp - n);
@@ -386,7 +387,7 @@
     for (y = 0; y < GH; y++) for (x = 0; x < GW; x++) h += cellHtml(x, y, hl[key(x, y)]);
     S.troops.forEach(function (t) {
       if (t.soldiers <= 0 || t.morale <= 0) return;
-      h += '<div class="sgt ' + t.team + (sel === t ? ' sel' : '') + '" data-id="' + esc(t.id) + '" style="left:' + t.x * CELL + 'px;top:' + t.y * CELL + 'px">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '<span class="g0">' + esc(t.name.slice(0, 1)) + '</span>') + (TROOP_IMG[t.type] ? '<i class="sgty" style="background-image:url(../assets/art2/troop/' + TROOP_IMG[t.type] + '.webp)" title="' + esc(t.type) + '"></i>' : '') + '<em>' + t.soldiers + '</em><u>' + esc(t.name.slice(0, 2)) + '</u></div>';
+      h += '<div class="sgt ' + t.team + (sel === t ? ' sel' : '') + '" data-id="' + esc(t.id) + '" style="left:' + t.x * CELL + 'px;top:' + t.y * CELL + 'px">' + (t.img ? '<img src="' + esc(t.img) + '" alt="">' : '<span class="g0">' + esc(t.name.slice(0, 1)) + '</span>') + (TROOP_IMG[t.type] ? '<i class="sgty" style="background-image:url(../assets/art2/troop/' + TROOP_IMG[t.type] + '.webp)" title="' + esc(t.type) + '"></i>' : '') + '<em>' + t.soldiers + '</em><u>' + (t.lead ? '★' : '') + esc(t.name.slice(0, 2)) + '</u></div>';
     });
     return h;
   }
@@ -401,7 +402,7 @@
     h += '<div class="sgside"><div class="sgbox"><b>' + esc(S.map.name) + '</b>（' + esc(S.map.castleType) + '・難度 ' + S.diff + '）第 ' + S.round + '／' + S.maxRounds + ' 回合・我軍' + (S.map.field ? (S.role === 'atk' ? '主攻' : '迎擊') : (S.role === 'atk' ? '攻城' : '守城')) + '<br><small>' + (S.map.field ? (S.role === 'atk' ? '殲滅敵軍全部部隊即勝；撐過 ' + S.maxRounds + ' 回合未能殲滅則敗。' : '撐過 ' + S.maxRounds + ' 回合，或擊潰敵軍全部部隊。') : S.role === 'atk' ? '破門或破牆後佔領本丸（金色格）；全滅守軍也算勝。' : '守滿 ' + S.maxRounds + ' 回合，或擊退全部攻城部隊。') + '</small></div></div>';
     h += '<div class="sgwrap"><div class="sgboard" id="sg-board" style="width:' + GW * CELL + 'px;height:' + GH * CELL + 'px">' + boardHtml() + '</div></div>';
     h += '<div class="sgside"><div class="sgbox" id="sg-info">' + infoHtml() + '</div><div class="sgbox"><b>本回合指令</b><br>' + S.troops.filter(function (t) { return t.team === 'p' && t.soldiers > 0 && t.morale > 0; }).map(function (t) { return '<div>' + esc(t.name) + '隊（兵' + t.soldiers + '・氣' + t.morale + '）：' + esc(orderText(t)) + '</div>'; }).join('') +
-      (S.over ? '<button id="sg-end" class="btn-primary">結算（10 日）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>') + '</div></div>';
+      (S.over ? '<button id="sg-end" class="btn-primary">結算（10 日）</button>' : '<button id="sg-go" class="btn-primary"' + (busy || S.phase !== 'plan' ? ' disabled' : '') + '>全部下令完畢・開始結算</button> <button id="sg-auto" ' + (busy ? 'disabled' : '') + '>全軍自動指揮本回合</button>' + ' <button id="sg-all" ' + (busy ? 'disabled' : '') + '>委任部將打到底</button>') + '</div></div>';
     h += '<div class="sgbox"><b>特技卡</b>（每場限用一次、每回合最多一張）<br>' + (S.cards || []).map(function (cd, i) { var c = cardOf(cd.id); return '<button data-card="' + i + '"' + (cd.used || S.cardRound === S.round || S.over || busy || S.phase !== 'plan' ? ' disabled' : '') + ' title="' + esc(c.d) + '" style="margin:2px;' + (cd.used ? 'opacity:.4' : '') + '">🃏 ' + esc(c.n) + (cd.used ? '（已用）' : '') + '<br><small>' + esc(c.d) + '</small></button>'; }).join('') + '</div>';
     h += '<div class="sglog" id="sg-log">' + S.log.slice(-9).map(esc).join('<br>') + '</div>';
     box.innerHTML = h;
@@ -409,6 +410,7 @@
     box.querySelectorAll('button[data-card]').forEach(function (b) { b.onclick = function () { playCard(+b.dataset.card); }; });
     var go = $('sg-go'); if (go) go.onclick = function () { resolveRound(core, RENDER); };
     var au = $('sg-auto'); if (au) au.onclick = function () { S.auto = true; resolveRound(core, RENDER).then(function () { S.auto = false; }); };
+    var al = $('sg-all'); if (al) al.onclick = async function () { var me = S; S.auto = S.fast = true; while (S === me && !S.over) await resolveRound(core, RENDER); if (S === me) { S.auto = S.fast = false; draw(); } };
     var en = $('sg-end'); if (en) en.onclick = function () { finish(core); };
     var inf = $('sg-info'); if (inf) inf.onclick = function (e) { onInfo(e); };
     var lg = $('sg-log'); if (lg) lg.scrollTop = lg.scrollHeight;
@@ -463,10 +465,10 @@
   function menu(box, core) {
     if (!DATA) { box.innerHTML = '<p class="gnote">載入攻城資料中…</p>'; loadData().then(function () { draw(core, RENDER); }); return; }
     var st = core.state, rk = rankLv(core), nt = maxTeams(core), locked = !st || st.pendingEventId || st.ending;
-    if (rk < 4) { box.innerHTML = '<p class="gnote">攻城戰需要身分達「侍大將」以上才能領軍（目前：' + esc((st.career && st.career.rankName) || '浪人') + '）。到「更多系統→仕官」立功晉升後開放。妖魔城不能用軍隊，請用格子戰 v2。</p>'; return; }
+    if (rk < 4) { box.innerHTML = '<p class="gnote">合戰演習需要身分達「侍大將」以上才能領軍（目前：' + esc((st.career && st.career.rankName) || '浪人') + '）。到「更多系統→仕官」立功晉升後開放。妖魔城不能用軍隊，請用格子戰 v2。</p>'; return; }
     if (!MENU.mapId) MENU.mapId = DATA.maps[0].id; if (!MENU.setup || MENU.setup.length !== nt) MENU.setup = setupDefault(core, nt);
     var mission = missionOf(core);
-    var h = '<p class="gnote">身分可領 <b>' + nt + '</b> 部隊（侍大將 3、部將 4、家老／城主 5）。每回合全部隊下指令後同時結算，攻城／守城最多 30 回合；計略看智力差與運氣；兩隊相鄰可單挑（進入格子戰 v2）。</p>';
+    var h = '<p class="gnote"><b>合戰演習</b>：不佔領土地的練習場。真正的出兵請在大地圖點相鄰敵國「出兵攻打」。</p><p class="gnote">身分可領 <b>' + nt + '</b> 部隊（侍大將 3、部將 4、家老／城主 5）。每回合全部隊下指令後同時結算，攻城／守城最多 30 回合；計略看智力差與運氣；兩隊相鄰可單挑（進入格子戰 v2）。</p>';
     if (mission) h += '<p><b>本月軍議任務：</b>' + (mission.role === 'atk' ? '攻打' : '防守') + '「' + esc(mapName(mission.mapId)) + '」（完成獎勵 ×1.5）　<button id="sg-m" class="btn-primary"' + (locked ? ' disabled' : '') + '>接下任務</button></p>';
     h += '<p>戰場：<select id="sg-map">' + DATA.maps.map(function (m) { return '<option value="' + m.id + '"' + (m.id === MENU.mapId ? ' selected' : '') + '>' + esc(m.name + '（' + m.castleType + '・難度' + m.difficulty + '）') + '</option>'; }).join('') + '</select>　立場：<select id="sg-role"><option value="atk"' + (MENU.role === 'atk' ? ' selected' : '') + '>攻城</option><option value="def"' + (MENU.role === 'def' ? ' selected' : '') + '>守城</option></select></p>';
     h += '<div>' + MENU.setup.map(function (s, i) {
@@ -474,7 +476,7 @@
       return '<div>部隊' + (i + 1) + '：<b>' + esc(nm) + '</b>　兵種 <select data-i="' + i + '" data-f="type">' + Object.keys(TTYPE).map(function (k) { return '<option' + (k === s.type ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select>' +
         (MENU.role === 'atk' ? '　攻城兵器 <select data-i="' + i + '" data-f="sw"><option value="">（無）</option>' + DATA.sws.map(function (w) { return '<option value="' + w.id + '"' + (w.id === s.sw ? ' selected' : '') + '>' + esc(w.name + '・' + w.role) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     }).join('') + '</div>';
-    h += '<p><button id="sg-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>出陣</button></p><p id="sg-result" class="gnote">' + esc(MENU.msg || '') + '</p>';
+    h += '<p><button id="sg-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>開始演習</button></p><p id="sg-result" class="gnote">' + esc(MENU.msg || '') + '</p>';
     box.innerHTML = h;
     $('sg-map').onchange = function () { MENU.mapId = this.value; }; $('sg-role').onchange = function () { MENU.role = this.value; draw(); };
     box.querySelectorAll('select[data-i]').forEach(function (sl) { sl.onchange = function () { MENU.setup[+sl.dataset.i][sl.dataset.f] = sl.value; }; });
@@ -497,10 +499,10 @@
     var won = S.over === 'win', m = S.map, d = m.difficulty || 1, mult = S.mission ? 1.5 : 1, msg;
     core.runSystem(function (s) {
       if (won) {
-        var g = Math.round((200 + 150 * d) * mult), f = Math.round((4 + d * 2) * mult), mr = Math.round(60 * d * mult);
-        s.gold += g; s.stats.名望 = Math.min(100, s.stats.名望 + f); if (s.abil) { s.abil.統御 = Math.min(100, s.abil.統御 + 2); s.abil.智力 = Math.min(100, s.abil.智力 + 1); }
+        var g = S.mission ? 60 * d : 0, f = S.mission ? 1 + d : 0, mr = Math.round((S.mission ? 20 : 8) * d); // v7.42：這裡只剩演習，真正的合戰在 v7_campaign.js
+        s.gold += g; s.stats.名望 = Math.min(100, s.stats.名望 + f); if (s.abil) { s.abil.統御 = Math.min(100, s.abil.統御 + 1); s.abil.智力 = Math.min(100, s.abil.智力 + 1); }
         if (s.career) s.career.merit = (s.career.merit || 0) + mr;
-        msg = (m.field ? (S.role === 'atk' ? '野戰大勝：' : '野戰擊退來犯：') : (S.role === 'atk' ? '攻下' : '守住')) + m.name + '！貫高 +' + g + '、名望 +' + f + '、功勳 +' + mr + '、統御 +2。' + (S.mission ? '（軍議任務加成）' : '');
+        msg = (m.field ? (S.role === 'atk' ? '野戰大勝：' : '野戰擊退來犯：') : (S.role === 'atk' ? '攻下' : '守住')) + m.name + '！貫高 +' + g + '、名望 +' + f + '、功勳 +' + mr + '、統御 +1。' + (S.mission ? '（軍議任務加成）' : '');
       } else { var l = Math.min(s.gold, 80); s.gold -= l; s.stats.名望 = Math.max(0, s.stats.名望 - 3); msg = (m.field ? '野戰敗北' : S.role === 'atk' ? '攻城失敗' : '守城失敗') + '，損失 ' + l + ' 貫、名望 -3。'; }
       return { ok: true, message: msg };
     }, 1);

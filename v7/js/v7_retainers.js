@@ -104,6 +104,7 @@
     C.prototype._advanceMonth._ret = 1;
   })();
   window.V7Retainers = {
+    cap: function (s) { return cap(s); },
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
     _dbg: { get G() { return G; }, rt: function () { return rt(G.state); }, tick: function () { monthTick(G); }, cap: function () { return cap(G.state); } }
   };

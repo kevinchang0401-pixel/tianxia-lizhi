@@ -1,0 +1,305 @@
+/* v7.42 合戰引擎：野戰與攻城戰。規則依公開的官方說明書與攻略對照重做（清單見 docs/taiko5_check.md），程式、文字、數值公式自寫。
+ * 野戰：各備隊依序行動；先移動（地形耗移動力、進入敵軍旁邊就得停）再下命令；兵數歸零潰散、士氣歸零敗走，軍團長倒下該軍即敗。
+ *   地形同時影響攻與防；直接攻擊會被反擊；旁邊的友軍可能援護；不動待命可累積移動力；特技卡用特技點，每次行動完回 1 點。
+ * 攻城：一回合一日，沿城門一道一道打；攻方強襲／射擊／砲擊，守方死守／射擊；隨時可開軍議交涉、請援、撤退；本丸城門破即落城，糧盡士氣崩。 */
+(function () {
+  'use strict';
+  var G = null, B = null, box = null, W = 14, H = 9, CS = 50;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function rf(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function wait(ms) { return B && B.fast ? Promise.resolve() : new Promise(function (r) { setTimeout(r, ms); }); }
+  function pick(L) { return L[rnd(L.length)]; }
+  /* ---------- 兵種（移動、射程、直接攻擊、射擊、防禦、每人裝備費） ---------- */
+  var T = {
+    足輕: { mov: 4, rng: 2, a: 1, s: 0.55, d: 1, c: 0, k: '兵法', img: 'troop_spear', n: '不需物資，也能放箭' },
+    騎馬: { mov: 6, rng: 0, a: 1.35, s: 0, d: 1.15, c: 0.4, k: '馬術', img: 'troop_horse', n: '攻防都高，但不能射擊' },
+    鐵砲: { mov: 3, rng: 3, a: 0.75, s: 1.25, d: 0.8, c: 0.6, k: '砲術', gun: 1, img: 'troop_gun', n: '射擊越近越痛，雨雪不能用' },
+    大筒: { mov: 3, rng: 4, a: 0.5, s: 1.6, d: 0.6, c: 1.2, k: '砲術', gun: 1, big: 1, img: 'troop_cannon', n: '威力最大、最脆弱，能轟城門' },
+    騎馬鐵砲: { mov: 6, rng: 2, a: 1.2, s: 1.05, d: 1.05, c: 1.1, k: '馬術', gun: 1, img: 'troop_horse', n: '馬術、砲術都要 Lv3 才能編成' },
+    忍者: { mov: 5, rng: 2, a: 1.2, s: 0.65, d: 0.95, c: 0.3, k: '忍術', img: 'troop_ninja', n: '山林強，能配置在搦手門' }
+  };
+  var TR = { r: ['道', 1, 0.7, '#d8c79a'], p: ['平地', 1, 1, '#a9c47c'], f: ['森林', 2, 1.25, '#5f8f4a'], m: ['山', 3, 1.4, '#a08a63'], w: ['河', 3, 0.7, '#6fa3cf'], b: ['橋', 1, 0.7, '#b98f5a'], c: ['城', 1, 1.2, '#cfc6b4'] };
+  var NIN = { p: 0.9, f: 1.4, m: 1.6, r: 0.6, w: 0.6 };
+  var STY = { 晴: '☀', 陰: '☁', 雨: '🌧', 雪: '❄' };
+  function wet() { return B.wx === '雨' || B.wx === '雪'; }
+
+  /* ---------- 部隊 ---------- */
+  function who(id) { var s = G.state; if (id === 'player') { var ab = s.abil || {}, sk = s.skills || {}; return { name: V7Hero.name(), img: V7Hero.img(), 統: ab.統御 || 40, 武: ab.武力 || 40, 智: ab.智力 || 40, 魅: ab.魅力 || 40, sk: sk }; } var c = G.getCharacterById(id) || {}; return { name: c.name, img: V7Axis.face(id), 統: c.統御 || 50, 武: c.武力 || 50, 智: c.智力 || 50, 魅: c.魅力 || 50, sk: c.技藝熟練 || {} }; }
+  function lvOf(w, k) { return Math.floor(((w.sk || {})[k] || 0) / 20); }
+  function mk(o, team, i) {
+    var w = who(o.cid), t = T[o.type] ? o.type : '足輕', u = { id: team + i, cid: o.cid, n: w.name, img: w.img, team: team, type: t, sol: o.sol, max: Math.max(o.max || 0, o.sol, 1), mor: clamp(o.mor, 1, 120), 統: w.統, 武: w.武, 智: w.智, 魅: w.魅, lead: i === 0, st: {}, bonus: 0, x: 0, y: 0 };
+    u.lv = lvOf(w, T[t].k); u.tac = lvOf(w, '兵法'); u.nin = lvOf(w, '忍術'); u.gun = lvOf(w, '砲術'); u.bow = lvOf(w, '弓術'); u.gmax = 4 + Math.min(5, u.tac) + (u.智 >= 80 ? 1 : 0); u.g = Math.ceil(u.gmax / 2); u.cards = cardsOf(u); u.turn = o.cid === B.traitor; return u;
+  }
+  function live(u) { return u.sol > 0 && u.mor > 0 && !u.gone; }
+  function units(team) { return B.u.filter(function (u) { return live(u) && (!team || u.team === team); }); }
+  function foesOf(u) { return B.u.filter(function (v) { return live(v) && v.team !== u.team; }); }
+  function pals(u) { return B.u.filter(function (v) { return live(v) && v.team === u.team && v !== u; }); }
+  function dist(a, b) { return Math.abs(a.x - b.x) + Math.abs(a.y - b.y); }
+  function at(x, y) { return B.u.filter(function (u) { return live(u) && u.x === x && u.y === y; })[0]; }
+  function log(t) { B.log.push(t); if (B.log.length > 80) B.log.shift(); }
+  function sum(team) { return units(team).reduce(function (t, u) { return t + u.sol; }, 0); }
+
+  /* ---------- 傷害 ---------- */
+  function terr(u) { if (B.kind !== 'field') return 1; var c = B.map[u.y][u.x]; return u.type === '忍者' && NIN[c] ? NIN[c] : TR[c][2]; }
+  function dmg(a, d, how, mult) { // how：hit 直接、shot 射擊
+    var Ta = T[a.type], Td = T[d.type], A = (0.5 + (a.統 + a.武) / 200) * (0.85 + a.lv * 0.06) * (how === 'shot' ? Ta.s : Ta.a) * terr(a) * (a.st.atk ? 1.25 : 1), D = (0.5 + d.統 / 100) * Td.d * terr(d) * (d.st.def ? 1.35 : 1) * (d.st.fort ? 1.6 : 1);
+    if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
+    return Math.max(1, Math.round(a.sol * 0.15 * (0.5 + a.mor / 200) * A / D * rf(0.9, 1.1) * (mult || 1)));
+  }
+  function hurt(d, n, a, mor) {
+    n = Math.min(d.sol, n); var r = d.sol / d.max; d.sol -= n; d.mor -= Math.round(n / d.max * 75 * (1.35 - r * 0.35)) + (mor || 0); d.fx = '−' + n; if (d.st.hide) delete d.st.hide;
+    if (live(d)) return n; d.mor = Math.max(0, d.mor); log((d.sol <= 0 ? '★ ' + d.n + '隊潰滅！' : '★ ' + d.n + '隊士氣崩潰，敗走！')); pals(d).forEach(function (u) { u.mor -= d.lead ? 40 : 10; }); if (a) units(a.team).forEach(function (u) { u.mor = Math.min(120, u.mor + 6); }); if (d.lead) B.leadOut = d.team; return n;
+  }
+  function strike(a, d, how, mult, o) { // 一次攻擊：反擊與援護
+    o = o || {}; var n = hurt(d, dmg(a, d, how, mult), a, o.mor); log(a.n + '隊' + (o.n ? '「' + o.n + '」' : how === 'shot' ? (T[a.type].gun ? '開火' : '放箭') : '突擊') + '，' + d.n + '隊折損 ' + n + '。');
+    if (live(d) && !o.noback && !d.st.confuse && (how === 'hit' ? true : T[d.type].s && dist(a, d) <= T[d.type].rng && !(T[d.type].gun && wet()))) { var b = hurt(a, dmg(d, a, how === 'hit' ? 'hit' : 'shot', 0.5), d); log('　' + d.n + '隊反擊，' + a.n + '隊折損 ' + b + '。'); }
+    if (o.nohelp || B.kind !== 'field') return; pals(a).forEach(function (p) { if (!live(d) || p.st.confuse || p.st.hide || Math.random() > 0.25 + p.tac * 0.05) return; var near = dist(p, d) === 1; if (near) { var q = hurt(d, dmg(p, d, 'hit', 0.45), p); log('　' + p.n + '隊援護，再折損 ' + q + '。'); } else if (dist(p, a) === 1 && T[p.type].s && dist(p, d) <= T[p.type].rng && !(T[p.type].gun && wet())) { var q2 = hurt(d, dmg(p, d, 'shot', 0.45), p); log('　' + p.n + '隊援護射擊，再折損 ' + q2 + '。'); } });
+  }
+
+  /* ---------- 特技卡 ---------- 目標 t：self／adj 相鄰敵／rng 射程內敵／near 三格內敵／all／gate；w：f 野戰 a 攻城方 d 守城方 */
+  var C = {
+    seigo: { n: '整軍', g: 1, w: 'fad', t: 'self', d: '重整隊伍，特技點 +3', ok: function (u) { return u.tac >= 1; }, run: function (u) { u.g = Math.min(u.gmax, u.g + 3); } },
+    guard: { n: '堅守', g: 2, w: 'fad', t: 'self', d: '防禦大增，2 回合', ok: function (u) { return u.統 >= 60; }, run: function (u) { u.st.def = 3; } },
+    cheer: { n: '鼓舞', g: 3, w: 'fad', t: 'self', d: '本隊與相鄰友軍士氣 +15', ok: function (u) { return u.魅 >= 65; }, run: function (u) { u.mor = Math.min(120, u.mor + 15); pals(u).forEach(function (p) { if (B.kind !== 'field' || dist(p, u) === 1) p.mor = Math.min(120, p.mor + 15); }); } },
+    fierce: { n: '奮戰', g: 3, w: 'fad', t: 'self', d: '本隊攻擊 +25%，3 回合', ok: function (u) { return u.武 >= 65; }, run: function (u) { u.st.atk = 4; } },
+    charge: { n: '騎馬突擊', g: 3, w: 'f', t: 'adj', d: '直接攻擊 ×1.8，不受反擊', ok: function (u) { return /騎馬/.test(u.type) && u.lv >= 1; }, run: function (u, d) { strike(u, d, 'hit', 1.8, { n: '騎馬突擊', noback: 1 }); } },
+    fireb: { n: '火矢', g: 2, w: 'fad', t: 'rng', dry: 1, d: '弓箭 ×1.5，額外打擊士氣', ok: function (u) { return !T[u.type].gun && T[u.type].s && u.bow >= 1; }, run: function (u, d) { strike(u, d, 'shot', 1.5, { n: '火矢', mor: 5 }); } },
+    rainb: { n: '連珠箭', g: 4, w: 'fad', t: 'rng', d: '連續放箭 3 次', ok: function (u) { return !T[u.type].gun && T[u.type].s && u.bow >= 3; }, run: function (u, d) { for (var i = 0; i < 3 && live(d); i++) strike(u, d, 'shot', 0.95, { n: '連珠箭', noback: 1, nohelp: 1 }); } },
+    three: { n: '三段擊', g: 4, w: 'fad', t: 'rng', dry: 1, d: '輪番射擊 ×2.2', ok: function (u) { return T[u.type].gun && u.gun >= 2; }, run: function (u, d) { strike(u, d, 'shot', 2.2, { n: '三段擊', noback: 1 }); } },
+    snipe: { n: '狙擊', g: 5, w: 'fad', t: 'rng', dry: 1, d: '瞄準大將：士氣 −25', ok: function (u) { return T[u.type].gun && u.gun >= 3; }, run: function (u, d) { strike(u, d, 'shot', 0.8, { n: '狙擊', mor: 25, noback: 1, nohelp: 1 }); } },
+    link: { n: '連攜', g: 4, w: 'f', t: 'adj', d: '和貼著同一敵軍的友軍一起進攻', ok: function (u) { return u.tac >= 2; }, run: function (u, d) { strike(u, d, 'hit', 1.1, { n: '連攜', nohelp: 1 }); pals(u).forEach(function (p) { if (live(d) && dist(p, d) === 1 && !p.st.confuse) strike(p, d, 'hit', 0.9, { n: '連攜', noback: 1, nohelp: 1 }); }); } },
+    taunt: { n: '挑釁', g: 3, w: 'fa', t: 'near', chk: '魅', d: '讓敵隊失去理智，追著自己打', ok: function (u) { return u.魅 >= 55 || u.智 >= 70; }, run: function (u, d) { d.st.taunt = 2; d.by = u.id; delete d.st.fort; } },
+    confuse: { n: '擾亂', g: 4, w: 'fad', t: 'near', chk: '智', d: '敵隊混亂，2 回合不能行動', ok: function (u) { return u.智 >= 70; }, run: function (u, d) { d.st.confuse = 2; delete d.st.fort; } },
+    craze: { n: '離間', g: 5, w: 'f', t: 'near', chk: '智', d: '敵隊錯亂，可能攻擊自己人', ok: function (u) { return u.智 >= 85 || u.nin >= 3; }, run: function (u, d) { d.st.craze = 2; } },
+    fear: { n: '威壓', g: 5, w: 'fad', t: 'all', d: '敵軍全體士氣 −8', ok: function (u) { return u.統 >= 85; }, run: function (u) { foesOf(u).forEach(function (d) { d.mor = Math.max(1, d.mor - 8); }); } },
+    hide: { n: '伏兵', g: 2, w: 'f', t: 'self', d: '在森林或山中隱身，下一擊 ×1.6', need: function (u) { return /[fm]/.test(B.map[u.y][u.x]) && !foesOf(u).some(function (d) { return dist(u, d) <= 1; }); }, ok: function (u) { return /足輕|忍者/.test(u.type) && u.tac >= 1; }, run: function (u) { u.st.hide = 9; } },
+    swift: { n: '神速', g: 4, w: 'f', t: 'self', again: 1, d: '移動力 +3，並且可以再移動一次', ok: function (u) { return u.統 >= 75 || u.type === '忍者'; }, run: function (u) { u.bonus += 3; u.moved = 0; } },
+    all: { n: '疾風之陣', g: 8, w: 'fad', t: 'self', lead: 1, d: '軍團長限定：全軍攻防提升 3 回合、移動 +1', ok: function (u) { return u.統 >= 85 && u.tac >= 3; }, run: function (u) { units(u.team).forEach(function (p) { p.st.atk = 4; p.st.def = 4; p.bonus += 1; }); } },
+    ram: { n: '力攻', g: 2, w: 'a', t: 'gate', d: '城門傷害 ×1.5', ok: function () { return true; }, run: function (u, g) { gateHit(u, g, 1.5, '力攻'); } },
+    burn: { n: '火攻', g: 3, w: 'a', t: 'gate', dry: 1, d: '城門傷害 ×2', ok: function (u) { return u.智 >= 55; }, run: function (u, g) { gateHit(u, g, 2, '火攻'); } },
+    dig: { n: '掘地道', g: 5, w: 'a', t: 'gate', d: '從地下挖過去：城門傷害 ×3.5，不受死守影響', ok: function (u) { return u.智 >= 72 || lvOf(who(u.cid), '開墾') >= 3; }, run: function (u, g) { gateHit(u, g, 3.5, '掘地道', 1); } },
+    boom: { n: '爆破城門', g: 5, w: 'a', t: 'gate', dry: 1, d: '城門傷害 ×4', ok: function (u) { return u.gun >= 3 || u.nin >= 3; }, run: function (u, g) { gateHit(u, g, 4, '爆破', 1); } },
+    oil: { n: '熱湯', g: 2, w: 'd', t: 'foes', d: '潑向門前全部敵軍', ok: function () { return true; }, run: function (u) { foesAt(u.at, u.team).forEach(function (d) { var n = hurt(d, dmg(u, d, 'hit', 0.42), u); log('　' + d.n + '隊被燙得哇哇叫，折損 ' + n + '。'); }); } },
+    rock: { n: '落石', g: 4, w: 'd', t: 'foes', d: '重創門前全部敵軍', ok: function (u) { return u.統 >= 60; }, run: function (u) { foesAt(u.at, u.team).forEach(function (d) { var n = hurt(d, dmg(u, d, 'hit', 0.85), u); log('　落石砸進' + d.n + '隊，折損 ' + n + '。'); }); } },
+    mend: { n: '緊急修繕', g: 5, w: 'd', t: 'self', d: '城門耐久回復三成', ok: function (u) { return u.智 >= 60; }, run: function (u) { var g = B.gates[u.at]; if (g.hp > 0) g.hp = Math.min(g.max, g.hp + Math.round(g.max * 0.3)); } }
+  };
+  function cardsOf(u) { return Object.keys(C).filter(function (k) { return C[k].ok(u); }); }
+  function side(u) { return B.kind === 'field' ? 'f' : u.team === B.atk ? 'a' : 'd'; }
+  function usable(u) { return u.cards.filter(function (k) { var c = C[k]; return c.w.indexOf(side(u)) >= 0 && (!c.lead || u.lead); }); }
+  function ready(u, k) { var c = C[k]; if (u.g < c.g || c.dry && wet() || c.need && !c.need(u)) return false; if (c.t === 'self' || c.t === 'all') return true; return targets(u, k).length > 0; }
+  function targets(u, k) {
+    var c = C[k]; if (c.t === 'gate') return u.at != null && B.gates[u.at].hp > 0 ? [B.gates[u.at]] : []; if (c.t === 'foes') return foesAt(u.at, u.team); if (B.kind !== 'field') return foesAt(u.at, u.team).filter(function (d) { return c.t !== 'rng' || T[u.type].s; });
+    return foesOf(u).filter(function (d) { if (d.st.hide && dist(u, d) > 1) return false; var q = dist(u, d); return c.t === 'adj' ? q === 1 : c.t === 'near' ? q <= 3 : q <= T[u.type].rng; });
+  }
+  function rate(u, d, c) { return !c.chk ? 1 : clamp(0.55 + (u[c.chk] - d.智) / 110 - (d.lead ? 0.08 : 0), 0.12, 0.95); }
+  function cast(u, k, d) { var c = C[k]; u.g -= c.g; log('◆ ' + u.n + '隊使出「' + c.n + '」'); if (c.chk && Math.random() > rate(u, d, c)) { log('　' + d.n + '隊不為所動。'); return; } c.run(u, d); }
+
+  /* ================= 野戰 ================= */
+  function genMap(ter) {
+    var m = [], x, y, p = { 平原: [0.07, 0.03], 山地: [0.22, 0.2], 沿海: [0.1, 0.05], 雪國: [0.18, 0.12] }[ter] || [0.12, 0.08];
+    for (y = 0; y < H; y++) { m.push([]); for (x = 0; x < W; x++) { var r = Math.random(); m[y].push(r < p[0] ? 'f' : r < p[0] + p[1] ? 'm' : 'p'); } }
+    for (var i = 0; i < 2; i++) for (y = 1; y < H - 1; y++) for (x = 1; x < W - 1; x++) { var n = [m[y - 1][x], m[y + 1][x], m[y][x - 1], m[y][x + 1]]; ['f', 'm'].forEach(function (k) { if (n.filter(function (c) { return c === k; }).length >= 2 && Math.random() < 0.5) m[y][x] = k; }); }
+    var ry = 2 + rnd(H - 4); for (x = 0; x < W; x++) { m[ry][x] = 'r'; if (Math.random() < 0.3) { ry = clamp(ry + (Math.random() < 0.5 ? 1 : -1), 1, H - 2); m[ry][x] = 'r'; } }
+    if (ter === '沿海' || Math.random() < 0.4) { var rx = 5 + rnd(4); for (y = 0; y < H; y++) { m[y][rx] = m[y][rx] === 'r' ? 'b' : 'w'; if (y < H - 1 && Math.random() < 0.35) { rx = clamp(rx + (Math.random() < 0.5 ? 1 : -1), 4, 9); m[y][rx] = m[y][rx] === 'r' ? 'b' : 'w'; } } if (!m.some(function (r) { return r.indexOf('b') >= 0; })) m[rnd(H)][rx] = 'b'; }
+    return m;
+  }
+  function weather() { var m = G.state.month, r = Math.random(); return m === 12 || m <= 2 ? (r < 0.25 ? '雪' : r < 0.6 ? '陰' : '晴') : r < (m === 6 || m === 9 ? 0.4 : 0.18) ? '雨' : r < 0.5 ? '陰' : '晴'; }
+  function fence(x, y) { return B.fence[x + ',' + y]; }
+  function costAt(u, x, y) { var c = B.map[y][x], w = c === 'w' ? Math.max(1, 5 - lvOf(who(u.cid), '水軍')) : TR[c][1]; return u.type === '忍者' && c !== 'w' ? Math.max(1, w - 1) : w; }
+  function reach(u) { // 進入敵軍相鄰格就要停下
+    var mv = T[u.type].mov + u.bonus, best = {}, q = [[u.x, u.y, 0]], out = []; best[u.x + ',' + u.y] = 0; function zoc(x, y) { return foesOf(u).some(function (d) { return !d.st.hide && Math.abs(d.x - x) + Math.abs(d.y - y) === 1; }); }
+    while (q.length) { q.sort(function (a, b) { return a[2] - b[2]; }); var c = q.shift(); if (c[2] > best[c[0] + ',' + c[1]]) continue; if (!at(c[0], c[1]) || at(c[0], c[1]) === u) out.push(c); if (c[2] > 0 && zoc(c[0], c[1])) continue;
+      [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { var x = c[0] + d[0], y = c[1] + d[1]; if (x < 0 || y < 0 || x >= W || y >= H) return; var o = at(x, y); if (o && o.team !== u.team || fence(x, y)) return; var n = c[2] + costAt(u, x, y); if (n <= mv && (best[x + ',' + y] == null || n < best[x + ',' + y])) { best[x + ',' + y] = n; q.push([x, y, n]); } }); }
+    return out;
+  }
+  function order() { return units().sort(function (a, b) { return (b.統 + b.武 + T[b.type].mov * 6) - (a.統 + a.武 + T[a.type].mov * 6); }); }
+  function battle(o) { // {kind,k,mine,en,role,name,confuse,traitor,wall,…} → Promise
+    return new Promise(function (res) {
+      B = { kind: o.kind, k: o.k, name: o.name, role: o.role, atk: o.role === 'atk' ? 'p' : 'e', o: o, log: [], u: [], fence: {}, round: 1, wx: o.wx || weather(), wind: rnd(4), traitor: o.traitor, res: res, over: null, turned: 0, cur: null, mode: 'move', npc: !!o.auto, fast: !!o.auto };
+      B.u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); if (o.confuse) B.u.forEach(function (u) { if (u.team === 'e') u.st.confuse = o.confuse; });
+      if (o.kind === 'field') { B.map = genMap(o.ter); place('p', o.role === 'atk' ? 0 : W - 1); place('e', o.role === 'atk' ? W - 1 : 0); log(B.name + '。天氣' + B.wx + '。擊破敵軍團長即勝。'); } else castleInit(o);
+      css(); if (o.box) { box = o.box; box.innerHTML = ''; } if (o.kind === 'field' && !o.auto) B.pic = paint(); run();
+    });
+  }
+  function place(team, ex) { var L = B.u.filter(function (u) { return u.team === team; }), d = ex ? -1 : 1, ys = [4, 2, 6, 1, 7]; L.forEach(function (u, i) { u.y = ys[i]; u.x = ex + d * (u.lead ? 0 : 1 + (i % 2)); if (B.map[u.y][u.x] === 'w') B.map[u.y][u.x] = 'p'; }); }
+  function check() {
+    if (B.over) return true; if (B.leadOut || !units('p').length || !units('e').length) { var lose = B.leadOut || (units('p').length ? 'e' : 'p'); B.over = lose === 'e' ? 'win' : 'lose'; } if (B.kind === 'castle' && !B.over) castleCheck();
+    if (B.over) log(B.over === 'win' ? '── 我軍勝利！' : B.over === 'peace' ? '── 雙方議和。' : '── 我軍敗退……'); return !!B.over;
+  }
+  async function run() {
+    draw(); await wait(300);
+    while (B && !B.over && B.round <= 40) {
+      if (B.kind === 'castle') { await dayStart(); if (check()) break; } else if (B.round > 1 && Math.random() < 0.12) { B.wx = weather(); log('天氣轉為' + B.wx + '。'); }
+      var L = order(); if (B.round === 2) L.forEach(function (u) { if (u.turn) { u.turn = 0; u.team = u.team === 'e' ? 'p' : 'e'; B.turned = 1; units('e').forEach(function (d) { d.mor -= 12; }); log('★ ' + u.n + '隊臨陣倒戈！敵軍士氣 −12'); } });
+      for (var i = 0; i < L.length; i++) {
+        var u = L[i]; if (!live(u)) continue; if (check()) break; B.cur = u; u.moved = 0; u.acted = 0; u.x0 = u.x; u.y0 = u.y; delete u.st.fort;
+        if (u.st.confuse) { log(u.n + '隊還在混亂。'); draw(); await wait(260); }
+        else if (u.st.craze) { var near = pals(u).filter(function (p) { return B.kind !== 'field' || dist(p, u) === 1; }); if (near.length) { log(u.n + '隊錯亂，攻擊自己人！'); strike(u, near[0], 'hit', 0.6, { nohelp: 1 }); } draw(); await wait(380); }
+        else if (u.st.taunt || u.team === 'e' || B.npc || u.ai) { B.busy = 1; draw(); await wait(240); if (B.kind === 'field') await aiField(u); else aiCastle(u); B.busy = 0; }
+        else { B.busy = 0; B.mode = 'move'; B.card = null; draw(); await new Promise(function (r) { B.next = r; }); B.next = null; if (!B) return; }
+        u.g = Math.min(u.gmax, u.g + 1); if (!u.moved && !u.acted) u.bonus = Math.min(10 - T[u.type].mov, u.bonus + 1); else if (u.moved) u.bonus = 0;
+        Object.keys(u.st).forEach(function (k) { if (k !== 'fort' && --u.st[k] <= 0) delete u.st[k]; }); draw(); await wait(200); B.u.forEach(function (v) { v.fx = ''; }); if (check()) break;
+      }
+      if (B.over) break; B.round++; if (B.kind === 'field' && B.round > 30) { B.over = B.role === 'def' ? 'win' : 'lose'; log('日落了三次，攻方只能收兵。'); }
+    }
+    if (B && !B.over) B.over = B.role === 'def' ? 'win' : 'lose'; if (B) { B.cur = null; B.fin = 1; if (B.o.auto) end(); else draw(); }
+  }
+  function end() { var b = B; B = null; if (box) box.innerHTML = ''; function pk(L) { return b.u.filter(function (u) { return u.id.charAt(0) === L; }).map(function (u) { return { cid: u.cid, sol: Math.max(0, u.sol), mor: Math.max(0, u.mor), out: !(u.sol > 0 && u.mor > 0), type: u.type }; }); } b.res({ won: b.over === 'win', peace: b.over === 'peace', soft: b.soft, terms: b.terms, quit: b.quit, turned: !!b.turned, mine: pk('p'), en: pk('e'), round: b.round, stock: b.stock, estock: b.estock }); }
+
+  /* ---------- 野戰 AI：軍團長留在後方，直到其他備隊大多倒下；集中打一個 ---------- */
+  async function aiField(u) {
+    var F = foesOf(u).filter(function (d) { return !d.st.hide || dist(u, d) <= 1; }); if (!F.length) return; var by = u.st.taunt && F.filter(function (d) { return d.id === u.by; })[0], back = u.lead && pals(u).length >= 2 && !by, R = reach(u), best = null, bs = -1e9, ws = usable(u);
+    R.forEach(function (c) { var ox = u.x, oy = u.y; u.x = c[0]; u.y = c[1]; var sc = (TR[B.map[c[1]][c[0]]][2] - 1) * 40, t = null, tv = -1;
+      F.forEach(function (d) { if (by && d !== by) return; var q = dist(u, d), can = q === 1 || T[u.type].s && q <= T[u.type].rng && !(T[u.type].gun && wet()); if (!can) return; var how = q === 1 && T[u.type].a >= T[u.type].s ? 'hit' : T[u.type].s && !(T[u.type].gun && wet()) && q <= T[u.type].rng ? 'shot' : 'hit'; if (how === 'hit' && q > 1) return; var est = u.sol * (how === 'hit' ? T[u.type].a : T[u.type].s) / terr(d), v = 60 + est * 0.05 + (1 - d.mor / 120) * 60 + (1 - d.sol / d.max) * 30 + (d.lead ? 35 : 0) + pals(u).filter(function (p) { return dist(p, d) === 1; }).length * 14; if (v > tv) { tv = v; t = [d, how]; } });
+      sc += tv > 0 ? tv : 0; var nd = Math.min.apply(null, F.map(function (d) { return dist(u, d) + (d.lead ? 1 : 0); })); if (back) sc += nd <= 2 ? -90 : nd * 2; else sc -= (by ? dist(u, by) : nd) * 6; if (T[u.type].gun && nd === 1) sc -= 35; u.x = ox; u.y = oy; if (sc > bs) { bs = sc; best = [c, t]; } });
+    if (best && (best[0][0] !== u.x || best[0][1] !== u.y)) { u.x = best[0][0]; u.y = best[0][1]; u.moved = 1; draw(); await wait(320); }
+    var ks = ws.filter(function (k) { return ready(u, k) && !(k === 'seigo' && u.g > 2) && !(k === 'hide' || k === 'swift') && !(C[k].t === 'self' && Math.random() < 0.5); }); if (ks.length && Math.random() < 0.55) { var k = pick(ks), L = targets(u, k), d0 = (L || []).slice().sort(function (a, b) { return a.mor - b.mor; })[0]; cast(u, k, d0); u.acted = 1; return; }
+    if (best && best[1] && live(best[1][0])) { strike(u, best[1][0], best[1][1], u.st.hide ? 1.6 : 1); u.acted = 1; }
+  }
+
+  /* ================= 攻城戰 ================= */
+  var PLANS = { // 城門：[名稱, 通往, x, y, 起始可攻, 只准忍者]
+    s: [['大手門', 1, 50, 80, 1], ['本丸門', -1, 50, 40]], m: [['大手門', 2, 42, 86, 1], ['搦手門', 2, 84, 44, 1, 1], ['二之丸門', 3, 46, 60], ['本丸門', -1, 50, 34]], l: [['大手門', 2, 36, 90, 1], ['搦手門', 3, 88, 40, 1, 1], ['三之丸門', 3, 58, 72], ['二之丸門', 4, 38, 52], ['本丸門', -1, 52, 30]]
+  };
+  function castleInit(o) {
+    var L = PLANS[o.size || 's'], hp = 400 * (o.wall || 100) / 100; B.gates = L.map(function (g, i) { var h = Math.round(hp * (g[1] < 0 ? 1.25 : 1)); return { i: i, n: g[0], to: g[1], x: g[2], y: g[3], open: !!g[4], nin: !!g[5], hp: h, max: h }; });
+    B.stock = o.stock; B.estock = o.estock; B.help = {}; B.day0 = 0; var A = B.u.filter(function (u) { return u.team === B.atk; }), D = B.u.filter(function (u) { return u.team !== B.atk; });
+    A.forEach(function (u) { u.at = u.type === '忍者' && B.gates[1].nin ? 1 : 0; }); D.forEach(function (u, i) { u.at = u.lead && D.length > 1 ? L.length - 1 : B.gates[1].nin && A.some(function (a) { return a.at === 1; }) && i === D.length - 1 ? 1 : 0; });
+    log(B.name + '攻城戰。一回合一日。' + (B.role === 'atk' ? '逐道攻破城門，打開本丸即勝。' : '守到敵軍糧盡或撤退。'));
+  }
+  function foesAt(g, team) { return B.u.filter(function (u) { return live(u) && u.team !== team && u.at === g; }); }
+  function avail(u) { return B.gates.filter(function (g) { return g.hp > 0 && (u.team === B.atk ? g.open && (!g.nin || u.type === '忍者') : true); }); }
+  function eat(team) { return units(team).reduce(function (t, u) { return t + u.sol; }, 0) / 200; }
+  function dayLeft(team) { var s = team === 'p' ? B.stock : B.estock; return Math.max(0, Math.floor(s / Math.max(0.1, eat(team)))); }
+  async function dayStart() {
+    if (B.round > 1) { B.o.pass(1); B.talked = 0; B.asked = 0; if (Math.random() < 0.3) B.wx = weather(); }
+    ['p', 'e'].forEach(function (t) { var k = t === 'p' ? 'stock' : 'estock'; B[k] -= eat(t); if (B[k] <= 0) { B[k] = 0; units(t).forEach(function (u) { u.mor -= 14; u.sol = Math.round(u.sol * 0.97); }); log((t === 'p' ? '我軍' : '敵軍') + '斷糧了！士氣大減。'); B.u.forEach(function (u) { if (u.team === t && u.lead && !live(u)) B.leadOut = t; }); } });
+    if (B.rein && --B.rein.d <= 0) { var r = B.rein; B.rein = null; r.L.forEach(function (m, i) { var u = mk(m, r.t, 50 + i + B.round); u.id = r.t + 'r' + i + B.round; u.lead = false; u.at = r.t === B.atk ? avail({ team: B.atk, type: '' })[0].i : attacked(); u.aid = 1; B.u.push(u); }); log('★ ' + (r.t === 'p' ? '我方' : '敵方') + '援軍抵達！'); }
+    if (B.role === 'def' || !B.o.relief || B.erein || Math.random() > 0.05) return; B.erein = 1; var R = B.o.relief(); if (R.length) { B.rein = { t: 'e', d: 3, L: R }; log('探馬來報：敵方援軍 3 日後抵達。'); }
+  }
+  function attacked() { var g = B.gates.filter(function (g) { return g.hp > 0 && g.open; }).sort(function (a, b) { return foesAt(b.i, B.atk === 'p' ? 'e' : 'p').length - foesAt(a.i, B.atk === 'p' ? 'e' : 'p').length; })[0]; return g ? g.i : B.gates.length - 1; }
+  function gateHit(u, g, mult, n, under) {
+    var fort = foesAt(g.i, u.team).filter(function (d) { return d.st.fort; }), big = T[u.type].big ? 2 : 1, d = Math.round(u.sol * 0.13 * (0.5 + (u.統 + u.武) / 200) * (0.5 + u.mor / 200) * mult * big * (under ? 1 : [1, 0.45, 0.25, 0.15][Math.min(3, fort.length)]) * rf(0.9, 1.1)); g.hp = Math.max(0, g.hp - d); log(u.n + '隊' + (n ? '「' + n + '」' : '強襲') + g.n + '，耐久 −' + d + (fort.length && !under ? '（守軍死守）' : '') + '。');
+    if (!under && fort[0]) { var f = fort[0], a = hurt(f, dmg(u, f, 'hit', 0.6), u), b = live(f) ? hurt(u, dmg(f, u, 'hit', 0.45), f) : 0; log('　門前肉搏：' + f.n + '隊折損 ' + a + '，' + u.n + '隊折損 ' + b + '。'); } else if (!under) hurt(u, Math.round(u.sol * 0.025));
+    if (g.hp <= 0) breach(g);
+  }
+  function breach(g) { log('★★ ' + g.n + '被攻破！'); if (g.to < 0) return; B.gates[g.to].open = true; units().forEach(function (u) { if (u.at === g.i) u.at = u.team === B.atk && B.gates[g.to].hp > 0 ? g.to : u.team === B.atk ? attacked() : g.to; }); var D = B.atk === 'p' ? 'e' : 'p'; units(D).forEach(function (u) { u.mor -= 8; }); }
+  function castleCheck() { var h = B.gates[B.gates.length - 1]; if (h.hp <= 0) B.over = B.atk === 'p' ? 'win' : 'lose'; else if (B.quitE) B.over = 'win'; }
+  function aiCastle(u) {
+    var F = foesAt(u.at, u.team), g = B.gates[u.at], att = u.team === B.atk, ks = usable(u).filter(function (k) { return ready(u, k) && !(k === 'seigo' && u.g > 2) && !(k === 'mend' && g.hp > g.max * 0.7) && !(C[k].t === 'self' && Math.random() < 0.5); });
+    if (att && u.team === 'e' && u.lead && (u.mor < 22 || dayLeft('e') <= 0 || sum('e') < sum('p') * 0.35)) { B.quitE = 1; log(u.n + '見大勢已去，下令撤軍。'); return; }
+    if (g.hp <= 0) { u.at = attacked(); u.moved = 1; F = foesAt(u.at, u.team); g = B.gates[u.at]; }
+    if (!att) { if (u.mor < 32 && !u.lead && u.at !== B.gates.length - 1) { u.at = B.gates.length - 1; u.moved = 1; log(u.n + '隊退回本丸休整。'); return; } if (!F.length) { var a = attacked(); if (foesAt(a, u.team).length && u.at !== a && u.mor > 60 && (!u.lead || B.gates[a].to < 0)) { u.at = a; u.moved = 1; log(u.n + '隊趕往' + B.gates[a].n + '。'); return; } u.mor = Math.min(100, u.mor + 8); return; } }
+    if (ks.length && Math.random() < 0.6) { var k = pick(ks), L = targets(u, k); cast(u, k, L[0]); u.acted = 1; return; }
+    var gun = T[u.type].gun && wet(), t = F.slice().sort(function (a, b) { return a.mor - b.mor; })[0]; u.acted = 1;
+    if (att) { if (T[u.type].big && !gun) return cannon(u); if (t && F.filter(function (d) { return d.st.fort; }).length >= 2 && T[u.type].s && !gun) return strike(u, t, 'shot', 1, { noback: 1 }); gateHit(u, g, 1); }
+    else { if (u.mor > 45 && F.length && !(T[u.type].gun && !gun) && Math.random() < 0.65) { u.st.fort = 1; log(u.n + '隊死守' + g.n + '。'); } else if (T[u.type].s && !gun && t) strike(u, t, 'shot', 0.85, { noback: 1 }); else u.st.fort = 1; }
+  }
+  function cannon(u) { var g = B.gates[u.at], d = Math.round(u.sol * 0.13 * 2 * (0.5 + u.mor / 200) * (0.85 + u.lv * 0.06) * rf(0.9, 1.1)); g.hp = Math.max(0, g.hp - d); log(u.n + '隊砲擊' + g.n + '，耐久 −' + d + '。'); var f = foesAt(u.at, u.team)[0]; if (f) { var n = hurt(f, dmg(u, f, 'shot', 0.4), u); log('　碎木橫飛，' + f.n + '隊折損 ' + n + '。'); } if (g.hp <= 0) breach(g); }
+
+  /* ---------- 戰中軍議：戰況條、交涉、請援、撤退、委任 ---------- */
+  function bar() { function v(t) { return units(t).reduce(function (s, u) { return s + u.sol * (0.4 + u.mor / 160); }, 0) * (dayLeft(t) < 5 ? 0.7 : 1); } var g = B.gates.reduce(function (t, x) { return t + x.hp / x.max; }, 0) / B.gates.length, a = v('p'), b = v('e'); if (B.atk === 'p') b *= 0.75 + g * 0.7; else a *= 0.75 + g * 0.7; return clamp(a / Math.max(1, a + b), 0.02, 0.98); }
+  var TERM = { open: ['開城投降', 46], sep: ['守將切腹', 30], gold: ['獻上軍資金 400 貫', 14], food: ['獻上兵糧 300', 10], truce: ['停戰 12 個月', 12] };
+  function council() {
+    var atk = B.atk === 'p', sel = {}, envoy = units('p').slice().sort(function (a, b) { return b.智 - a.智; })[0]; if (!envoy) return;
+    var host = document.createElement('div'); host.id = 'wr-cl'; box.appendChild(host);
+    function val() { return Object.keys(sel).reduce(function (t, k) { return t + (sel[k] ? TERM[k][1] : 0); }, 34 - envoy.智 * 0.22 - ((G.state.skills || {}).交涉 || 0) * 0.08); } function pr() { return clamp(0.5 + (bar() * 100 - val() - 28) / 50, 0.02, 0.95); }
+    function ui(msg) {
+      var any = Object.keys(sel).some(function (k) { return sel[k]; });
+      host.innerHTML = '<div class="wr-pp"><h3>軍議</h3>戰況<div class="wr-bar"><b style="width:' + bar() * 100 + '%"></b></div><div style="margin:6px 0"><b>' + esc(envoy.n) + '</b>：「' + advise() + '」</div><b>交涉</b>（一日一次，使者 ' + esc(envoy.n) + '・智 ' + envoy.智 + '）<br>' + Object.keys(TERM).filter(function (k) { return atk || k !== 'open' && k !== 'sep'; }).map(function (k) { return '<label style="display:inline-block;margin:3px 10px 3px 0"><input type="checkbox" data-t="' + k + '"' + (sel[k] ? ' checked' : '') + '> ' + TERM[k][0] + '</label>'; }).join('') + '<br><button data-c="talk"' + (!any || B.talked ? ' disabled' : '') + '>派出使者' + (any ? '（把握 ' + Math.round(pr() * 100) + '%）' : '') + '</button> <button data-c="aid"' + (B.asked || B.rein || (B.aids || 0) >= 2 ? ' disabled' : '') + '>請求援軍' + (B.rein && B.rein.t === 'p' ? '（' + B.rein.d + ' 日後到）' : B.o.aidCost ? '（謝禮 ' + B.o.aidCost + ' 貫）' : '') + '</button> <button data-c="quit">' + (atk ? '撤退' : '棄城') + '</button> <button data-c="auto">簡易戰鬥（全部委任到底）</button> <button data-c="back">結束軍議，繼續戰鬥</button><div style="color:#a33;min-height:1.4em">' + (msg || '') + '</div></div>';
+      host.querySelectorAll('[data-t]').forEach(function (e) { e.onchange = function () { sel[e.dataset.t] = e.checked; ui(); }; });
+      host.querySelectorAll('[data-c]').forEach(function (e) { e.onclick = function () { var k = e.dataset.c, s = G.state;
+        if (k === 'talk') { B.talked = 1; if (Math.random() < pr()) { B.terms = Object.keys(sel).filter(function (x) { return sel[x]; }); B.over = sel.open || sel.sep && atk ? 'win' : 'peace'; B.soft = 1; log('使者帶回誓書：' + B.terms.map(function (x) { return TERM[x][0]; }).join('、')); host.remove(); fin(); } else ui('對方冷笑著把使者送了回來。'); }
+        else if (k === 'aid') { if (B.o.aidCost && s.gold < B.o.aidCost) { ui('謝禮不夠。'); return; } B.asked = 1; var L = B.o.aid(); if (!L.length || Math.random() > 0.65) { ui('沒有人願意出兵。明天再問問看。'); return; } s.gold -= B.o.aidCost || 0; B.aids = (B.aids || 0) + 1; B.rein = { t: 'p', d: 3, L: L }; ui('援軍答應出兵，3 日後抵達。'); }
+        else if (k === 'quit') { B.over = 'lose'; B.quit = 1; log('我軍撤退。'); host.remove(); fin(); } else if (k === 'auto') { host.remove(); auto(); } else host.remove(); }; });
+    } ui();
+  }
+  function advise() { var b = bar(); return dayLeft('p') < 6 ? '糧草撐不過六天了，要嘛速戰，要嘛撤。' : b > 0.7 ? '勝勢已定。現在勸降，他們多半會答應，城也不必打爛。' : foesAt(attacked(), 'p').filter(function () { return 1; }).length >= 2 && B.atk === 'p' ? '門前守軍太厚。先用弓、砲把人射退，再打城門。' : b < 0.4 ? '情勢不妙，能請援軍就快請。' : '守軍少的時候，就是打城門的時候。'; }
+  function fin() { check(); draw(); if (B.next) B.next(); }
+  function auto() { B.npc = true; B.fast = true; if (B.next) B.next(); }
+
+  /* ================= 畫面 ================= */
+  function paint() { // 戰場底圖：整張畫一次，山、林、河連成一片
+    var cv = document.createElement('canvas'), z = 2; cv.width = W * CS * z; cv.height = H * CS * z; var c = cv.getContext('2d'); c.scale(z, z); var snow = B.wx === '雪', seed = 7; function rr() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    c.fillStyle = snow ? '#dfe6e2' : '#a8bd78'; c.fillRect(0, 0, W * CS, H * CS); for (var i = 0; i < 2600; i++) { c.fillStyle = rr() < 0.5 ? (snow ? '#cfd9d6' : '#98b069') : (snow ? '#f2f6f4' : '#b7ca8a'); c.fillRect(rr() * W * CS, rr() * H * CS, 1 + rr() * 3, 1.2); }
+    function each(k, f) { for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (k.indexOf(B.map[y][x]) >= 0) f(x, y, x * CS + CS / 2, y * CS + CS / 2); }
+    function lines(k, w, col) { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; each(k, function (x, y, X, Y) { c.beginPath(); c.moveTo(X, Y); c.lineTo(X, Y + 0.1); [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (d) { var q = (B.map[y + d[1]] || [])[x + d[0]], ex = x + d[0] < 0 || x + d[0] >= W || y + d[1] < 0 || y + d[1] >= H; if (k.indexOf(q) >= 0 || ex && (k === 'rb' ? d[0] : d[1])) { c.moveTo(X, Y); c.lineTo(X + d[0] * CS, Y + d[1] * CS); } }); c.stroke(); }); }
+    lines('wb', CS * 0.92, '#7a8f63'); lines('wb', CS * 0.78, '#5b91bd'); lines('wb', CS * 0.45, '#74a9d1'); lines('rb', CS * 0.44, '#a58b5c'); lines('rb', CS * 0.34, '#d9c596');
+    each('b', function (x, y, X, Y) { c.fillStyle = '#7a532c'; c.fillRect(X - CS * 0.5, Y - 12, CS, 24); c.fillStyle = '#a8763f'; for (var i = 0; i < 7; i++) c.fillRect(X - CS * 0.5 + i * 7.2, Y - 10, 5.6, 20); });
+    each('m', function (x, y, X, Y) { for (var i = 0; i < 3; i++) { var px = X + (i - 1) * 14 + rr() * 5, h = (i === 1 ? 38 : 26) + rr() * 6, by = Y + 19, w = 17; c.fillStyle = snow ? '#8f979c' : '#7d6a4a'; c.beginPath(); c.moveTo(px - w, by); c.lineTo(px, by - h); c.lineTo(px + w, by); c.fill(); c.fillStyle = snow ? '#f4f7f8' : '#a89468'; c.beginPath(); c.moveTo(px - w, by); c.lineTo(px, by - h); c.lineTo(px - 2, by); c.fill(); } });
+    each('f', function (x, y, X, Y) { for (var i = 0; i < 8; i++) { var px = X - 18 + rr() * 36, py = Y - 14 + i * 4; c.fillStyle = '#4b3420'; c.fillRect(px - 1, py + 4, 2, 6); c.fillStyle = snow ? '#6d8a7c' : '#3f6b35'; c.beginPath(); c.moveTo(px - 8, py + 5); c.lineTo(px, py - 13); c.lineTo(px + 8, py + 5); c.fill(); c.fillStyle = snow ? '#e9f0ee' : '#5b8a48'; c.beginPath(); c.moveTo(px - 8, py + 5); c.lineTo(px, py - 13); c.lineTo(px, py + 5); c.fill(); } });
+    return cv.toDataURL('image/jpeg', 0.86);
+  }
+  function css() {
+    if (document.getElementById('wr-css')) return; var e = document.createElement('style'); e.id = 'wr-css';
+    e.textContent = '.wr{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px;font:14px/1.5 "Microsoft JhengHei",sans-serif;color:#222;position:relative}.wr-top{grid-column:1/3;display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:15px}.wr-bar{height:14px;background:#c0392b;border-radius:7px;overflow:hidden;flex:1;min-width:140px}.wr-bar b{display:block;height:100%;background:#1f6fb2;transition:width .4s}.wr-sc{overflow:auto}.wr-bd{position:relative;border:3px solid #5a4630;border-radius:6px;user-select:none;margin:0 auto}' +
+      '.wr-c{position:absolute;box-sizing:border-box;border:1px solid #0002;font-size:19px;text-align:center;line-height:44px}.wr-c.mv{box-shadow:inset 0 0 0 40px #2f80ed55;cursor:pointer}.wr-c.at{box-shadow:inset 0 0 0 40px #e7413388;cursor:pointer}.wr-u{position:absolute;width:42px;height:44px;transition:left .3s,top .3s;pointer-events:none;text-align:center}.wr-u img,.wr-u i.f{width:36px;height:38px;object-fit:cover;object-position:top;border-radius:6px;border:2.5px solid #1f6fb2;background:#e8dcc4;display:block;margin:1px auto 0;font:700 20px/38px serif}.wr-u.e img,.wr-u.e i.f{border-color:#c0392b}.wr-u.cur img,.wr-u.cur i.f{box-shadow:0 0 0 3px #ffd43b}.wr-u.hid{opacity:.45}' +
+      '.wr-u s{position:absolute;left:3px;right:3px;bottom:-1px;height:4px;background:#0008;text-decoration:none}.wr-u s b{display:block;height:100%;background:#2ecc71}.wr-u q{position:absolute;right:-3px;top:18px;width:19px;height:19px;border-radius:50%;border:1.5px solid #fff;background:#e8dcc4 center 12%/180% no-repeat;quotes:none}.wr-u em{position:absolute;left:50%;top:-14px;transform:translateX(-50%);font:700 15px sans-serif;color:#d31;text-shadow:0 0 3px #fff,0 0 3px #fff;animation:wrf .9s forwards;white-space:nowrap}@keyframes wrf{to{top:-28px;opacity:0}}.wr-u small{position:absolute;left:0;top:-1px;background:#d9a514;color:#fff;border-radius:4px;font-size:10px;padding:0 2px}.wr-u .bad{background:#7d3cb5;left:auto;right:0}' +
+      '.wr-p{display:flex;flex-direction:column;gap:8px;min-width:0}.wr-pp{background:#fffaf0;border:1px solid #c9b88a;border-radius:8px;padding:8px 10px}.wr-pp h3{margin:0 0 4px;color:#8a3b1e;font-size:16px}.wr button{font:14px inherit;padding:5px 9px;margin:2px;border-radius:7px;border:1px solid #8a3b1e;background:#fff;color:#4a1f0e;cursor:pointer}.wr button:disabled{opacity:.4;cursor:default}.wr button.on{background:#ffe7a8}.wr button.go{background:#8a3b1e;color:#fff}.wr-lg{height:150px;overflow:auto;font-size:13px;color:#443}#wr-cl{position:absolute;inset:0;background:#0007;display:flex;align-items:center;justify-content:center;z-index:5}#wr-cl .wr-pp{max-width:640px;font-size:15px}.wr-g{cursor:pointer}@media(max-width:900px){.wr{grid-template-columns:minmax(0,1fr)}.wr-top{grid-column:1}}';
+    document.head.appendChild(e);
+  }
+  function uHtml(u, x, y) { return '<div class="wr-u ' + u.team + (B.cur === u ? ' cur' : '') + (u.st.hide ? ' hid' : '') + '" style="left:' + x + 'px;top:' + y + 'px">' + (u.img ? '<img src="' + esc(u.img) + '" alt="">' : '<i class="f">' + esc((u.n || '？').charAt(0)) + '</i>') + '<q style="background-image:url(../assets/art2/troop/' + T[u.type].img + '.webp)"></q>' + (u.lead ? '<small>將</small>' : '') + (u.st.confuse ? '<small class="bad">亂</small>' : u.st.taunt ? '<small class="bad">怒</small>' : u.st.craze ? '<small class="bad">狂</small>' : u.st.fort ? '<small class="bad" style="background:#1f6fb2">守</small>' : '') + '<s><b style="width:' + Math.round(u.sol / u.max * 100) + '%"></b></s>' + (u.fx ? '<em>' + u.fx + '</em>' : '') + '</div>'; }
+  function rings() { var n = B.gates.length; return n === 2 ? [[14, 14, 72, 66], [34, 12, 32, 28]] : n === 4 ? [[8, 10, 78, 76], [24, 16, 48, 44], [36, 14, 28, 20]] : [[5, 8, 84, 82], [16, 12, 62, 60], [27, 14, 46, 38], [40, 13, 24, 17]]; }
+  function paintCastle() { // 城郭底圖：草地、水濠、石垣、白牆瓦頂、角櫓、天守
+    var cv = document.createElement('canvas'), z = 2, w = 640, h = 430; cv.width = w * z; cv.height = h * z; var c = cv.getContext('2d'); c.scale(z, z); var seed = 11, snow = B.wx === '雪'; function rr() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+    c.fillStyle = snow ? '#dfe6e2' : '#9db870'; c.fillRect(0, 0, w, h); for (var i = 0; i < 1800; i++) { c.fillStyle = rr() < 0.5 ? '#8aa45e55' : '#c3d59555'; c.fillRect(rr() * w, rr() * h, 1 + rr() * 3, 1.3); }
+    function tree(x, y) { c.fillStyle = '#4b3420'; c.fillRect(x - 1, y, 2, 7); c.fillStyle = snow ? '#6d8a7c' : '#3f6b35'; c.beginPath(); c.moveTo(x - 9, y + 2); c.lineTo(x, y - 18); c.lineTo(x + 9, y + 2); c.fill(); c.fillStyle = snow ? '#e9f0ee' : '#5b8a48'; c.beginPath(); c.moveTo(x - 9, y + 2); c.lineTo(x, y - 18); c.lineTo(x, y + 2); c.fill(); }
+    function tower(x, y, k) { c.fillStyle = '#857c6c'; c.fillRect(x - 11 * k, y + 2, 22 * k, 9 * k); for (var f = 0; f < (k > 1 ? 3 : 1); f++) { var q = k * (1 - f * 0.24), yy = y - f * 13 * k; c.fillStyle = '#f4f0e4'; c.fillRect(x - 9 * q, yy - 8 * k, 18 * q, 10 * k); c.fillStyle = '#3b4148'; c.fillRect(x - 4 * q, yy - 4 * k, 2.4 * q, 3 * k); c.fillRect(x + 2 * q, yy - 4 * k, 2.4 * q, 3 * k); c.fillStyle = '#4b545e'; c.beginPath(); c.moveTo(x - 14 * q, yy - 7 * k); c.lineTo(x - 7 * q, yy - 14 * k); c.lineTo(x + 7 * q, yy - 14 * k); c.lineTo(x + 14 * q, yy - 7 * k); c.fill(); } if (k > 1) { c.fillStyle = '#d9a514'; c.fillRect(x - 7, yy - 17 * k, 3, 5); c.fillRect(x + 4, yy - 17 * k, 3, 5); } }
+    var R = rings(); for (i = 0; i < 46; i++) { var tx = rr() * w, ty = rr() * h, o = R[0]; if (tx < (o[0] - 4) / 100 * w || tx > (o[0] + o[2] + 4) / 100 * w) tree(tx, ty); }
+    R.forEach(function (q, i) { var x = q[0] / 100 * w, y = q[1] / 100 * h, W2 = q[2] / 100 * w, H2 = q[3] / 100 * h; c.fillStyle = '#5f94bd'; c.fillRect(x - 13, y - 10, W2 + 26, H2 + 24); c.fillStyle = '#7fb0d2'; c.fillRect(x - 9, y - 7, W2 + 18, H2 + 17); c.fillStyle = '#847b6b'; c.fillRect(x - 4, y - 4, W2 + 8, H2 + 11); for (var j = 0; j < W2 / 9; j++) { c.fillStyle = j % 2 ? '#978d7b' : '#756c5e'; c.fillRect(x - 4 + j * 9, y + H2 + (j % 3), 8, 6); }
+      c.fillStyle = ['#cdbf98', '#d6caa8', '#dfd5b8', '#e9e1ca'][i]; c.fillRect(x + 3, y + 3, W2 - 6, H2 - 6); c.fillStyle = '#f4f0e4'; c.fillRect(x, y, W2, 6); c.fillRect(x, y + H2 - 8, W2, 7); c.fillRect(x, y, 5, H2); c.fillRect(x + W2 - 5, y, 5, H2); c.fillStyle = '#4b545e'; c.fillRect(x - 2, y - 3, W2 + 4, 4); c.fillRect(x - 2, y + H2 - 11, W2 + 4, 4); c.fillRect(x - 2, y, 4, H2); c.fillRect(x + W2 - 2, y, 4, H2); tower(x + 4, y + H2 - 4, 1); tower(x + W2 - 4, y + H2 - 4, 1); if (i < R.length - 1) { tower(x + 4, y + 6, 1); tower(x + W2 - 4, y + 6, 1); } });
+    B.gates.forEach(function (g) { c.strokeStyle = '#a5875499'; c.lineWidth = 12; if (g.to >= 0) { var t = B.gates[g.to]; c.beginPath(); c.moveTo(g.x / 100 * w, g.y / 100 * h - 14); c.lineTo(t.x / 100 * w, t.y / 100 * h + 26); c.stroke(); } }); var L = R[R.length - 1]; tower((L[0] + L[2] / 2) / 100 * w, L[1] / 100 * h + 14, 1.35); return cv.toDataURL('image/jpeg', 0.88);
+  }
+  var FN = '<svg viewBox="0 0 50 50" style="width:100%;height:100%"><path d="M8 44V10M18 46V8M28 44V10M38 46V8M3 18H46M3 34H46" stroke="#6b4320" stroke-width="4" stroke-linecap="round"/></svg>';
+  function seen(u) { return !(u.st.hide && u.team === 'e'); }
+  function fieldHtml() {
+    var u = B.cur, my = u && u.team === 'p' && !B.busy && !B.over && !B.npc, mv = {}, h = '', x, y; if (my && B.mode === 'move' && !u.moved) reach(u).forEach(function (c) { mv[c[0] + ',' + c[1]] = 'mv'; }); if (my) atkList(u).forEach(function (d) { mv[d.x + ',' + d.y] = 'at'; }); if (my && B.mode === 'atk') Object.keys(B.fence).forEach(function (k) { var p = k.split(','); if (Math.abs(p[0] - u.x) + Math.abs(p[1] - u.y) === 1) mv[k] = 'at'; });
+    for (y = 0; y < H; y++) for (x = 0; x < W; x++) { var c = B.map[y][x]; h += '<div class="wr-c ' + (mv[x + ',' + y] || '') + '" data-x="' + x + '" data-y="' + y + '" title="' + TR[c][0] + '：移動 ' + TR[c][1] + '，攻防 ' + Math.round(TR[c][2] * 100) + '%" style="left:' + x * CS + 'px;top:' + y * CS + 'px;width:' + CS + 'px;height:' + CS + 'px'+ '">' + (fence(x, y) ? FN : '') + '</div>'; }
+    units().forEach(function (v) { if (seen(v)) h += uHtml(v, v.x * CS + 4, v.y * CS + 3); });
+    return '<div class="wr-sc"><div class="wr-bd" style="background:url(' + B.pic + ') 0 0/100% 100%;width:' + W * CS + 'px;height:' + H * CS + 'px">' + h + '</div></div>';
+  }
+  function castleHtml() {
+    if (!B.pic) B.pic = paintCastle(); var h = '', zm = Math.min(1, ((box.clientWidth || 700) - 24) / 648);
+    var u = B.cur, my = u && u.team === 'p' && !B.busy && !B.over && !B.npc, mv = my ? avail(u).map(function (g) { return g.i; }) : [];
+    B.gates.forEach(function (g) { var can = my && B.mode === 'gmove' && mv.indexOf(g.i) >= 0 && g.i !== u.at; h += '<div class="wr-g" data-g="' + g.i + '" style="position:absolute;left:' + g.x + '%;top:' + g.y + '%;transform:translate(-50%,-50%);background:' + (g.hp <= 0 ? '#777' : g.open ? '#8b3a1a' : '#5a4a36') + ';color:#fff;border:2px solid ' + (can ? '#ffd43b' : '#2a1a10') + ';border-radius:6px;padding:1px 8px;font-size:13px;text-align:center;min-width:66px">' + g.n + (g.hp <= 0 ? '（破）' : '') + '<div style="height:5px;background:#0006;margin:1px 0 2px"><div style="height:100%;width:' + g.hp / g.max * 100 + '%;background:#f39c12"></div></div></div>'; });
+    var cnt = {}; units().forEach(function (v) { var g = B.gates[v.at], out = v.team === B.atk, k = v.at + (out ? 'o' : 'i'), i = cnt[k] = (cnt[k] || 0) + 1, sx = g.x / 100 * 640, sy = g.y / 100 * 430, sideG = g.nin; h += uHtml(v, sideG ? sx + (out ? 20 : -62) - 21 + (out ? 0 : 0) : sx - 21 + (i - 1 - 1.5) * 46 + 23, sideG ? sy - 60 + i * 44 : sy + (out ? 17 : -62)); });
+    return '<div class="wr-sc"><div class="wr-bd" style="background:url(' + B.pic + ') 0 0/100% 100%;width:640px;height:430px;overflow:hidden;zoom:' + zm + '">' + h + '</div></div>';
+  }
+  function atkList(u) { if (B.kind !== 'field') return []; if (B.mode === 'card') return targets(u, B.card); if (B.mode === 'shot') return targets(u, 'fireb').filter(function () { return canShoot(u); }); return foesOf(u).filter(function (d) { return dist(u, d) === 1 && (B.mode === 'atk' || B.mode === 'move'); }); }
+  function canShoot(u) { return T[u.type].s > 0 && !(T[u.type].gun && wet()); }
+  function draw() {
+    if (!B || !box || B.o.auto) return; if (B.fast && B.npc && B.kind === 'castle' && B.round % 3 && !B.over) return; var u = B.cur, my = u && u.team === 'p' && !B.busy && !B.over && !B.npc && !u.st.confuse, cl = document.getElementById('wr-cl'), a = sum('p'), b = sum('e');
+    var h = '<div class="wr"><div class="wr-top"><b>' + esc(B.name) + '</b><span>第 ' + B.round + (B.kind === 'castle' ? ' 日' : ' 回合') + '</span><span>' + STY[B.wx] + B.wx + (wet() ? '（鐵砲、火攻不能用）' : '') + '</span>' + (B.kind === 'castle' ? '<span>軍糧 我 ' + dayLeft('p') + ' 日</span>' : '') + '<span>我 ' + a + '</span><div class="wr-bar"><b style="width:' + (B.kind === 'castle' ? bar() * 100 : a / Math.max(1, a + b) * 100) + '%"></b></div><span>敵 ' + b + '</span></div>' + (B.kind === 'field' ? fieldHtml() : castleHtml()) + '<div class="wr-p"><div class="wr-pp">' + (B.fin ? '<h3>' + (B.over === 'win' ? '勝利' : B.over === 'peace' ? '議和' : '敗退') + '</h3><button class="go" id="wr-end">' + (B.over === 'win' ? '收兵' : '離開戰場') + '</button>' : u ? info(u, my) : '') + '</div><div class="wr-pp wr-lg" id="wr-lg">' + B.log.slice(-22).map(esc).join('<br>') + '</div><div class="wr-pp" style="font-size:12px;max-height:150px;overflow:auto">' + B.u.filter(function (v) { return live(v) && seen(v); }).map(function (v) { return '<div style="color:' + (v.team === 'p' ? '#1f6fb2' : '#b03020') + '">' + (v.lead ? '★' : '') + esc(v.n) + '（' + v.type + '）兵 ' + v.sol + '・士氣 ' + Math.round(v.mor) + '</div>'; }).join('') + '</div></div></div>';
+    box.innerHTML = h; if (cl) box.appendChild(cl); var sc = box.querySelector('.wr-sc'); if (sc && u && B.kind === 'field') sc.scrollLeft = u.x * CS - sc.clientWidth / 2; var lg = document.getElementById('wr-lg'); lg.scrollTop = 1e5; var e = document.getElementById('wr-end'); if (e) e.onclick = end;
+    box.querySelectorAll('.wr-c.mv,.wr-c.at').forEach(function (c) { c.onclick = function () { cell(+c.dataset.x, +c.dataset.y); }; }); box.querySelectorAll('[data-g]').forEach(function (g) { g.onclick = function () { if (my && B.mode === 'gmove') { var i = +g.dataset.g; if (i !== u.at && avail(u).some(function (q) { return q.i === i; })) { u.at = i; u.moved = 1; log(u.n + '隊移往' + B.gates[i].n + '。'); done(); } } }; }); box.querySelectorAll('[data-k]').forEach(function (b) { b.onclick = function () { cmd(b.dataset.k); }; });
+  }
+  function info(u, my) {
+    var h = '<h3>' + esc(u.n) + '隊' + (u.lead ? '（軍團長）' : '') + '</h3>' + u.type + ' ' + u.sol + '／' + u.max + '　士氣 ' + Math.round(u.mor) + '　特技點 <b>' + u.g + '</b>／' + u.gmax + (B.kind === 'field' ? '<br>移動 ' + (T[u.type].mov + u.bonus) + '　' + TR[B.map[u.y][u.x]][0] + ' 攻防 ' + Math.round(terr(u) * 100) + '%' : '<br>位置：' + B.gates[u.at].n) + '<br>'; if (!my) return h + '<span style="color:#777">' + (u.team === 'e' ? '敵軍行動中…' : '行動中…') + '</span>';
+    function bt(k, t, dis, on) { return '<button data-k="' + k + '"' + (dis ? ' disabled' : '') + (on ? ' class="on"' : '') + '>' + t + '</button>'; }
+    if (B.kind === 'field') { var sh = canShoot(u) && foesOf(u).some(function (d) { return dist(u, d) <= T[u.type].rng && !d.st.hide; }), edge = u.x === 0 || u.x === W - 1 || u.y === 0 || u.y === H - 1; h += (u.moved ? bt('undo', '收回移動') : '<small>點藍格移動，點紅格攻擊。</small><br>') + bt('atk', '攻擊', !foesOf(u).some(function (d) { return dist(u, d) === 1; }) && !nearFence(u), B.mode === 'atk') + bt('shot', T[u.type].gun ? '射擊' : '放箭', !sh, B.mode === 'shot') + bt('fence', '設馬防柵', !fenceSpot(u)) + bt('wait', u.moved ? '待命' : '待命（移動力 +1）') + bt('ai', '委任') + bt('out', '撤退', !edge); }
+    else { var F = foesAt(u.at, 'p'), g = B.gates[u.at]; h += (B.atk === 'p' ? bt('storm', '強襲' + g.n, g.hp <= 0) + (T[u.type].big ? bt('can', '砲擊', wet()) : '') : bt('fort', '死守' + g.n)) + bt('csh', T[u.type].gun ? '射擊' : '放箭', !F.length || !canShoot(u)) + bt('gmove', '移動', avail(u).length < 2, B.mode === 'gmove') + bt('wait', '待命（回復）') + bt('ai', '委任') + bt('cl', '召開軍議'); if (B.mode === 'gmove') h += '<br><small>點地圖上的城門。</small>'; }
+    h += '<div style="margin-top:5px"><b>特技</b><br>' + usable(u).map(function (k) { var c = C[k]; return '<button data-k="card:' + k + '"' + (ready(u, k) ? '' : ' disabled') + (B.card === k && B.mode === 'card' ? ' class="on"' : '') + ' title="' + esc(c.d) + '">' + c.n + ' <small>' + c.g + '</small></button>'; }).join('') + '</div>' + (B.mode === 'card' ? '<small>' + C[B.card].d + '。選擇目標。</small>' + (B.kind === 'castle' ? targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('') : targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('')) : ''); if (B.mode === 'csh') h += '<br>目標：' + foesAt(u.at, 'p').map(function (d, i) { return '<button data-k="sh:' + i + '">' + esc(d.n) + ' ' + d.sol + '</button>'; }).join('');
+    return h;
+  }
+  function pc(u, d) { var c = C[B.card]; return c.chk ? '（' + Math.round(rate(u, d, c) * 100) + '%）' : ''; }
+  function nearFence(u) { return Object.keys(B.fence).some(function (k) { var p = k.split(','); return Math.abs(p[0] - u.x) + Math.abs(p[1] - u.y) === 1; }); }
+  function fenceSpot(u) { if ((B.nf || 0) >= 6) return null; var d = B.role === 'atk' ? 1 : -1, L = [[u.x + d, u.y], [u.x, u.y - 1], [u.x, u.y + 1]]; return L.filter(function (p) { return p[0] >= 0 && p[1] >= 0 && p[0] < W && p[1] < H && !at(p[0], p[1]) && !fence(p[0], p[1]) && !/[wb]/.test(B.map[p[1]][p[0]]); })[0] || null; }
+  function done() { B.busy = 1; draw(); if (B.next) B.next(); }
+  function cell(x, y) {
+    var u = B.cur, d = at(x, y); if (d && d.team === 'e' && atkList(u).indexOf(d) >= 0) { u.acted = 1; var hid = u.st.hide; if (B.mode === 'card') cast(u, B.card, d); else strike(u, d, B.mode === 'shot' ? 'shot' : 'hit', hid ? 1.6 : 1); delete u.st.hide; done(); return; }
+    if (fence(x, y) && B.mode === 'atk') { if ((B.fence[x + ',' + y] -= u.sol * 0.2) <= 0) delete B.fence[x + ',' + y]; log(u.n + '隊砍倒馬防柵。'); u.acted = 1; done(); return; }
+    if (B.mode === 'move' && !u.moved && reach(u).some(function (c) { return c[0] === x && c[1] === y; }) && (x !== u.x || y !== u.y)) { u.x = x; u.y = y; u.moved = 1; delete u.st.hide; B.mode = 'move'; draw(); }
+  }
+  function cmd(k) {
+    var u = B.cur; if (!u || B.busy) return; var a = k.split(':');
+    if (k === 'undo') { u.x = u.x0; u.y = u.y0; u.moved = 0; B.mode = 'move'; draw(); } else if (k === 'atk' || k === 'shot' || k === 'gmove' || k === 'csh') { B.mode = B.mode === k ? 'move' : k; draw(); }
+    else if (k === 'wait') { if (B.kind === 'castle') { u.g = Math.min(u.gmax, u.g + 1); u.mor = Math.min(110, u.mor + 5); } log(u.n + '隊待命。'); done(); } else if (k === 'fence') { var p = fenceSpot(u); B.fence[p[0] + ',' + p[1]] = 80; B.nf = (B.nf || 0) + 1; u.acted = 1; log(u.n + '隊立起馬防柵。'); done(); }
+    else if (k === 'ai') { u.ai = 1; B.busy = 1; (B.kind === 'field' ? aiField(u) : Promise.resolve(aiCastle(u))).then(done); } else if (k === 'out') { u.gone = 1; log(u.n + '隊撤離戰場。'); if (u.lead) { B.leadOut = 'p'; B.quit = 1; } done(); }
+    else if (k === 'storm') { u.acted = 1; gateHit(u, B.gates[u.at], 1); done(); } else if (k === 'can') { u.acted = 1; cannon(u); done(); } else if (k === 'fort') { u.acted = 1; u.st.fort = 1; log(u.n + '隊死守' + B.gates[u.at].n + '。'); done(); } else if (a[0] === 'sh') { u.acted = 1; strike(u, foesAt(u.at, 'p')[+a[1]], 'shot', 1, { noback: 1 }); done(); } else if (k === 'cl') council();
+    else if (a[0] === 'card') { var c = C[a[1]]; if (c.t === 'self' || c.t === 'all' || c.t === 'gate' || c.t === 'foes') { cast(u, a[1], c.t === 'gate' ? B.gates[u.at] : null); if (c.again) { B.mode = 'move'; u.x0 = u.x; u.y0 = u.y; draw(); return; } u.acted = 1; done(); } else { B.mode = 'card'; B.card = a[1]; draw(); } }
+    else if (a[0] === 'tg') { u.acted = 1; cast(u, B.card, targets(u, B.card)[+a[1]]); delete u.st.hide; done(); }
+  }
+  window.V7War = { bind: function (g) { G = g; }, battle: battle, T: T, get busy() { return !!B; }, _dbg: { get B() { return B; }, C: C, cmd: cmd, auto: auto, reach: reach } };
+})();

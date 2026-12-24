@@ -599,7 +599,7 @@
   var OV = null;
   function showOverlay() {
     var c = $('grid2-card'); if (OV || !c || c.offsetParent) return;
-    OV = { p: c.parentNode, n: c.nextSibling, d: document.createElement('div') }; OV.d.style.cssText = 'position:fixed;inset:0;z-index:8500;background:#000b;overflow:auto;padding:10px';
+    OV = { p: c.parentNode, n: c.nextSibling, d: document.createElement('div') }; OV.d.style.cssText = 'position:fixed;inset:0;z-index:8650;background:#000b;overflow:auto;padding:10px';
     c.style.maxWidth = '960px'; c.style.margin = '0 auto'; OV.d.appendChild(c); document.body.appendChild(OV.d);
   }
   function hideOverlay() { if (!OV) return; var c = $('grid2-card'); if (c) { c.style.maxWidth = c.style.margin = ''; OV.p.insertBefore(c, OV.n && OV.n.parentNode === OV.p ? OV.n : null); } OV.d.remove(); OV = null; }

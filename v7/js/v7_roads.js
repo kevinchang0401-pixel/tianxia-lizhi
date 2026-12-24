@@ -55,17 +55,18 @@
   function hold(s, x, why) { var o = V7Kuni.owner(s, x.b); drop(s, x); if (o === -1) { var dm = V7Naisei.dom(s, x.b); dm.t = Math.max(100, Math.round(dm.t * 0.8)); fame(s, 2); } var t = fn(o) + ' 在 ' + kn(x.b) + ' 擊退 ' + fn(x.f) + (why ? '（' + why + '）' : ''); news(s, t); if (o === -1 || o === V7Kuni.myFac(s)) G._pushLog('【軍情】' + t + '。'); }
   function tick(s) { // 過一天
     arms(s).slice().forEach(function (x) {
-      if (x.hold) return; var o = V7Kuni.owner(s, x.b); if (o === x.f || V7Kuni.owner(s, x.a) !== x.f && !x.siege) { drop(s, x); return; } // 目標已是自己的，或出發地失守就撤兵
+      if (x.hold || s.flags.camp && s.flags.camp.k === x.b) return; var o = V7Kuni.owner(s, x.b); if (o === x.f || V7Kuni.owner(s, x.a) !== x.f && !x.siege) { drop(s, x); return; } // 目標已是自己的，或出發地失守就撤兵
       if (x.d < x.n) { x.d++; if (x.d >= x.n && (o === -1 || o === V7Kuni.myFac(s))) { G._pushLog('【軍情】' + fn(x.f) + '圍住了' + K().by[x.b].castle + '，' + SIEGE + ' 日內見分曉。'); } return; }
       if (++x.siege >= SIEGE) { if (Math.random() < odds(s, x)) fall(s, x); else hold(s, x); }
     });
   }
+  function truce(s, f) { return ((s.flags.truce || {})[f] || 0) > s.year * 12 + s.month; }
   function war(s) { // 每月：誰對誰出兵（取代 v7.28 的瞬間易主）
     var n = (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0), me = V7Kuni.myFac(s), dip = s.flags.dipl || { rel: {}, ally: {}, infamy: 0 }, P = [];
     K().roads.forEach(function (r) {
       [[r[0], r[1]], [r[1], r[0]]].forEach(function (p) {
         var a = K().by[p[0]], b = K().by[p[1]]; if (!a || !b || a.land !== b.land) return; var f = V7Kuni.owner(s, a.i), o = V7Kuni.owner(s, b.i); if (f === o || f < 0) return;
-        if (f === me && o === -1 || (o === -1 || o === me) && dip.ally[f]) return; var w = 1;
+        if (f === me && o === -1 || (o === -1 || o === me) && (dip.ally[f] || truce(s, f))) return; var w = 1;
         if (o === -1) w = clamp(0.35 - (dip.rel[f] || 0) / 80 + dip.infamy / 60, 0, 1.4); else if (o === me || f === me) w = 0.45; if (o === me && V7Kuni.capital(s, o) === b.i) w = 0.12;
         P.push([w * Math.sqrt(lands(s, f) + 1), f, a.i, b.i]);
       });
@@ -90,7 +91,7 @@
   }
   function joinWar(id, k) {
     var s = G.state, x = arms(s).find(function (y) { return y.id === id; }); if (!x) return;
-    if (k === 'def' || k === 'atk') { arms(s).forEach(function (y) { delete y.hold; }); x.hold = 1; V7Siege.preset(V7Axis._dbg.siegeMap(x.b), k, x.b, k === 'def' ? x.f : null); V7Town.openFac('shiro', 'siege-card'); return; }
+    if (k === 'def' || k === 'atk') { arms(s).forEach(function (y) { delete y.hold; }); x.hold = 1; V7Campaign.open(x.b, k, k === 'def' ? x.f : null, x.id); return; }
     var f = k === 'ha' ? x.f : V7Kuni.owner(s, x.b), me = V7Kuni.myFac(s), p = clamp((ab(s, '武力') * 0.5 + s.stats.武藝 * 0.3 + ab(s, '統御') * 0.2) / 100 + sk(s, '兵法') * 0.04, 0.15, 0.93), lord = f >= 0 ? V7Kuni.lordOf(f) : null, nm = fn(f), good = Math.random() < p, t;
     x.help = clamp((x.help || 0) + (k === 'ha' ? 1 : -1) * (good ? 0.16 : 0.04), -0.5, 0.5);
     if (good) { up(s, '武力', 1); fame(s, 2); if (f !== me && f !== -1) { var g = 60 + rnd(60); pay(s, g); t = '你在亂軍中斬將奪旗！' + nm + '賞 ' + g + ' 貫，名望 +2'; } else { t = '你在亂軍中斬將奪旗！名望 +2'; if (rank(s) >= 1) { V7Hyojo.addMerit(s, 18, '參陣' + kn(x.b) + '立功'); t += '、功勳 +18'; } } if (lord && s.affinity) { s.affinity[lord] = clamp((s.affinity[lord] || 0) + 5, 0, 100); t += '，家主好感 +5'; } }
@@ -217,7 +218,7 @@
     P.advanceDays = function (n) { n = Math.round(n || 0); while (n > 0 && !this.state.ending) { var d = Math.min(5, n); adv.call(this, d); n -= d; if (K()) for (var i = 0; i < d; i++) tick(this.state); } };
     P._advanceMonth = function () { var r = am.apply(this, arguments); try { if (K()) { revolt(this.state); war(this.state); } } catch (e) { console.error('v7 roads', e); } return r; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { V7Map.refresh(); } catch (e) { console.error(e); } };
-    window.addEventListener('v7siege', onSiege); if (G.state) arms(G.state).forEach(function (x) { delete x.hold; });
+    window.addEventListener('v7siege', onSiege); if (G.state) arms(G.state).forEach(function (x) { if (!G.state.flags.camp) delete x.hold; });
   }
   window.V7Roads = { init: init, arms: function (s) { return arms(s); }, pos: pos, info: armInfo, joinWar: joinWar, market: market, trade: trade, encounter: encounter, meetArmy: meetArmy, get open() { return !!box; }, legDays: legDays, ask: ask, tell: tell, _dbg: { raise: raise, tick: tick, war: war, EV: EV, odds: odds, sellP: sellP, buyP: buyP, cap: cap } };
 })();
