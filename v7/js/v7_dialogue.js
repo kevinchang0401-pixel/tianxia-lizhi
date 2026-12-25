@@ -14,26 +14,27 @@
     var s = document.createElement('style'); s.id = 'dlg-css';
     s.textContent = '#event-panel{display:none!important}' +
       '#dlg-ov{position:fixed;inset:0;z-index:9000;background:#000c;display:flex;align-items:center;justify-content:center;font-family:"Microsoft JhengHei",sans-serif}' +
-      '#dlg-st{position:relative;width:min(96vw,980px);height:min(86vh,calc(96vw*0.62),620px);border-radius:10px;overflow:hidden;background:#222 center/cover;box-shadow:0 8px 40px #000}' +
+      '#dlg-st{position:relative;width:100%;height:100%;overflow:hidden;background:#222 center/cover;box-shadow:0 8px 40px #000}' +
       '#dlg-st:before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#000a)}' +
       '.dlg-ttl{position:absolute;left:14px;top:10px;z-index:4;color:#fff;background:#0008;border-radius:6px;padding:3px 12px;font-weight:700;font-size:15px}' +
-      '.dlg-fig{border-radius:10px;box-shadow:0 0 18px #000a;position:absolute;bottom:0;height:78%;z-index:2;transition:filter .3s,opacity .3s,transform .3s;filter:brightness(.4);transform:translateY(8px)}' +
-      '.dlg-fig.on{filter:none;transform:none;z-index:3}.dlg-fig.L{left:3%}.dlg-fig.R{right:3%}' +
-      '#dlg-box{position:absolute;left:3%;right:3%;bottom:12px;z-index:5;background:#161018ee;border:2px solid #d9b45a;border-radius:10px;padding:10px 16px 12px;color:#fff;min-height:23%}' +
+      '.dlg-fig{position:absolute;bottom:0;height:calc(88%*var(--k,1));width:42%;object-fit:contain;object-position:50% 100%;z-index:2;transition:filter .3s,opacity .3s,transform .3s;filter:brightness(.4);transform:translateY(8px)}' +
+      '.dlg-fig.on{filter:none;transform:none;z-index:3}.dlg-fig.hf{bottom:14%}.dlg-fig.L{left:3%}.dlg-fig.R{right:3%}' +
+      '#dlg-box{position:absolute;left:50%;transform:translateX(-50%);width:min(calc(100% - 28px),1120px);box-sizing:border-box;bottom:12px;z-index:5;background:#161018ee;border:2px solid #d9b45a;border-radius:10px;padding:10px 16px 12px;color:#fff;min-height:23%}' +
       '#dlg-nm{display:inline-block;background:#d9b45a;color:#2a1c05;font-weight:700;border-radius:6px;padding:0 12px;margin:-24px 0 4px;font-size:14px}' +
       '#dlg-tx{font-size:17px;line-height:1.6;min-height:3.2em;cursor:pointer}' +
       '#dlg-ch{display:flex;flex-direction:column;gap:6px;margin-top:6px}' +
       '#dlg-ch button{background:#3a2a10;color:#ffe9b0;border:1px solid #d9b45a;border-radius:8px;padding:8px 12px;font-size:16px;font-family:inherit;text-align:left;cursor:pointer}' +
       '#dlg-ch button:hover{background:#5a4018}#dlg-nx{float:right;color:#d9b45a;font-size:13px;animation:dlgb 1s infinite}@keyframes dlgb{50%{opacity:.3}}' +
-      '@media(max-width:600px){#dlg-tx{font-size:15px}#dlg-st{height:min(88vh,150vw)}.dlg-fig{height:55%}#dlg-box{min-height:30%}}';
+      '@media(max-width:600px){#dlg-tx{font-size:15px}.dlg-fig{height:calc(68%*var(--k,1));width:62%;bottom:16%}.dlg-fig.L{left:-6%}.dlg-fig.R{right:-6%}#dlg-box{min-height:30%}}';
     document.head.appendChild(s);
   }
   function npcImg(id) { var p = artMap && artMap[id]; return p ? '../' + p : null; }
   function npcName(id) { var c = G.getCharacterById && G.getCharacterById(id); return c ? c.name : ''; }
+  function at(u) { return V7Pic.cls(u) + '" style="--k:' + V7Pic.k(u); }
   function figs(a, speaker) {
     var h = '';
-    h += '<img class="dlg-fig L' + (speaker === 'hero' ? ' on' : '') + '" src="' + (window.V7Hero ? V7Hero.img() : HERO) + '" alt="">';
-    if (a.npc) h += '<img class="dlg-fig R' + (speaker === 'npc' ? ' on' : '') + '" src="' + a.npc.img + '" alt="" onerror="this.style.display=\'none\'">';
+    h += '<img class="dlg-fig L' + (speaker === 'hero' ? ' on' : '') + at(window.V7Hero ? V7Hero.img() : HERO) + '" src="' + V7Pic.cut(window.V7Hero ? V7Hero.img() : HERO) + '" alt="">';
+    if (a.npc) h += '<img class="dlg-fig R' + (speaker === 'npc' ? ' on' : '') + at(a.npc.img) + '" src="' + V7Pic.cut(a.npc.img) + '" alt="" onerror="this.style.display=\'none\'">';
     return h;
   }
   function say(a, speaker, text, after) {

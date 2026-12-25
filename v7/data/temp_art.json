@@ -1,431 +1,58 @@
 {
- "note": "暫用立繪（開放授權古畫），之後由 Gemini 立繪取代；署名見 v7/credits.html",
- "map": {
-  "sg_015": "assets/art2/temp/sg_015.webp",
-  "sg_043": "assets/art2/temp/sg_043.webp",
-  "sg_005": "assets/art2/temp/sg_005.webp",
-  "sg_029": "assets/art2/temp/sg_029.webp",
-  "sg_045": "assets/art2/temp/sg_045.webp",
-  "sg_044": "assets/art2/temp/sg_044.webp",
-  "sg_126": "assets/art2/temp/sg_126.webp",
-  "sg_131": "assets/art2/temp/sg_131.webp",
-  "sg_037": "assets/art2/temp/sg_037.webp",
-  "sg_053": "assets/art2/temp/sg_053.webp",
-  "sg_011": "assets/art2/temp/sg_011.webp",
-  "sg_081": "assets/art2/temp/sg_081.webp",
-  "sg_003": "assets/art2/temp/sg_003.webp",
-  "sg_072": "assets/art2/temp/sg_072.webp",
-  "sg_071": "assets/art2/temp/sg_071.webp",
-  "sg_048": "assets/art2/temp/sg_048.webp",
-  "sg_089": "assets/art2/temp/sg_089.webp",
-  "sg_119": "assets/art2/temp/sg_119.webp",
-  "sg_128": "assets/art2/temp/sg_128.webp",
-  "sg_135": "assets/art2/temp/sg_135.webp",
-  "sg_065": "assets/art2/temp/sg_065.webp",
-  "sg_149": "assets/art2/temp/sg_149.webp",
-  "sg_020": "assets/art2/temp/sg_020.webp",
-  "sg_124": "assets/art2/temp/sg_124.webp",
-  "sg_113": "assets/art2/temp/sg_113.webp",
-  "sg_023": "assets/art2/temp/sg_023.webp",
-  "sg_006": "assets/art2/temp/sg_006.webp",
-  "sg_007": "assets/art2/temp/sg_007.webp",
-  "sg_090": "assets/art2/temp/sg_090.webp",
-  "sg_004": "assets/art2/temp/sg_004.webp",
-  "sg_012": "assets/art2/temp/sg_012.webp",
-  "sg_013": "assets/art2/temp/sg_013.webp",
-  "sg_018": "assets/art2/temp/sg_018.webp",
-  "sg_021": "assets/art2/temp/sg_021.webp",
-  "sg_033": "assets/art2/temp/sg_033.webp",
-  "sg_034": "assets/art2/temp/sg_034.webp",
-  "sg_041": "assets/art2/temp/sg_041.webp",
-  "sg_046": "assets/art2/temp/sg_046.webp",
-  "sg_047": "assets/art2/temp/sg_047.webp",
-  "sg_061": "assets/art2/temp/sg_061.webp",
-  "sg_069": "assets/art2/temp/sg_069.webp",
-  "sg_083": "assets/art2/temp/sg_083.webp",
-  "sg_075": "assets/art2/temp/sg_075.webp",
-  "sg_086": "assets/art2/temp/sg_086.webp",
-  "sg_092": "assets/art2/temp/sg_092.webp",
-  "sg_117": "assets/art2/temp/sg_117.webp",
-  "sg_127": "assets/art2/temp/sg_127.webp",
-  "sg_132": "assets/art2/temp/sg_132.webp",
-  "sg_145": "assets/art2/temp/sg_145.webp",
-  "sg_146": "assets/art2/temp/sg_146.webp",
-  "sg_147": "assets/art2/temp/sg_147.webp",
-  "sg_148": "assets/art2/temp/sg_148.webp",
-  "sg_150": "assets/art2/temp/sg_150.webp"
- },
- "credits": [
-  {
-   "id": "sg_015",
-   "name": "池田恆興",
-   "title": "File:Chibata Shuri-no-shin Tatsuie 千場田修理進辰家 (BM 2008,3037.05605).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_043",
-   "name": "鳥居元忠",
-   "title": "File:Hida Magobei Masatoshi 比田孫兵衛正俊 (BM 2008,3037.05610).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_005",
-   "name": "織田信秀",
-   "title": "File:Inagawa Jibu-no-tayu Minamoto no Yoshimoto 稲川治部太夫源義基 (BM 2008,3037.05613).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_029",
-   "name": "福島正則",
-   "title": "File:No. 15 Fukishima Masamori 吹嶋政守 (BM 2008,3037.05607).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_045",
-   "name": "松平信康",
-   "title": "File:No. 17 Hori Ranmaru Nagayasu 保理蘭丸永保 (BM 2008,3037.05611 1).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_044",
-   "name": "大久保忠世",
-   "title": "File:No. 22 Fujiwara no Masakiyo 藤原正清 (BM 2008,3037.05606).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_126",
-   "name": "筒井順慶",
-   "title": "File:No. 26 Negoro no Komizucha 根来小水茶 (BM 2008,3037.05620 1).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_131",
-   "name": "鈴木重朝",
-   "title": "File:No. 28 Suzuchi Hida-no-kami Shigeyuki 鈴知飛騨重行 (BM 2008,3037.05632).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_037",
-   "name": "本多正信",
-   "title": "File:No. 31 Yushi Sama-no-suke Mitsuharu 勇士左馬之助光晴 (BM 2008,3037.05639).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_053",
-   "name": "真田幸隆",
-   "title": "File:No. 4 Saito Yamashiro-no-kami Hidetatsu Nyudo Josan 菜籐山城守秀龍入道乗三 (BM 2008,3037.05624).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_011",
-   "name": "佐久間信盛",
-   "title": "File:Takuma Genba-no-jo Morimasu 宅間玄蕃允守益 (BM 2008,3037.05633).jpg",
-   "author": "歌川國芳 (Utagawa Kuniyoshi, 1797–1861)",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_081",
-   "name": "北條氏綱",
-   "title": "File:Kiso Yoshimasa.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_003",
-   "name": "織田信雄",
-   "title": "File:Kyogoku takatsugu.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_072",
-   "name": "毛利輝元",
-   "title": "File:Mori Motonari2.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_071",
-   "name": "毛利隆元",
-   "title": "File:Mōri Takamoto.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_048",
-   "name": "阿江",
-   "title": "File:Oeyo.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_089",
-   "name": "伊達輝宗",
-   "title": "File:Saitō Dōsan.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_119",
-   "name": "齋藤義龍",
-   "title": "File:Saitō Yoshitatsu.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_128",
-   "name": "本願寺顯如",
-   "title": "File:Shimazu Takahisa.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain (PD-old-100)"
-  },
-  {
-   "id": "sg_135",
-   "name": "果心居士",
-   "title": "File:Chogenji Kanibozu Hanging Scroll.jpg",
-   "author": "作者不詳",
-   "license": "CC0"
-  },
-  {
-   "id": "sg_065",
-   "name": "柿崎景家",
-   "title": "Ban Danemon Naoyuki Conquers the Old Badger at Fukushima's Mansion, 1866 LACMA AC1993.97.1.1-.3 (1 of 2).jpg",
-   "author": "Tsukioka Yoshitoshi (Japan, 1839-1892)",
-   "license": "Public domain"
-  },
-  {
-   "id": "sg_149",
-   "name": "出雲阿國",
-   "title": "Beauty with Irises LACMA M.84.31.214.jpg",
-   "author": "Tsukioka Yoshitoshi (Japan, 1839-1892)",
-   "license": "Public domain"
-  },
-  {
-   "id": "sg_020",
-   "name": "寧寧（北政所）",
-   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
-   "author": "本專案（Gemini A）",
-   "license": "專案自製"
-  },
-  {
-   "id": "sg_124",
-   "name": "朝倉義景",
-   "title": "Sō Yoshitoshi.jpg",
-   "author": "作者不詳",
-   "license": "Public domain"
-  },
-  {
-   "id": "sg_113",
-   "name": "十河一存",
-   "title": "Dai Nihon Rokujūyoshō, Tsushima Sō Tsushimanokami Yoshitoshi by Yoshitora.jpg",
-   "author": "Utagawa Yoshitora",
-   "license": "Public domain"
-  },
-  {
-   "id": "sg_023",
-   "name": "豐臣秀次",
-   "title": "Waseda inventory number 100-1866 - kabuki scene by Kunisada III.jpg（局部）",
-   "author": "Utagawa Kunisada III",
-   "license": "Public domain"
-  },
-  {
-   "id": "sg_006",
-   "name": "濃姬",
-   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
-   "author": "本專案（Gemini A）",
-   "license": "專案自製"
-  },
-  {
-   "id": "sg_007",
-   "name": "阿市",
-   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
-   "author": "本專案（Gemini A）",
-   "license": "專案自製"
-  },
-  {
-   "id": "sg_090",
-   "name": "片倉景綱",
-   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
-   "author": "本專案（Gemini A）",
-   "license": "專案自製"
-  },
-  {
-   "id": "sg_004",
-   "name": "織田信孝",
-   "title": "Oda Nobutaka.jpg",
-   "author": "歌川國芳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_012",
-   "name": "林秀貞",
-   "title": "Kajikawa Takamori.jpg（局部）",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_013",
-   "name": "森可成",
-   "title": "Horio Mosuke.jpg",
-   "author": "歌川國芳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_018",
-   "name": "彌助",
-   "title": "A Japanese Samurai warrior in his armour. Watercolour. Wellcome V0043803.jpg（局部）",
-   "author": "作者不詳（Wellcome Collection 典藏）",
-   "license": "CC BY 4.0"
-  },
-  {
-   "id": "sg_021",
-   "name": "淀殿（茶茶）",
-   "title": "攻擊影片首格（Gemini 生成，本專案自製）",
-   "author": "本專案（Gemini A）",
-   "license": "專案自製"
-  },
-  {
-   "id": "sg_033",
-   "name": "淺野長政",
-   "title": "Asano Nagamasa Portrait.png",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_034",
-   "name": "堀尾吉晴",
-   "title": "Horio Yoshiharu.jpg（局部）",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_041",
-   "name": "井伊直虎",
-   "title": "Ase o fuku onna.jpg",
-   "author": "喜多川歌麿",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_046",
-   "name": "德川秀忠",
-   "title": "Hidetada2.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_047",
-   "name": "小松姬",
-   "title": "小松姫.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_061",
-   "name": "望月千代女",
-   "title": "Brooklyn Museum - Large Head and Bust Portrait of Beauty - Kitagawa Utamaro.jpg",
-   "author": "喜多川歌麿",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_069",
-   "name": "仙桃院",
-   "title": "Omandokoro.jpg（局部）",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_083",
-   "name": "北條氏政",
-   "title": "Kusunoki Masatsura.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_075",
-   "name": "安國寺惠瓊",
-   "title": "Hôjô Sôun.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_086",
-   "name": "甲斐姬",
-   "title": "Brooklyn Museum - Midori of the Hinataka from The Hour of the Rat - Kitagawa Utamaro.jpg",
-   "author": "喜多川歌麿",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_092",
-   "name": "支倉常長",
-   "title": "Kajikawa Takahide.jpg（局部）",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_117",
-   "name": "細川伽羅奢",
-   "title": "Hosokawa Gracia.jpg（局部）",
-   "author": "歌川國貞",
-   "license": "CC BY 4.0"
-  },
-  {
-   "id": "sg_127",
-   "name": "足利義昭",
-   "title": "Ashikaga Yoshiaki2.jpg",
-   "author": "松平定信（編）",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_132",
-   "name": "百地丹波",
-   "title": "Acteur als boogschutter, RP-P-2017-6127.jpg",
-   "author": "歌川國貞",
-   "license": "CC0"
-  },
-  {
-   "id": "sg_145",
-   "name": "今井宗久",
-   "title": "Imai Sokyu.jpg",
-   "author": "栗原信充",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_146",
-   "name": "津田宗及",
-   "title": "Tennojiya Sogyu.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_147",
-   "name": "呂宋助左衛門",
-   "title": "Kusunoki Masashige a.jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_148",
-   "name": "曲直瀨道三",
-   "title": "Manase Dōsan.jpg（局部）",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  },
-  {
-   "id": "sg_150",
-   "name": "阿松",
-   "title": "Maeda Matsu (Portrait).jpg",
-   "author": "作者不詳",
-   "license": "Public Domain"
-  }
- ]
+"note": "立繪尚未畫好的人物，先共用現有畫風一致的圖，之後由 Gemini 立繪取代（CMD-250～255）",
+"map": {
+"sg_015": "assets/art2/p/sg/n_gold_spear.webp",
+"sg_043": "assets/art2/p/sg/akazonae.webp",
+"sg_005": "assets/art2/p/sg/p_daimyo.webp",
+"sg_029": "assets/art2/p/sg/raijin_24.webp",
+"sg_045": "assets/art2/p/hf_yukimura.webp",
+"sg_044": "assets/art2/town/folk/hunter_m_mid.webp",
+"sg_126": "assets/art2/hero/m_doctor_tomoshibi.webp",
+"sg_131": "assets/art2/p/sg/gunner.webp",
+"sg_037": "assets/art2/town/folk/scholar_m_mid.webp",
+"sg_053": "assets/art2/p/head_kajiya.webp",
+"sg_011": "assets/art2/town/folk/ronin_m_mid.webp",
+"sg_081": "assets/art2/p/sg/n2_16.webp",
+"sg_003": "assets/art2/hero/m_samurai_tomoshibi.webp",
+"sg_072": "assets/art2/p/sg/n2_18.webp",
+"sg_071": "assets/art2/hero/m_tea_sengoku.webp",
+"sg_048": "assets/art2/hero/f_doctor_sengoku.webp",
+"sg_089": "assets/art2/p/sg/silver_crescent.webp",
+"sg_119": "assets/art2/p/sg/berserker.webp",
+"sg_128": "assets/art2/town/folk/monk_m_elder.webp",
+"sg_135": "assets/art2/town/folk/fortuneteller_m_elder.webp",
+"sg_065": "assets/art2/p/sg/cannon.webp",
+"sg_149": "assets/art2/town/folk/dancer_f_young.webp",
+"sg_020": "assets/art2/hero/f_samurai_sengoku.webp",
+"sg_124": "assets/art2/town/folk/noble_m_mid.webp",
+"sg_113": "assets/art2/p/sg/thunder.webp",
+"sg_023": "assets/art2/p/sg/shogun_lightning_1210_34.webp",
+"sg_006": "assets/art2/p/head_sakuramori.webp",
+"sg_007": "assets/art2/hero/f_tea_sengoku.webp",
+"sg_090": "assets/art2/p/sg/strategist.webp",
+"sg_004": "assets/art2/hero/m_samurai_sengoku.webp",
+"sg_012": "assets/art2/town/folk/elder_man.webp",
+"sg_013": "assets/art2/p/sg/n_antler_spear.webp",
+"sg_018": "assets/art2/hero/m_smith_tomoshibi.webp",
+"sg_021": "assets/art2/town/folk/noble_f_mid.webp",
+"sg_033": "assets/art2/p/head_yukimi.webp",
+"sg_034": "assets/art2/town/folk/innkeeper_m_mid.webp",
+"sg_041": "assets/art2/hero/f_pirate_sengoku.webp",
+"sg_046": "assets/art2/hero/m_exorcist_tomoshibi.webp",
+"sg_047": "assets/art2/hero/f_samurai_tomoshibi.webp",
+"sg_061": "assets/art2/hero/f_ninja_sengoku.webp",
+"sg_069": "assets/art2/town/folk/miko_f_elder.webp",
+"sg_083": "assets/art2/p/sg/shogun_blade.webp",
+"sg_075": "assets/art2/town/folk/monk_m_young.webp",
+"sg_086": "assets/art2/town/folk/ronin_f_young.webp",
+"sg_092": "assets/art2/p/sg/admiral.webp",
+"sg_117": "assets/art2/hero/f_tea_tomoshibi.webp",
+"sg_127": "assets/art2/hero/m_tea_tomoshibi.webp",
+"sg_132": "assets/art2/hero/m_ninja_tomoshibi.webp",
+"sg_145": "assets/art2/town/folk/merchant_m_rich.webp",
+"sg_146": "assets/art2/hero/m_merchant_tomoshibi.webp",
+"sg_147": "assets/art2/hero/m_merchant_sengoku.webp",
+"sg_148": "assets/art2/hero/m_doctor_sengoku.webp",
+"sg_150": "assets/art2/town/folk/weaver_f_young.webp"
+}
 }

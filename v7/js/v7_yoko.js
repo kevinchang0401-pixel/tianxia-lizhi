@@ -87,7 +87,7 @@
   function residents(s, k) { return G.data.characters.filter(function (c) { return c.id !== s.hero.cid && V7Kuni.kuniOf(c) === k && (c.world === '三國') === cn(k) && V7Axis.face(c.id); }).sort(function (a, b) { return (s.affinity[b.id] || 0) - (s.affinity[a.id] || 0); }); }
   function drawMinka() {
     var s = G.state, k = here(s), c = HELP[hs('mk' + k + absM(s)) % HELP.length], dn = once(s, 'mk' + k), L = residents(s, k), vs = once(s, 'vis'), h = '<h3>這個月的人家</h3>' + (dn ? '<p>這戶人家遠遠看到你，就笑著揮手。</p>' : '<p>' + c[0] + '</p><p>' + c[1].map(function (t, i) { return btn('h' + i, t); }).join('') + '</p>');
-    h += '<h3>住在' + esc(q(k).castle) + '的人</h3>' + (L.length ? '<div class="yo-p">' + L.slice(0, 12).map(function (c) { return '<div><img loading="lazy" src="' + V7Axis.face(c.id) + '" alt=""><b>' + esc(c.name) + '</b><small>好感 ' + (s.affinity[c.id] || 0) + '</small>' + btn('v' + c.id, '登門拜訪', vs) + '</div>'; }).join('') + '</div><p>每月可以登門一次（2 日）。帶禮 30 貫，手頭不夠就空著手去。</p>' : '<p>沒有認識的人住在這裡。</p>');
+    h += '<h3>住在' + esc(q(k).castle) + '的人</h3>' + (L.length ? '<div class="yo-p">' + L.slice(0, 12).map(function (c) { return '<div>' + V7Pic.face(V7Axis.face(c.id), 84, 84, { ch: esc(c.name[0]) }) + '<b>' + esc(c.name) + '</b><small>好感 ' + (s.affinity[c.id] || 0) + '</small>' + btn('v' + c.id, '登門拜訪', vs) + '</div>'; }).join('') + '</div><p>每月可以登門一次（2 日）。帶禮 30 貫，手頭不夠就空著手去。</p>' : '<p>沒有認識的人住在這裡。</p>');
     h += '<h3>尋人</h3><p><input id="yo-q" placeholder="想找誰？" value="' + esc(find) + '"> ' + btn('find', '打聽（10 貫）', s.gold < 10) + '</p>';
     put('minka-panel', h, function (s, a) {
       if (a[0] === 'h') { mark(s, 'mk' + k); var f = c[2][+a.slice(1)]; return f ? f(s) : '你點點頭，繼續往前走。'; }
