@@ -36,7 +36,7 @@
     var h = hs(s), old = V7Kuni.lordOf(f); V7Era.child(s, old); var H = heirs(s, f, old), me = V7Kuni.myFac(s), n = K().fac[f].n; delete h.ill[f]; if (!H.length) { h.age[f] = 50; return false; }
     var mine = me === f && V7Hero.cid() && H[0] === V7Hero.cid(), c = H.filter(function (id) { return id !== V7Hero.cid(); }); (s.flags.dead = s.flags.dead || {})[old] = 1;
     if (!mine && !c.length) { mine = me === f; if (!mine) return false; }
-    log('【訃報】' + n + '家主' + nm(old) + (why ? '於' + why + '身故' : '病逝') + '，享年 ' + Math.floor(h.age[f]) + '。'); if (c.length) setLord(s, f, c[0]); V7Kuni.syncDead(s);
+    log('【訃報】' + n + '家主' + nm(old) + (why ? '於' + why + '身故' : '病逝') + '，享年' + (V7Era.on(s) && V7Era.about(old) ? '約 ' : ' ') + Math.floor(h.age[f]) + '。'); if (c.length) setLord(s, f, c[0]); V7Kuni.syncDead(s);
     if (me === f) { h.pend = { f: f, old: old, c: c.slice(0, 2), self: mine ? 1 : 0, why: why || '' }; return true; }
     log('【家督】' + nm(c[0]) + '繼任' + n + '當主。'); toast(n + '家主' + nm(old) + (why ? '身故，' : '病逝，') + nm(c[0]) + '繼位');
     var D = s.flags.dipl; if (D && me != null) { if ((D.ally || {})[f] && Math.random() < 0.4) { delete D.ally[f]; if (s.flags.nb && s.flags.nb.at) delete s.flags.nb.at[f]; log('【外交】' + n + '新主不認舊約，同盟作廢。'); } D.rel[f] = Math.round((D.rel[f] || 0) * 0.6); }

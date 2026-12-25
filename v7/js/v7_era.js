@@ -74,7 +74,7 @@
     Object.keys(D.life).forEach(function (id) {
       if (id === me || dead[id] || dy(id) !== s.year || dm(id) !== s.month || !base[id] || s.year < (D.life[id].a[0] || [9999])[0] && !st(s).early[id]) return; var lf = V7Kuni.lordFac(id); if (lf != null && (alive(s, lf) || V7House.fallen(s, lf, ''))) return; // 家主的死由 v7_house 處理
       var c = base[id].c, a = affil(s, c), r = ret.some(function (m) { return m.id === id; }), big = c.統御 + c.武力 + c.智力 + c.政治 >= 300; dead[id] = 1; if (r) { s.flags.ret.list = s.flags.ret.list.filter(function (m) { return m.id !== id; }); ret = s.flags.ret.list; }
-      if (r || a != null && a === mine || (s.affinity[id] || 0) >= 25 || big) log('【訃報】' + c.name + '過世，享年 ' + (s.year - D.life[id].b) + '。' + (r ? '你少了一位家臣。' : '')); if (r || (s.affinity[id] || 0) >= 50) V7Hyojo.toast(c.name + '過世了');
+      if (r || a != null && a === mine || (s.affinity[id] || 0) >= 25 || big) log('【訃報】' + c.name + '過世，享年' + (D.life[id].c ? '約 ' : ' ') + (s.year - D.life[id].b) + '。' + (r ? '你少了一位家臣。' : '')); if (r || (s.affinity[id] || 0) >= 50) V7Hyojo.toast(c.name + '過世了');
     });
     if (s.month === 1) {
       var was = {}; Object.keys(base).forEach(function (id) { was[id] = base[id].c.name; }); sync(s);
@@ -124,6 +124,7 @@
   window.V7Era = {
     load: load, attach: attach, init: init, on: on, year: yr0, build: build, sync: sync, off: off, affil: affil, due: due, child: child, can: can, rise: rise, rankAt: rankAt, alive: alive, fid: fid, heir: function (id) { return HEIR[id]; },
     span: function (s) { var id = hero(s); return on(s) && D.life[id] ? Math.max(dy(id), D.life[id].b + 55) : null; }, // 主角的大限：史實卒年，但至少活到 55 歲
+    about: function (id) { return !!(D && D.life[id] && D.life[id].c); }, // 生卒年還沒對到公開資料
     age: function (s, id) { return D && D.life[id] ? s.year - D.life[id].b : null; }, orig: function (id, n) { return base[id] ? base[id].n : n; }, get D() { return D; }, _dbg: { serve: serve, month: month, dy: dy, base: base }
   };
 })();
