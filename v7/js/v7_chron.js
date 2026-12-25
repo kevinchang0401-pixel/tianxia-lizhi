@@ -117,7 +117,7 @@
     var a = fid(e[4]), b = fid(e[5]), me = V7Kuni.myFac(s), d = (s.flags.kuni || 0) === e[3] ? 0 : V7Map.days(s.flags.kuni || 0, e[3]) || 99, can = d <= 10 && !s.flags.sick, B = [], A = [], hon = e[4] === e[5], o = V7Kuni.owner(s, e[3]);
     if (can && !hon && a != null && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + sideN(e[x[1] === 'a' ? 4 : 5]) + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
     if (can && hon) { B.push((e[0] === 'honnoji' ? '衝進火場救人' : '趕去救家主') + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
-    var face = [a, b].filter(function (f, i, L) { return f != null && L.indexOf(f) === i; }).map(function (f) { var u = V7Axis.face(V7Kuni.lordOf(f)); return u ? '<img src="' + u + '" alt="" style="width:110px;height:110px;object-fit:cover;object-position:top;border-radius:10px;margin:0 8px">' : ''; }).join('');
+    var face = [a, b].filter(function (f, i, L) { return f != null && L.indexOf(f) === i; }).map(function (f) { var u = V7Axis.face(V7Kuni.lordOf(f)); return u ? '<span style="margin:0 8px">' + V7Pic.face(u, 120) + '</span>' : ''; }).join('');
     var i = await V7SanCamp.card('<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '</p><p>' + face + '</p><p>' + esc(e[7]) + '</p>', B), pick = A[i], flip = false, r = null; s = G.state; c = st(s); if (c.p !== e[0]) return;
     if (pick) {
       c.p = null; c.d[e[0]] = 'h'; s.flags.kuni = e[3]; if (d) G.advanceDays(d); if (G.state.ending) return R();

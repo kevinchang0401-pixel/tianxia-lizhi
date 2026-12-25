@@ -1,30 +1,51 @@
-"""把長街景拆成一棟棟去背的店，另外畫各地的遠景。輸出 assets/art2/town/st/。需要 numpy、scipy、Pillow。"""
+"""把長街景拆成一棟棟去背的店，另外畫各地的遠景。輸出 assets/art2/town/st/。需要 numpy、scipy、opencv、Pillow。"""
 import os
+import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage as nd
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'art2', 'town'); O = os.path.join(T, 'st')
-B = dict(kome=(0, 372), uma=(338, 800), yuya=(782, 1172), minka=(1160, 1560), sakaba=(1600, 2098), dojo=(2084, 2476), gaku=(2486, 2936), cha=(2916, 3326), kaji=(3318, 3742), shou=(3706, 4128), iyaku=(4108, 4452), jisha=(4528, 4960), shiro=(4920, 5440))
-im = Image.open(T + '/town_day_xl.webp').convert('RGB'); a = np.asarray(im, np.float32)
-g = nd.gaussian_filter(a.mean(2), 1.2); m = np.hypot(nd.sobel(g, 0), nd.sobel(g, 1)); free = ~nd.binary_closing(m > 22, iterations=3); free[830:] = False
-l, _ = nd.label(free); top = np.unique(l[0]); f = nd.binary_opening(~np.isin(l, top[top > 0]), iterations=2)
-f[560:, 5130:] = True
-l, k = nd.label(f); z = nd.sum(f, l, range(1, k + 1)); f = nd.binary_fill_holes(np.isin(l, [i + 1 for i in range(k) if z[i] > 6000]))
-soft = (nd.gaussian_filter(a.max(2) - a.min(2), 6) < 40) & (nd.gaussian_filter(np.abs(m), 7) < 34) & (g > 110); box = np.zeros_like(soft)  # 遠山只出現在這幾塊，其他地方別動，免得挖到白牆
-for x0, x1, y1 in ((1480, 2110, 262), (2080, 2500, 345), (4570, 4950, 470)): box[:y1, x0:x1] = True
-soft &= box; f &= ~nd.binary_opening(soft, iterations=4); l, k = nd.label(f); z = nd.sum(f, l, range(1, k + 1)); f = np.isin(l, [i + 1 for i in range(k) if z[i] > 60000])
-for x0, x1, y1 in ((1660, 2098, 390), (2084, 2440, 458), (4900, 5030, 596)): f[:y1, x0:x1] = False
-al = nd.gaussian_filter(nd.binary_erosion(f, iterations=2).astype(np.float32), 1.3)
-al *= np.clip((896 - np.arange(1080)) / 24, 0, 1)[:, None]
-tr = al.copy(); al[:566, 4398:4452] = 0; al[:690, 4528:4574] = 0  # 醫館與寺社之間那棵杉樹另外存
-for n, (x0, x1) in B.items():
-    s = al[:, x0:x1].copy(); w = x1 - x0; e = np.ones(w); q = 12
-    if x0: e[:q] = np.linspace(0, 1, q)
-    if x1 < 5440: e[-q:] = np.linspace(1, 0, q)
-    s *= e; Image.fromarray(np.dstack([a[:, x0:x1], s * 255]).astype('uint8')[:900]).save(f'{O}/{n}.webp', quality=86)
-# 樹：蓋住店與店之間的空隙
-t = tr[:, 4396:4574].copy(); t[440:, :62] = 0; t[440:, 140:] = 0; t[430:700, 40:62] = 0; t[846:] = 0; t[:, :6] = 0; t[:, -6:] = 0; t = nd.gaussian_filter(t, 1)
-Image.fromarray(np.dstack([a[:, 4396:4574], t * 255]).astype('uint8')[:900]).save(f'{O}/tree.webp', quality=86)
+# 每棟的外框（原圖座標，手描的多邊形），框內 12px 以外一定留、框線附近交給 GrabCut 貼著墨線修
+P = dict(
+  uma=[(348,896),(348,800),(368,790),(383,770),(383,590),(346,588),(342,555),(436,488),(436,424),(428,408),(488,408),(488,455),(528,428),(543,420),(558,430),(776,558),(770,588),(723,592),(723,770),(748,790),(748,896)],
+  sakaba=[(1628,896),(1628,826),(1664,812),(1664,640),(1658,622),(1700,578),(1724,574),(1724,540),(1698,535),(1698,480),(1686,466),(1692,454),(1772,396),(1782,376),(1794,371),(2090,371),(2100,384),(2138,472),(2130,492),(2116,502),(2112,516),(2068,556),(2072,576),(2078,600),(2076,640),(2084,652),(2090,800),(2090,896)],
+  dojo=[(2112,896),(2112,640),(2088,640),(2074,626),(2098,602),(2098,586),(2078,578),(2066,562),(2112,528),(2138,480),(2138,441),(2442,441),(2440,480),(2456,530),(2484,558),(2478,578),(2454,588),(2452,602),(2472,630),(2462,638),(2500,638),(2500,656),(2490,850),(2480,896)],
+  gaku=[(2492,896),(2494,780),(2506,760),(2504,650),(2482,572),(2488,540),(2580,500),(2594,446),(2594,426),(2868,426),(2870,446),(2902,520),(2934,546),(2930,572),(2908,592),(2902,602),(2902,690),(2926,692),(2926,896)],
+  cha=[(2922,896),(2922,790),(2940,780),(2944,715),(2958,700),(2926,650),(2926,620),(2974,585),(3018,588),(3018,574),(2966,566),(2960,535),(3044,496),(3124,440),(3130,421),(3156,421),(3162,440),(3246,500),(3320,530),(3320,560),(3322,600),(3322,896)],
+  kaji=[(3336,896),(3336,800),(3358,790),(3372,770),(3372,592),(3326,592),(3320,558),(3532,430),(3546,420),(3562,430),(3606,455),(3606,424),(3598,408),(3654,408),(3654,490),(3776,566),(3772,594),(3734,600),(3728,612),(3728,780),(3748,790),(3748,896)],
+  shou=[(3714,896),(3714,800),(3728,790),(3728,664),(3772,662),(3776,590),(3774,566),(3764,522),(3712,506),(3712,486),(3816,404),(3930,337),(3950,337),(4100,480),(4098,494),(4070,502),(4066,586),(4114,640),(4108,656),(4100,656),(4100,896)],
+  iyaku=[(4138,896),(4138,655),(4130,600),(4146,588),(4140,500),(4116,470),(4112,440),(4122,391),(4384,390),(4396,408),(4470,484),(4468,500),(4462,506),(4462,556),(4440,566),(4434,580),(4462,584),(4494,628),(4488,642),(4488,706),(4454,714),(4454,746),(4476,792),(4492,808),(4528,814),(4528,896)],
+  jisha=[(4574,896),(4574,772),(4540,770),(4538,690),(4544,640),(4538,608),(4580,590),(4578,576),(4520,562),(4500,532),(4564,500),(4576,442),(4574,416),(4600,416),(4600,378),(4616,378),(4622,413),(4708,410),(4712,400),(4722,410),(4786,414),(4794,382),(4804,378),(4808,416),(4830,416),(4828,450),(4838,490),(4862,523),(4916,533),(4914,560),(4902,594),(4896,602),(4896,638),(4862,642),(4864,690),(4886,718),(4908,688),(4920,692),(4952,726),(4946,762),(4944,820),(4957,850),(4957,896)],
+  shiro=[(4962,896),(4962,554),(5050,546),(5050,510),(4988,508),(4974,476),(4988,456),(5080,440),(5094,424),(5094,354),(5034,354),(5013,342),(5013,314),(5050,320),(5084,288),(5158,214),(5170,194),(5162,170),(5178,146),(5198,160),(5198,188),(5300,136),(5350,114),(5350,92),(5364,74),(5386,50),(5396,100),(5404,130),(5442,210),(5442,896)])
+SMOKE = dict(uma=(352, 318, 490, 412), kaji=(3600, 318, 3740, 412))
+PINE = [(2400,440),(2400,392),(2440,376),(2478,330),(2470,268),(2700,268),(2724,436),(2604,436),(2590,500),(2490,562),(2484,528),(2448,500),(2446,446)]
+CEDAR = [(4394,176),(4592,176),(4592,402),(4568,414),(4556,446),(4534,492),(4504,520),(4500,540),(4524,566),(4526,680),(4518,752),(4478,752),(4490,650),(4496,630),(4470,585),(4466,556),(4466,500),(4474,484),(4440,450),(4394,404)]
+CROP = dict(uma=(338, 800), sakaba=(1600, 2144), dojo=(2064, 2508), gaku=(2396, 2936), cha=(2916, 3326), kaji=(3318, 3778), shou=(3706, 4116), iyaku=(4108, 4532), jisha=(4498, 4960), shiro=(4920, 5440))
+im = Image.open(T + '/town_day_xl.webp').convert('RGB'); a = np.asarray(im, np.float32); HH, WW = a.shape[:2]
+def poly(p):
+    I = Image.new('L', (WW, HH)); ImageDraw.Draw(I).polygon([tuple(v) for v in p], fill=1); return np.asarray(I).astype(bool)
+def cut(p, low=560):  # 框線內外各 9px 讓 GrabCut 決定
+    q = poly(p); x0, x1 = max(0, min(v[0] for v in p) - 30), min(WW, max(v[0] for v in p) + 30); Q = q[:900, x0:x1]
+    M = np.where(Q, 1, 0).astype('uint8'); M[~nd.binary_dilation(Q, iterations=3)] = 0; M[nd.binary_dilation(Q, iterations=3) & ~Q] = 2; M[Q] = 3; M[nd.binary_erosion(Q, iterations=11, border_value=1)] = 1
+    cv2.grabCut(a[:900, x0:x1, ::-1].astype('uint8').copy(), M, None, np.zeros((1, 65)), np.zeros((1, 65)), 4, cv2.GC_INIT_WITH_MASK)
+    k = nd.binary_fill_holes(nd.binary_opening((M == 1) | (M == 3), iterations=1)); l, n = nd.label(k)
+    if n > 1: z = nd.sum(k, l, range(1, n + 1)); k = np.isin(l, [i + 1 for i in range(n) if z[i] > 900])
+    y = np.arange(900)[:, None]; pale = (a[:900, x0:x1].mean(2) > 196) & (y < low) & ~nd.binary_erosion(Q, iterations=24, border_value=1); k &= ~nd.binary_propagation(~k, mask=~k | pale)  # 屋簷外殘留的天空
+    k = nd.binary_opening(k, iterations=1)
+    o = np.zeros((HH, WW), np.float32); o[:900, x0:x1] = nd.gaussian_filter(k.astype(np.float32), .8); return o
+def leaf(p):  # 樹與煙：比天空深的地方就留
+    q = poly(p); lum = a.mean(2); sky = nd.gaussian_filter(nd.maximum_filter(lum, 41), 20); d = np.clip((sky - lum - 26) / 34, 0, 1); d = np.maximum(d, nd.gaussian_filter((nd.gaussian_filter(d, 3) > .5).astype(np.float32), 1.2)); return d * nd.gaussian_filter(q.astype(np.float32), 2)
+S = {}
+for n, p in P.items():
+    m = cut(p, 478 if n == 'shou' else 560); x0, x1 = CROP[n]
+    if n in SMOKE: u, v, w, h = SMOKE[n]; m = np.maximum(m, leaf([(u, v), (w, v), (w, h), (u, h)]) * .8)
+    if n == 'gaku': m = np.maximum(m, leaf(PINE))
+    lo, hi = min(v[0] for v in p), max(v[0] for v in p); x = np.arange(WW); y = np.arange(HH)[:, None]  # 腳下的地面往兩側化開
+    m = np.maximum(m, np.clip((y - 838) / 16, 0, 1) * np.clip((x - lo) / 26, 0, 1) * np.clip((hi - x) / 26, 0, 1)); m = m * np.clip((896 - y) / 24, 0, 1)
+    S[n] = np.dstack([a[:, x0:x1], m[:, x0:x1] * 255]).clip(0, 255).astype('uint8')[:900]
+for n, s in (('kome', 'shou'), ('yuya', 'cha'), ('minka', 'gaku')): S[n] = S[s][:, ::-1]
+for n, v in S.items(): Image.fromarray(v).save(f'{O}/{n}.webp', quality=88); print(n, v.shape[1])
+c = leaf(CEDAR); Image.fromarray(np.dstack([a[:, 4390:4596], c[:, 4390:4596] * 255]).clip(0, 255).astype('uint8')[:900]).save(f'{O}/tree.webp', quality=88)
 # 地面：取一段石板路，左右接得起來
 r = a[800:1080, 2950:4350].copy(); n = 200; w = np.linspace(0, 1, n)[None, :, None]; r[:, :n] = r[:, :n] * w + a[800:1080, 4350:4350 + n] * (1 - w); r = r[:, :1400]
 sand = np.array([214, 200, 170], np.float32); y = np.arange(280)[:, None, None]; mx = np.clip((y - 66) / 16, 0, 1); rng = np.random.default_rng(3)

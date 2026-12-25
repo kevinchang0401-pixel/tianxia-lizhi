@@ -56,7 +56,7 @@
   function uP(s) { var r = (s.career || {}).rankLevel || 0; return cl(0.1 + ((s.abil || {}).魅力 || 40) / 300 + s.stats.名望 / 300 + (r - 6) * 0.1 + ((s.flags.ret || {}).list || []).length * 0.02, 0.05, 0.85); }
   function pend() { // 主家喪主：依身分決定你能做什麼
     var s = G.state, h = s && s.flags && s.flags.hs, p = h && h.pend; if (!p || open || !window.V7SanCamp || document.getElementById('sc-ov') || document.getElementById('ax-ov') || document.getElementById('dlg-ov') || s.pendingEventId || s.ending || V7Duel.busy || V7Kuni.myFac(s) !== p.f) { if (p && V7Kuni.myFac(s) !== p.f) h.pend = null; return; }
-    open = true; var lv = s.career.rankLevel, B = [], A = [], u = face(p.old), n = K().fac[p.f].n, t = '<h3>' + esc(n) + '・家督相續</h3><p style="text-align:center">' + (u ? '<img src="' + u + '" alt="" style="width:110px;height:110px;object-fit:cover;object-position:top;border-radius:10px;filter:grayscale(1)">' : '') + '</p><p>主君 <b>' + esc(nm(p.old)) + '</b> ' + (p.why ? '於' + p.why + '身故' : '病逝') + '，家中掛起白幡。</p>';
+    open = true; var lv = s.career.rankLevel, B = [], A = [], u = face(p.old), n = K().fac[p.f].n, t = '<h3>' + esc(n) + '・家督相續</h3><p style="text-align:center">' + (u ? '<span style="filter:grayscale(1);display:inline-block">' + V7Pic.face(u, 120) + '</span>' : '') + '</p><p>主君 <b>' + esc(nm(p.old)) + '</b> ' + (p.why ? '於' + p.why + '身故' : '病逝') + '，家中掛起白幡。</p>';
     if (p.self) { t += '<p>遺命指定由<b>你</b>繼承家督。眾臣伏地，等你一句話。</p>'; B = ['接下家督，成為當主']; A = ['self']; if (p.c.length) { B.push('讓給' + nm(p.c[0]) + '，繼續當家臣'); A.push('no'); } }
     else {
       t += '<p>' + esc(nm(p.c[0])) + '以嫡系身分繼位。' + (p.c[1] ? '但也有人屬意 <b>' + esc(nm(p.c[1])) + '</b>。' : '') + '</p>';

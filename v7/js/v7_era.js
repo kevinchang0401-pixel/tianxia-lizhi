@@ -99,7 +99,7 @@
   function grant(s, f, ks) { st(s).up[f] = 1; s.flags.facOv = s.flags.facOv || {}; ks.forEach(function (k) { s.flags.facOv[k] = f; }); K().fac[f].lord = (chr(V7Kuni.lordOf(f)) || {}).name || ''; sync(s); }
   function ask(R) {
     var s = G.state, e = s && s.flags && s.flags.era, q = e && e.ask; if (!q || open || !window.V7SanCamp || s.pendingEventId || s.ending || V7Duel.busy || V7War.busy || V7Campaign.busy || V7Axis.open || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return;
-    var F = K().fac[q.f], from = K().fac[q.from].n, lid = V7Kuni.lordOf(q.f), u = V7Axis.face(q.t === 'lord' ? hero(s) : lid), pic = u ? '<p><img src="' + u + '" alt="" style="width:130px;height:130px;object-fit:cover;object-position:top;border-radius:10px"></p>' : '', nm = q.ks ? q.ks.map(function (k) { return K().by[k].n; }).join('、') : ''; open = true;
+    var F = K().fac[q.f], from = K().fac[q.from].n, lid = V7Kuni.lordOf(q.f), u = V7Axis.face(q.t === 'lord' ? hero(s) : lid), pic = u ? '<p>' + V7Pic.face(u, 130) + '</p>' : '', nm = q.ks ? q.ks.map(function (k) { return K().by[k].n; }).join('、') : ''; open = true;
     var h = q.t === 'lord' ? '<h2>自立的時刻</h2>' + pic + '<p>' + esc(from) + '亂了方寸，' + esc(nm) + '的舊臣們聚到你面前，沒有人先開口。</p><p>「主公，我們等這一天很久了。」</p>' : '<h2>' + esc(F.n) + '獨立</h2>' + pic + '<p>' + esc((chr(lid) || {}).name) + '與' + esc(from) + '分道揚鑣，派人送來一封信。</p><p>「願不願意，跟我一起看看後面的天下？」</p>';
     V7SanCamp.card(h, q.t === 'lord' ? ['舉旗獨立，成為' + F.n + '當主（' + nm + '）', '時機未到，繼續侍奉' + from] : ['留在' + from, '轉投' + F.n]).then(function (i) {
       open = false; G.runSystem(function (s) {
