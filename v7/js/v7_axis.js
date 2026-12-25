@@ -255,12 +255,12 @@
   function plot(s) { // 同志：主家非本城的領國裡，守將與你好感 60 以上的城主
     var f = V7Kuni.myFac(s), cap = V7Kuni.capital(s, f), mine = conqs(s).map(Number), used = {}; return K().kuni.filter(function (q) { return V7Kuni.owner(s, q.i) === f && q.i !== cap && mine.indexOf(q.i) < 0; }).map(function (q) { var c = V7Kuni.garrison(s, q.i, 6, f).filter(function (c) { return !used[c.id] && c.id !== V7Kuni.lordOf(f) && (s.affinity[c.id] || 0) >= 60; })[0]; if (c) used[c.id] = 1; return c && [q.i, c]; }).filter(Boolean);
   }
-  function feats(box, row, btn) { var L = G.state.flags.feats || []; if (L.length) box.appendChild(row('<b>已達成的功名</b>　' + L.map(function (x) { return esc(x.name) + '（' + x.y + '年）'; }).join('、') + '<br><span class="v7note">隨時可以功成身退，把家業傳給下一代。</span>', [btn('隱退', function () { retire(L[L.length - 1]); })])); }
-  function retire(f) { if (!confirm('就此隱退，由下一代繼承？')) return; var s = G.state; s.ending = { id: f.id, name: f.name, path: f.path, summary: f.summary + '（' + V7Hero.name() + '，享年' + age(s) + '歲前隱退。）' }; R(); }
+  function feats(box, row, btn) { var L = G.state.flags.feats || []; box.appendChild(row('<b>已達成的功名</b>　' + (L.map(function (x) { return esc(x.name) + '（' + x.y + '年）'; }).join('、') || '還沒有') + '<br><span class="v7note">隨時可以功成身退，把家業傳給下一代。</span>', [btn('隱退', function () { retire(); })])); }
+  function retire() { if (confirm('就此隱退，由下一代繼承？這段人生會在這裡結束。')) V7End.retire(); }
   function age(s) { return ((s.hero && s.hero.age) || 20) + s.year - (s.flags.y0 || 1560); }
   function banner() {
     var p = $('ending-panel'), s = G.state; if (!p || s.ending) return; var id = s.flags.featNew, f = id && (s.flags.feats || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
-    p.style.display = 'block'; p.innerHTML = '<h2>★ 功成名就：' + esc(f.name) + '</h2><p>' + esc(f.summary) + '</p><button class="btn-primary" id="ax-ct">志在四方，繼續遊歷</button> <button id="ax-rt">就此隱退，傳給下一代</button>'; $('ax-ct').onclick = function () { delete s.flags.featNew; R(); }; $('ax-rt').onclick = function () { retire(f); };
+    p.style.display = 'block'; p.innerHTML = '<h2>★ 功成名就：' + esc(f.name) + '</h2><p>' + esc(f.summary) + '</p><button class="btn-primary" id="ax-ct">志在四方，繼續遊歷</button> <button id="ax-rt">就此隱退，傳給下一代</button>'; $('ax-ct').onclick = function () { delete s.flags.featNew; R(); }; $('ax-rt').onclick = function () { retire(); };
   }
 
   /* ================= 選主角 ================= */
