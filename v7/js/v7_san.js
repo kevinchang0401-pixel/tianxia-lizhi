@@ -150,7 +150,7 @@
     on('st', function (t) { tab = t; msg = ''; draw(); }); on('gv', gov); on('rq', function (i) { req(+i); }); on('tc', teach); on('ev', function (a, f) { envoy(a, +f); }); on('sp', spar); on('ft', feast); on('fa', fate); on('dm', function (m) { F(G.state).dm = m; draw(); }); V7SanCamp.bind(b);
   }
   window.V7San = {
-    skillsOf: skillsOf, mine: mine, has: has, after: after, xp: xp, SK: SK, draw: draw, tab: function (t) { tab = t; msg = ''; },
+    skillsOf: skillsOf, mine: mine, has: has, after: after, xp: xp, SK: SK, draw: draw, free: function () { return free(); }, spar: spar, feast: feast, get msg() { return msg; }, tab: function (t) { tab = t; msg = ''; },
     warCards: function () { var o = []; mine().forEach(function (k) { (WC[k] || []).forEach(function (c) { o.push(c); }); }); return o; },
     init: function (g, r) {
       G = g; R = r; V7SanDuel.bind(g); V7SanCamp.bindGame(g, r); var st = document.createElement('style'); st.textContent = '.sn-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:7px}.sn-c{border:1px solid #d8c79a;border-radius:8px;padding:7px 9px;background:#fffdf5;line-height:1.55}.sn-c.own{background:#eaf5e6;border-color:#8fbf7a}.sn-c.rd{background:#fff3cf;border-color:#e0a100}.sn-c.pfc{min-height:84px}.sn-c.pfc img{float:left;width:58px;height:74px;object-fit:cover;object-position:top;border-radius:6px;margin-right:8px}.sn-c button{margin-top:3px}.sn-t{background:#8a2a1a;color:#fff;border-radius:4px;padding:0 5px;font-size:12px}.sn-tb button{margin:0 4px 4px 0;padding:7px 12px}#san-panel .on{background:#8a2a1a;color:#fff}.sn-m{background:#fff3cf;border-radius:6px;padding:6px 10px;color:#7a2a10}'; document.head.appendChild(st);

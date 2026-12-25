@@ -76,3 +76,6 @@ def nin(a, R, G, B, y, mx, sat):
 def kai(a, R, G, B, y, mx, sat):
     o = nd.gaussian_filter(((R > 120) & (R - B > 92) & (sat > .5) & (y > 58) & (y < 176)).astype(np.float32), .7)[..., None]; lum = (R * .4 + G * .5 + B * .1)[..., None] / 255; red = lum ** 1.1 * np.array([236, 74, 58]) + np.array([14, 4, 4]); a[..., :3] = a[..., :3] * (1 - o) + red * o
 sprite('npc_ronin.webp', 'npc_ninja.webp', nin); sprite('hero_male.webp', 'npc_pirate.webp', kai)
+def lord(a, R, G, B, y, mx, sat):  # 中原主公：儒生的白袍換成暗紅，邊飾留金
+    rb = nd.gaussian_filter(((mx > 120) & (y > 118) & (y < 238) & ~((R - B > 62) & (R > 190))).astype(np.float32), .7)[..., None]; lum = (R * .3 + G * .5 + B * .2)[..., None] / 255; red = lum ** 1.5 * np.array([176, 44, 40]) + np.array([16, 6, 6]); a[..., :3] = a[..., :3] * (1 - rb) + red * rb
+sprite('npc_cn_scholar.webp', 'npc_cn_lord.webp', lord)

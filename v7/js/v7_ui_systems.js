@@ -81,24 +81,27 @@
   function viewCareer(box, st) {
     V7Axis.careerView(box, row, btn, face, run);
   }
+  /* v7.88 貨架：貨品一格一格擺，圖、價錢、行情看得到 */
+  function shelf(box, ttl) { var p = document.createElement('p'); p.className = 'v7sh-t'; p.textContent = ttl; box.appendChild(p); var d = document.createElement('div'); d.className = 'v7sh'; box.appendChild(d); return d; }
+  function ware(sh, pic, name, sub, bs, cls) { var d = document.createElement('div'); d.className = 'v7sh-c ' + (cls || ''); d.innerHTML = '<div class="pc">' + pic + '</div><b>' + name + '</b><div class="sb">' + sub + '</div>'; var q = document.createElement('div'); q.className = 'bt'; bs.forEach(function (b) { q.appendChild(b); }); d.appendChild(q); sh.appendChild(d); }
   function viewShop(box, st) {
-    var h = document.createElement('p'); h.className = 'v7note'; h.textContent = '特產行情（本月）：在產地便宜買，到需求高的據點賣。不花月份。'; box.appendChild(h);
+    var sh = shelf(box, '特產：產地便宜，拿到缺貨的地方賣');
     cs.getSpecialtyMarket(st.locationId, st.turn).forEach(function (q) {
       var have = (st.cargo && st.cargo[q.id] && (st.cargo[q.id].qty || st.cargo[q.id])) || 0;
-      box.appendChild(row('<b>' + esc(q.name) + '</b>　買 ' + q.buyPrice + '／賣 ' + q.sellPrice + (q.isOrigin ? '（產地）' : '') + (q.isHighDemand ? '（高需求）' : '') + '｜持有 ' + (typeof have === 'number' ? have : 0), [
+      ware(sh, V7Ico.of(q.name, 64), esc(q.name) + (q.isOrigin ? '<i class="g">產地</i>' : '') + (q.isHighDemand ? '<i class="r">缺貨</i>' : ''), '買 <b>' + q.buyPrice + '</b>　賣 <b>' + q.sellPrice + '</b><br>手上 ' + (typeof have === 'number' ? have : 0), [
         btn('買5', function () { run(function (s) { return cs.buySpecialty(s, s.locationId, q.id, 5, s.turn); }, 0); }),
         btn('賣5', function () { run(function (s) { return cs.sellSpecialty(s, s.locationId, q.id, 5, s.turn); }, 0); })
-      ]));
+      ]);
     });
-    var h2 = document.createElement('p'); h2.className = 'v7note'; h2.textContent = '城下町武具店（買得起的前 6 件）：'; box.appendChild(h2);
+    var s2 = shelf(box, '武具');
     cs.listShopEquipment().filter(function (it) { return (st.inventory || []).indexOf(it.id) < 0; })
       .sort(function (a, b) { return (a['價格'] || 0) - (b['價格'] || 0); }).filter(function (it) { return (it['價格'] || 0) <= Math.max(st.gold, 200) * 1.5; }).slice(0, 6)
       .forEach(function (it) {
-        box.appendChild(row('<b>' + esc(it.name) + '</b>（' + esc(it['部位']) + '/' + esc(it.rarity) + '）' + (it['價格'] || 0) + ' 貫', [btn('購入', function () { run(function (s) { return cs.buyEquipment(s, it.id); }, 0); })]));
+        ware(s2, V7Ico.of(it.name, 64, it['部位']), esc(it.name), esc(it['部位']) + '・' + esc(it.rarity) + (it['基本值'] ? '　+' + it['基本值'] : '') + '<br><b>' + (it['價格'] || 0) + '</b> 貫', [btn('購入', function () { run(function (s) { return cs.buyEquipment(s, it.id); }, 0); })], 'ra-' + it.rarity);
       });
-    (st.inventory || []).forEach(function (iid) {
+    var s3 = (st.inventory || []).length && shelf(box, '你的東西'); (st.inventory || []).forEach(function (iid) {
       var it = cs.items.filter(function (x) { return x.id === iid; })[0]; if (!it) return;
-      box.appendChild(row('持有：' + esc(it.name), [btn('賣出', function () { run(function (s) { return cs.sellEquipment(s, iid); }, 0); })]));
+      ware(s3, V7Ico.of(it.name, 64, it['部位']), esc(it.name), esc(it['部位']) + '・' + esc(it.rarity), [btn('賣出', function () { run(function (s) { return cs.sellEquipment(s, iid); }, 0); })], 'ra-' + it.rarity);
     });
   }
   function viewBond(box, st) {
@@ -240,13 +243,14 @@
 
   window.V7Systems = {
     say: function (r) { say(r); },
+    meet: function (k, id, x) { return run(function (s) { return k === 'gift' ? rl.giveGift(s, id, { name: x > 100 ? '名物' : '土產', value: x }, nm(id)) : k === 'train' ? mt.trainWithMaster(s, id, x) : k === 'bond' ? rl.formBond(s, id, nm(id)) : rl.proposeMarriage(s, id, nm(id)); }, k === 'train' ? 1 : 0); }, // 店裡對人做的事
     setTab: function (t) { tab = t; say(null); R(); },
     init: async function (game, render) {
       G = game; R = render;
       var css = document.createElement('style');
       css.textContent = '.v7card{grid-column:1/-1}.v7row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #d9cdb5}' +
         '.v7rt{flex:1 1 260px;font-size:.92rem;line-height:1.6}.v7rb{display:flex;gap:6px;flex-wrap:wrap}.v7b{padding:6px 10px;font-size:.85rem}' +
-        '.v7fp{margin-right:10px;vertical-align:middle}.v7f{display:inline-block;object-fit:cover;object-position:top;border-radius:6px;vertical-align:middle;margin-right:8px;background:#e8dcc4}' +
+        '.v7sh-t{margin:10px 0 6px;font-weight:700;color:#7a4a1c}.v7sh{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;padding:9px;border-radius:8px;background:linear-gradient(#6d4a2a,#54371d);box-shadow:inset 0 3px 10px #0008}.v7sh-c{background:#fdf4de;border:1px solid #c9a86a;border-bottom:6px solid #a67a42;border-radius:6px;padding:8px 6px 7px;text-align:center;color:#3a2412;line-height:1.45}.v7sh-c .pc{height:66px}.v7sh-c .sb{font-size:14px;color:#5d4a30}.v7sh-c i{font-style:normal;font-size:12px;color:#fff;border-radius:4px;padding:1px 5px;margin-left:4px}.v7sh-c .g{background:#4f8a4a}.v7sh-c .r{background:#b8432e}.v7sh-c .bt{margin-top:5px;display:flex;gap:5px;justify-content:center}.ra-R{border-color:#4a86c8}.ra-SR{border-color:#9a5ac8}.ra-SSR,.ra-UR{border-color:#e0a100;background:#fff3cf}.v7fp{margin-right:10px;vertical-align:middle}.v7f{display:inline-block;object-fit:cover;object-position:top;border-radius:6px;vertical-align:middle;margin-right:8px;background:#e8dcc4}' +
         '.v7f0{text-align:center;line-height:2.2;color:#8a6d3b;font-weight:bold}.v7note{font-size:.82rem;color:var(--muted)}.v7msg{min-height:1.2em;color:#a33;font-size:.9rem}' +
         '.v7stage{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:220px;margin-top:10px;padding:12px;border-radius:10px;background:#efe4cc center/cover;position:relative;overflow:hidden}' +
         '.v7side{position:relative;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-weight:bold}.v7vs{flex:1;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:1.05rem;font-weight:bold}' +

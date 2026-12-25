@@ -1,8 +1,6 @@
-/* v7.13 城下町畫面（CMD-239 第 1 項）：橫向捲動街景、點地面走路、店舖入口進室內、路人可對話、晝夜依月份。
- * 重用 v6 的點擊走動做法（taiko_walk／taiko_click 的「點地面→走過去」），改寫成 v7 的 DOM 版。
- * 依賴：v7_core.js、v7_ui_systems.js（V7Systems.setTab）、v7_abilities／grid2／siege 的既有面板（進室內時搬進來）。
- * 素材：assets/art2/town/town_day|night.webp（CMD-223 B13）、bg/bg_*_jp.webp、keeper/keeper_*_jp.webp、hero、人物立繪。
- * 只用我們 repo 的程式與素材。
+/* 城下町畫面。v7.88 起（kevin 12/25）：不再走路，一個畫面看到所有建築物，點了就進去；進去後看在場人物的人像，選要跟誰說話。
+ * 在場的人由 v7_people.js 安排。建築物圖在 assets/art2/town/st/（tools/street_data.py、street_cn.py、street_hide.py 產生），這裡只裁出有畫的部分。
+ * 依賴：v7_core.js、v7_ui_systems.js（V7Systems.setTab）與各系統的既有面板（進室內時搬進來）。
  */
 (function () {
   'use strict';
@@ -38,13 +36,11 @@
   ];
   var YUYA = { n: '湯屋', ic: '♨️', bg: '../../bg/dlg_tea', kp: '../town/folk/innmaid_f_young', who: '湯屋女將', line: '水正熱呢，先沖一沖再下去喔。', items: [{ t: '泡湯', node: 'kuge-card' }] };
   function hz() { return window.V7Land && G && G.state ? V7Land.hide(G.state) : null; }
-  function fac(i) { var f = FAC[i], hd = f.hd && hz() && V7Guild.headOf(G.state, f.hd, hz().k); if (hd && hd.name === V7Hero.name()) return Object.assign({}, f, { who: f.hz === 'n' ? '里的老僕' : '老水夫', line: '您回來了。這幾日都平安，大家等您拿主意。', img: null, kp: '../town/folk/' + (f.hz === 'n' ? 'elder_man' : 'fisherman_m_mid') }); if (hd) return Object.assign({}, f, { who: hd.name, url: hd.id && V7Axis.face(hd.id) }); if (f.hz) return f; var k = G && G.state && G.state.flags.kuni || 0; return f.id === 'kuge' && !V7Yoko.capital(k) ? Object.assign({}, f, YUYA) : f; }
-  var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，十來天就能恢復精神。'];
+  function fac(i) { var f = FAC[i], hd = f.hd && hz() && V7Guild.headOf(G.state, f.hd, hz().k); if (hd && hd.name === V7Hero.name()) return Object.assign({}, f, { who: f.hz === 'n' ? '里的老僕' : '老水夫', line: '您回來了。這幾日都平安，大家等您拿主意。', img: null, kp: '../town/folk/' + (f.hz === 'n' ? 'elder_man' : 'fisherman_m_mid') }); if (hd && hd.name) return Object.assign({}, f, { who: hd.name, url: hd.id && V7Axis.face(hd.id) }); if (f.hz) return f; var k = G && G.state && G.state.flags.kuni || 0; return f.id === 'kuge' && !V7Yoko.capital(k) ? Object.assign({}, f, YUYA) : f; }
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
   // [圖示, 店名, 店主稱呼, 台詞]；店內背景與店主改用既有 bg_*_cn／keeper_*_cn
   var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養十日吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'], kome: ['🌾', '糧行', '糧行掌櫃', '米價一天一個樣，看準了再下手。', 'brewer'], uma: ['🐎', '馬市', '馬販', '別站後面！要看馬，從前面來。', 'ranger'], kuge: ['🎐', '名士宅', '名士', '遠道而來，先坐下聽一曲吧。', 'gentryman'], yuya: ['♨️', '浴堂', '浴堂老闆娘', '水正熱呢，先沖一沖再下去。', 'innkeeper'], minka: ['🏡', '民居', '阿婆', '哎呀，是你啊。進來坐，鍋裡還有熱湯。', 'oldwoman'] };
-  var LONG = { w: 5440, h: 1080, doors: [1865, 2272, 2688, 3116, 3558, 3950, 4326, 4760, 5190, 0, 140, 540, 974, 1402], road: [875, 1010] };
-  var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
+  var FOLK = '../assets/art2/town/folk/';
   // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
   var FOLKS = [
     ['farmer_m_young', 'npc_farmer', '年輕農夫', '今年的稻子長得不錯，就怕又打仗。'], ['farmer_f_mid', 'npc_farmer', '農婦', '田裡的活一刻也停不得，孩子還等著吃飯。'], ['farmer_m_elder', 'npc_farmer', '老農', '我年輕時也扛過槍，後來還是回來種田。'],
@@ -65,16 +61,13 @@
   var NJ = '../../hero/m_ninja_sengoku', NF = '../../hero/f_ninja_sengoku', PI = '../../hero/m_pirate_sengoku', PF = '../../hero/f_pirate_sengoku', FOLKS_H = {
     n: [[NJ, 'npc_ninja', '下忍', '昨夜走了十二里，鞋底又磨穿了。'], [NF, 'npc_ninja', '女忍', '看見我了？那是我讓你看見的。'], [NJ, 'npc_ninja', '暗哨', '你一進竹林，我們就數過你的步子。'], ['herbalist_m_elder', 'npc_artisan', '採藥人', '附子要秋天挖，毒性才穩。'], ['farmer_f_mid', 'npc_farmer', '里人', '白天種田，夜裡的事你別問。'], ['child_boy', 'npc_child', '見習', '我能在水裡憋氣數到兩百了！'], ['elder_man', 'npc_farmer', '里的長老', '能活著回來的，才叫好忍者。'], ['hunter_m_mid', 'npc_ronin', '山民', '陷阱都插了草標，看仔細再踩。']],
     p: [[PI, 'npc_pirate', '水夫', '東風一轉，明早就能出港。'], [PF, 'npc_pirate', '女舵手', '這一帶的暗礁，我閉著眼都繞得過。'], [PI, 'npc_pirate', '船頭', '交過帆別錢的船，我們可是一路護送。'], ['fisherman_m_mid', 'npc_artisan', '漁夫', '今天的潮急，網撒下去就歪了。'], ['dockworker_m_mid', 'npc_artisan', '搬運工', '這箱是砂糖，那箱……你當沒看見。'], ['carpenter_m_young', 'npc_artisan', '船匠', '船底長了藤壺，得刮乾淨才跑得快。'], ['cook_m_mid', 'npc_merchant', '伙夫', '船上三天，砦裡一鍋魚湯就補回來了。'], ['child_girl', 'npc_child', '女孩', '爹說等我會打十種繩結，就帶我上船。']] };
-  var NPC_LINES_CN = ['聽說武館新來的教頭，連郡兵都打不過他。', '各州行情天天在變，商號掌櫃最清楚。', '茶樓裡常有名士高談闊論。', '城外山中夜裡有妖光，千萬別靠近。', '想出人頭地，就得投靠明主、多立戰功。', '鐵匠鋪新鑄的環首刀，鋒利得很。', '書院夫子說，讀書明理才是長久之道。', '太守又要召人入郡府議事了。', '藥鋪的大夫醫術高明，靜養十來天就好。'];
-  function sprCn(s) { return { npc_samurai: 'npc_cn_soldier', npc_ronin: 'npc_cn_xia', npc_monk: 'npc_cn_daoist', npc_merchant: 'npc_cn_merchant', npc_farmer: 'npc_cn_farmer', npc_artisan: 'npc_cn_artisan', npc_child: 'npc_cn_child' }[s] || s; }
-  function sprOf(c) { var t = (c.tag || '') + (c.name || ''); return /僧|法主|寺|上人/.test(t) ? 'npc_monk' : /商|納屋/.test(t) ? 'npc_merchant' : /姬|正室|賢母|女|夫人|殿（|御前/.test(t) ? 'npc_miko' : /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai'; }
-  var W = { H: 420, tile: 0, tiles: 4, w: 0 }, hero = { x: 300, y: 0, tx: 300, ty: 0, face: 1, moving: false, el: null }, npcs = [], facX = [], inFac = null, moved = [], lastMonth = null, raf = 0, hudSel = null;
+  var inFac = null, moved = [], lastMonth = null, hudSel = null;
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tod() { var m = st ? st.month : 4; return ['朝', '晝', '黃昏', '夜'][m % 4]; } // v7.16：依月份輪替朝／晝／黃昏／夜（v6 城下町也有四個時段）
   function night() { return tod() === '夜'; }
-  function sceneKey() { return tod() + season(); }
+  function sceneKey() { return tod() + season() + (st ? Math.min(2, Math.floor((st.flags.travelDays || 0) / 10)) : ''); } // 換旬時，店裡的人也換
   function awayKuni() { var k = window.V7Map && window.V7Map.kuni && window.V7Map.kuni(); return k && k.i !== 0 ? k : null; }
   function season() { var m = st ? st.month : 4; return m >= 3 && m <= 5 ? '春' : m >= 6 && m <= 8 ? '夏' : m >= 9 && m <= 11 ? '秋' : '冬'; }
 
@@ -103,6 +96,13 @@
       'body.mp-full #sc-view.in-fac{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:0;background:#120c07}body.mp-full .in-fac .tw-int{position:absolute;inset:0;border:0;border-radius:0;min-height:0}body.mp-full .in-fac .tw-int:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#0009 60%)}body.mp-full .in-fac .tw-int .kp{left:1%;right:auto;height:min(78%,42vw);z-index:0}body.mp-full .in-fac .tw-int .dlg{left:14px;bottom:14px;width:calc(42% - 28px);z-index:2;box-sizing:border-box;background:#1d140ce8;color:#f7edd8;border-color:#a9843f;font-size:17px;line-height:1.6;padding:10px 16px}body.mp-full .in-fac .tw-int .dlg b{color:#ffd98a}' +
       'body.mp-full .in-fac>:not(.tw-int){grid-column:2;position:relative;z-index:2;margin:0 14px 0 0}body.mp-full .in-fac .fm{margin:12px 14px 8px 0;grid-row:1;display:flex;align-items:center;gap:12px}body.mp-full .in-fac.mn .fm{grid-row:1/4;display:block;align-self:center;max-height:100%;overflow:auto}body.mp-full .in-fac.mn .tw-intbody,body.mp-full .in-fac.mn #tw-msg{display:none}.fm h2{margin:0;color:#ffe3a0;font-size:24px;text-shadow:0 2px 5px #000}.mn .fm h2{margin:0 0 10px}.fm-g{display:grid;gap:8px;max-width:560px}.fm-g.two{grid-template-columns:1fr 1fr;max-width:none}.fm button{font-family:"Microsoft JhengHei",sans-serif;background:linear-gradient(90deg,#4b351cf2,#2c1f12e8);color:#fbf0d6;border:1px solid #b18a44;border-left:5px solid #d6a43c;border-radius:6px;padding:9px 16px;text-align:left;cursor:pointer;box-shadow:0 2px 6px #0008}.fm button:hover{background:linear-gradient(90deg,#7a5520,#4b351c)}.fm button b{display:block;font-size:19px}.fm button small{display:block;font-size:14px;color:#dccba4;line-height:1.45}.fm button.mr{border-left-color:#8a7a5a;background:#2a2016d9}#fm-b{margin-left:auto;font-size:16px;padding:7px 14px}body.mp-full .in-fac #tw-msg{grid-row:2}body.mp-full .in-fac .tw-intbody{grid-row:3}body.mp-full .in-fac>p{grid-row:4}body.mp-full .in-fac #tw-msg{color:#ffd9a0;font-size:16px;text-shadow:0 1px 3px #000}body.mp-full .in-fac .tw-intbody{overflow:auto;min-height:0;background:#fffaf0f7;color:#2a1f14;border:2px solid #a9843f;border-radius:10px;padding:12px 16px;font-size:16px;line-height:1.65;-webkit-overflow-scrolling:touch;align-self:start;max-height:100%;box-sizing:border-box}body.mp-full .in-fac .tw-intbody button:not([class]),body.mp-full .in-fac .tw-intbody select{font:15px "Microsoft JhengHei",sans-serif;padding:6px 11px;margin:2px;border:1px solid #b08d4a;border-radius:6px;background:linear-gradient(#fffdf6,#f1e4c4);color:#3a2412;cursor:pointer}body.mp-full .in-fac .tw-intbody button:disabled{opacity:.5;cursor:default}body.mp-full .in-fac .tw-intbody .card{border:0;box-shadow:none;padding:0;margin:0;background:none}body.mp-full .in-fac>p{padding:10px 0 12px}' +
       '@media(max-width:760px),(max-aspect-ratio:1/1){body.mp-full #sc-view.in-fac{grid-template-columns:100%;grid-template-rows:27dvh auto auto minmax(0,1fr) auto}body.mp-full .in-fac .tw-int{inset:0 0 auto 0;height:calc(27dvh + 20px)}body.mp-full .in-fac .tw-int:after{background:linear-gradient(#0000 60%,#120c07)}body.mp-full .in-fac .tw-int .kp{left:auto;right:2%;height:96%}body.mp-full .in-fac .tw-int .dlg{width:62%;left:8px;bottom:24px;font-size:14px;padding:6px 10px;line-height:1.45}body.mp-full .in-fac>:not(.tw-int){grid-column:1;margin:0 8px}body.mp-full .in-fac #tw-msg{grid-row:3}body.mp-full .in-fac .tw-intbody{grid-row:4}body.mp-full .in-fac>p{grid-row:5}body.mp-full .in-fac .fm{grid-row:2;margin:6px 8px}body.mp-full .in-fac.mn .fm{grid-row:2/5;align-self:start}.fm h2{font-size:20px}.fm-g.two{grid-template-columns:1fr 1fr}.fm button{padding:8px 11px}.fm button b{font-size:17px}.fm button small{font-size:13px}body.mp-full .in-fac .tw-intbody{padding:10px 11px;font-size:15px}body.mp-full .in-fac>p{padding:6px 0 8px}body.mp-full .tw-sign{font-size:15px}body.mp-full #tw-log{font-size:13px!important}}';
+    s.textContent += '.tb{position:absolute;inset:0;overflow:hidden;background:#d9c6a0}.tw-vp{overflow:hidden!important}.tb-bg,.tb-wl,.tb-rd{position:absolute;left:0;right:0}.tb-bg{top:0;background-position:50% 100%}.tb-wl{background-repeat:repeat-x}.tb-rd{background-repeat:repeat-x}.tb.ni .tb-bg,.tb.ni .tb-wl,.tb.ni .tb-rd{filter:brightness(.46) saturate(.8)}.bd.ni .im{filter:brightness(.62) saturate(.85)}' +
+      '.tb .tw-night{z-index:2}.tb.du .im{filter:sepia(.28) saturate(1.25)}.bd{position:absolute;padding:0;margin:0;border:0;background:none;cursor:pointer;z-index:3;font-family:"Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}.bd .im{position:absolute;left:0;right:0;top:0;overflow:hidden;transition:transform .14s,filter .14s;transform-origin:50% 100%}.bd .im img{position:absolute;left:0;width:100%;max-width:none}.bd .lt{position:absolute;left:10%;right:10%;bottom:20px;height:60%;background:radial-gradient(closest-side,#ffb64d8c,#ff9a2e2e 55%,#0000);mix-blend-mode:screen;pointer-events:none}' +
+      '.bd .sg{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);background:linear-gradient(#7a5632,#54371d);color:#ffe9b0;border:2px solid #c9a24a;border-radius:6px;padding:1px 10px;font-size:18px;line-height:24px;font-weight:700;white-space:nowrap;box-shadow:0 3px 6px #0007;z-index:2}.bd .fc{position:absolute;right:2px;bottom:36px;display:flex;z-index:2}.bd .fc .pf{border-radius:50%;border:2px solid #ffe9b0;margin-left:-8px;box-shadow:0 2px 5px #0008}.bd:hover .im,.bd:focus-visible .im{transform:scale(1.05);filter:brightness(1.12)}.bd:hover .sg,.bd:focus-visible .sg{background:linear-gradient(#b0562a,#7a2a1a);color:#fff}.bd:focus{outline:none}.bd:active .im{transform:scale(.98)}' +
+      'body.mp-full #tw-log{overflow:hidden;font-size:13px!important;line-height:18px;padding:5px 12px;white-space:nowrap;text-overflow:ellipsis}.wh .fm h2:before{display:none!important}.wh .fm h2{border:0!important;padding:0}.wh-r:not(:empty){display:inline-block;background:#120c07d9;border-radius:6px;padding:3px 12px}body.mp-full .tb .tw-kuni{position:absolute;top:8px;left:10px}@media(max-width:760px){.bd .sg{font-size:15px;line-height:20px;padding:0 6px;border-width:1px}.bd .fc{bottom:28px}body.mp-full #tw-log{left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 9px}}' +
+      '.wh .kp,.wh .dlg{display:none}body.mp-full #sc-view.in-fac.wh{grid-template-columns:100%}body.mp-full .in-fac.wh>:not(.tw-int){grid-column:1;margin:0 14px}body.mp-full .in-fac.wh .tw-int:after{background:linear-gradient(#0008,#0000 30% 55%,#000b)}body.mp-full .in-fac.wh .fm{grid-row:1/4;align-self:center;justify-self:center;text-align:center;max-width:100%;padding:4px}.wh-q{margin:0 0 14px;color:#fff4da;font-size:19px;text-shadow:0 2px 5px #000}.wh-g{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}.fm .wh-c{position:relative;width:156px;padding:10px 10px 9px;text-align:center;border-left-width:1px;border-radius:10px;transition:transform .14s}.fm .wh-c:hover{transform:translateY(-6px)}.wh-c .pf{display:block;margin:0 auto 7px}.fm .wh-c b{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wh-c em{position:absolute;left:0;top:14px;background:#8a2a1a;color:#fff;font-style:normal;font-size:13px;padding:1px 8px;border-radius:0 6px 6px 0}.wh-c em.h{background:#4f6a3a}' +
+      '.wh-s{display:flex;gap:7px;margin:0 0 10px}.fm .wh-s button{padding:2px;border-left-width:1px;border-radius:8px;opacity:.72;line-height:0}.fm .wh-s button.on{opacity:1;border-color:#ffe08a;box-shadow:0 0 0 2px #ffe08a}.fm h2 small{font-size:15px;font-weight:400;color:#e6cf99;margin-left:12px}.wh-r{margin:0 0 8px;color:#ffd34d;font-size:16px;min-height:1.4em;text-shadow:0 1px 3px #000}.mn .wh-s+h2+.fm-g{margin-top:0}' +
+      '@media(max-width:760px),(max-aspect-ratio:1/1){body.mp-full #sc-view.in-fac.wh{grid-template-rows:auto auto auto minmax(0,1fr) auto}body.mp-full .in-fac.wh .tw-int{inset:0;height:auto}body.mp-full .in-fac.wh .fm{grid-row:1/5;margin:4px;align-self:center}.wh-g{gap:9px}.fm .wh-c{width:112px;padding:7px 5px}.wh-c .pf{zoom:.72}.fm .wh-c b{font-size:16px}.fm .wh-c small{font-size:13px}.wh-c em{top:8px;font-size:12px;padding:0 6px}.wh-s{margin-bottom:6px}.wh-r{margin-bottom:4px;font-size:15px}}';
     document.head.appendChild(s);
   }
   /* v7.83 日本的街景：一棟棟店照各城自己的順序排，後面是當地的遠景。圖由 tools/street_data.py 產生。[圖, 寬, 門的位置, FAC 編號] */
@@ -112,118 +112,51 @@
   var SHOPC = [['cn_sakaba', 418, 193, 0], ['cn_dojo', 502, 249, 1], ['cn_gaku', 517, 258, 2], ['cn_cha', 404, 196, 3], ['cn_kaji', 422, 207, 4], ['cn_shou', 448, 224, 5], ['cn_iyaku', 424, 210, 6], ['cn_jisha', 396, 198, 7], ['cn_kome', 448, 224, 10], ['cn_uma', 414, 178, 11], ['cn_yuya', 404, 208, 12], ['cn_minka', 418, 225, 13]], CASTLEC = ['cn_shiro', 466, 232, 8];
   var VIEWC = { 20: 'palace', 23: 'palace', 45: 'palace', 52: 'palace', 46: 'loess', 47: 'loess', 48: 'loess', 53: 'loess', 17: 'karst', 19: 'karst', 56: 'karst', 51: 'plain', 57: 'plain', 58: 'plain' };
   var HID = { n: { L: [['dojo', 'hn_head'], ['hd_drill', 'hn_drill'], ['kaji', 'hn_kaji'], ['gaku', 'hn_yaku'], ['sakaba', 'hn_yado']], bg: 'take', rd: ['hd_road_n', 1400] }, p: { L: [['dojo', 'hp_head'], ['hd_fune', 'hp_dock'], ['sakaba', 'hp_bar'], ['shou', 'hp_shou'], ['kaji', 'hp_gun']], bg: 'ura', rd: ['hd_road_p', 1080] } }, SZ = { hd_drill: [460, 165], hd_fune: [760, 380], hd_yagura: [250, 125] };
-  function hideStreet(h, cn, rnd) {
-    var D = HID[h.t], L = D.L.slice(), ids = FAC.map(function (f) { return f.id; }), i, j, t, x = 20, o = [], X = {}, sz = function (n) { return SZ[n] || (cn ? SHOPC : SHOP).filter(function (b) { return b[0] === (cn ? 'cn_' : '') + n; })[0].slice(1); };
-    for (i = L.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = L[i]; L[i] = L[j]; L[j] = t; } L.unshift(['hd_yagura', 'h_out']);
-    L.forEach(function (b, n) { var z = sz(b[0]); if (n) { var g = 40 + Math.floor(rnd() * 120); if (h.t === 'n' && rnd() < 0.7) o.push(['tree', x + g / 2 - 110, 206, 0.9 + rnd() * 0.3, 't']); x += g; } o.push([(SZ[b[0]] || !cn ? '' : 'cn_') + b[0], x, z[0], 1]); X[ids.indexOf(b[1])] = x + z[1]; x += z[0]; });
-    return { L: o, x: X, w: x + 40, bg: D.bg, rd: D.rd, wl: ['hd_wall', 480] };
-  }
+  // 建築物圖裡有畫的範圍：[寬, 上緣, 下緣]，圖高都是 900
+  var BOX = { sakaba: [544, 371, 893], dojo: [444, 440, 893], gaku: [540, 282, 893], cha: [410, 426, 893], kaji: [460, 317, 893], shou: [410, 340, 893], iyaku: [424, 395, 893], jisha: [462, 380, 893], kome: [410, 340, 893], uma: [462, 317, 893], yuya: [410, 426, 893], minka: [540, 282, 893], shiro: [520, 67, 893], hd_drill: [460, 559, 891], hd_fune: [760, 298, 896], hd_yagura: [250, 297, 891], cn_sakaba: [418, 634, 892], cn_dojo: [502, 594, 892], cn_gaku: [517, 617, 892], cn_cha: [404, 533, 892], cn_kaji: [422, 599, 892], cn_shou: [448, 616, 892], cn_iyaku: [424, 610, 892], cn_jisha: [396, 571, 892], cn_kome: [448, 616, 892], cn_uma: [414, 599, 892], cn_yuya: [404, 533, 892], cn_minka: [418, 634, 892], cn_shiro: [466, 543, 892] };
+  /* 這個地方有哪些建築物：每座城順序不同，背景是當地的遠景 */
   function street() {
-    var k = G.state.flags.kuni || 0, q = V7Kuni.K && V7Kuni.K.by[k]; if (!q) return null; var cn = q.land === 'cn', hh = hz(), mk = V7Land.mach(G.state), town = mk != null, sd = k * 7919 + (town ? 104729 : k === 0 ? String(G.state.locationId || '').length * 977 + String(G.state.locationId || '').charCodeAt(4) * 31 : 0) + 17;
-    function rnd() { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; } for (var j = 0; j < 5; j++) rnd();
-    if (hh) return hideStreet(hh, cn, rnd); var L = (cn ? SHOPC : SHOP).slice(), i, t, o = [], x = 20, X = {}; for (i = L.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = L[i]; L[i] = L[j]; L[j] = t; } if (!town) L.push(cn ? CASTLEC : CASTLE);
-    L.forEach(function (b, n) { if (n) { var gap = 6 + Math.floor(rnd() * 70); if (rnd() < 0.62) { var ts = 0.74 + rnd() * 0.36, tn = cn ? (rnd() < 0.55 ? ['cn_willow', 214, 1.1] : ['cn_pine', 148, 1.2]) : ['tree', 206, 1]; ts *= tn[2]; o.push([tn[0], x + gap / 2 - tn[1] / 2 * ts + (rnd() - 0.5) * 60, tn[1], ts, 't']); } x += gap; } o.push([b[0], x, b[1], 1]); X[b[3]] = x + b[2]; x += b[1]; });
+    var k = G.state.flags.kuni || 0, q = V7Kuni.K && V7Kuni.K.by[k]; if (!q) return null; var cn = q.land === 'cn', hh = hz(), mk = V7Land.mach(G.state), town = mk != null, ids = FAC.map(function (f) { return f.id; }), sd = k * 7919 + (town ? 104729 : k === 0 ? String(G.state.locationId || '').length * 977 + String(G.state.locationId || '').charCodeAt(4) * 31 : 0) + 17, i, j, t, L;
+    function rnd() { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; } for (j = 0; j < 5; j++) rnd();
+    L = hh ? HID[hh.t].L.map(function (b) { return [(BOX['cn_' + b[0]] && cn ? 'cn_' : '') + b[0], ids.indexOf(b[1])]; }) : (cn ? SHOPC : SHOP).map(function (b) { return [b[0], b[3]]; });
+    for (i = L.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = L[i]; L[i] = L[j]; L[j] = t; }
+    if (hh) return { L: L.concat([['hd_yagura', ids.indexOf('h_out')]]), bg: HID[hh.t].bg, rd: HID[hh.t].rd, wl: ['hd_wall', 480] };
     var bg = cn && VIEWC[k] || VIEW[k] || (SEAT[k] || q.ter === '沿海' ? 'coast' : q.ter === '雪國' ? 'snow' : q.ter === '山地' ? 'mount' : cn ? 'cn_hill' : 'plain'); if (town && !cn && /^(plain|mount)$/.test(bg) && /湊|津|浦|港|泊|關|濱/.test(V7Land.machiName(mk))) bg = 'coast'; if (k === 0 && G.state.locationId === 'loc_tsushima') bg = 'coast'; if (k === 0 && G.state.locationId === 'loc_inuyama') bg = 'mount';
-    return { L: o, x: X, w: x + (town || cn ? 20 : 0), bg: bg, rd: cn ? ['cn_road', 1200] : ['road', 1400], wl: cn ? ['cn_wall', 340] : ['wall', 480] };
+    return { L: L, top: town ? null : [cn ? 'cn_shiro' : 'shiro', 8], bg: bg, rd: cn ? ['cn_road', 1200] : ['road', 1400], wl: cn ? ['cn_wall', 340] : ['wall', 480] };
   }
-  function streetHtml() {
-    var z = W.H / 1080, P = '../assets/art2/town/st/', n = night(), h = '<div class="st-bg" id="st-bg" style="height:' + 900 * z + 'px;background-image:url(' + P + 'bg_' + ST.bg + '.webp);background-size:' + 2400 * z + 'px ' + 900 * z + 'px"></div><div class="st-rd" style="top:' + 800 * z + 'px;height:' + 280 * z + 'px;background-image:url(' + P + ST.rd[0] + '.webp);background-size:' + ST.rd[1] * z + 'px ' + 280 * z + 'px"></div>';
-    var wl = '<div class="st-wl" style="height:' + 900 * z + 'px;background-image:url(' + P + ST.wl[0] + '.webp);background-size:' + ST.wl[1] * z + 'px ' + 900 * z + 'px"></div>'; // 樹種在圍牆後面，只露出樹冠
-    ST.L.slice().sort(function (a, b) { return (b[4] === 't') - (a[4] === 't'); }).forEach(function (b) { if (b[4] !== 't') { h += wl; wl = ''; } var H = 900 * z * b[3]; h += '<img class="st-s" alt="" draggable="false" src="' + P + b[0] + '.webp" style="left:' + b[1] * z + 'px;top:' + (b[4] === 't' ? 800 * z - H * 0.83 : 0) + 'px;height:' + H + 'px">'; });
-    return '<div class="st' + (n ? ' ni' : '') + '">' + h + '</div>' + (n ? Object.keys(ST.x).map(function (i) { return '<i class="st-l" style="left:' + ST.x[i] * z + 'px;top:' + 700 * z + 'px;width:' + 460 * z + 'px;height:' + 420 * z + 'px"></i>'; }).join('') : '');
+  function crowd() { // 交給 v7_people 安排這裡的人
+    var ak = awayKuni(), cn = !!(ak && ak.land === 'cn'), H = hz(), ids = ST.L.map(function (b) { return FAC[b[1]].id; }).concat(ST.top ? ['shiro'] : [], 'ie'), hosts = {}; ids.forEach(function (i) { var f = dress(FAC.map(function (x) { return x.id; }).indexOf(i)); hosts[i] = String(f.kp || '').split('/').pop() || '-'; });
+    return V7People.build({ ids: ids, cn: cn, hz: H, mach: V7Land.mach(G.state), folks: H ? FOLKS_H[H.t] : cn ? FOLKS_CN : FOLKS, folkDir: cn && !H ? FOLK_CN : FOLK, hosts: hosts });
   }
-  function layout() {
-    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; ST = street(); if (ST) { var z = W.H / 1080; W.tiles = 0; W.w = Math.round(ST.w * z); W.tile = W.w; facX = FAC.map(function (f, i) { return Math.round((ST.x[i] || 0) * z); }); return; } W.tiles = 1; W.tile = W.w = Math.round(W.H * LONG.w / LONG.h);
-    facX = FAC.map(function (f, i) { return Math.round(LONG.doors[i] / LONG.w * W.w); });
+  /* 排成幾排：試 1～6 排，挑建築物最大的那種 */
+  function plan(W, H, n) {
+    var best = null, top = ST.top, bh = function (b) { var x = BOX[b[0]]; return x[2] - x[1]; };
+    for (var r = ST.L.length > 4 ? 2 : 1; r <= 6; r++) {
+      var N = ST.L.length + (top ? 1 : 0); if (r > N) break; var rows = [], i, q = 0, left = N; for (i = 0; i < r; i++) { var c = Math.ceil(left / (r - i)); if (N % r === 0 || i % 2 === 0 || left - c < 0) { } rows.push(c); left -= c; }
+      if (r > 2 && N % r) rows.sort(function (a, b) { return b - a; }), rows = rows.map(function (x, y) { return rows[y % 2 ? r - 1 - (y >> 1) : y >> 1]; });
+      var R0 = rows.map(function (c, y) { var a = ST.L.slice(q, q + c - (top && !y ? 1 : 0)); q += a.length; if (top && !y) a.splice(a.length >> 1, 0, top); return a; }), wm = Math.max.apply(0, R0.map(function (a) { return a.reduce(function (s, b) { return s + BOX[b[0]][0] + 36; }, 0); })), hs = R0.map(function (a) { return Math.max.apply(0, a.filter(function (b) { return b !== top; }).map(bh)); }), hz0 = H * 0.13;
+      var z = Math.min(0.72, (W - 12) / wm, (H - n - hz0 - 36 * r) / hs.reduce(function (a, b) { return a + b; }, 0)); if (top) z = Math.min(z, (H - n - 36 * r) / (Math.max(bh(top), hs[0]) + hs.slice(1).reduce(function (a, b) { return a + b; }, 0))); if (!best || z > best.z) best = { z: z, R: R0, hs: hs };
+    }
+    var sp = H - n - 36 * best.R.length - best.hs.reduce(function (a, b) { return a + b * best.z; }, 0), y = Math.max(top ? bh(top) * best.z - best.hs[0] * best.z + 6 : 0, sp * 0.62), gap = Math.max(0, (sp - y) / best.R.length); best.y = best.hs.map(function (h) { y += h * best.z; var o = y; y += 36 + gap; return o; }); return best;
   }
-  function gy(y) { return W.H * (LONG.road[0] + (LONG.road[1] - LONG.road[0]) * y) / LONG.h; } // y: 0..1 ground depth
-  function scaleAt(y) { return 0.9 + 0.2 * y; }
-
   function buildTown() {
-    var host = $('sc-view'); host.classList.remove('in-fac'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tw-world" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
-    layout();
-    var wd = $('tw-world'); wd.style.width = W.w + 'px';
-    // v7.23：CMD-243 中原長街景（門位與日本版相同），人在中原時改用 _cn 街景與漢代店名
-    var akc = awayKuni(), cnT = !!(akc && akc.land === 'cn');
-    var img = '../assets/art2/town/' + (night() ? 'town_night_xl' : 'town_day_xl') + (cnT ? '_cn' : '') + '.webp', h = '';
-    if (ST) h += streetHtml(); for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
-    FAC.forEach(function (f, i) {
-      f = fac(i); var cf = cnT && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id]; if (f.hid || ST && ST.x[i] == null) return; h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cf ? cf[0] + ' ' + cf[1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
-      h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
-    });
-    var TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: "rgba(16,28,96,.32)" }, se = season(), fx = '';
-    var FX = { 春: ['#f7b6c8', '❀'], 秋: ['#d2691e', '❦'], 冬: ['#ffffff', '●'], 夏: night() ? ['#fff58a', '●'] : null }[se];
-    if (FX) for (var q = 0; q < 22; q++) fx += '<span style="left:' + Math.round(Math.random() * 100) + '%;color:' + FX[0] + ';font-size:' + (se === '冬' || se === '夏' ? 5 + Math.random() * 5 : 10 + Math.random() * 8) + 'px;animation-duration:' + (6 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 12).toFixed(1) + 's' + (se === '夏' ? ';animation-name:twfly;text-shadow:0 0 6px #ff0' : '') + '">' + FX[1] + '</span>';
-    var ak = awayKuni();
-    wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div>' + (ak ? '<div class="tw-kuni">' + esc(ak.n) + '國・' + esc(ak.castle) + ' 城下</div>' : ''); var mk = window.V7Land && V7Land.mach(G.state); if (mk != null) { var tk = wd.querySelector('.tw-kuni') || document.createElement('div'); tk.className = 'tw-kuni'; tk.textContent = V7Kuni.K.by[mk].n + '國・' + V7Land.machiName(mk) + ' 町'; wd.appendChild(tk); } if (hz()) { var t2 = wd.querySelector('.tw-kuni') || document.createElement('div'); t2.className = 'tw-kuni'; t2.textContent = V7Kuni.K.by[hz().k].n + '國・' + V7Land.hideName(hz()); wd.appendChild(t2); }
-    // 主角
-    hero.y = hero.ty = 0.55; if (hero.x == null || hero.x > W.w) hero.x = hero.tx = facX[0] + 120;
-    var hs = V7Hero.spr(); if (cnT && /^npc_/.test(hs)) hs = sprCn(hs); var HZ = hz(); hero.spr = 1; hero.el = fig('hero', SPR + hs + '.webp', window.V7Hero ? V7Hero.name() : '主角', 1); wd.appendChild(hero.el); place(hero);
-    // 路人
-    npcs = [];
-    var ak = awayKuni(), cnL = !!(ak && ak.land === 'cn'), here = ak ? ak.n || ak.name : null;
-    var chars0 = (G.data.characters || []).filter(function (c) { return artMap[c.id] && !(window.V7Hero && V7Hero.cid() === c.id) && (cnL ? c.world === '三國' : c.world !== '三國') && (cnL || !V7Era.on(G.state) || V7Kuni.kuniOf(c) === (G.state.flags.kuni || 0) || V7Kuni.affil(c) == null); }).sort(function (a, b) { var kk = G.state.flags.kuni || 0, eo = V7Era.on(G.state); return (eo && !cnL ? (V7Kuni.kuniOf(b) === kk) - (V7Kuni.kuniOf(a) === kk) : (here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }), chars = chars0.slice(0, 6);
-    if (HZ) chars = chars0.filter(function (c) { return (HZ.t === 'n' ? /忍|伊賀|甲賀|風魔|透波/ : /水軍|海賊|九鬼/).test(c.tag || ''); }).slice(0, 4);
-    chars.forEach(function (c, i) {
-      var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
-      n.spr = 1; n.el = fig('npc', SPR + (HZ ? (HZ.t === 'n' ? 'npc_ninja' : 'npc_pirate') : cnL ? sprCn(sprOf(c)) : sprOf(c)) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
-    });
-    (HZ ? FOLKS_H[HZ.t] : cnL ? FOLKS_CN : FOLKS).slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6).forEach(function (v, j) {
-      var x0 = W.w * (0.08 + 0.16 * j), n = { c: { id: v[0], name: v[2], tag: HZ ? V7Land.hideName(HZ) : cnL ? '街坊' : '城下町', line: v[3], folk: (cnL && !HZ ? FOLK_CN : FOLK) + v[0] + '.webp' }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
-      n.el = fig('npc', SPR + v[1] + '.webp', v[2], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
-    });
-    wd.onclick = onWorld; if (ST) { var vp0 = $('tw-vp'), par = function () { var b = $('st-bg'); if (b) b.style.backgroundPositionX = Math.round(vp0.scrollLeft * 0.72) + 'px'; }; vp0.onscroll = par; par(); }
-    $('tw-vp').scrollLeft = Math.max(0, hero.x - $('tw-vp').clientWidth / 2);
-  }
-  function fig(cls, src, name, spr) {
-    var d = document.createElement('div'); d.className = 'tw-fig ' + cls + (spr ? ' spr' : ''); d.innerHTML = (spr ? '<i style="background-image:url(' + esc(src) + ')"></i>' : '<img src="' + esc(src) + '" alt="" draggable="false">') + '<span class="tw-nm">' + esc(name) + '</span>'; return d;
-  }
-  function place(o) {
-    var s = scaleAt(o.y), el = o.el, hgt;
-    if (o.spr) { // 256×256 格，腳底在 248
-      hgt = Math.round(W.H * 0.24 * s); el.style.height = hgt + 'px'; el.style.width = hgt + 'px'; el.style.left = (o.x - hgt / 2) + 'px'; el.style.top = (gy(o.y) - hgt * 248 / 256) + 'px';
-      var fr = o.walking ? 1 + Math.floor(performance.now() / 130) % 4 : 0; el.firstChild.style.backgroundPosition = (fr * 25) + '% 0';
-    } else { hgt = Math.round(W.H * 0.36 * s); el.style.height = hgt + 'px'; el.style.width = Math.round(hgt * 2 / 3) + 'px'; el.style.left = (o.x - hgt / 3) + 'px'; el.style.top = (gy(o.y) - hgt) + 'px'; }
-    el.firstChild.style.transform = 'scaleX(' + ((o.face || o.dir || 1) > 0 ? 1 : -1) + ')'; el.style.zIndex = 4 + Math.round(o.y * 10);
-  }
-  function say(x, y, text) {
-    var wd = $('tw-world'); var old = wd.querySelector('.tw-say'); if (old) old.remove();
-    var b = document.createElement('div'); b.className = 'tw-say'; b.innerHTML = text; b.style.left = Math.max(4, Math.min(W.w - 210, x - 100)) + 'px'; b.style.top = Math.max(4, y - (text.indexOf('tw-folk') >= 0 ? 120 : 90)) + 'px'; wd.appendChild(b);
-    setTimeout(function () { if (b.parentNode) b.remove(); }, 4200);
-  }
-  function onWorld(e) {
-    if (inFac != null) return;
-    var wd = $('tw-world'), r = wd.getBoundingClientRect(), x = e.clientX - r.left, py = e.clientY - r.top;
-    var sg = e.target.closest('.tw-sign,.tw-door'), nf = e.target.closest('.tw-fig.npc');
-    if (sg) { var i = +sg.dataset.f; hero.tx = facX[i]; hero.ty = 0.2; hero.enter = i; hero.moving = true; return; }
-    if (nf && nf.dataset.n != null) {
-      var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
-      if (!c.folk && m && m.affinity && m.affinity[c.id] == null && G.getCharacterById && G.getCharacterById(c.id)) { m.affinity[c.id] = 5; try { G._pushLog && G._pushLog('在城下結識了' + c.name + '，可以在「結緣」拜訪。'); } catch (e) { } if (R) setTimeout(R, 0); }
-      var tag = (c.tag || '').split('/').pop(), aw = awayKuni(), LL = aw && aw.land === 'cn' ? NPC_LINES_CN : NPC_LINES, l = LL[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % LL.length];
-      say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || c['台詞'] || l) + '」');
-      return;
-    }
-    hero.enter = null; hero.tx = Math.max(60, Math.min(W.w - 60, x)); hero.ty = Math.max(0.05, Math.min(1, (py - gy(0)) / (gy(1) - gy(0)))); hero.moving = true;
-  }
-  function tick(t0) {
-    var vp = $('tw-vp'); if (!vp || !vp.offsetParent) { raf = 0; return; }
-    var dt = Math.min(0.05, (performance.now() - (tick.last || performance.now())) / 1000); tick.last = performance.now();
-    if (inFac == null) {
-      if (hero.moving) {
-        var dx = hero.tx - hero.x, dy = (hero.ty - hero.y) * 180, d = Math.hypot(dx, dy), sp = (hero.sp = Math.max(hero.sp || 0, 380, d * 1.15)) * dt; if (d <= sp) hero.sp = 0; // 再遠也大約一秒就走到，不讓人等
-        if (d <= sp) { hero.x = hero.tx; hero.y = hero.ty; hero.moving = false; hero.walking = false; hero.el.classList.remove('walk'); if (hero.enter != null) { var f = hero.enter; hero.enter = null; enter(f); } }
-        else { hero.x += dx / d * sp; hero.y += (hero.ty - hero.y) / d * sp / 180 * 180 / 180 * (Math.abs(hero.ty - hero.y) > 0 ? 1 : 0); hero.y += ((hero.ty - hero.y) * Math.min(1, sp / Math.max(1, d)) * 0.9); hero.face = dx >= 0 ? 1 : -1; hero.walking = true; hero.el.classList.add('walk'); }
-        place(hero);
-      }
-      npcs.forEach(function (n) {
-        if (n.pause > 0) { n.pause -= dt; if (n.walking) { n.walking = false; place(n); } n.el.classList.remove('walk'); return; }
-        n.x += n.dir * 34 * dt; if (n.x < n.lo || n.x > n.hi) { n.dir *= -1; n.pause = 0.6 + Math.random(); } n.walking = true; n.el.classList.add('walk'); place(n);
+    var host = $('sc-view'); host.classList.remove('in-fac', 'mn', 'wh'); host.innerHTML = '<div class="tw-vp" id="tw-vp"><div class="tb" id="tw-world"></div></div><p id="tw-msg"></p><div id="tw-log" style="font-size:12px;color:#665"></div>';
+    st = G.getState(); ST = street(); $('tw-world').dataset.night = sceneKey(); var wd = $('tw-world'), vp = $('tw-vp'); if (!ST) return; var W = vp.clientWidth || 900, H = vp.clientHeight || 420, nar = W < H, P = plan(W, H, nar ? 50 : 62), z = P.z, A = crowd(), D = '../assets/art2/town/st/', ni = night(), h = '', se = season(), fx = '', hor = P.y[0];
+    h += '<div class="tb-bg" style="height:' + hor + 'px;background-image:url(' + D + 'bg_' + ST.bg + '.webp);background-size:' + (nar ? 'auto ' + hor * 1.12 : W + 'px ' + hor * 1.12) + 'px"></div><div class="tb-wl" style="top:' + (hor - 900 * z * 0.98) + 'px;height:' + 900 * z + 'px;background-image:url(' + D + ST.wl[0] + '.webp);background-size:' + ST.wl[1] * z + 'px 100%"></div>';
+    P.y.forEach(function (y, i) { var y2 = i + 1 < P.y.length ? P.y[i + 1] : H, hh = y2 - y + 10; h += '<div class="tb-rd" style="top:' + (y - 10) + 'px;height:' + hh + 'px;background-image:url(' + D + ST.rd[0] + '.webp);background-size:auto ' + Math.max(hh, 130) + 'px;background-position:' + i * 137 + 'px 0"></div>'; });
+    P.R.forEach(function (a, i) {
+      var tot = a.reduce(function (s, b) { return s + BOX[b[0]][0] * z; }, 0), g = Math.min((W - tot) / (a.length + (nar ? 0.4 : 1)), 90), x = (W - tot - g * (a.length - 1)) / 2;
+      a.forEach(function (b) {
+        var B = BOX[b[0]], f = dress(b[1]), w = B[0] * z, hh = (B[2] - B[1]) * z, c = (A[f.id] || []).filter(function (p) { return p.t === 'c'; });
+        h += '<button class="bd' + (ni ? ' ni' : '') + '" data-f="' + b[1] + '" style="left:' + x + 'px;top:' + (P.y[i] - hh) + 'px;width:' + w + 'px;height:' + (hh + 34) + 'px" aria-label="進入' + esc(f.n) + '"><span class="im" style="height:' + hh + 'px' + (b[0] === 'shiro' ? ';-webkit-mask-image:linear-gradient(90deg,#000 93%,#0000);mask-image:linear-gradient(90deg,#000 93%,#0000)' : '') + '"><img src="' + D + b[0] + '.webp" alt="" draggable="false" style="top:' + -B[1] * z + 'px;height:' + 900 * z + 'px"></span>' + (ni ? '<i class="lt"></i>' : '') + '<span class="sg">' + esc(f.n) + '</span>' + (c.length ? '<span class="fc">' + c.slice(0, 3).map(function (p) { return V7Pic.face(p.img, nar ? 26 : 34, nar ? 26 : 34, { z: 1.7 }); }).join('') + '</span>' : '') + '</button>'; x += w + g;
       });
-      var tx = hero.x - vp.clientWidth / 2; vp.scrollLeft += (Math.max(0, tx) - vp.scrollLeft) * Math.min(1, dt * 4);
-    }
-    raf = requestAnimationFrame(tick);
+    });
+    var FX = { 春: ['#f7b6c8', '❀'], 秋: ['#d2691e', '❦'], 冬: ['#ffffff', '●'], 夏: ni ? ['#fff58a', '●'] : null }[se], TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: 'rgba(16,28,96,.32)' };
+    if (FX) for (var q = 0; q < 18; q++) fx += '<span style="left:' + Math.round(Math.random() * 100) + '%;color:' + FX[0] + ';font-size:' + (se === '冬' || se === '夏' ? 5 + Math.random() * 5 : 10 + Math.random() * 8) + 'px;animation-duration:' + (6 + Math.random() * 7).toFixed(1) + 's;animation-delay:-' + (Math.random() * 12).toFixed(1) + 's' + (se === '夏' ? ';animation-name:twfly;text-shadow:0 0 6px #ff0' : '') + '">' + FX[1] + '</span>';
+    var ak = awayKuni(), mk = V7Land.mach(G.state), H2 = hz(), nm = H2 ? V7Kuni.K.by[H2.k].n + '國・' + V7Land.hideName(H2) : mk != null ? V7Kuni.K.by[mk].n + '國・' + V7Land.machiName(mk) + ' 町' : ak ? ak.n + '國・' + ak.castle + ' 城下' : (G.getLocationById(G.state.locationId) || {}).name + ' 城下';
+    wd.className = 'tb' + (ni ? ' ni' : tod() === '黃昏' ? ' du' : ''); wd.innerHTML = h + '<div class="tw-night" style="background:' + TT[tod()] + (tod() === '黃昏' ? ';mix-blend-mode:multiply' : '') + '"></div><div class="tw-fx">' + fx + '</div><div class="tw-kuni">' + esc(nm) + '</div>';
+    wd.onclick = function (e) { var b = e.target.closest('.bd'); if (b && inFac == null) enter(+b.dataset.f); };
   }
-  function startLoop() { if (!raf) { tick.last = performance.now(); raf = requestAnimationFrame(tick); } }
 
   /* ---------- 室內 ---------- */
   function restoreNodes() { moved.forEach(function (m) { if (m.parent) m.parent.insertBefore(m.node, m.next && m.next.parentNode === m.parent ? m.next : null); }); moved = []; var sc = $('sys-tabs'); if (sc) sc.style.display = ''; }
@@ -233,13 +166,39 @@
     var k = window.V7Land && V7Land.mach(G.state); if (k != null && /^(shiro|ie)$/.test(FAC[i].id)) { V7SanCamp.card('<h2>' + esc(V7Land.machiName(k)) + '</h2><p>這裡是町，沒有城，也沒有你的宅子。回' + esc(V7Kuni.K.by[k].castle) + '要走 ' + V7Land.castleD(G.state) + ' 日。</p>', ['走回去', '留在町裡']).then(function (a) { if (a === 0) { V7Land.toCastle(); showTown(); enter0(i); if (then) then(); } }); return; }
     enter0(i); if (then) then();
   }
-  function enter0(i) {
-    inFac = i; var f = fac(i), host = $('sc-view');
+  function dress(i) { // 這間店在這裡的樣子：中原換店名、店主與室內
+    var f = fac(i);
     var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id]; if (f.hz && ak && ak.land === 'cn') f = Object.assign({}, f, { bg: f.bg.replace(/_jp$/, '_cn'), kp: f.kp && f.kp.replace(/_jp$/, '_cn'), img: f.img && f.img.replace('sengoku', 'sanguo') });
     if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: cf[4] ? '../town/folk_cn/' + cf[4] : f.kp.replace(/_jp$/, '_cn') });
-    host.classList.add('in-fac'); host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + (/^\.\.\/\.\./.test(f.bg) ? '.jpg' : '.webp') + ')"><div class="kp"><img src="' + V7Pic.cut(f.url || '../assets/art2/' + (f.img || 'keeper/' + f.kp) + '.webp') + '" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br><span id="fm-say"></span></div></div>' +
-      '<div class="fm" id="fm"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到街上</button></p>';
-    $('tw-leave').onclick = leave; cur = f; more = false; if (f.items.length === 1) pick(f, f.items[0]); else menu();
+    return f;
+  }
+  function pic(p, z) { return V7Pic.face(p.img, z, Math.round(z * 1.2), { z: 1.9 }); }
+  function hostOf(f) { return { t: 'h', id: 'h', n: f.who, role: f.n, img: f.url || '../assets/art2/' + (f.img || 'keeper/' + f.kp) + '.webp' }; }
+  function enter0(i) {
+    inFac = i; var f = cur = dress(i), host = $('sc-view'); more = false; if (!ST) ST = street(); here = [hostOf(f)].concat(crowd()[f.id] || []);
+    if (here[1] && here[1].id.charAt(0) !== 'f' && here[1].n === f.who) here.splice(1, 1); // 里的頭目本人就是店主
+    host.classList.add('in-fac'); host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + (/^\.\.\/\.\./.test(f.bg) ? '.jpg' : '.webp') + ')"><div class="kp"><img alt=""></div><div class="dlg"><b id="fm-nm"></b><br><span id="fm-say"></span></div></div>' +
+      '<div class="fm" id="fm"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到町裡</button></p>';
+    $('tw-leave').onclick = leave; if (here.length > 1) people(); else talk(0);
+  }
+  /* 在場的人：人像一字排開，選要跟誰說話 */
+  var here = [], who = null, said = '';
+  function people() {
+    restoreNodes(); who = null; var f = cur, host = $('sc-view'); host.classList.add('mn', 'wh'); $('tw-intbody').innerHTML = '';
+    $('fm').innerHTML = '<h2>' + f.ic + ' ' + esc(f.n) + '</h2><p class="wh-q">要找誰說話？</p><div class="wh-g">' + here.map(function (p, n) { var a = p.t === 'c' ? V7People.aff(p.id) : null; return '<button data-w="' + n + '" class="wh-c">' + V7Pic.face(p.img, 132, 150, { z: 2.3 }) + '<b>' + esc(p.n) + '</b><small>' + esc(p.role) + '</small>' + (p.t === 'c' ? '<em>' + (a == null ? '初次見面' : '好感 ' + a) + '</em>' : p.t === 'h' ? '<em class="h">店主</em>' : '') + '</button>'; }).join('') + '</div>';
+    [].forEach.call($('fm').querySelectorAll('[data-w]'), function (b) { b.onclick = function () { talk(+b.dataset.w); }; });
+  }
+  function talk(n) {
+    var p = who = here[n], im = $('sc-view').querySelector('.kp img'), u = V7Pic.cut(p.img); $('sc-view').classList.remove('wh'); im.src = u; im.className = V7Pic.cls(p.img); $('fm-nm').textContent = p.n; more = false; V7People.msg = '';
+    if (p.t === 'h') { if (cur.items.length === 1) pick(cur, cur.items[0]); else menu(); } else { said = V7People.hello(p); V7People.meet(p); chat(); }
+  }
+  function strip() { return here.length < 2 ? '' : '<div class="wh-s">' + here.map(function (p, n) { return '<button data-w="' + n + '"' + (p === who ? ' class="on"' : '') + ' title="' + esc(p.n) + '" aria-label="跟' + esc(p.n) + '說話">' + V7Pic.face(p.img, 46, 46, { z: 1.8 }) + '</button>'; }).join('') + '</div>'; }
+  function wireStrip() { [].forEach.call($('fm').querySelectorAll('.wh-s [data-w]'), function (b) { b.onclick = function () { talk(+b.dataset.w); }; }); }
+  function chat() { // 店主以外的人：交談、送禮、比試…
+    restoreNodes(); var p = who, host = $('sc-view'); host.classList.add('mn'); $('tw-intbody').innerHTML = ''; $('fm-say').textContent = said;
+    var T = { name: function (i) { return dress(FAC.map(function (f) { return f.id; }).indexOf(i)).n; }, has: function (i) { return ST.L.some(function (b) { return FAC[b[1]].id === i; }) || i === 'shiro' && !!ST.top; }, goto: function (i, t) { var n = FAC.map(function (f) { return f.id; }).indexOf(i); enter0(n); talk(0); var it = cur.items.filter(function (x) { return x.t === t; })[0]; if (it) pick(cur, it); } }, L = V7People.cmds(p, cur.id, T), a = V7People.aff(p.id);
+    $('fm').innerHTML = strip() + '<h2>' + esc(p.n) + (p.t === 'c' ? '<small>' + esc(p.role) + '　好感 ' + (a || 0) + '</small>' : '<small>' + esc(p.role) + '</small>') + '</h2><p class="wh-r">' + esc(V7People.msg) + '</p><div class="fm-g' + (L.length > 4 ? ' two' : '') + '">' + L.map(function (x, n) { return '<button data-i="' + n + '"' + (x[3] ? ' data-day="1"' : '') + '><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>'; wireStrip();
+    [].forEach.call($('fm').querySelectorAll('[data-i]'), function (b) { b.onclick = function () { var r = L[+b.dataset.i][2](); if (r) said = r; if (who === p && inFac != null && $('fm') && $('sc-view').classList.contains('mn')) chat(); }; });
   }
   /* v7.85 對店主下指令：先看到人與指令，選了才打開內容；少用的收在「其他」。CMD：指令說明、店主接的話 */
   var cur = null, more = false, CMD = {
@@ -257,13 +216,13 @@
   function menu() {
     restoreNodes(); var f = cur, s = G.state, host = $('sc-view'), M = MAIN[f.id], c = V7Hyojo.car(s), L = f.items.filter(usable), A = M ? L.filter(function (x) { return M.indexOf(x.t) >= 0 || x.t === '生涯路線' && !c || x.t === '町之市' || x.sn === 'scene'; }) : L, B = L.filter(function (x) { return A.indexOf(x) < 0; }); if (M) A.sort(function (a, b) { return (M.indexOf(a.t) + 99) % 99 - (M.indexOf(b.t) + 99) % 99; });
     host.classList.add('mn'); $('tw-intbody').innerHTML = ''; $('tw-msg').textContent = ''; $('fm-say').textContent = f.line; if (more) A = A.concat(B);
-    $('fm').innerHTML = '<h2>' + f.ic + ' ' + esc(f.n) + '</h2><div class="fm-g' + (A.length > 6 ? ' two' : '') + '">' + A.map(function (x) { var d = CMD[x.t]; return '<button data-i="' + f.items.indexOf(x) + '"><b>' + esc(x.t.replace(/（.*）/, '')) + '</b>' + (d ? '<small>' + d[0] + '</small>' : '') + '</button>'; }).join('') + (B.length && !more ? '<button data-i="m" class="mr"><b>其他…</b><small>' + B.slice(0, 4).map(function (x) { return x.t.split('・')[0].replace(/（.*）/, ''); }).join('、') + (B.length > 4 ? '等 ' + B.length + ' 項' : '') + '</small></button>' : '') + '</div>';
-    [].forEach.call($('fm').querySelectorAll('[data-i]'), function (b) { b.onclick = function () { if (b.dataset.i === 'm') { more = true; menu(); } else pick(f, f.items[+b.dataset.i]); }; });
+    $('fm').innerHTML = strip() + '<h2>' + f.ic + ' ' + esc(f.n) + '</h2><div class="fm-g' + (A.length > 6 ? ' two' : '') + '">' + A.map(function (x) { var d = CMD[x.t]; return '<button data-i="' + f.items.indexOf(x) + '"><b>' + esc(x.t.replace(/（.*）/, '')) + '</b>' + (d ? '<small>' + d[0] + '</small>' : '') + '</button>'; }).join('') + (B.length && !more ? '<button data-i="m" class="mr"><b>其他…</b><small>' + B.slice(0, 4).map(function (x) { return x.t.split('・')[0].replace(/（.*）/, ''); }).join('、') + (B.length > 4 ? '等 ' + B.length + ' 項' : '') + '</small></button>' : '') + '</div>';
+    wireStrip(); [].forEach.call($('fm').querySelectorAll('[data-i]'), function (b) { b.onclick = function () { if (b.dataset.i === 'm') { more = true; menu(); } else pick(f, f.items[+b.dataset.i]); }; });
   }
-  function leave() { restoreNodes(); inFac = null; hero.x += 0; buildTown(); startLoop(); }
+  function leave() { restoreNodes(); inFac = null; who = null; buildTown(); refresh(); }
   function pick(f, it) {
     restoreNodes(); cur = f; $('sc-view').classList.remove('mn'); var body = $('tw-intbody'), d = CMD[it.t]; body.innerHTML = ''; body.scrollTop = 0; var mm = $('tw-msg'); if (mm) mm.textContent = ''; $('fm-say').textContent = d ? d[1] : f.line;
-    $('fm').innerHTML = '<h2>' + esc(it.t.replace(/（.*）/, '')) + '</h2>' + (f.items.length > 1 ? '<button id="fm-b">← 問別的事</button>' : ''); if ($('fm-b')) $('fm-b').onclick = menu;
+    $('fm').innerHTML = '<h2>' + esc(it.t.replace(/（.*）/, '')) + '</h2>' + (f.items.length > 1 ? '<button id="fm-b">← 問別的事</button>' : here.length > 1 ? '<button id="fm-b">← 找別人說話</button>' : ''); if ($('fm-b')) $('fm-b').onclick = f.items.length > 1 ? menu : people;
     if (it.tab) { var sc = $('sys-card'); if (sc && window.V7Systems && window.V7Systems.setTab) { moved.push({ node: sc, parent: sc.parentNode, next: sc.nextSibling }); body.appendChild(sc); var tb = $('sys-tabs'); if (tb) tb.style.display = 'none'; var h2 = sc.querySelector('h2'); if (h2) h2.style.display = 'none'; window.V7Systems.setTab(it.tab); } }
     else if (it.node) { var nd = $(it.node); if (nd) { if (it.sn) V7San.tab(it.sn); takeNode(it.node, body); nd.style.gridColumn = ''; if (it.sn) V7San.draw(); } }
     else if (it.act) { body.innerHTML = actHtml(it.act); wireAct(body, it.act); }
@@ -285,7 +244,7 @@
           if (s.gold < 30) return { ok: false, message: '貫高不足（需 30 貫）。' }; s.gold -= 30; var ab = s.abil || {}, k = ['統御', '武力', '智力', '政治', '外交', '魅力'].sort(function (x, y) { return (ab[x] || 0) - (ab[y] || 0); })[0];
           if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); s.flags.vit = 100; s.flags.sick = 0; return { ok: true, message: '靜養十日，精神煥發。' + k + ' +1。' };
         }, 1);
-      } else if (a === 'act_bond' && !($('tw-npc') && $('tw-npc').value)) { r = { ok: false, message: '這裡還沒有結識的人。先在城下町點名人搭話，結識後就能拜訪。' };
+      } else if (a === 'act_bond' && !($('tw-npc') && $('tw-npc').value)) { r = { ok: false, message: '這裡還沒有結識的人。先到各家店裡找名人搭話，結識後就能拜訪。' };
       } else { var sel = $('tw-npc'); r = G.performAction(a, sel ? sel.value : null); }
       if (mm && r) mm.textContent = r.message || r.summary || (r.log && (r.log.message || r.log)) || (r.ok ? '完成。' : ''); R();
     };
@@ -298,11 +257,13 @@
     return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）　貫 <b>' + s.gold + '</b>　武名 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 + (window.V7Fuda && V7Fuda.title(s) ? '　<b style="color:#ffd97a">〈' + esc(V7Fuda.title(s)) + '〉</b>' : '') + (window.V7Life ? '　體力 <b>' + Math.round(V7Life.vit(s)) + '</b>' + (s.flags.sick ? ' <b style="color:#a33">生病</b>' : '') : '') +
       (hz() ? '　所在：<b>' + esc(V7Kuni.K.by[hz().k].n) + '・' + esc(V7Land.hideName(hz())) + '</b>' : window.V7Land && V7Land.mach(s) != null ? '　所在：<b>' + esc(V7Kuni.K.by[V7Land.mach(s)].n) + '・' + esc(V7Land.machiName(V7Land.mach(s))) + '（町）</b>' : awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
   }
+  var chatN = null;
   function refresh() {
     st = G.getState(); if (!st || !$('sc-hud')) return;
     var hud = $('sc-hud'); if (document.activeElement !== $('sc-loc')) { hud.innerHTML = hudText(); var sl = $('sc-loc'); if (sl) sl.onchange = function () { G.moveTo(sl.value); R(); }; }
-    var lg = $('tw-log'); if (lg) lg.innerHTML = (st.logs || []).slice(0, 3).map(esc).join('<br>');
-    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year) { banner(); if (inFac == null && $('tw-world') && sceneKey() !== $('tw-world').dataset.night) buildTown(); }
+    var lg = $('tw-log'); if (lg) lg.innerHTML = (st.logs || []).slice(0, 2).map(esc).join('<br>');
+    if (lastMonth !== null && lastMonth !== st.month + ':' + st.year) banner(); if (inFac == null && $('tw-world') && $('tw-world').dataset.night && sceneKey() !== $('tw-world').dataset.night) buildTown();
+    if (inFac != null && who && who.t === 'c' && $('sc-view').classList.contains('mn') && !$('sc-view').classList.contains('wh') && chatN !== V7People.aff(who.id)) { chatN = V7People.aff(who.id); if (V7San.msg && !V7People.msg) V7People.msg = V7San.msg; chat(); }
     lastMonth = st.month + ':' + st.year; var w = $('tw-world'); if (w) w.dataset.night = sceneKey();
   }
   function banner() { var sc = $('scene-card'); if (!sc) return; sc.style.position = 'relative'; var b = document.createElement('div'); b.className = 'tw-banner'; b.style.borderRadius = '12px'; b.innerHTML = '<div style="text-align:center">' + st.year + '年　' + st.month + '月<br><span style="font-size:22px">' + season() + '・' + (night() ? '夜長' : '晝') + '</span></div>'; sc.appendChild(b); setTimeout(function () { b.remove(); }, 1500); }
@@ -325,7 +286,7 @@
     var old = window.V7AfterRender; window.V7AfterRender = function () { if (old) old(); refresh(); };
     window.addEventListener('resize', function () { if (inFac == null && $('tw-vp')) { buildTown(); } });
   }
-  function showTown() { if (!$('sc-t-town')) return; if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); buildTown(); startLoop(); refresh(); }
-  function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i, function () { var it = cur && cur.items.filter(function (x) { return x.node === nodeId; })[0]; if (it) pick(cur, it); }); }
-  window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, hero: hero, get inFac() { return inFac; } } };
+  function showTown() { if (!$('sc-t-town')) return; if (window.V7Land) V7Land.home(); restoreNodes(); inFac = null; $('sc-t-town').classList.add('on'); var mb = $('sc-t-map'); if (mb) mb.classList.remove('on'); who = null; buildTown(); refresh(); }
+  function openFac(fid, nodeId) { showTown(); var i = FAC.map(function (f) { return f.id; }).indexOf(fid); if (i < 0) return; enter(i, function () { if (who !== here[0]) talk(0); var it = cur && cur.items.filter(function (x) { return x.node === nodeId; })[0]; if (it) pick(cur, it); }); }
+  window.V7Town = { init: init, refresh: refresh, show: showTown, openFac: openFac, _dbg: { enter: function (i) { enter(i); }, get inFac() { return inFac; }, get here() { return here; }, talk: function (n) { talk(n); }, FAC: FAC } };
 })();

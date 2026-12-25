@@ -32,6 +32,6 @@
     var it = document.querySelector('.tw-int'), kp = document.querySelector('.tw-int .kp img'), key = Object.keys(SAY).filter(function (k) { return lab.indexOf(k) >= 0; })[0], m = document.getElementById('tw-msg'); play({ n: n, bg: it ? it.style.backgroundImage : '', kp: kp && kp.src, hero: V7Pic.cut(V7Hero.img()), text: key ? SAY[key] : m && m.textContent || '日子一天天過去了。', L: L });
   }
   window.V7Pass = { get on() { return !!ov; }, play: play, init: function (g) {
-    window.__v7g = g; document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('#tw-intbody button'); if (!b || b.disabled || ov) return; var a = snap(), h = document.querySelector('#fm h2'), lab = (h ? h.textContent : '') + ' ' + b.textContent; setTimeout(function () { try { after(a, lab); } catch (e) { console.error('v7 pass', e); } }, 40); }, true);
+    window.__v7g = g; document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('#tw-intbody button,#fm [data-day]'); if (!b || b.disabled || ov) return; var a = snap(), h = document.querySelector('#fm h2'), lab = (h ? h.textContent : '') + ' ' + b.textContent; setTimeout(function () { try { after(a, lab); } catch (e) { console.error('v7 pass', e); } }, 40); }, true);
   } };
 })();
