@@ -32,14 +32,7 @@
 
   /* ================= 主命 ================= */
   /* work：在本城一次做 5 天；[能力, 技藝, 說明, 順帶成長的能力] */
-  var WORK = {
-    till: { n: '開墾新田', a: '政治', s: '開墾', t: '把城外荒地開成水田', good: '老農指點了引水的訣竅', badt: '連日大雨沖垮田埂' },
-    trade: { n: '振興市集', a: '智力', s: '算術', t: '招商、定度量衡，讓市集熱鬧起來', good: '外地商隊決定常駐', badt: '兩家商號為攤位大打出手' },
-    wall: { n: '修築城防', a: '統御', s: '鍛冶', t: '加高石垣、疏浚城壕', good: '石匠頭目帶來一批好手', badt: '一段石垣塌了，得重砌' },
-    drill: { n: '操練兵卒', a: '統御', s: '兵法', t: '把新募的兵練成能上陣的隊伍', good: '兵卒士氣大振，自願加練', badt: '操練太急，傷了不少人' },
-    patrol: { n: '巡邏緝盜', a: '武力', s: '武藝', t: '肅清領內盜賊，安定人心', good: '村民主動通報賊窩', badt: '中了盜賊的埋伏' }
-  };
-  var POOL = { samurai: ['till', 'trade', 'wall', 'drill', 'patrol', 'rice', 'gun', 'spy', 'envoy', 'siege'], merchant: ['trade', 'rice', 'gun', 'envoy'], ninja: ['spy', 'spy', 'patrol', 'gun'], pirate: ['sea', 'sea', 'rice', 'patrol'] };
+  var POOL = { samurai: ['till', 'trade', 'wall', 'drill', 'patrol', 'rice', 'gun', 'spy', 'envoy', 'siege'], merchant: ['shop', 'survey', 'ship', 'deal', 'rice', 'gun'], ninja: ['spy', 'steal', 'burn', 'rumor', 'genin'], pirate: ['sea', 'escort', 'toll', 'seadrill'] };
   var MIN = { gun: 2, spy: 2, envoy: 3, siege: 4 };
   var GUNS = { 10: 1, 11: 1, 4: 1, 5: 1, 43: 1, 52: 1, 20: 1, 60: 1, 16: 1 };
   function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
@@ -54,9 +47,9 @@
   }
   function others(s) { var f = V7Kuni.myFac(s), hk = home(s), land = K().by[hk == null ? here(s) : hk].land, seen = {}; K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (q.land === land && o >= 0 && o !== f && V7Kuni.capital(s, o) != null) seen[o] = 1; }); return Object.keys(seen).map(Number); }
   function make(s, k) {
-    var r = Math.max(1, car(s).rankLevel), m = { k: k, prog: 0, t0: absM(s), due: absM(s) + 2, merit: 0, log: [] }, t, f;
-    if (WORK[k]) { m.goal = 90 + r * 20; m.merit = 45 + r * 5; m.text = WORK[k].n + '：' + WORK[k].t + '。'; }
-    else if (k === 'rice') { m.goal = 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }
+    var r = Math.max(1, car(s).rankLevel); if (V7Task.has(k)) { var q = V7Task.make(s, k, r); if (q) { q.t0 = absM(s); q.due = absM(s) + 2; } return q; }
+    var m = { k: k, prog: 0, t0: absM(s), due: absM(s) + 2, merit: 0, log: [] }, t, f;
+    if (k === 'rice') { m.goal = 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }
     else if (k === 'gun') { m.goal = 6 + r * 4; m.fund = m.goal * 11; m.merit = 60 + r * 8; m.text = '採買鐵砲：帶回 ' + m.goal + ' 挺。只有少數大匠聚集之地有貨。'; }
     else if (k === 'spy') { t = foes(s); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.goal = 100; m.merit = 70 + r * 6; m.text = '潛入' + kn(m.kuni) + '（' + K().by[m.kuni].castle + '），摸清城防與兵力。'; }
     else if (k === 'envoy') { f = others(s); if (!f.length) return null; m.fac = f[rnd(f.length)]; m.kuni = V7Kuni.capital(s, m.fac); m.goal = 100; m.merit = 65 + r * 6; m.text = '出使' + K().fac[m.fac].n + '（' + kn(m.kuni) + '），說動對方與我方交好。'; }
@@ -68,25 +61,11 @@
     var c = car(s), id = c === s.career ? 'samurai' : c.id, r = c.rankLevel, L = POOL[id].filter(function (k) { return r >= (MIN[k] || 1) || id !== 'samurai'; }).sort(function () { return Math.random() - 0.5; }), out = [], used = {};
     L.forEach(function (k) { if (out.length >= 3 || used[k]) return; var m = make(s, k); if (m) { used[k] = 1; out.push(m); } }); return out;
   }
-  function kname(k) { return WORK[k] ? WORK[k].n : { rice: '採買軍糧', gun: '採買鐵砲', spy: '敵國偵察', envoy: '出使外交', siege: '攻城略地', sea: '掃蕩敵船' }[k] || k; }
+  function kname(k) { return V7Task.name(k) || ({ rice: '採買軍糧', gun: '採買鐵砲', spy: '敵國偵察', envoy: '出使外交', siege: '攻城略地', sea: '掃蕩敵船' }[k] || k); }
   function prog(s, m) { return m.k === 'sea' ? ((s.flags.sea || {}).win || 0) - m.base : m.prog; }
 
-  /* 做事：5 天一次。穩＝固定進度；趕＝六成機率近兩倍、四成幾乎白做 */
+  /* 辦主命的畫面在 v7_task.js；這裡留下買糧、買鐵砲、出使的規則 */
   function spend(days) { G.advanceDays(days); if (!G.state.pendingEventId) { var ev = G._checkEventTrigger(); if (ev) G.state.pendingEventId = ev.id; else G.checkEnding(); } }
-  function stint(mode) {
-    var s = G.state, m = s.flags.meirei; if (!m || s.pendingEventId || s.ending) return; var W = WORK[m.k], v, t = '';
-    if (W) {
-      v = 12 + ab(s, W.a) * 0.18 + sk(s, W.s) * 0.12; v *= 0.85 + Math.random() * 0.3;
-      if (mode === 'rush') { if (Math.random() < 0.6) { v *= 1.9; t = '趕工奏效！'; } else { v *= 0.25; t = '趕得太急，' + W.badt + '。'; } }
-      else if (Math.random() < 0.14) { v += 10; t = W.good + '。'; } else if (Math.random() < 0.08) { v *= 0.5; t = W.badt + '。'; }
-      G.runSystem(function (st) { st.skills[W.s] = clamp((st.skills[W.s] || 0) + 1, 0, 100); if (Math.random() < 0.35) up(st, W.a, 1); return { ok: true }; }, 0);
-    } else if (m.k === 'spy') {
-      v = 14 + ab(s, '智力') * 0.2 + sk(s, '交涉') * 0.1; var risk = mode === 'rush' ? 0.38 : 0.12; risk *= 1.3 - ab(s, '智力') / 150;
-      if (mode === 'rush') { v *= 1.9; t = '夜探城內，'; } else t = '在酒肆與市集打聽，';
-      if (Math.random() < risk) { m.log.unshift('行跡敗露！守將拔刀追來。'); var g = V7Kuni.garrison(s, m.kuni, 4), b = g[rnd(g.length)]; if (b) { V7Grid2.startDuel(G, R, { bId: b.id, done: function (won, flee) { var mm = G.state.flags.meirei; if (!mm) return; if (won) { mm.prog += 35; mm.log.unshift('擊退' + b.name + '，還搶到一份布防圖（+35）。'); } else if (flee) { mm.prog = Math.max(0, mm.prog - 10); mm.log.unshift('趁亂脫身，線索斷了一些（−10）。'); } else { mm.prog = Math.floor(mm.prog / 2); G.state.gold = Math.max(0, G.state.gold - 40); mm.log.unshift('被' + b.name + '拿下，花 40 貫才贖身，情報去了一半。'); } spend(5); R(); } }); return; } }
-    }
-    v = Math.round(v); m.prog += v; if (window.V7Life) V7Life.tire(s, mode === 'rush' ? 9 : 4); m.log.unshift(s.month + '月' + day(s) + '日　' + t + '進度 +' + v); if (m.log.length > 6) m.log.length = 6; spend(5); R();
-  }
   function buy(n) {
     var s = G.state, m = s.flags.meirei, k = here(s); if (!m) return; var r = m.k === 'rice', p = r ? ricePrice(s, k) : gunPrice(s, k), hg = (s.flags.hag || {})[m.k + k + ':' + absM(s)]; if (hg) p = Math.round(p * hg * 100) / 100;
     n = Math.min(n, stock(s, k, r ? 'r' : 'g')); if (n < 1) return; var c = Math.ceil(p * n); if (m.fund + s.gold < c) { wmsg = '公款加上自己的錢也不夠（需 ' + c + ' 貫）。'; R(); return; }
@@ -100,8 +79,8 @@
   function persuade(way) { // 出使：三種說法看對方家主脾氣
     var s = G.state, m = s.flags.meirei, l = chr(V7Kuni.lordOf(m.fac)) || {}, like = ['利', '情', '威'][hash('lk' + m.fac) % 3], a = way === '利' ? ab(s, '智力') : way === '情' ? ab(s, '魅力') : ab(s, '武力');
     var v = 12 + a * 0.2 + ab(s, '外交') * 0.15 + sk(s, '交涉') * 0.1, t; if (way === like) { v *= 1.8; t = (l.name || '家主') + '連連點頭。'; } else if (Math.random() < 0.35) { v = -8; t = (l.name || '家主') + '臉色一沉。'; } else t = (l.name || '家主') + '不置可否。';
-    v = Math.round(v); m.prog = Math.max(0, m.prog + v); m.log.unshift('以「' + { 利: '利害', 情: '情義', 威: '武威' }[way] + '」相勸：' + t + (v >= 0 ? '+' : '') + v); if (m.log.length > 6) m.log.length = 6;
-    if (m.prog >= 100 && !m.rel) { m.rel = 1; var d = s.flags.dipl; if (d) d.rel[m.fac] = clamp((d.rel[m.fac] || 0) + 25, -100, 100); m.log.unshift('雙方互換誓書，關係 +25。'); } spend(4); R();
+    v = Math.round(v); m.prog = Math.max(0, m.prog + v); t = '以「' + { 利: '利害', 情: '情義', 威: '武威' }[way] + '」相勸：' + t + (v >= 0 ? '+' : '') + v; m.last = [v > 0 && (way === like) ? 1 : v > 0 ? 1 : 0, t]; m.log.unshift(t); if (m.log.length > 6) m.log.length = 6;
+    if (m.prog >= 100 && !m.rel) { m.rel = 1; var d = m.k === 'deal' ? null : s.flags.dipl; if (m.k === 'deal') { s.gold += 80; m.log.unshift('對方把這一季的採買全交給了你，先付訂金 80 貫。'); } if (d) d.rel[m.fac] = clamp((d.rel[m.fac] || 0) + 25, -100, 100); if (d) m.log.unshift('雙方互換誓書，關係 +25。'); } spend(4); R();
   }
 
   /* ================= 評定 ================= */
@@ -153,7 +132,7 @@
     function step1() { // 上次主命的評價
       if (!m) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「諸位到齊了。' + (rank(s) < 1 && c.lv >= 5 ? '頭領，請您定奪。' : (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : (c.rankLevel >= 3 ? '近來各地都不平靜，大家要多出力。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。'))) + '」', btns: [['聽候吩咐', promo]] });
       var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
-      if (r >= 1.5 && !/^(siege|envoy|sea)$/.test(m.k)) { mer = Math.round(m.merit * 1.5); t = '「做得比吩咐的還多！這份功勞，我記下了。」'; }
+      if (r >= 1.5 && !/^(siege|envoy|sea|deal)$/.test(m.k)) { mer = Math.round(m.merit * 1.5); t = '「做得比吩咐的還多！這份功勞，我記下了。」'; }
       else if (r >= 1) { mer = m.merit; t = '「好，交代的事都辦妥了。」'; } else if (r >= 0.5) { mer = Math.round(m.merit * 0.3); t = '「只做了一半？念你盡力，這次不追究。」'; } else { mer = -20; t = '「這點事都辦不好，叫我怎麼把重任交給你？」'; }
       if (r >= 1 && m.fund > 0) { mer += Math.round(m.fund / 15); t += '<br>省下的公款 ' + Math.round(m.fund) + ' 貫，主君另記一功。'; }
       if (r >= 1) { s.flags.meireiDone = (s.flags.meireiDone || 0) + 1; s.stats.名望 = clamp(s.stats.名望 + 2, 0, 100); s.gold += 20 * c.rankLevel; } if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) + (r >= 1 ? 6 : r >= 0.5 ? 0 : -5), 0, 100);
@@ -165,15 +144,20 @@
       ask();
     }
     function ask() { // 提案：猜主君現在想聽什麼
-      var hot = ['內政', '軍事', '外交'][hash('h' + absM(s) + (c.lordId || c.id)) % 3], hint = { 內政: '「倉裡的米，今年總覺得少了些……」', 軍事: '「邊境的探子回報，鄰國又在集結。」', 外交: '「四面皆敵，睡也睡不安穩。」' }[hot];
-      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: hint + '<br>' + esc(B.n) + '環視眾人。<b>要提出意見嗎？</b>（說中主君的心事更容易被採納，被駁回會扣一點好感）', btns: [['內政', '政治', '增產興業，充實倉廩'], ['軍事', '統御', '整軍經武，先發制人'], ['外交', '外交', '遠交近攻，結好鄰邦']].map(function (o) {
+      var PR = {
+        samurai: [['內政', '政治', '增產興業，充實倉廩', '「倉裡的米，今年總覺得少了些……」'], ['軍事', '統御', '整軍經武，先發制人', '「邊境的探子回報，鄰國又在集結。」'], ['外交', '外交', '遠交近攻，結好鄰邦', '「四面皆敵，睡也睡不安穩。」']],
+        merchant: [['貨', '智力', '趁便宜先囤貨，等開春再賣', '「棉價一天三變，真教人頭疼。」'], ['客', '外交', '多跑幾家大名，拿下長年的生意', '「老主顧走了兩家，新面孔卻一個也沒有。」'], ['店', '政治', '把帳目理清，省下的就是賺的', '「分店報上來的帳，總差那麼一點。」']],
+        ninja: [['術', '武力', '再練半年，寧可少接也不失手', '「上個月有兩個孩子沒回來。」'], ['情', '智力', '多布眼線，消息比刀值錢', '「山下的事，我們知道得越來越晚了。」'], ['客', '外交', '跟幾家大名同時往來，誰也不得罪', '「老雇主的賞錢，一次比一次少。」']],
+        pirate: [['船', '統御', '修好舊船，操練槳手', '「上次追一條商船，竟然讓它跑了。」'], ['路', '智力', '摸清潮流，守住要道', '「聽說有船專挑半夜從我們眼前溜過去。」'], ['客', '外交', '跟商人談好過路錢，細水長流', '「商船都繞遠路了，再搶下去要喝海風。」']]
+      }[c === s.career ? 'samurai' : c.id], hx = hash('h' + absM(s) + (c.lordId || c.id)) % 3, hot = PR[hx][0], hint = PR[hx][3];
+      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: hint + '<br>' + esc(B.n) + '環視眾人。<b>要提出意見嗎？</b>（說中' + (c === s.career ? '主君的心事' : '頭領的心事') + '更容易被採納）', btns: PR.map(function (o) {
         return ['「' + o[2] + '」　<small>靠' + o[1] + ' ' + ab(s, o[1]) + '</small>', function () { var p = clamp(ab(s, o[1]) / 130 + (o[0] === hot ? 0.35 : -0.15), 0.05, 0.95), ok = Math.random() < p, n = 18 + c.rankLevel * 5; if (ok) V7Hyojo.addMerit(s, n, '意見獲採納'); else if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) - 2, 0, 100); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: ok ? '「說得好！就照你的意思辦。」<br><b>功勳 +' + n + '</b>' : '「此事容後再議。」<br>座上有人掩嘴偷笑。', btns: [['退回席上', orders]] }); }];
       }).concat([['保持沉默', orders]]) });
     }
     function orders() {
       if (!car(s)) return close(); var L = options(s); if (!L.length) L = [make(s, 'patrol')];
       stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「接下來兩個月，誰願意擔下這些差事？」<br><small>完成得功勳；做到一倍半有大功；做不到一半會被責罰。</small>', btns: L.map(function (m) {
-        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：' + (V7Hyojo.irreg(s) ? '下次召集之前，至少有兩個月' : '下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前') + '。在「城」或「酒場」的' + nm + '・主命辦理。</small>', btns: [['領命退下', end]] }); }];
+        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：' + (V7Hyojo.irreg(s) ? '下次召集之前，至少有兩個月' : '下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前') + '。散會後點左上角的主命牌，就能去辦。</small>', btns: [['領命退下', end]] }); }];
       }).concat([['這次先不接（留時間給自己）', function () { log(s, '【' + nm + '】這次沒有接主命。'); end(); }]]) });
     }
     function end() { close(); spend(1); R(); }
@@ -212,24 +196,15 @@
     h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
     if (m && m.k && make0(m)) {
       var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
-      h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>' + (V7Hyojo.irreg(s) && left <= 10 ? '隨時可能召集' : '剩 ' + Math.max(0, left) + ' 天') + '</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
+      h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>' + (V7Hyojo.irreg(s) && left <= 10 ? '隨時可能召集' : '剩 ' + Math.max(0, left) + ' 天') + '</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea|deal)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
       if (m.fund != null) h += '　公款剩 ' + Math.round(m.fund) + ' 貫'; h += '<br>';
-      if (WORK[m.k]) h += k === hk ? '<p><button class="btn-primary" data-w="steady"' + (lock ? ' disabled' : '') + '>穩紮穩打（5 天）</button> <button class="btn-primary" data-w="rush"' + (lock ? ' disabled' : '') + '>趕工（5 天，六成機率近兩倍，否則幾乎白做）</button></p><small>靠' + WORK[m.k].a + ' ' + ab(s, WORK[m.k].a) + '、' + WORK[m.k].s + ' ' + sk(s, WORK[m.k].s) + '</small>' : '<p style="color:#a33">要回到' + kn(hk) + '才能辦理。</p>';
-      else if (m.k === 'rice' || m.k === 'gun') {
-        var ri = m.k === 'rice', st = stock(s, k, ri ? 'r' : 'g'), pr = ri ? ricePrice(s, k) : gunPrice(s, k), hg = (s.flags.hag || {})[m.k + k + ':' + absM(s)], u = ri ? '石' : '挺'; if (hg) pr = Math.round(pr * hg * 100) / 100;
-        h += st > 0 ? '<p>' + kn(k) + '：每' + u + ' <b>' + pr + '</b> 貫，本月存量 <b>' + st + '</b> ' + u + '<br>' + (ri ? [10, 50, 999] : [1, 5, 99]).map(function (n) { return '<button data-by="' + n + '">買 ' + (n > 98 ? '全部' : n) + '</button> '; }).join('') + '<button data-hg="1"' + (hg ? ' disabled' : '') + '>議價（1 天，成功便宜兩成，失敗貴一成）</button></p>' : '<p>' + kn(k) + (ri ? '這個月的餘米已經買光，換個地方或等下個月。' : '沒有鐵砲可買。') + '</p>';
-        h += ri ? '<small>平原米賤、山地米貴，秋收後便宜。隔壁：' + V7Kuni.neighbors(k).slice(0, 4).map(function (j) { return kn(j) + ' ' + ricePrice(s, j); }).join('、') + '</small>' : '<small>產地：' + Object.keys(GUNS).filter(function (j) { return cn(+j) === cn(k); }).map(function (j) { return kn(+j); }).join('、') + '</small>';
-      } else if (m.k === 'spy') h += k === m.kuni ? '<p><button class="btn-primary" data-w="steady">市井打聽（5 天，較安全）</button> <button class="btn-primary" data-w="rush">夜探城內（5 天，快但容易被發現）</button></p><small>被發現就要和守將單挑</small>' : '<p>從大地圖前往<b>' + kn(m.kuni) + '</b>。</p>';
-      else if (m.k === 'envoy') h += k === m.kuni ? (m.prog >= 100 ? '<p>談成了，回去覆命吧。</p>' : '<p>向' + esc((chr(V7Kuni.lordOf(m.fac)) || {}).name || '家主') + '進言（每次 4 天，猜中對方脾氣事半功倍）：<br><button data-pv="利">曉以利害（智力）</button> <button data-pv="情">動以情義（魅力）</button> <button data-pv="威">示以武威（武力）</button></p>') : '<p>從大地圖前往<b>' + kn(m.kuni) + '</b>。</p>';
-      else if (m.k === 'siege') h += m.prog >= 1 ? '<p>城已攻下，回去覆命。</p>' : '<p><button class="btn-primary" id="ax-go">率軍攻打' + esc(K().by[m.kuni].castle) + '</button></p>';
-      else if (m.k === 'sea') h += '<p>到「商家」的船塢出海迎戰。</p>';
+      h += '<p><button class="btn-primary" id="ax-task"' + (lock ? ' disabled' : '') + '>前往現場辦理</button>　<small>回到街上時，也可以點左上角的主命牌。</small></p>';
       h += (m.log || []).length ? '<div style="font-size:13px;color:#444;margin-top:4px">' + m.log.map(esc).join('<br>') + '</div>' : ''; h += '</div>';
     } else h += '<p>目前沒有主命，時間都是自己的：修行、結緣、經商，或四處走走。' + (V7Hyojo.irreg(s) ? nm + '：' + V7Hyojo.meetWhen(s) + '。' : '下次' + nm + '在 ' + (s.month % 2 === 1 ? (s.month + 1) % 12 + 1 : s.month % 12 + 1) + ' 月 1～5 日。') + '</p>';
     h += '<p style="color:#a33;min-height:1.2em">' + esc(wmsg) + '</p><details><summary>近期紀錄（完成 ' + (s.flags.meireiDone || 0) + ' 件）</summary><small>' + (s.flags.hyojoLog || []).map(esc).join('<br>') + '</small></details>'; box.innerHTML = h; css();
-    box.querySelectorAll('[data-w]').forEach(function (b) { b.onclick = function () { stint(b.dataset.w); }; }); box.querySelectorAll('[data-by]').forEach(function (b) { b.onclick = function () { buy(+b.dataset.by); }; }); box.querySelectorAll('[data-hg]').forEach(function (b) { b.onclick = haggle; }); box.querySelectorAll('[data-pv]').forEach(function (b) { b.onclick = function () { persuade(b.dataset.pv); }; });
-    var g = $('ax-go'); if (g) g.onclick = function () { sortie(m.kuni); };
+    var g = $('ax-task'); if (g) g.onclick = V7Task.open;
   }
-  function make0(m) { return WORK[m.k] || /^(rice|gun|spy|envoy|siege|sea)$/.test(m.k); } // 舊版主命種類一律作廢
+  function make0(m) { return V7Task.has(m.k) || /^(rice|gun|spy|envoy|siege|sea)$/.test(m.k); } // 舊版主命種類一律作廢
 
   /* ================= 出兵與戰果 ================= */
   function sortieInfo(s, k) {
@@ -356,5 +331,5 @@
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); banner(); setTimeout(check, 30); } catch (e) { console.error(e); } };
     Promise.all(['art_map', 'temp_art'].map(function (f) { return fetch('./data/' + f + '.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); })).then(function (a) { art = Object.assign({}, a[1].map || {}, a[0].map || a[0].characters || a[0]); if (first) newGame(true); else R(); });
   }
-  window.V7Axis = { init: init, face: function (id) { return img(id); }, newGame: newGame, redraw: function () { if (N && $('ax-ok')) page(); }, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, stint: stint, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
+  window.V7Axis = { T: { K: K, kn: kn, here: here, day: day, absM: absM, ab: ab, sk: sk, spend: spend, prog: prog, kname: kname, buy: buy, haggle: haggle, persuade: persuade, stock: stock, ricePrice: ricePrice, gunPrice: gunPrice, GUNS: GUNS, up: function (s, k) { s.skills[k] = clamp((s.skills[k] || 0) + 1, 0, 100); }, log: function (m, t) { m.log.unshift(t); if (m.log.length > 6) m.log.length = 6; } }, init: init, face: function (id) { return img(id); }, newGame: newGame, redraw: function () { if (N && $('ax-ok')) page(); }, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, others: others, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
 })();

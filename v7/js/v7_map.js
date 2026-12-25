@@ -353,6 +353,7 @@
     });
   });
   window.V7Map = {
+    get busy() { return busy; },
     view: function (l) { return l === 'cn' ? [200, 150, 1650, 1290] : [300, 520, 1420, 940]; }, bg: bg, along: function (a, b, t) { return along(way(a, b), t); }, zoom: function (v) { setVb(v); },
     show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
     hide: function () { host = null; }, css: css, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
