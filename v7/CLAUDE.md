@@ -102,3 +102,4 @@
 
 - v7.72（指揮Claude）中原街道：CMD-244 町民立繪 40 張 `assets/art2/town/folk_cn/<名>.webp`（320×480）、漢代走路小人 8 種 `town/sprites/npc_cn_*.webp`；`v7_town.js` 的 `FOLKS_CN`／`NPC_LINES_CN`／`sprCn()` 在中原（awayKuni().land==='cn'）取代日本版，名人走路小人也換漢代版（女性仍用 npc_miko，缺中原女性小人）。CMD-244/245：sk_136 管亥、sk_137 裴元紹、sk_138 張燕立繪 `sk/` 與攻擊影片 `atkv/`，三國攻擊影片 150/150。
 - v7.73 人生劇情：引擎 `js/v7_saga.js`，劇本 `js/v7_saga_hideyoshi.js`（18 幕）。加新主角：`V7Saga.add('sg_xxx',[步驟])`，欄位說明在引擎檔頭。只在年代劇本、主角是該人物時出現；進度在 `flags.saga`。畫面左上 `#sga-chip` 顯示下一幕與條件，條件到了、人在指定的國就自動開演。CSS 前綴 `sga-`（`sg-` 是攻城戰的）。`V7Grid2.brawl` 新增 `mates:[人物id]` 同伴與 `auto`。
+- v7.74 札與稱號：`js/v7_fuda.js`。札存瀏覽器 localStorage `tx_fuda`，跨越每一段人生（人物 428、秘技 94、稱號 128、合戰 54、名所 189、人生 18、結局不限）；`scan(s)` 每次重畫時對照存檔補札，新來源加在這裡。稱號表 `T`，取得時加能力，存 `flags.ttl`，掛名 `flags.ttlOn`。「照原味玩」打開後，開局年代與主角要收札才解鎖（預設關，全部開放）。結局札 1/3/7/12/20 張可帶 1～5 式秘技到下一世。上方按鈕「札帳」。CSS 前綴 `fd-`。

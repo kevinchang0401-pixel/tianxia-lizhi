@@ -113,7 +113,7 @@
   /* ---------- 開局：身分照資歷給 ---------- */
   function rankAt(s, c, f) { // 回傳 { lv, k:自己的城所在國（城主以上才有）}
     var l = D.life[c.id], y0 = s.year, al = K().fac[f].al, first = y0, avg = (c.統御 + c.武力 + c.智力 + c.政治 + c.外交 + c.魅力) / 6, a = serve(s, c.id), cap = V7Kuni.capital(s, f); l.a.forEach(function (x) { if (x[0] <= y0 && (x[1] === al || al === '豐臣家' && x[1] === '織田家') && x[0] < first) first = x[0]; });
-    var n = y0 - first, lv = Math.min(avg >= 80 ? 4 : avg >= 70 ? 3 : avg >= 58 ? 2 : 1, Math.max(1, Math.floor(n / 5))); if (n >= 25 && avg >= 64) lv = Math.max(lv, 4); if (n >= 6 && avg >= 78) lv = Math.max(lv, 4);
+    var n = y0 - first, lv = Math.min(avg >= 80 ? 4 : avg >= 70 ? 3 : avg >= 58 ? 2 : 1, Math.max(1, Math.floor(n / 5))); if (n >= 25 && avg >= 64) lv = Math.max(lv, 4); if (n >= 7 && avg >= 78) lv = Math.max(lv, 4);
     if (n >= 8 && a.k !== cap && (last(l.a, y0) || [y0])[0] !== first && V7Kuni.owner(s, a.k) === f) { var top = G.data.characters.filter(function (x) { return base[x.id] && x._k === a.k && affil(s, x) === f; }).sort(function (x, z) { return z.統御 + z.政治 - x.統御 - x.政治; })[0]; if (top && top.id === c.id) return { lv: avg >= 78 ? 6 : 5, k: a.k }; }
     return { lv: lv, k: null };
   }
