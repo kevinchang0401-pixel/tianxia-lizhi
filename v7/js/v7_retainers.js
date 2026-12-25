@@ -9,7 +9,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function rnd(n) { return Math.floor(Math.random() * n); }
   function load() { if (K) return Promise.resolve(); return V7Kuni.load().then(function (j) { K = j;  }); }
-  function chr(id) { return (G.data.characters || []).filter(function (c) { return c.id === id; })[0]; }
+  function chr(id) { return G.getCharacterById(id); }
   function rt(s) { var f = s.flags; if (!f.ret) f.ret = { list: [], pool: [], poolM: '' }; return f.ret; }
   function rank(s) { return (s.career && s.career.rankLevel) || 0; }
   function conqIds(s) { return Object.keys(s.flags.conq || {}); }

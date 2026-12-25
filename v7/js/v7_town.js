@@ -111,7 +111,7 @@
     // 路人
     npcs = [];
     var ak = awayKuni(), cnL = !!(ak && ak.land === 'cn'), here = ak ? ak.n || ak.name : null;
-    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && !(window.V7Hero && V7Hero.cid() === c.id) && (cnL ? c.world === '三國' : c.world !== '三國'); }).sort(function (a, b) { return ((here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
+    var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && !(window.V7Hero && V7Hero.cid() === c.id) && (cnL ? c.world === '三國' : c.world !== '三國') && (cnL || !V7Era.on(G.state) || V7Kuni.kuniOf(c) === (G.state.flags.kuni || 0) || V7Kuni.affil(c) == null); }).sort(function (a, b) { var kk = G.state.flags.kuni || 0, eo = V7Era.on(G.state); return (eo && !cnL ? (V7Kuni.kuniOf(b) === kk) - (V7Kuni.kuniOf(a) === kk) : (here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
     chars.forEach(function (c, i) {
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
       n.spr = 1; n.el = fig('npc', SPR + (cnL ? sprCn(sprOf(c)) : sprOf(c)) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);

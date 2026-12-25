@@ -58,10 +58,10 @@
   function sync(s) {
     attach(); if (!D || !s) return; var y0 = yr0(s), me = hero(s); cache.t = -1e9;
     if (y0) K().fac.forEach(function (f, i) { if (!f.al) return; f.n = facName(f.al, s.year); if (f.wait) f.hide = st(s).up[i] ? 0 : 1; });
-    Object.keys(base).forEach(function (id) {
+    var sur = ''; Object.keys(base).sort(function (x, y) { return (y === 'sg_019') - (x === 'sg_019'); }).forEach(function (id) { // 秀吉排第一：一門的姓跟著秀吉走
       var b = base[id], c = b.c; if (!y0) { c.name = b.n; c.tag = b.t; if (b.k != null) c._k = b.k; else delete c._k; return; }
-      var a = serve(s, id), n = nameOf(id, s.year); c._k = a.k;
-      if (id === me && s.hero.name !== n) { if (n === s.hero.was || HOLD[n] && !HOLD[n](s)) n = s.hero.name; else { log('【改名】' + s.hero.name + '從此改稱' + n + '。'); s.hero.name = s.playerName = n; } } c.name = n;
+      var a = serve(s, id), n = nameOf(id, s.year); c._k = a.k; if (id === 'sg_019' && id !== me && /^豐臣/.test(n) && K().fac[fid('豐臣家')].hide) n = '羽柴秀吉'; if (id !== 'sg_019' && /^(羽柴|豐臣)/.test(n)) n = sur + n.slice(2);
+      if (id === me && s.hero.name !== n) { if (n === s.hero.was || HOLD[n] && !HOLD[n](s)) n = s.hero.name; else { log('【改名】' + s.hero.name + '從此改稱' + n + '。'); s.hero.name = s.playerName = n; } } c.name = n; if (id === 'sg_019') sur = n.slice(0, 2);
       var own = V7Kuni.lordFac(id), f = own != null ? own : a.f, h = String(b.t).split('/'); c.tag = (f != null ? K().fac[f].n : /劍豪|茶聖|豪商|名醫|藝能|槍豪|伊賀|大三島|刀匠/.test(h[0]) ? h[0] : '浪人') + h.slice(1).filter(function (x) { return own != null || !/大名|當主|家主|天下人|城主$/.test(x); }).map(function (x) { return '/' + x; }).join('');
     });
     var q = s.career; if (y0 && q && q.lordId && base[q.lordId]) q.lordName = base[q.lordId].c.name;

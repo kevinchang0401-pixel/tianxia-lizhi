@@ -237,8 +237,9 @@
     return loadData().then(function () {
       if (B) return; var b = build(core, null, null), a = b.units.filter(function (u) { return u.side === 'a'; }), bi = ['troop_ronin', 'troop_ninja'], i, L = o.solo ? [a[0]] : a.slice(0, 4), wp = ['katana', 'yari', 'katana', 'bow'];
       if (o.ally) L.push(Object.assign(mkUnit({ id: 'ally', name: o.ally, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 70, atk: 18, def: 0 }), { lv10: 3 }));
+      (o.mates || []).forEach(function (id) { if (core.getCharacterById(id)) L.push(charUnit(core, id, 'a')); });
       for (i = 0; i < o.n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: o.name + (o.n > 1 ? i + 1 : ''), side: 'e', kind: 'human', wid: o.cls === 'kunai' ? 'wp_shinobi' : wp[(i + rnd(3)) % 4], img: '../assets/art2/troop/' + bi[o.cls ? 1 : i % 2] + '.webp', hp: 62 + o.lv * 6 + rnd(12), atk: 15 + o.lv * 2.2, def: 0 }), { lv10: o.lv }));
-      b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field');
+      b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field', o.auto);
     });
   }
   function startDuel(core, render, o) {

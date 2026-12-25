@@ -101,3 +101,4 @@
 - v7.71 開局年代：`js/v7_era.js`＋`data/v7_era.json`。八個史實開局（flags.scen='y1549'…'y1598'），另留 sengoku（夢幻，全員同世）與 oni。280 位戰國人物有生卒、元服、改名、歷年主家；`V7Era.sync(s)` 每月改寫人物的 name/tag/_k（住處），沒登場或已過世的由 `V7Era.off` 進墓園。人物原名用 `V7Era.orig(id)`（特技卡比對用）。K.fac 的 `al` 是固定家名、`n` 是隨年份顯示的名字，`wait` 的家要等 v7_chron 的事件才起。年代劇本裡，`V7Chron.guard` 不讓 AI 混戰搶走史實大事所爭的國。新人物加在 v7_era.json 的 people＋life，立繪寫進 art_map.json。
 
 - v7.72（指揮Claude）中原街道：CMD-244 町民立繪 40 張 `assets/art2/town/folk_cn/<名>.webp`（320×480）、漢代走路小人 8 種 `town/sprites/npc_cn_*.webp`；`v7_town.js` 的 `FOLKS_CN`／`NPC_LINES_CN`／`sprCn()` 在中原（awayKuni().land==='cn'）取代日本版，名人走路小人也換漢代版（女性仍用 npc_miko，缺中原女性小人）。CMD-244/245：sk_136 管亥、sk_137 裴元紹、sk_138 張燕立繪 `sk/` 與攻擊影片 `atkv/`，三國攻擊影片 150/150。
+- v7.73 人生劇情：引擎 `js/v7_saga.js`，劇本 `js/v7_saga_hideyoshi.js`（18 幕）。加新主角：`V7Saga.add('sg_xxx',[步驟])`，欄位說明在引擎檔頭。只在年代劇本、主角是該人物時出現；進度在 `flags.saga`。畫面左上 `#sga-chip` 顯示下一幕與條件，條件到了、人在指定的國就自動開演。CSS 前綴 `sga-`（`sg-` 是攻城戰的）。`V7Grid2.brawl` 新增 `mates:[人物id]` 同伴與 `auto`。
