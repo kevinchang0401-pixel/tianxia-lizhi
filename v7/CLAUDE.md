@@ -105,3 +105,4 @@
 - v7.74 札與稱號：`js/v7_fuda.js`。札存瀏覽器 localStorage `tx_fuda`，跨越每一段人生（人物 428、秘技 94、稱號 128、合戰 54、名所 189、人生 18、結局不限）；`scan(s)` 每次重畫時對照存檔補札，新來源加在這裡。稱號表 `T`，取得時加能力，存 `flags.ttl`，掛名 `flags.ttlOn`。「照原味玩」打開後，開局年代與主角要收札才解鎖（預設關，全部開放）。結局札 1/3/7/12/20 張可帶 1～5 式秘技到下一世。上方按鈕「札帳」。CSS 前綴 `fd-`。
 - v7.75 結局：`js/v7_end.js`。寫入 `s.ending` 後由 `play()` 接手：從 41 種結局名錄 `E`（由上到下優先）挑符合的，兩種以上由玩家選→收場白、最多三位故人說話（用 `V7Saga.stage`）→結局札、年表。`flags.edSeen` 演過、`flags.edWhy` 起因（end_retire／end_life／end_1621）。身分頁現在隨時可隱退。CSS 前綴 `ed-`。
 - v7.76 橫町：街景改用 `town_*_xl*.webp`（5440 寬，左邊 1600 是同一張圖鏡射加馬廄，`LONG.doors` 後四個是米屋、馬屋、公家宅、民家；kuni 8／23 以外公家宅顯示為湯屋，見 `fac(i)`）。`js/v7_yoko.js`：米價 `price/deal`（成交會推價，買賣來回必賠）、坐騎 `V7Yoko.ride(天數)` 縮短大地圖天數、尋人、登門、茶器鑑定與流行。狀態 flags.rice／horse／chaki／yoko（注意 flags.cw 是戰役、flags.yk 是妖怪）。
+- v7.77 人物：戰國 280 → 525 位（sg_281～sg_525）。資料寫在 `tools/era_data.py` 的 NEW，改完跑一次就會更新 `v7_era.json` 和 `art_map.json`（只補沒有圖的人）。立繪用 pool2 共用圖，w 女性、x 女武者。生卒年是公開常識整理，冷門人物為約略值，等 CMD-246 核對。
