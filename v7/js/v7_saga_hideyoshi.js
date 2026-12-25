@@ -25,7 +25,7 @@
       if (i === 0) { await a.say('', '老農捏了捏泥土，看看西邊：「過午有大雨，還夾著冰雹。」'); await a.say(NOB, '你去問過了？……猴子，今天的事一個字也不准說出去。'); a.aff(NOB, 10); a.merit(40); a.abil('智力', 2); }
       else if (i === 1) { var w = a.roll(0.4 + a.ab('智力') / 200); await a.say('', w ? '你扮成送酒的百姓，親眼看見塗輿停在窪地裡。那是大將才坐得起的轎子。' : '哨兵起了疑心。你丟下酒桶拔腿就跑，只記住了大概的方向。'); await a.say(NOB, w ? '在窪地？……好。今天的頭功，不是砍下首級的人。' : '方向對就夠了。'); a.aff(NOB, w ? 14 : 6); a.merit(w ? 80 : 30); }
       else { await a.say('', '四更天，門開了。主君唱完一段幸若舞，站著吃了一碗湯泡飯，提刀就走。'); await a.say(NOB, '只有你醒著？跟上來。'); a.aff(NOB, 10); a.merit(30); a.abil('武力', 2); }
-      await a.say('', '那天過午，天空黑得像夜裡。'); a.v().oke = i;
+      await a.cg('sc_oke', '那天過午，天空黑得像夜裡。'); a.v().oke = i;
     } },
     { id: 'nene', t: '寧寧', y: [1561, 1, 1566, 12], k: 0, need: odaNeed, bg: 'bg_teahouse_jp', gap: 25, past: function (a) { a.wed(NENE); }, go: async function (a) {
       var v = a.v(); v.ne = v.ne || 0;
@@ -41,7 +41,7 @@
       }
       await a.say(MATSU, '寧寧家裡還是不肯點頭呢。我家那位說，他願意替你們做媒。'); await a.say(INU, '別看我。是她逼我來的。'); await a.say(NENE, '我不要很大的婚禮。我只要你答應我一件事。'); await a.say(NENE, '以後不管走到多高的地方，回家都要把今天的事，好好地說給我聽。');
       var k = await a.ask(['「我答應你。一輩子都說給你聽。」', '「我現在還給不起你什麼。再等等我。」']); if (k === 1) { await a.say(NENE, '……笨蛋。我又不是在問你有什麼。'); await a.say('', '她轉過身去，沒有再等你回答。'); a.aff(NENE, -10); return; }
-      await a.say('', '屋裡鋪的是竹簀和薄席，酒是借來的。那天晚上，你們笑得連隔壁都來敲牆。'); a.wed(NENE); a.aff(INU, 15);
+      await a.cg('sc_wed', '屋裡鋪的是竹簀和薄席，酒是借來的。那天晚上，你們笑得連隔壁都來敲牆。'); a.wed(NENE); a.aff(INU, 15);
     } },
     { id: 'hachi', t: '木曾川的頭目', y: [1563, 1, 1567, 6], k: 1, need: rk(2, '足輕組頭'), dead: gone(HACHI), bg: 'bg_port_jp', hint: '去見川筋眾的頭目蜂須賀小六。', gap: 12, past: function (a) { a.join(HACHI, 90); }, go: async function (a) {
       await a.say('', '木曾川邊，幾十條漢子正在卸木材。帶頭的人抱著長槍，坐在貨堆上看你。'); await a.say(HACHI, '織田家的？上次來的那位穿得比你體面，被我扔進河裡了。'); await a.say('me', '那我先脫鞋。這雙是借的。');
@@ -57,13 +57,13 @@
       await a.say(HACHI, ['兄弟們，放筏！碰到岸就釘，釘好就立！', '東邊的火點著了。齋藤的人全往那邊跑！', '頂住！一根一根地立！'][i]); await a.say('', '雨打在河面上。對岸的齋藤軍終於發現了，喊殺聲越來越近。');
       if (w) w = await a.fight({ n: v.sunoN ? 2 : 3, lv: 2, name: '齋藤的兵', mates: [HACHI], ally: '川筋的漢子' });
       if (!w) { v.sunoN = (v.sunoN || 0) + 1; await a.say('', '柵欄在火光裡一片片倒下。你從泥裡爬起來，數了數，人還在。'); await a.say(HACHI, '下次把木頭再裁短一尺。……怎麼，不會是想就這樣算了吧？'); return 'wait'; }
-      await a.say('', '天亮時，霧散了。原本什麼都沒有的河口，立著一座城。'); await a.say(NOB, '……猴子。你真的把它蓋出來了。'); await a.say(KATSU, '哼。……木頭還沒乾透，小心漏雨。'); a.aff(NOB, 20); a.merit(260); a.fame(8); a.rank(3);
+      await a.cg('sc_suno', '天亮時，霧散了。原本什麼都沒有的河口，立著一座城。'); await a.say(NOB, '……猴子。你真的把它蓋出來了。'); await a.say(KATSU, '哼。……木頭還沒乾透，小心漏雨。'); a.aff(NOB, 20); a.merit(260); a.fame(8); a.rank(3);
     } },
     { id: 'hanbei', t: '三顧栗原山', y: [1564, 6, 1570, 12], k: 1, need: rk(2, '足輕組頭'), dead: gone(HAN), bg: 'bg_academy_jp', hint: '到栗原山尋訪竹中半兵衛，要去三次。', gap: 15, past: function (a) { a.join(HAN, 90); }, go: async function (a) {
       var v = a.v(), n = v.han = (v.han || 0) + 1;
       if (n === 1) { await a.say('', '山裡的草庵只有書和咳嗽聲。十六個人就奪下稻葉山城的軍師，正在餵貓。'); await a.say(HAN, '織田家的使者？請回吧。我對當天下人的刀沒有興趣。'); await a.say('me', '那對天下人的飯有沒有興趣？我帶了年糕。'); await a.say(HAN, '……放著吧，貓會吃。'); a.aff(HAN, 10); return 'wait'; }
       if (n === 2) {
-        await a.say('', '下雪了。草庵的門關著，裡面有燈。'); var i = await a.ask(['在門外站到雪停', '把帶來的藥材放下，悄悄離開', '敲門，說主君的命令不能違抗']);
+        await a.cg('sc_hanbei', '下雪了。草庵的門關著，裡面有燈。'); var i = await a.ask(['在門外站到雪停', '把帶來的藥材放下，悄悄離開', '敲門，說主君的命令不能違抗']);
         if (i === 0) { await a.say('', '兩個時辰後，門開了一條縫。'); await a.say(HAN, '您這樣站著，會害我睡不著的。'); a.aff(HAN, 20); } else if (i === 1) { await a.say('', '走到山腰，你回頭看，窗邊有個人影朝這裡低了低頭。'); a.aff(HAN, 25); } else { await a.say(HAN, '那就更不能開了。'); a.aff(HAN, -5); v.hanBad = 1; } return 'wait';
       }
       await a.say(HAN, '第' + ('三四五六七八九'[n - 3] || '不知道幾') + '次了。我想問您一件事。您想要的天下，是什麼樣子？');
@@ -74,7 +74,7 @@
       await a.say('', '稻葉山城立在懸崖上，正面攻了三天，一步也上不去。'); await a.say('', '有個獵戶告訴你，後山有條只有鹿走的小路。'); var i = await a.ask(['帶六個人摸上去，從裡面打開城門', '把小路報告主君，由主力去走'], '');
       if (i === 1) { await a.say(NOB, '你把功勞讓出來？……不。你是怕失敗。'); a.merit(60); a.aff(NOB, 4); return; }
       await a.say('', '七個人，七個葫蘆。喝完水的葫蘆，就綁在槍尖上當信號。'); var w = await a.fight({ n: 3, lv: 1, name: '城兵', ally: '川筋的漢子', scene: 'castle' });
-      if (w) { await a.say('', '瓢簞在城頭晃了三下。山下的織田軍，像潮水一樣湧上來。'); await a.say(NOB, '那個葫蘆，以後就當你的馬印吧。'); a.merit(200); a.aff(NOB, 15); a.fame(8); a.rank(3); a.v().hyotan = 1; }
+      if (w) { await a.cg('sc_inaba', '瓢簞在城頭晃了三下。山下的織田軍，像潮水一樣湧上來。'); await a.say(NOB, '那個葫蘆，以後就當你的馬印吧。'); a.merit(200); a.aff(NOB, 15); a.fame(8); a.rank(3); a.v().hyotan = 1; }
       else { await a.say('', '你們被逼回懸崖邊，但城裡已經亂了。正門就在那時候破了。'); a.merit(90); a.aff(NOB, 6); }
     } },
     { id: 'kyo', t: '京都的規矩', y: [1568, 10, 1570, 3], k: 8, need: rk(3, '足輕大將'), bg: 'bg_teahouse_jp', hint: '主君命你和明智光秀一起管理京都。', go: async function (a) {
@@ -83,7 +83,7 @@
       if (i === 0) { await a.say(AKE, '您不覺得丟臉嗎？'); await a.say('me', '不懂裝懂才丟臉啊。'); await a.say(AKE, '……我開始明白，主公為什麼喜歡您了。'); a.skill('禮法', 12); a.aff(AKE, 20); } else if (i === 1) { await a.say('', '有人皺眉，更多的人笑彎了腰。第二天，三封請帖送到你門口。'); a.abil('魅力', 3); a.fame(5); } else { var w = await a.fight({ n: 3, lv: 2, name: '盜賊', mates: [AKE] }); await a.say('', w ? '那年冬天，京都的店家第一次敢開門到天黑。' : '盜賊散了，過幾天又回來。但百姓記住了你臉上的傷。'); a.fame(w ? 8 : 3); } a.merit(80);
     } },
     { id: 'kanegasaki', t: '金崎的殿軍', y: [1570, 4, 1571, 6], k: null, need: rk(3, '足輕大將'), bg: 'bg_tavern_jp', go: async function (a) {
-      await a.say('', '攻入越前的織田軍，忽然收到一袋兩頭都綁緊的紅豆。淺井倒戈了。前後都是敵人。'); await a.say(NOB, '撤。……誰留下來擋？'); await a.say('', '沒有人說話。留下來的人，不會回來。');
+      await a.cg('sc_kane', '攻入越前的織田軍，忽然收到一袋兩頭都綁緊的紅豆。淺井倒戈了。前後都是敵人。'); await a.say(NOB, '撤。……誰留下來擋？'); await a.say('', '沒有人說話。留下來的人，不會回來。');
       var i = await a.ask(['「我來。這種跑腿的事，我最在行。」', '低下頭，等別人開口']); if (i === 1) { await a.say(AKE, '那麼，由在下來。'); await a.say('', '回京的路上，你一次也沒有回頭。你知道有人看見了。'); a.fame(-3); return; }
       await a.say(NOB, '……猴子。活著回來。這是命令。'); await a.say(IEY, '德川也留一隊下來。怎麼能讓您一個人威風。'); var w = await a.fight({ n: 4, lv: 3, name: '朝倉的追兵', mates: [IEY, HACHI] });
       await a.say('', w ? '你們且戰且走，把追兵拖進山谷，天亮時才看見京都的屋頂。' : '隊伍打散了。你一個人在山裡走了兩天，渾身是泥地站在城門口。'); await a.say(NOB, '……這麼慢。'); await a.say('', '主君把自己的羽織脫下來，丟在你頭上。'); a.merit(w ? 320 : 180); a.aff(NOB, 20); a.aff(IEY, 12); a.fame(w ? 12 : 6); a.rank(4); a.v().kane = 1;
@@ -111,8 +111,8 @@
     { id: 'ogaeshi', t: '一日二十里', y: [1582, 6, 1582, 12], k: null, need: function (s) { return hon(s) === 'h' ? '' : hon(s) ? '主君平安無事。' : '六月的京都，有不好的預感。'; }, dead: function (s) { var d = hon(s); return d === 'x' || d === 'n'; }, bg: 'bg_tavern_jp', go: async function (a) {
       await a.say('', '半夜，一個走錯營地的信使被帶到你面前。密信只有短短一行。'); await a.say('me', '……本能寺？……主公他？……'); await a.say('', '你不知道自己哭了多久。帳外，雨還在下。'); await a.say(KAN, '……大人。請節哀。'); await a.say(KAN, '您的運氣，開了。');
       var i = await a.ask(['擦乾眼淚。「議和，今晚就議和。全軍往回跑！」', '「住口！」先為主君守靈三日', '把消息告訴毛利，請他們一起討伐叛賊']);
-      if (i === 0) { await a.say('', '丟掉盔甲，丟掉鍋子，每跑五里就有人在路邊舉著飯糰。兩百里路，你們跑了七天。'); a.v().rush = 1; a.fame(6); } else if (i === 1) { await a.say('', '三天後，你才下令拔營。沿路的城主，有一半已經收到了光秀的信。'); a.v().rush = 0; a.abil('魅力', 2); } else { await a.say('', '對岸沉默了一整夜。天亮時，毛利的軍旗往後退了一里，還留下幾十面旗子，借給你壯聲勢。'); a.v().rush = 1; a.skill('交涉', 10); }
-      await a.say('', '天王山下，桔梗的旗在雨裡低垂。'); await a.say(AKE, '……來得真快啊，羽柴閣下。當年教您轉茶碗的時候，可沒想過今天。'); var w = await a.fight({ n: a.v().rush ? 4 : 5, lv: 4, name: '明智的兵', mates: [KAN, NAGA, 'sg_028'] });
+      if (i === 0) { await a.cg('sc_march', '丟掉盔甲，丟掉鍋子，每跑五里就有人在路邊舉著飯糰。兩百里路，你們跑了七天。'); a.v().rush = 1; a.fame(6); } else if (i === 1) { await a.say('', '三天後，你才下令拔營。沿路的城主，有一半已經收到了光秀的信。'); a.v().rush = 0; a.abil('魅力', 2); } else { await a.say('', '對岸沉默了一整夜。天亮時，毛利的軍旗往後退了一里，還留下幾十面旗子，借給你壯聲勢。'); a.v().rush = 1; a.skill('交涉', 10); }
+      await a.cg('sc_yama', '天王山下，桔梗的旗在雨裡低垂。'); await a.say(AKE, '……來得真快啊，羽柴閣下。當年教您轉茶碗的時候，可沒想過今天。'); var w = await a.fight({ n: a.v().rush ? 4 : 5, lv: 4, name: '明智的兵', mates: [KAN, NAGA, 'sg_028'] });
       if (w) { await a.say(AKE, '順逆本無二門……後面的，就拜託您了。'); (a.s.flags.dead = a.s.flags.dead || {})[AKE] = 1; V7Kuni.syncDead(a.s); a.merit(500); a.fame(20); a.rank(6); a.v().yama = 1; } else { await a.say('', '戰線幾度崩潰，最後是友軍從河邊繞了過去。明智軍敗走，但功勞簿上，你的名字不在第一行。'); a.merit(200); a.fame(6); a.rank(5); }
     } },
     { id: 'kiyosu', t: '清洲會議', y: [1582, 7, 1583, 3], k: null, after: ['ogaeshi'], need: function (s) { return oda(s) ? '' : '要在織田家中。'; }, bg: 'bg_council_jp', go: async function (a) {
@@ -124,14 +124,14 @@
     { id: 'osaka', t: '大坂築城', y: [1583, 6, 1586, 12], k: null, need: function (s) { return V7Kuni.myFac(s) === -1 && Object.keys(s.flags.conq || {}).length >= 3 ? '' : '要獨立，並領有三國以上。'; }, bg: 'bg_council_jp', go: async function (a) {
       await a.say('', '石山的焦土上，你讓人立起一根很高很高的柱子。'); await a.say(NAGA, '兄長，這城蓋下去，要花的錢可以再打三場仗。'); await a.say('me', '那就少打三場。城蓋得夠大，就有人連仗都不想打了。');
       var i = await a.ask(['黃金的茶室，讓天下人開開眼界（600 貫）', '寬闊的護城河和五層天守（600 貫）', '先蓋城下町，讓堺的商人搬過來（300 貫）']), g = [600, 600, 300][i]; if (a.s.gold < g) { await a.say(NAGA, '……金庫只剩這些了。先蓋一半吧。'); g = a.s.gold; } a.gold(-g);
-      if (i === 0) { if (alive(a.s, RIKYU)) await a.say(RIKYU, '……很亮。'); await a.say('me', '你不喜歡？'); a.fame(12); a.skill('茶道', 8); } else if (i === 1) { a.fame(8); a.abil('統御', 3); await a.say('', '有大名站在城下看了一整天，回去就寫了降書。'); } else { a.fame(6); a.abil('政治', 3); await a.say('', '從此，天下的米和錢都往這裡流。'); }
+      if (i === 0) { await a.cg('sc_gold', '牆是金的，天花板是金的，連茶釜也是金的。榻榻米的邊，用的是猩紅的布。'); if (alive(a.s, RIKYU)) await a.say(RIKYU, '……很亮。'); await a.say('me', '你不喜歡？'); a.fame(12); a.skill('茶道', 8); } else if (i === 1) { a.fame(8); a.abil('統御', 3); await a.cg('sc_tenshu', '有大名站在城下看了一整天，回去就寫了降書。'); } else { a.fame(6); a.abil('政治', 3); await a.say('', '從此，天下的米和錢都往這裡流。'); }
     } },
     { id: 'kampaku', t: '關白', y: [1585, 1, 1592, 12], k: null, after: ['osaka'], need: function (s) { return V7Kuni.myFac(s) === -1 && Object.keys(s.flags.conq || {}).length >= 8 ? '' : '要領有八國以上。'; }, bg: 'bg_shrine_jp', go: async function (a) {
       await a.say('', '五攝家之外的人，從來沒有當過關白。更不用說，是一個連父親姓什麼都說不清楚的人。'); await a.say('me', '那就請朝廷，賜我一個新的姓。'); await a.say(NENE, '今天的事，也要好好說給我聽喔。'); var i = await a.ask(['「今天啊，我把草履換成了冠。」', '「今天，我想起了那竿蘿蔔。」']); await a.say(NENE, i ? '……我也常常想起來。' : '那草履還在嗎？在的話，留著吧。');
       a.s.hero.name = a.s.playerName = '豐臣秀吉'; V7Era.sync(a.s); a.got.push('賜姓豐臣'); a.fame(20); a.aff(NENE, 10); G().addFeat({ id: 'sg_kampaku', name: '從草履到冠冕', path: '一生', summary: '尾張中村的農家子弟，做了豐臣關白。' });
     } },
     { id: 'daigo', t: '醍醐的花', y: [1598, 3, 1599, 4], k: null, bg: 'bg_shrine_jp', go: async function (a) {
-      await a.say('', '七百株櫻花，全是你叫人從各地移來的。你走得很慢，寧寧扶著你的手。'); await a.say(NENE, '累了嗎？'); await a.say('me', '不累。……就是在想，等這些花再開一次，還看不看得到。'); var i = await a.ask(['把年幼的孩子託付給諸位大名', '「以後的事，就交給以後的人吧。」']);
+      await a.cg('sc_hana', '七百株櫻花，全是你叫人從各地移來的。你走得很慢，寧寧扶著你的手。'); await a.say(NENE, '累了嗎？'); await a.say('me', '不累。……就是在想，等這些花再開一次，還看不看得到。'); var i = await a.ask(['把年幼的孩子託付給諸位大名', '「以後的事，就交給以後的人吧。」']);
       if (i === 0) { await a.say(IEY, '請您放心。'); await a.say('', '他的手很穩。穩得讓人有點害怕。'); a.fame(5); a.aff(IEY, 10); } else { await a.say(NENE, '你年輕的時候可不會說這種話。'); await a.say('me', '年輕的時候，我以為天下是一座城。'); a.abil('魅力', 3); }
       await a.say('', '露水落下，露水消散。大坂的事，像夢中之夢。'); G().addFeat({ id: 'sg_daigo', name: '夢中之夢', path: '一生', summary: '從一雙草履開始的人生，在滿山的櫻花裡想起了回家的路。' });
     } }

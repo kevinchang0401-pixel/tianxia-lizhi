@@ -111,6 +111,8 @@
     }
     if (e[10] && b != null && lands(s, b) && window.V7House && V7House.fallen) { if (e[0] === 'honnoji' && V7Era.on(s) && V7Hero.cid() !== 'sg_002') { (s.flags.dead = s.flags.dead || {}).sg_002 = 1; V7Kuni.syncDead(s); } V7House.fallen(s, b, e[6]); } log('【天下大事】' + e[6] + '：' + t); return t;
   }
+  var CG = { okehazama: 'oke', kawanaka: 'kawa', inaba: 'inaba', anegawa: 'ane', nagashino: 'naga', honnoji: 'honno', sekigahara: 'seki' };
+  function cg(e) { return CG[e[0]] ? '<i class="chr-cg" style="background-image:url(../assets/art2/bg/sc_' + CG[e[0]] + '.webp)"></i>' : ''; } // 有場面圖的大事：整張圖鋪在卡片後面
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
     var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (c && c.end === 1 && !c.p && !s.pendingEventId && !s.ending && !V7Campaign.busy && !V7War.busy && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return era(s, c); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
@@ -118,7 +120,7 @@
     if (can && !hon && a != null && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + sideN(e[x[1] === 'a' ? 4 : 5]) + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
     if (can && hon) { B.push((e[0] === 'honnoji' ? '衝進火場救人' : '趕去救家主') + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
     var face = [a, b].filter(function (f, i, L) { return f != null && L.indexOf(f) === i; }).map(function (f) { var u = V7Axis.face(V7Kuni.lordOf(f)); return u ? '<span style="margin:0 8px">' + V7Pic.face(u, 120) + '</span>' : ''; }).join('');
-    var i = await V7SanCamp.card('<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '</p><p>' + face + '</p><p>' + esc(e[7]) + '</p>', B), pick = A[i], flip = false, r = null; s = G.state; c = st(s); if (c.p !== e[0]) return;
+    var i = await V7SanCamp.card(cg(e) + '<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '</p><p>' + face + '</p><p>' + esc(e[7]) + '</p>', B), pick = A[i], flip = false, r = null; s = G.state; c = st(s); if (c.p !== e[0]) return;
     if (pick) {
       c.p = null; c.d[e[0]] = 'h'; s.flags.kuni = e[3]; if (d) G.advanceDays(d); if (G.state.ending) return R();
       if (pick === 'hon') r = await new Promise(function (go) { V7Grid2.brawl(G, R, { n: 6, lv: 3, name: e[0] === 'honnoji' ? '桔梗紋的兵' : '叛軍的兵', title: e[6], solo: true, cls: 'spear', scene: 'dojo', done: function (w) { go({ won: w, alive: w }); } }); });
@@ -126,7 +128,7 @@
       s = G.state; flip = !!(r && (pick === 'a' ? false : r.won)); if (r) reward(s, pick === 'hon' ? a : pick === 'a' ? a : b, r, e);
     }
     var t = settle(s, e, flip); if (r && pick !== 'a' && !hon && !r.won) t = '你們沒能擋住。' + t; if (flip) G.addFeat({ id: 'chr_' + e[0], name: '改寫・' + e[6], path: '武士', summary: V7Hero.name() + '在' + e[6] + '讓天下走上了另一條路。' });
-    await V7SanCamp.card('<h2>' + esc(e[6]) + (flip ? '・改寫' : '') + '</h2><p>' + esc(t) + '</p>' + (r ? '<p style="font-size:17px;color:#ffe27a">' + esc(r.t || '') + '</p>' : ''), ['繼續']); if (pick) G.advanceDays(3); R();
+    await V7SanCamp.card(cg(e) + '<h2>' + esc(e[6]) + (flip ? '・改寫' : '') + '</h2><p>' + esc(t) + '</p>' + (r ? '<p style="font-size:17px;color:#ffe27a">' + esc(r.t || '') + '</p>' : ''), ['繼續']); if (pick) G.advanceDays(3); R();
   }
   async function era(s, c) { // 1621 年末：故事的期限。可以就此落幕，也可以接著活到最後
     asking = 1; var F = (s.flags.feats || []), n = Object.keys(s.flags.conq || {}).length, x = Object.keys(c.d).filter(function (k) { return c.d[k] === 'x'; }).length;

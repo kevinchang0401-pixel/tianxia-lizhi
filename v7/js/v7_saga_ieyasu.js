@@ -69,7 +69,7 @@
     } },
     { id: 'i_naga', t: '鳥居強右衛門', y: [1575, 4, 1577, 12], k: null, need: lead, dead: gone(KATSU), bg: 'bg_council_jp', go: async function (a) {
       await a.say('', '一個渾身濕透的足輕闖進岡崎。他從長篠城的水門游出來，跑了一整天。'); await a.say(SUNE, '城裡的糧只剩幾天了。求求您！……大軍會來？真的？那我得趕快回去告訴他們！'); await a.say('me', '你可以留下來，跟我們一起走。'); await a.say(SUNE, '他們還在等煙火呢。');
-      await a.say('', '他在城前被抓住了。武田答應饒他一命，只要他對城裡喊：援軍不來了。'); await a.say(SUNE, '（大聲喊）援軍三天之內就到——！再撐一下——！'); a.dead(SUNE); var w = await a.fight({ n: 4, lv: 4, name: '武田的赤備', mates: mates(a.s, [TADA, SAKAI]) }); await a.say('', w ? '鐵砲的聲音，一直響到下午。長篠城守住了。' : '木柵守住了。你的隊伍折了一半，但長篠城的旗，還在。');
+      await a.say('', '他在城前被抓住了。武田答應饒他一命，只要他對城裡喊：援軍不來了。'); await a.say(SUNE, '（大聲喊）援軍三天之內就到——！再撐一下——！'); a.dead(SUNE); var w = await a.fight({ n: 4, lv: 4, name: '武田的赤備', mates: mates(a.s, [TADA, SAKAI]) }); await a.cg('sc_naga', w ? '鐵砲的聲音，一直響到下午。長篠城守住了。' : '木柵守住了。你的隊伍折了一半，但長篠城的旗，還在。');
       var i = await a.ask(['厚待他的家人，世世代代', '把他的樣子畫在旗上', '「……我打的仗，都是這樣的人贏下來的。」']); a.fame(w ? 12 : 5); a.abil(['政治', '統御', '魅力'][i], 3);
     } },
     { id: 'i_nobuyasu', t: '二俁城的秋天', y: [1579, 7, 1580, 12], k: null, need: lead, dead: function (s) { return !alive(s, NOBU) || !alive(s, NOB); }, bg: 'bg_council_jp', go: async function (a) {
@@ -107,7 +107,7 @@
     } },
     { id: 'i_seki', t: '關原的霧', y: [1600, 6, 1602, 6], k: null, need: function (s) { return lead(s) || (alive(s, SARU) && V7Kuni.lordFac(SARU) != null ? '太閤還在，誰也不敢動。' : ''); }, dead: gone(MITSU), bg: 'bg_council_jp', go: async function (a) {
       if (alive(a.s, TORII)) { await a.say(TORII, '伏見城只要留給我就好。兵，您都帶走。'); await a.say('me', '元忠……從駿府的時候起，就一直是你把飯讓給我。'); await a.say(TORII, '哈哈，那時候我真的不餓。'); a.dead(TORII); }
-      await a.say('', '九月十五日，關原起了大霧。西軍佔了四面的山，你的本陣在鍋底。'); await a.say(MASA, '松尾山上的那位，還沒有動。'); var i = await a.ask(['對著松尾山開槍：「問他到底要跟誰！」', '把本陣再往前推一里', '派人再送一封信，許他兩個國'], '霧散了。山上的旗，一面也沒有動。');
+      await a.cg('sc_seki', '九月十五日，關原起了大霧。西軍佔了四面的山，你的本陣在鍋底。'); await a.say(MASA, '松尾山上的那位，還沒有動。'); var i = await a.ask(['對著松尾山開槍：「問他到底要跟誰！」', '把本陣再往前推一里', '派人再送一封信，許他兩個國'], '霧散了。山上的旗，一面也沒有動。');
       await a.say(KOBA, ['咿……！殺、殺下去！往大谷的陣地殺！', '……那個老人，自己走到前面去了。', '兩、兩個國……。'][i]); var w = await a.fight({ n: i === 0 ? 4 : 5, lv: 5, name: '西軍的精兵', mates: mates(a.s, [TADA, II, 'sg_049']) });
       if (!w) { await a.say('', '仗打到了傍晚，誰也沒能把誰推下山去。天下，又要再等幾年。'); a.fame(3); a.abil('統御', 2); return; } await a.say(MITSU, '……您贏了。但您敢說，您心裡沒有想過今天嗎？'); var j = await a.ask(['「想過。想了四十年。」', '「把繩子解開。替他換件乾淨的衣服。」', '「我只是等得比較久。」']); a.fame(20); a.abil(['統御', '魅力', '智力'][j], 4); a.v().seki = 1; a.feat(['sg_i_seki', '霧散之後', '用半天的時間，結束了一百年的戰亂。']);
     } },

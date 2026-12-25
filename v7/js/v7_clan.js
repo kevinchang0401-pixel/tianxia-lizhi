@@ -166,7 +166,7 @@
   }
   function trip(k) {
     var c = C(), T = TRIP[k], P = pickT.v.slice(), p = T[1] * P.length; if (!P.length || c.au < p) return; c.au -= p; P.forEach(function (id) { var m = by(id); m.hl = Math.min(100, m.hl + T[3]); m.loy = Math.min(100, m.loy + T[4]); }); if (k === 'ise') c.pts += 60; var N = P.map(function (id) { return by(id).n; }).join('、'); note(N + '去了' + T[0]);
-    scene(T[0], esc(N) + '一起出了門。<br>' + T[5], [['回家', function () { pickT.v = []; endMonth(P, [N + '從' + T[0] + '回來了，氣色好了許多。']); }]], '../assets/bg/' + { yu: 'tac_mountain', umi: 'tac_coast', hana: 'dlg_village', momiji: 'dlg_temple', ise: 'tac_shrine' }[k] + '.jpg');
+    scene(T[0], esc(N) + '一起出了門。<br>' + T[5], [['回家', function () { pickT.v = []; endMonth(P, [N + '從' + T[0] + '回來了，氣色好了許多。']); }]], k === 'hana' ? '../assets/art2/bg/sc_hana.webp' : '../assets/bg/' + { yu: 'tac_mountain', umi: 'tac_coast', hana: 'dlg_village', momiji: 'dlg_temple', ise: 'tac_shrine' }[k] + '.jpg');
   }
   /* ---------- 結魂：和別的玩家交換一段代碼，對方的族人就能來結緣（不經伺服器，只含名字、屬性與資質） ---------- */
   function sumOf(a) { return a.reduce(function (t, v, i) { return (t * 31 + v * (i + 3)) % 9973; }, 7); }

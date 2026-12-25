@@ -51,7 +51,7 @@
         await a.say('', '今川的大軍進了尾張。丸根、鷲津兩座寨子，天亮前就會失守。'); await a.say(LIN, '請守城！城裡的米夠吃三個月！'); await a.say('me', '夜深了，都回去睡吧。'); await a.say('', '家臣們搖著頭走了。過了半夜，你忽然坐起來。'); await a.say('me', '人間五十年，與天相比，不過是一場夢。……拿我的甲冑來。');
         await a.say('', '出城時，跟上來的只有五個人。到熱田神社前，已經有兩百。天色越來越暗。'); await a.say(YANA, '今川本陣停在桶狹間。義元坐著塗輿，正在休息。');
       } else await a.say('', '今川軍還沒走。他們以為，已經打贏了。');
-      var i = await a.ask(['等雨。雨一停就從正面衝下去', '留下旗幟引開注意，全軍繞過山後', '「不要首級！只要義元一個人！」'], '黑雲從西邊壓了過來。'); await a.say('', '雨大得像有人從天上潑水，連一人合抱的楠木都倒了。然後，雨停了。');
+      var i = await a.ask(['等雨。雨一停就從正面衝下去', '留下旗幟引開注意，全軍繞過山後', '「不要首級！只要義元一個人！」'], '黑雲從西邊壓了過來。'); await a.cg('sc_oke', '雨大得像有人從天上潑水，連一人合抱的楠木都倒了。然後，雨停了。');
       var w = await a.fight({ n: v.okeN ? 3 : 4, lv: 3, name: '今川的旗本', mates: [INU, 'sg_289', 'sg_290'] }); if (!w) { v.okeN = 1; await a.say('', '撲進去的人馬被擋了回來。你抹掉臉上的泥水，還有一次機會。'); return 'wait'; }
       await a.say(YOSHI, '喧嘩什麼……是誰的家臣在鬧事？'); await a.say('', '等他看清楚旗上的木瓜紋，已經太遲了。'); var j = await a.ask(['把首級用十個僧人送回駿河，禮數做足', '頭功給查出本陣位置的梁田', '把他的刀留下，刻上今天的日子']);
       a.fame([12, 10, 14][j] + 6); if (j === 0) a.abil('外交', 3); else if (j === 1) { a.aff(YANA, 20); a.abil('智力', 3); } else a.abil('武力', 3); if (i === 2) a.abil('統御', 1);
@@ -77,7 +77,7 @@
       if (i === 0) { await a.say(IMAI, '……不要官位，要港口。這個人，比三好可怕多了。'); a.gold(600); a.skill('算術', 6); } else if (i === 1) { a.fame(12); await a.say('', '官位的俸祿是零。但寫信的時候，確實很好用。'); } else { await a.say(SHOGUN, '……父親大人，這是說笑吧？'); a.aff(SHOGUN, -30); a.abil('政治', 3); } a.v().kubo = i; a.fame(8);
     } },
     { id: 'n_kane', t: '兩頭綁起的豆袋', y: [1570, 4, 1573, 8], k: null, after: ['n_ichi'], need: lead, dead: function (s) { return !alive(s, NAGA) || ((s.flags.saga || {}).v || {}).ichi === 0; }, bg: 'bg_council_jp', go: async function (a) {
-      await a.say('', '越前的金崎。正要往前推進的時候，北近江送來一個陣中慰問的小袋子。'); await a.say('', '是阿市寄來的。裡面裝著紅豆，袋子的兩頭都用繩子綁死了。'); await a.say(SARU, '兩頭都綁起來？這樣豆子不就跑不出……啊。'); await a.say('me', '……長政。');
+      await a.cg('sc_kane', '越前的金崎。正要往前推進的時候，北近江送來一個陣中慰問的小袋子。'); await a.say('', '是阿市寄來的。裡面裝著紅豆，袋子的兩頭都用繩子綁死了。'); await a.say(SARU, '兩頭都綁起來？這樣豆子不就跑不出……啊。'); await a.say('me', '……長政。');
       var i = await a.ask(['「我先走。」只帶十騎，從朽木谷回京都', '「誰願意留下來殿後？」', '「不可能。再等一天。」']);
       if (i === 0) await a.say('', '你跑得比傳令還快。後來很多人笑過這件事，他們都沒有活到能笑第二次。'); else if (i === 1) { await a.say(SARU, '小人留下。小人跑得慢，追兵看到我就飽了。'); await a.say(AKE, '在下也留下。鐵砲在撤退的時候，比在進攻的時候好用。'); a.aff(SARU, 15); a.aff(AKE, 15); } else await a.say('', '一天之後，山的兩邊都升起了狼煙。');
       var w = await a.fight({ n: [3, 3, 5][i], lv: 3, name: '朝倉的追兵', mates: [SARU, AKE] }); await a.say('', w ? '回到京都時，你的馬倒在門口，再也沒有起來。你站著喝了三碗水。' : '回到京都時，身邊只剩下幾個人。每一個的名字，你都記下來了。'); a.abil(i === 0 ? '智力' : '統御', 3); a.fame(w ? 6 : -3); a.v().bean = 1;
@@ -90,12 +90,12 @@
     } },
     { id: 'n_naga', t: '設樂原的木柵', y: [1575, 4, 1577, 12], k: null, need: lead, dead: gone(KATSUYORI), bg: 'bg_council_jp', go: async function (a) {
       await a.say(IEY, '長篠城撐不了幾天了。武田的騎馬隊，我在三方原見過。……不想再見第二次。'); await a.say('me', '讓每個人扛一根木頭去。'); await a.say(IEY, '木頭？'); await a.say('', '三萬人，三萬根木頭。一夜之間，原野上多了一座沒有天守的城。');
-      var i = await a.ask(['三千挺鐵砲輪流放，聲音不准斷', '假裝怯戰，引他們先衝過來', '另派一支兵，夜裡繞去燒他們的後寨']); await a.say('', '天亮了。赤色的甲冑一排排站在對岸，漂亮得讓人捨不得開槍。');
+      var i = await a.ask(['三千挺鐵砲輪流放，聲音不准斷', '假裝怯戰，引他們先衝過來', '另派一支兵，夜裡繞去燒他們的後寨']); await a.cg('sc_naga', '天亮了。赤色的甲冑一排排站在對岸，漂亮得讓人捨不得開槍。');
       var w = await a.fight({ n: 4, lv: 4, name: '武田的赤備', mates: [IEY, INU, 'sg_017'].filter(function (x) { return alive(a.s, x); }) });
       if (w) { await a.say('', ['煙散了以後，田裡只剩下馬在走。', '他們明知道是陷阱，還是衝了過來。', '後寨起火的時候，赤色的旗子第一次往後退。'][i]); a.fame(14); a.skill('鐵砲', 10); a.feat(['sg_n_naga', '一夜木柵', '讓天下最強的騎馬隊，停在一排木頭前面。']); } else { await a.say('', '柵欄倒了兩重，第三重撐住了。勝負沒有分，但武田也沒有力氣再來第二次。'); a.fame(4); a.skill('鐵砲', 6); }
     } },
     { id: 'n_azuchi', t: '安土', y: [1576, 1, 1582, 12], k: 11, need: own([11], '近江'), bg: 'bg_council_jp', go: async function (a) {
-      await a.say(NIWA, '一塊叫蛇石的石頭，一萬人拉了三天三夜，才拉上山。'); await a.say('', '湖邊的山上，七重的高樓立了起來。最上面一層是金的，下面一層是八角的朱紅色。'); await a.say(RAN, '從這裡看得見整座湖。……晚上會不會很冷？');
+      await a.say(NIWA, '一塊叫蛇石的石頭，一萬人拉了三天三夜，才拉上山。'); await a.cg('sc_tenshu', '湖邊的山上，七重的高樓立了起來。最上面一層是金的，下面一層是八角的朱紅色。'); await a.say(RAN, '從這裡看得見整座湖。……晚上會不會很冷？');
       var i = await a.ask(['正月初一開放參觀，一人收一百文', '把家臣的家眷全部搬到城下來', '在天主裡掛滿燈籠，讓整座山亮起來（200 貫）']);
       if (i === 0) { await a.say('', '擠斷了一段石牆。你親自站在馬廄前收錢，把銅錢往背後丟。'); a.gold(500); a.aff(RAN, 10); } else if (i === 1) { await a.say('', '有人的家失了火，你才發現他把妻子留在老家。從此，再也沒有人敢只帶鍋子來上任。'); a.abil('統御', 4); } else { pay(a, 200); await a.say('傳教士', '在我的國家，國王也沒有這樣的夜晚。'); a.fame(12); a.abil('魅力', 2); }
     } },
@@ -113,7 +113,7 @@
         if (j === 0) { await a.say(AKE, '因為只要您還在，就沒有人能停下來。包括您自己。'); await a.say('', '你想了很久，說：那就停一天吧。'); a.aff(AKE, 30); a.abil('魅力', 5); } else if (j === 1) { a.dead(AKE); await a.say('', '很多年後，有人說在比叡山見過一個很像他的和尚。你沒有派人去查。'); a.abil('政治', 3); } else { a.dead(AKE); a.abil('武力', 3); a.fame(8); }
         ((a.s.flags.chr = a.s.flags.chr || {}).d = a.s.flags.chr.d || {}).honnoji = 'x'; a.fame(15); v.live = 1; a.feat(['sg_n_hon', '走出火場的人', '本能寺的那一夜，歷史拐了個彎。']); return;
       }
-      await a.say('', '肩膀中了一箭。弓弦斷了，槍也折了。火已經燒到了走廊。'); var k = await a.ask(['關上裡間的門：「人間五十年……」', YASU && i !== 1 ? '抓住彌助的手，從後面的水道離開' : '推開後窗，跳進黑暗裡'], '再往前一步，就是火。');
+      await a.cg('sc_honno', '肩膀中了一箭。弓弦斷了，槍也折了。火已經燒到了走廊。'); var k = await a.ask(['關上裡間的門：「人間五十年……」', YASU && i !== 1 ? '抓住彌助的手，從後面的水道離開' : '推開後窗，跳進黑暗裡'], '再往前一步，就是火。');
       if (k === 0) { ((a.s.flags.chr = a.s.flags.chr || {}).d = a.s.flags.chr.d || {}).honnoji = 'h'; await a.say('', '你把扇子打開。外面的喊聲、火聲，都離得很遠了。'); await a.say('', '他們翻遍了灰燼，什麼也沒有找到。'); a.end(['end_honnoji', '是非無用', '在本能寺的火中，舞完了最後一段敦盛。']); return; }
       ((a.s.flags.chr = a.s.flags.chr || {}).d = a.s.flags.chr.d || {}).honnoji = 'x'; await a.say('', '三天後，安土的門房看見一個滿臉煤灰的人站在門口，問他要一碗水。'); await a.say(NO, '……您遲到了。'); pay(a, 800); a.fame(-5); v.live = 1; a.aff(NO, 20); a.dead(AKE);
     } },

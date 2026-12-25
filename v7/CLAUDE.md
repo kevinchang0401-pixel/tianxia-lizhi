@@ -120,3 +120,4 @@
 - v7.89（R785 試玩 A 級三項）：`v7_town.js` 的短 class 會蓋到別的畫面，現在建築物用 `.tw-bd`、內層用 `.tb-*`，店內樣式一律掛在 `.in-fac` 底下；模組不要再寫沒有前綴的短 class。遠征：`march(C)` 是行軍日數，預設糧＝行軍＋20 日，軍議會寫走到城下還剩幾日，`C.stock` 不會變負。
 - v7.90（R785 其餘 16 項、CMD-254 人像）：`js/v7_term.js` 是中原用語表，內部鍵值不變，只在顯示時換字；新的戰場或對話畫面 innerHTML 之後要呼叫 `V7Term.fix(el)`。`V7Grid2.hunt()` 路上討伐妖魔，回傳後行程接著走。遠征敗退由 `C.home` 走回出發地。設施店主 20 張在 `keeper/keeper_*_{jp,cn}.webp`（600×900，有去背與臉部資料）；忍里、海賊砦店主沒有中原版，`CN_HZ` 指定替代。主命期限一律算到到期月 10 日（`v7_task.js left()`）。
 - v7.91：Gemini 立繪入庫（CMD-249 兩張、CMD-250 序 1～40）放 `assets/art2/p/jp/sg_NNN.webp`，同名去背版在 `cut/`，`art_map.json` 蓋過 `temp_art.json` 的暫代圖；之後各批照同樣路徑加。
+- v7.92：歷史場面圖 16 張（CMD-249）在 `assets/art2/bg/sc_*.webp`（1600×900）。劇本裡用 `a.cg('sc_名', 字幕)` 亮整張圖，之後留作背景；天下大事卡片的對應在 `v7_chron.js` 的 `CG`。`V7SanCamp.card` 的按鈕會放進卡片裡第一個 div，傳入的 HTML 不要用 div 開頭。
