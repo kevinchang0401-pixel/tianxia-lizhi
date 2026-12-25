@@ -117,3 +117,4 @@
 - v7.86：忍里／海賊砦是可走的街：`flags.hide={t:'n'|'p',k}`（`V7Land.hide/goHide/leave`，跟 `flags.mach` 同一套進出），設施是 `FAC` 裡帶 `hz` 的項目，街景在 `hideStreet()`，零件圖由 `tools/street_hide.py` 產生。忍者、海賊從自家據點開局（`V7Axis atHide`）。中原街景改用 `SHOPC/VIEWC` 組合，圖由 `tools/street_cn.py` 產生。會議：人在當地時 `miss()` 不再算缺席，改記 `flags.hyWait` 等畫面空下來補開。
 - v7.87：`js/v7_pass.js` 過日子畫面：店內按鈕按下前後各記一次狀態，過了日子就演日曆與長進（不必逐一接線；有別的視窗或戰鬥接手時不出場）。人物卡片 class 用 `pfc`，`.pf` 是 `V7Pic.face` 專用。外交只列同一片土地的勢力；史實年代的在野名簿只抽沒有主家的人。
 - v7.88（kevin 12/25：村莊只要選建築物，進去選人像對話）：`v7_town.js` 拿掉走路與捲動，`plan()` 自動排成幾排並填滿畫面，建築物圖的裁切範圍在 `BOX`（換圖要更新）。進店先到 `people()` 選人，店主走 `menu()`、其他人走 `chat()`。`js/v7_people.js`：`build()` 每旬決定誰在哪間店（`GO` 依身分、`HAUNT` 依町民職業），`cmds()` 是對人能做的事；街上原有的搭話與結識都在這裡。`js/v7_ico.js`：貨品、武具、委託的手繪小圖。`V7Hero.spr()` 只剩大地圖在用。
+- v7.89（R785 試玩 A 級三項）：`v7_town.js` 的短 class 會蓋到別的畫面，現在建築物用 `.tw-bd`、內層用 `.tb-*`，店內樣式一律掛在 `.in-fac` 底下；模組不要再寫沒有前綴的短 class。遠征：`march(C)` 是行軍日數，預設糧＝行軍＋20 日，軍議會寫走到城下還剩幾日，`C.stock` 不會變負。
