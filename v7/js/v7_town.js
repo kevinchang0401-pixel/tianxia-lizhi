@@ -39,6 +39,10 @@
     ['noble_f_mid', 'npc_miko', '公家夫人', '這把扇子是從京都帶來的。'], ['dockworker_m_mid', 'npc_artisan', '搬運工', '一袋米五十斤，一天扛一百袋。'], ['lanternmaker_m_elder', 'npc_artisan', '燈籠師傅', '燈籠點得亮，妖怪就不敢靠近。'], ['swordsmith_m_mid', 'npc_artisan', '刀工', '這把刀還差最後一次淬火。'],
     ['child_girl', 'npc_child', '女孩', '我的手鞠是奶奶做的，漂亮吧！'], ['elder_man', 'npc_farmer', '長老', '老夫活了七十年，什麼沒見過。']
   ];
+  // v7.72 中原町民 40 位（CMD-244 立繪＋漢代走路小人）：[立繪檔, 走路小人, 稱呼, 台詞]
+  var FOLK_CN = '../assets/art2/town/folk_cn/', FOLKS_CN = [["farmer", "npc_cn_farmer", "農夫", "今年雨水勻，麥穗長得比往年飽滿。"], ["farmwoman", "npc_cn_farmer", "農婦", "趁天未黑，還得把曬穀場的粟收完。"], ["oldfarmer", "npc_cn_farmer", "老農", "亂世裡有口安穩飯吃，便是福氣。"], ["richmerchant", "npc_cn_merchant", "豪商", "洛陽絲路一開，貨價一日三變。"], ["teahousemistress", "npc_cn_merchant", "茶樓老闆娘", "客官歇歇腳，剛沏好的雲霧茶。"], ["peddler", "npc_cn_merchant", "行腳商", "南來北往捎消息，也順帶賣些銅鏡。"], ["daoist", "npc_cn_daoist", "道士", "乾坤動盪，山中紫氣漸向東南聚。"], ["youngdaoist", "npc_cn_daoist", "小道童", "師父說符紙要晾乾才靈驗呢。"], ["ranger", "npc_cn_xia", "游俠", "路見不平拔刀助，何必問我姓名。"], ["swordswoman", "npc_cn_xia", "女俠", "城西黑夜常有盜匪，少走為妙。"], ["blacksmith", "npc_cn_artisan", "鐵匠", "官軍急催軍械，爐火三天沒熄了。"], ["carpenter", "npc_cn_artisan", "木匠", "這梁木用的是上好楠木，百年不朽。"], ["potter", "npc_cn_artisan", "陶匠", "剛出窯的青瓷盞，釉色像春水一樣。"], ["weaver", "npc_cn_artisan", "織女", "蜀錦織得細密，商隊都搶著收。"], ["herbalist", "npc_cn_farmer", "採藥人", "深山崖壁有靈芝，採時得繫牢麻繩。"], ["fisherman", "npc_cn_farmer", "漁夫", "江面起霧了，今日魚群游得特別淺。"], ["boy", "npc_cn_child", "男孩", "將軍！我也想學你拿長槍保家園！"], ["girl", "npc_cn_child", "女孩", "娘親說街口賣的糖葫蘆最甜了。"], ["oldwoman", "npc_cn_farmer", "老婆婆", "願蒼天保佑，今年別再起兵戈了。"], ["villageelder", "npc_cn_scholar", "鄉老", "守住鄉里井灶，百姓才算有個家。"], ["yellowturbanremnant", "npc_cn_soldier", "黃巾殘部", "俺們早放下刀了，只想種地養娃。"], ["commanderyguard", "npc_cn_soldier", "郡兵", "入城請先亮過路憑證，莫要喧嘩。"], ["innkeeper", "npc_cn_merchant", "客棧掌櫃", "天字號上房剛掃乾淨，您請上樓。"], ["waiter", "npc_cn_merchant", "店小二", "客官，醬牛肉與溫酒這就給您上來！"], ["brewer", "npc_cn_artisan", "釀酒師", "新開封的杜康老酒，隔巷都聞得到。"], ["confucianscholar", "npc_cn_scholar", "儒生", "書院明日開講春秋，歡迎旁聽。"], ["storyteller", "npc_cn_scholar", "說書人", "且聽下回分解，虎牢關前風雲起！"], ["dancer", "npc_cn_xia", "舞姬", "水袖一拂散去塵煙，願君展顏。"], ["hunter", "npc_cn_xia", "獵戶", "北山雪厚，昨日還看見野豬蹄印。"], ["woodcutter", "npc_cn_farmer", "樵夫", "斧刃磨快些，上山好砍一捆硬柴。"], ["courier", "npc_cn_soldier", "驛卒", "八百里急報！前面行人快讓道！"], ["cook", "npc_cn_artisan", "廚子", "火候差一分，肉湯就少一分鮮味。"], ["cakegirl", "npc_cn_merchant", "餅鋪姑娘", "剛出爐的胡麻燒餅，脆香又管飽。"], ["fortuneteller", "npc_cn_daoist", "算命先生", "閣下眉間帶英氣，近來必有奇遇。"], ["gentryman", "npc_cn_scholar", "士族", "亂世須重禮法，家族方可長存。"], ["gentrylady", "npc_cn_scholar", "士族夫人", "坊間新到的螺子黛，色澤頗雅緻。"], ["dockworker", "npc_cn_artisan", "碼頭力夫", "這艘糧船剛靠岸，大夥加把勁卸貨！"], ["lanternmaker", "npc_cn_artisan", "燈籠師傅", "竹骨繃緊些，夜市風大也吹不破。"], ["caster", "npc_cn_artisan", "鑄匠", "銅鼎講究紋理清晰，半分馬虎不得。"], ["shepherdboy", "npc_cn_child", "牧童", "牛兒慢點走，前面溪水涼快得很！"]];
+  var NPC_LINES_CN = ['聽說武館新來的教頭，連郡兵都打不過他。', '各州行情天天在變，商號掌櫃最清楚。', '茶樓裡常有名士高談闊論。', '城外山中夜裡有妖光，千萬別靠近。', '想出人頭地，就得投靠明主、多立戰功。', '鐵匠鋪新鑄的環首刀，鋒利得很。', '書院夫子說，讀書明理才是長久之道。', '太守又要召人入郡府議事了。', '藥鋪的大夫醫術高明，靜養十來天就好。'];
+  function sprCn(s) { return { npc_samurai: 'npc_cn_soldier', npc_ronin: 'npc_cn_xia', npc_monk: 'npc_cn_daoist', npc_merchant: 'npc_cn_merchant', npc_farmer: 'npc_cn_farmer', npc_artisan: 'npc_cn_artisan', npc_child: 'npc_cn_child' }[s] || s; }
   function sprOf(c) { var t = (c.tag || '') + (c.name || ''); return /僧|法主|寺|上人/.test(t) ? 'npc_monk' : /商|納屋/.test(t) ? 'npc_merchant' : /姬|正室|賢母|女|夫人|殿（|御前/.test(t) ? 'npc_miko' : /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai'; }
   var W = { H: 420, tile: 0, tiles: 4, w: 0 }, hero = { x: 300, y: 0, tx: 300, ty: 0, face: 1, moving: false, el: null }, npcs = [], facX = [], inFac = null, moved = [], lastMonth = null, raf = 0, hudSel = null;
 
@@ -110,10 +114,10 @@
     var chars = (G.data.characters || []).filter(function (c) { return artMap[c.id] && !(window.V7Hero && V7Hero.cid() === c.id) && (cnL ? c.world === '三國' : c.world !== '三國'); }).sort(function (a, b) { return ((here && b['初始據點'] === here) - (here && a['初始據點'] === here)) || (Math.random() - 0.5); }).slice(0, 6);
     chars.forEach(function (c, i) {
       var n = { c: c, x: W.w * (0.1 + 0.15 * i), y: 0.2 + Math.random() * 0.7, dir: i % 2 ? 1 : -1, lo: Math.max(80, W.w * (0.1 + 0.15 * i) - 300), hi: Math.min(W.w - 80, W.w * (0.1 + 0.15 * i) + 300), pause: 0, el: null };
-      n.spr = 1; n.el = fig('npc', SPR + sprOf(c) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
+      n.spr = 1; n.el = fig('npc', SPR + (cnL ? sprCn(sprOf(c)) : sprOf(c)) + '.webp', c.name, 1); n.el.dataset.n = i; wd.appendChild(n.el); npcs.push(n); place(n);
     });
-    FOLKS.slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6).forEach(function (v, j) {
-      var x0 = W.w * (0.08 + 0.16 * j), n = { c: { id: v[0], name: v[2], tag: '城下町', line: v[3], folk: FOLK + v[0] + '.webp' }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
+    (cnL ? FOLKS_CN : FOLKS).slice().sort(function () { return Math.random() - 0.5; }).slice(0, 6).forEach(function (v, j) {
+      var x0 = W.w * (0.08 + 0.16 * j), n = { c: { id: v[0], name: v[2], tag: cnL ? '街坊' : '城下町', line: v[3], folk: (cnL ? FOLK_CN : FOLK) + v[0] + '.webp' }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
       n.el = fig('npc', SPR + v[1] + '.webp', v[2], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
     });
     wd.onclick = onWorld;
@@ -143,7 +147,7 @@
     if (nf && nf.dataset.n != null) {
       var n = npcs[+nf.dataset.n], c = n.c, m = G.getState(); n.pause = 3.5;
       if (!c.folk && m && m.affinity && m.affinity[c.id] == null && G.getCharacterById && G.getCharacterById(c.id)) { m.affinity[c.id] = 5; try { G._pushLog && G._pushLog('在城下結識了' + c.name + '，可以在「結緣」拜訪。'); } catch (e) { } if (R) setTimeout(R, 0); }
-      var tag = (c.tag || '').split('/').pop(), l = NPC_LINES[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % NPC_LINES.length];
+      var tag = (c.tag || '').split('/').pop(), aw = awayKuni(), LL = aw && aw.land === 'cn' ? NPC_LINES_CN : NPC_LINES, l = LL[(c.id.length * 7 + (m ? m.month : 1) + +nf.dataset.n) % LL.length];
       say(n.x, gy(n.y) - W.H * 0.26, (c.folk ? '<img class="tw-folk" src="' + esc(c.folk) + '" alt="">' : '') + '<b>' + esc(c.name) + '</b>（' + esc(tag) + '）<br>「' + esc(c.line || c['台詞'] || l) + '」');
       return;
     }

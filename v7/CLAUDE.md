@@ -99,3 +99,5 @@
 - v7.70 回合制合戰（`v7_war.js`）改全螢幕、跟即時合戰同一套畫法：HTML 只剩格子與城門牌（可點），部隊、名牌、傷害數字、特技橫幅都畫在 `#wr-cv`，由 `loop()` 每格重畫，`draw()` 重建 HTML 後動畫會接著走（位置存在 `u.gx/gy/dx/dy`，動作存在 `u.act/pop`、`B.cut`）。攻城底圖 `V7Look.keep(rings,gates)`，荷馱隊 `V7Look.cart`。
 
 - v7.71 開局年代：`js/v7_era.js`＋`data/v7_era.json`。八個史實開局（flags.scen='y1549'…'y1598'），另留 sengoku（夢幻，全員同世）與 oni。280 位戰國人物有生卒、元服、改名、歷年主家；`V7Era.sync(s)` 每月改寫人物的 name/tag/_k（住處），沒登場或已過世的由 `V7Era.off` 進墓園。人物原名用 `V7Era.orig(id)`（特技卡比對用）。K.fac 的 `al` 是固定家名、`n` 是隨年份顯示的名字，`wait` 的家要等 v7_chron 的事件才起。年代劇本裡，`V7Chron.guard` 不讓 AI 混戰搶走史實大事所爭的國。新人物加在 v7_era.json 的 people＋life，立繪寫進 art_map.json。
+
+- v7.72（指揮Claude）中原街道：CMD-244 町民立繪 40 張 `assets/art2/town/folk_cn/<名>.webp`（320×480）、漢代走路小人 8 種 `town/sprites/npc_cn_*.webp`；`v7_town.js` 的 `FOLKS_CN`／`NPC_LINES_CN`／`sprCn()` 在中原（awayKuni().land==='cn'）取代日本版，名人走路小人也換漢代版（女性仍用 npc_miko，缺中原女性小人）。CMD-244/245：sk_136 管亥、sk_137 裴元紹、sk_138 張燕立繪 `sk/` 與攻擊影片 `atkv/`，三國攻擊影片 150/150。
