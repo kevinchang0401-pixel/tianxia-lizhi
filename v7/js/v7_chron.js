@@ -87,7 +87,7 @@
   function ok(s, e) { // 兩方都還在，且地方仍在當事人手上
     if (!eraOk(s, e)) return false; if (e[0] === 'shizu' || e[0] === 'tenjin') { var B = fid(e[5]); return B != null && e[9].some(function (x) { return V7Kuni.owner(s, x[0]) === B; }); }
     var a = fid(e[4]), b = fid(e[5]); if (a == null || !lands(s, a)) return false; if (e[5] && e[5] !== e[4] && (b == null || !lands(s, b))) return false;
-    if (e[0] === 'honnoji') return V7Kuni.lordOf(a) === 'sg_001'; if (!e[5]) return true; var o = V7Kuni.owner(s, e[3]); if (o === -1) return false; if (e[9].length && !e[9][0].length) return e[9].some(function (k) { return V7Kuni.owner(s, k) === b; });
+    if (e[0] === 'honnoji') return V7Kuni.lordOf(a) === 'sg_001' && ['sg_001', 'sg_114'].indexOf(V7Hero.cid()) < 0; /* 這兩位自己走劇情 */ if (!e[5]) return true; var o = V7Kuni.owner(s, e[3]); if (o === -1) return false; if (e[9].length && !e[9][0].length) return e[9].some(function (k) { return V7Kuni.owner(s, k) === b; });
     var A = K().kuni.filter(function (k) { return V7Kuni.owner(s, k.i) === a; }), near = o === a || o === b || V7Kuni.neighbors(e[3]).some(function (k) { var x = V7Kuni.owner(s, k); return x === a || x === b; }); return !!A.length && near;
   }
   function log(t) { G._pushLog(t); }

@@ -77,7 +77,7 @@
     (s.flags.feats || []).forEach(function (f) { if (f.y) L.push([f.y, '★ ' + f.name]); }); var T = s.flags.ttl || {}; V7Fuda.T.forEach(function (x) { if (T[x.id] && x.v >= 2) L.push([Math.floor((T[x.id] - 1) / 12), '稱號「' + x.n + '」']); });
     var c = (s.flags.chr || {}).d || {}; V7Chron._dbg.E.forEach(function (e) { if (c[e[0]] === 'x' && e[1] >= y0 && !feat(s, new RegExp('^chr_' + e[0] + '$'))) L.push([e[1], '改寫了' + e[6]]); });
     var B = (s.hero.cid && V7Saga._dbg.BOOK[s.hero.cid]) || [], d = (s.flags.saga || {}).d || {}; B.forEach(function (p) { if (d[p.id] && d[p.id] !== 'past') L.push([p.y[0], '人生的一幕：' + p.t]); });
-    L.push([s.year, V7Axis.age(s) + ' 歲，' + ({ end_life: '安然闔眼', end_1621: '看見太平' }[s.flags.edWhy] || '功成身退')]); return L.sort(function (a, b) { return a[0] - b[0]; });
+    L.push([s.year, V7Axis.age(s) + ' 歲，' + ({ end_life: '安然闔眼', end_1621: '看見太平', end_fell: '倒在半路上，沒有回頭' }[s.flags.edWhy] || '功成身退')]); return L.sort(function (a, b) { return a[0] - b[0]; });
   }
   /* 故人說的話：配偶、主君、最要好的人、家臣 */
   var SAY = { m: ['這輩子，走的路夠長了。接下來慢慢走就好。', '下輩子換你在家等我。'], l: ['當年收你，是我這輩子最划算的一筆。', '你走了，評定席上那個位子，我就空著吧。'], r: ['主公吩咐的事，我都記著。一件也不會漏。', '跟著您，沒有一天後悔過。'], f: ['下次見面，酒還是我請。', '沒想到先說再見的人是你。', '有過你這個朋友，這亂世也不算太壞。', '別人說你變了，我看你還是第一次見面的樣子。'] };
@@ -107,7 +107,7 @@
       var why = s.flags.edWhy = s.flags.edWhy || s.ending.id, L = list(s).slice(0, 4), i = 0, e, nm = V7Hero.name();
       if (L.length > 1 && L[1][0] !== 'v_heibon') i = await page('world_bg', '<div class="k">一生的收場</div><h2>' + esc(nm) + '</h2><p class="t">後來的人，會記得哪一個' + esc(nm) + '？</p><div class="ed-c">' + L.filter(function (x) { return x[0] !== 'v_heibon'; }).map(function (x, j) { return '<button data-i="' + j + '">' + x[1] + (V7Fuda.own('e:' + x[0]) ? '' : '　<span style="color:#ff9d7a;font-size:15px">未收集</span>') + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>');
       if (G.state !== s) return done(); e = L[i]; if (why === 'end_1621') s.ending.id = why; V7Fuda._dbg.scan(s); apply(s, e); var F = folk(s), A = V7Saga.stage({ t: e[1], bg: 'bg_council_jp' }); A.el.style.backgroundImage = 'url(../assets/bg/' + (BG[e[2]] || 'world_bg') + '.jpg)'; if ($('ed-ov')) $('ed-ov').remove();
-      await A.say('', s.year + ' 年' + ({ end_life: '的冬天特別長。' + nm + '躺在看得見院子的房間裡。', end_1621: '，天下已經很久沒有打仗了。' }[why] || '，' + nm + '把刀掛回牆上，沒有再取下來。')); for (var j = 0; j < F.length; j++) await A.say(F[j][0], F[j][1]);
+      await A.say('', s.year + ' 年' + ({ end_life: '的冬天特別長。' + nm + '躺在看得見院子的房間裡。', end_1621: '，天下已經很久沒有打仗了。', end_fell: '。' + nm + '的路，停在了這一夜。' }[why] || '，' + nm + '把刀掛回牆上，沒有再取下來。')); for (var j = 0; j < F.length; j++) await A.say(F[j][0], F[j][1]);
       await A.say('', s.ending.summary); A.close(); if (G.state !== s) return done(); s.flags.edSeen = 1; R(); card(s, e);
     } catch (x) { console.error('v7 end', x); s.flags.edSeen = 1; } done();
   }
