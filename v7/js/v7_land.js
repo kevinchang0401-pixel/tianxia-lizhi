@@ -50,7 +50,7 @@
     if (!land(l, b[0], b[1])) return null;
     while (Q.length && n++ < 9000) { var mi = 0; for (var i = 1; i < Q.length; i++) if (Q[i][0] < Q[mi][0]) mi = i; var c = Q.splice(mi, 1)[0], k = key(c[1], c[2]); if (k === end) break; if (c[3] > best[k] + 1e-6) continue;
       for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { if (!dx && !dy) continue; var x = c[1] + dx, y = c[2] + dy, kk = key(x, y); if (x < 0 || y < 0 || x >= W || y > 110 || kk !== end && !land(l, x * S, y * S) && !(Math.abs(x - sx) < 2 && Math.abs(y - sy) < 2)) continue; var g = best[k] + Math.hypot(dx, dy) * S; if (best[kk] == null || g < best[kk] - 1e-6) { best[kk] = g; prev[kk] = k; Q.push([g + Math.hypot(x - ex, y - ey) * S, x, y, g]); } } }
-    if (best[end] == null) return null; var P = [b], q = prev[end]; while (q != null && q !== key(sx, sy)) { P.unshift([q % W * S, Math.floor(q / W) * S]); q = prev[q]; } P.unshift(a); return { p: P, d: Math.max(1, Math.round(len(P) / SP)) };
+    if (best[end] == null) return null; var P = [b], q = prev[end]; while (q != null && q !== key(sx, sy)) { P.unshift([q % W * S, Math.floor(q / W) * S]); q = prev[q]; } P.unshift(a); return { p: P, d: Math.max(1, V7Yoko.ride(Math.round(len(P) / SP))) };
   }
   function len(P) { var t = 0; for (var i = 1; i < P.length; i++) t += dist(P[i - 1], P[i]); return t; }
   function along(P, m) { for (var i = 1; i < P.length; i++) { var d = dist(P[i - 1], P[i]); if (m <= d) { var t = d ? m / d : 0; return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t]; } m -= d; } return P[P.length - 1]; }

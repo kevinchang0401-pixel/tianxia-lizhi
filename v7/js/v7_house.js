@@ -164,7 +164,7 @@
     var P = Object.getPrototypeOf(game), am = P._advanceMonth; P._advanceMonth = function (n) { var r = am.apply(this, arguments); try { if (K()) for (var i = 0; i < (n || 1); i++) month(this.state); } catch (e) { console.error('v7 house', e); } return r; };
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); setTimeout(function () { try { if (K()) pend(); } catch (e) { console.error(e); } }, 60); };
   }
-  window.V7House = {
+  window.V7House = { tre: function (id) { return tre(id); },
     fallen: function (s, f, why) { var h = hs(s); if (!(h.age[f] > 0)) h.age[f] = V7House.lordAge(s, f); return V7Kuni.lordOf(f) !== V7Hero.cid() && die(s, f, why); }, init: init, inherit: inherit, heal: heal, badge: function (s) { return hs(s).ask.length; }, ism: ism, aff: aff, ill: function (s) { var f = V7Kuni.myFac(s); return f != null && f >= 0 && hs(s).ill[f] != null; }, lordAge: function (s, f) { var h = hs(s), id = V7Kuni.lordOf(f); return V7Era.on(s) && V7Era.age(s, id) != null ? V7Era.age(s, id) : Math.floor(h.age[f] || AGE[id] || 24 + hash(id) % 28); },
     _dbg: { die: function (f) { return die(G.state, f); }, pend: pend, choose: function (a) { return choose(G.state, a); }, hs: function () { return hs(G.state); }, heirs: function (f) { return heirs(G.state, f, V7Kuni.lordOf(f)); }, month: function () { month(G.state); }, CMD: CMD, ASK: ASK, POL: POL }
   };

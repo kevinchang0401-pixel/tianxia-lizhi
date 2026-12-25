@@ -11,19 +11,26 @@
     { id: 'sakaba', n: '酒場', ic: '🍶', bg: 'bg_tavern_jp', kp: 'keeper_tavern_jp', who: '酒場老闆娘', line: '喲，客官來啦！想打聽消息、結交朋友，坐下慢慢說。', items: [{ t: '生涯路線', node: 'path-card' }, { t: '接工作・投宿', node: 'job-card' }, { t: '賭場', node: 'bet-card' }, { t: '會議・主命', node: 'hyojo-card' }, { t: '依賴・酒宴', node: 'san-card', sn: 'req' }, { t: '名場面', node: 'san-card', sn: 'scene' }, { t: '群雄版圖', node: 'guild-card' }, { t: '結緣', act: 'act_bond' }, { t: '結緣・婚約', tab: 'bond' }, { t: '人物名鑑', tab: 'dex' }] },
     { id: 'dojo', n: '道場', ic: '⚔️', bg: 'bg_dojo_jp', kp: 'keeper_dojo_jp', who: '道場師範', line: '來得好。想練劍、拜師還是比試？', items: [{ t: '名將單挑', node: 'duel-card' }, { t: '切磋（三招對決）', node: 'san-card', sn: 'fun' }, { t: '流派・秘技', node: 'ryu-card' }, { t: '修行', act: 'act_train' }, { t: '忍里', node: 'sato-card' }, { t: '拜師', tab: 'train' }, { t: '個人戰（山賊、武道大會）', node: 'grid2-card' }] },
     { id: 'gaku', n: '學問所', ic: '📜', bg: 'bg_academy_jp', kp: 'keeper_academy_jp', who: '學問所先生', line: '學問與技藝，都要一步一步來。', items: [{ t: '能力與技藝', node: 'abil-card' }, { t: '特技・師事', node: 'san-card', sn: 'sk' }] },
-    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'san-card', sn: 'fun' }, { t: '茶會', tab: 'tea' }, { t: '結緣', act: 'act_bond' }] },
+    { id: 'cha', n: '茶室', ic: '🍵', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '茶頭', line: '一碗清茶，可結天下之緣。', items: [{ t: '舌戰', node: 'san-card', sn: 'fun' }, { t: '茶會', tab: 'tea' }, { t: '茶器鑑定', node: 'cw-card' }, { t: '結緣', act: 'act_bond' }] },
     { id: 'kaji', n: '鍛冶屋', ic: '🔨', bg: 'bg_smithy_jp', kp: 'keeper_smithy_jp', who: '鍛冶師傅', line: '好刀要配好手。看看你要換什麼？', items: [{ t: '裝備', tab: 'equip' }] },
     { id: 'shou', n: '商家', ic: '💰', bg: 'bg_merchant_jp', kp: 'keeper_merchant_jp', who: '大店掌櫃', line: '歡迎光臨！買賣行情天天不同，要看緊啊。', items: [{ t: '町之市', node: 'machi-card' }, { t: '船塢・海戰', node: 'sea-card' }, { t: '馬市與鐵砲舖', node: 'arms-card' }, { t: '座的工作', node: 'job-card' }, { t: '商圈・海域', node: 'guild-card' }, { t: '御用商人', node: 'goyo-card' }, { t: '經商', act: 'act_trade' }, { t: '店舖買賣', tab: 'shop' }] },
     { id: 'iyaku', n: '醫館', ic: '🌿', bg: 'bg_clinic_jp', kp: 'keeper_clinic_jp', who: '町醫者', line: '身子是本錢。靜養十日，補補氣血吧。', items: [{ t: '調養（30 貫）', act: 'rest' }, { t: '調藥', node: 'med-card' }] },
     { id: 'jisha', n: '寺社', ic: '⛩️', bg: 'bg_shrine_jp', kp: 'keeper_shrine_jp', who: '社殿巫女', line: '妖氣近來不安穩。要出陣的話，先在此祈福。', items: [{ t: '名所冥想', node: 'zen-card' }, { t: '降鬼一族', node: 'clan-card' }, { t: '降鬼之道', node: 'oni-card' }, { t: '妖怪收服', node: 'yk-card' }, { t: '妖魔城', tab: 'castle' }, { t: '個人戰', node: 'grid2-card' }] },
     { id: 'shiro', n: '城', ic: '🏯', bg: 'bg_council_jp', kp: 'keeper_council_jp', who: '評定奉行', line: '評定之間已備好，請說。', items: [{ t: '仕官・晉升', tab: 'career' }, { t: '評定・主命', node: 'hyojo-card' }, { t: '政廳政務', node: 'san-card', sn: 'gov' }, { t: '說客', node: 'san-card', sn: 'env' }, { t: '戰役', node: 'san-card', sn: 'camp' }, { t: '外交・戰報', node: 'dipl-card' }, { t: '天下大事', node: 'chron-card' }, { t: '都督・放浪軍', node: 'host-card' }, { t: '朝廷', node: 'court-card' }, { t: '領國經營', node: 'nobu-card' }, { t: '領地內政', node: 'naisei-card' }, { t: '家臣', node: 'ret-card' }, { t: '人際・結義', node: 'bond-card' }, { t: '合戰演習', node: 'siege-card' }] },
-    { id: 'ie', hid: 1, n: '自宅', ic: '🏠', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '管家', line: '您回來了。熱水燒好了，先歇一歇吧。', items: [{ t: '自宅', node: 'home-card' }] }
+    { id: 'ie', hid: 1, n: '自宅', ic: '🏠', bg: 'bg_teahouse_jp', kp: 'keeper_teahouse_jp', who: '管家', line: '您回來了。熱水燒好了，先歇一歇吧。', items: [{ t: '自宅', node: 'home-card' }] },
+    // v7.76 橫町：街景往左加長的四間
+    { id: 'kome', n: '米屋', ic: '🌾', bg: 'bg_merchant_jp', kp: '../town/folk/brewer_m_elder', who: '米屋老闆', line: '米價一天一個樣，看準了再下手。', items: [{ t: '米市', node: 'rice-card' }] },
+    { id: 'uma', n: '馬屋', ic: '🐎', bg: '../../bg/tac_town', kp: '../town/folk/hunter_m_mid', who: '馬販', line: '別站後面！要看馬，從前面來。', items: [{ t: '坐騎', node: 'stable-card' }, { t: '軍馬與鐵砲', node: 'arms-card' }] },
+    { id: 'kuge', n: '公家宅', ic: '🎐', bg: '../../bg/dlg_hall', kp: '../town/folk/noble_m_mid', who: '公卿', line: '遠道而來，先聽一聽風鈴吧。', items: [{ t: '往來', node: 'kuge-card' }, { t: '朝廷', node: 'court-card' }] },
+    { id: 'minka', n: '民家', ic: '🏡', bg: '../../bg/dlg_tea', kp: '../town/folk/elder_woman', who: '阿婆', line: '哎呀，是你啊。進來坐，鍋裡還有熱湯。', items: [{ t: '串門子', node: 'minka-card' }] }
   ];
+  var YUYA = { n: '湯屋', ic: '♨️', bg: '../../bg/dlg_tea', kp: '../town/folk/innmaid_f_young', who: '湯屋女將', line: '水正熱呢，先沖一沖再下去喔。', items: [{ t: '泡湯', node: 'kuge-card' }] };
+  function fac(i) { var f = FAC[i], k = G && G.state && G.state.flags.kuni || 0; return f.id === 'kuge' && !V7Yoko.capital(k) ? Object.assign({}, f, YUYA) : f; }
   var NPC_LINES = ['聽說道場最近來了位厲害的師範。', '商家的行情每月不同，早買早賺。', '茶室的茶會能結交不少名士。', '妖魔城夜裡有狐火，千萬別靠近。', '想升官，就得多立戰功啊。', '鍛冶屋的新刀，鋒利得很。', '學問所的先生說，智謀比刀劍更長久。', '清洲城的評定又要開了。', '醫館的藥膳很補，十來天就能恢復精神。'];
   // v7.16：CMD-240 長街景（3840×1080，晝夜門位對齊）＋走路小人（1280×256，5 格：站立＋走路 4 格，面向右，腳底 y=248）
   // [圖示, 店名, 店主稱呼, 台詞]；店內背景與店主改用既有 bg_*_cn／keeper_*_cn
-  var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養十日吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'] };
-  var LONG = { w: 3840, h: 1080, doors: [265, 672, 1088, 1516, 1958, 2350, 2726, 3160, 3590], road: [875, 1010] };
+  var CN_FAC = { sakaba: ['🍶', '酒肆', '酒肆老闆娘', '客官裡邊請！南來北往的消息，都在這壺酒裡。'], dojo: ['🥋', '武館', '武館教頭', '想練武、拜師還是切磋？先讓我看看你的底子。'], gaku: ['📜', '書院', '書院夫子', '讀書明理，學藝求精，都急不得。'], cha: ['🍵', '茶樓', '茶樓掌櫃', '坐下喝盞茶，天下英雄多半在這裡相識。'], kaji: ['🔨', '鐵匠鋪', '鐵匠師傅', '好兵器要配好手，看看要換什麼？'], shou: ['💰', '商號', '商號掌櫃', '歡迎！各州行情天天不同，可要看準了。'], iyaku: ['🌿', '藥鋪', '坐堂大夫', '身子是本錢，抓幾帖藥，靜養十日吧。'], jisha: ['☯️', '道觀', '觀中道長', '近來妖氣不寧，出行之前，先來上一炷香。'], shiro: ['🏛️', '郡府', '郡府主簿', '太守有令，請入堂議事。'], kome: ['🌾', '糧行', '糧行掌櫃', '米價一天一個樣，看準了再下手。', 'brewer'], uma: ['🐎', '馬市', '馬販', '別站後面！要看馬，從前面來。', 'ranger'], kuge: ['🎐', '名士宅', '名士', '遠道而來，先坐下聽一曲吧。', 'gentryman'], yuya: ['♨️', '浴堂', '浴堂老闆娘', '水正熱呢，先沖一沖再下去。', 'innkeeper'], minka: ['🏡', '民居', '阿婆', '哎呀，是你啊。進來坐，鍋裡還有熱湯。', 'oldwoman'] };
+  var LONG = { w: 5440, h: 1080, doors: [1865, 2272, 2688, 3116, 3558, 3950, 4326, 4760, 5190, 0, 140, 540, 974, 1402], road: [875, 1010] };
   var SPR = '../assets/art2/town/sprites/', FOLK = '../assets/art2/town/folk/';
   // v7.19 城下町居民 40 位（CMD-223 B33～B36 立繪）：[立繪檔, 走路小人, 稱呼, 台詞]
   var FOLKS = [
@@ -94,10 +101,10 @@
     var wd = $('tw-world'); wd.style.width = W.w + 'px';
     // v7.23：CMD-243 中原長街景（門位與日本版相同），人在中原時改用 _cn 街景與漢代店名
     var akc = awayKuni(), cnT = !!(akc && akc.land === 'cn');
-    var img = '../assets/art2/town/' + (night() ? 'town_night_long' : 'town_day_long') + (cnT ? '_cn' : '') + '.webp', h = '';
+    var img = '../assets/art2/town/' + (night() ? 'town_night_xl' : 'town_day_xl') + (cnT ? '_cn' : '') + '.webp', h = '';
     for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
     FAC.forEach(function (f, i) {
-      if (f.hid) return; h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cnT && CN_FAC[f.id] ? CN_FAC[f.id][0] + ' ' + CN_FAC[f.id][1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
+      f = fac(i); var cf = cnT && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id]; if (f.hid) return; h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cf ? cf[0] + ' ' + cf[1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
       h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
     });
     var TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: 'rgba(20,30,80,.12)' }, se = season(), fx = '';
@@ -181,10 +188,10 @@
     enter0(i); if (then) then();
   }
   function enter0(i) {
-    inFac = i; var f = FAC[i], host = $('sc-view');
-    var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.id];
-    if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: f.kp.replace(/_jp$/, '_cn') });
-    host.classList.add('in-fac'); host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + '.webp)"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
+    inFac = i; var f = fac(i), host = $('sc-view');
+    var ak = awayKuni(), cf = ak && ak.land === 'cn' && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id];
+    if (cf) f = Object.assign({}, f, { n: cf[1], ic: cf[0], who: cf[2], line: cf[3], bg: f.bg.replace(/_jp$/, '_cn'), kp: cf[4] ? '../town/folk_cn/' + cf[4] : f.kp.replace(/_jp$/, '_cn') });
+    host.classList.add('in-fac'); host.innerHTML = '<div class="tw-int" style="background-image:url(../assets/art2/bg/' + f.bg + (/^\.\.\/\.\./.test(f.bg) ? '.jpg' : '.webp') + ')"><div class="kp"><img src="../assets/art2/keeper/' + f.kp + '.webp" alt=""></div><div class="dlg"><b>' + esc(f.who) + '</b><br>' + esc(f.line) + '</div></div>' +
       '<div class="tw-intbar" id="tw-intbar"></div><div id="tw-msg"></div><div class="tw-intbody" id="tw-intbody"></div><p><button id="tw-leave" class="btn-primary">← 離開，回到街上</button></p>';
     var bar = $('tw-intbar');
     f.items.forEach(function (it, k) { var b = document.createElement('button'); b.className = 'btn-loc'; b.textContent = it.t; b.onclick = function () { pick(f, it, bar, b); }; bar.appendChild(b); });
