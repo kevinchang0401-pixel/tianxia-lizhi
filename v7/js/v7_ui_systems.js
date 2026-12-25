@@ -18,7 +18,7 @@
   function art(id) { return id === 'player' ? (window.V7Hero ? V7Hero.img() : HERO) : (artMap[id] ? '../' + artMap[id] : null); }
   function face(id, size) {
     var u = art(id), s = size || 44;
-    return u ? '<img class="v7f" src="' + esc(u) + '" style="width:' + s + 'px;height:' + Math.round(s * 1.25) + 'px" alt="">'
+    return u ? '<span class="v7fp">' + V7Pic.face(u, Math.round(s * 1.3), Math.round(s * 1.5)) + '</span>'
       : '<span class="v7f v7f0" style="width:' + s + 'px;height:' + Math.round(s * 1.25) + 'px">' + esc(nm(id).slice(0, 1)) + '</span>';
   }
   function say(r) { var el = $('sys-msg'); if (el) el.textContent = (r && (r.message || r.reason)) || ''; }
@@ -246,7 +246,7 @@
       var css = document.createElement('style');
       css.textContent = '.v7card{grid-column:1/-1}.v7row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed #d9cdb5}' +
         '.v7rt{flex:1 1 260px;font-size:.92rem;line-height:1.6}.v7rb{display:flex;gap:6px;flex-wrap:wrap}.v7b{padding:6px 10px;font-size:.85rem}' +
-        '.v7f{display:inline-block;object-fit:cover;object-position:top;border-radius:6px;vertical-align:middle;margin-right:8px;background:#e8dcc4}' +
+        '.v7fp{margin-right:10px;vertical-align:middle}.v7f{display:inline-block;object-fit:cover;object-position:top;border-radius:6px;vertical-align:middle;margin-right:8px;background:#e8dcc4}' +
         '.v7f0{text-align:center;line-height:2.2;color:#8a6d3b;font-weight:bold}.v7note{font-size:.82rem;color:var(--muted)}.v7msg{min-height:1.2em;color:#a33;font-size:.9rem}' +
         '.v7stage{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:220px;margin-top:10px;padding:12px;border-radius:10px;background:#efe4cc center/cover;position:relative;overflow:hidden}' +
         '.v7side{position:relative;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-weight:bold}.v7vs{flex:1;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:1.05rem;font-weight:bold}' +

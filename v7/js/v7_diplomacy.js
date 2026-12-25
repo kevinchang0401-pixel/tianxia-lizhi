@@ -61,17 +61,18 @@
     lastMsg = res && res.message || '';
     R();
   }
+  var showFar = false;
   function draw() {
     var box = $('dipl-panel'); if (!box || !K) return; var s = G.state, d = dp(s), h = '', rank = (s.career && s.career.rankLevel) || 0;
     h += '<p>惡名 <b>' + d.infamy + '</b>　（無故出兵、背盟會累積惡名；身分晉升以名望與功勳為主）　同盟：' + (Object.keys(d.ally).map(function (f) { return esc(K.fac[f].n); }).join('、') || '無') + '</p>';
     h += '<div style="overflow-x:auto"><table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#eee"><th>勢力</th><th>領國</th><th>關係</th><th>操作</th></tr>';
-    K.fac.forEach(function (x, f) {
-      if (x.hide || f === me(s)) return; var n = owns(s, f).length, r = relOf(s, f), ally = d.ally[f];
-      h += '<tr style="border-top:1px solid #ddd"><td style="min-width:220px">' + (CREST[f] ? '<img src="../assets/art2/crest/' + CREST[f] + '.webp" alt="" style="width:34px;height:34px;vertical-align:middle;margin-right:6px;border-radius:50%;background:#fff">' : '<span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> ') + '<b style="color:' + x.c + '">' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br><small>家主 ' + esc((V7Kuni.lordOf(f) && (G.getCharacterById(V7Kuni.lordOf(f)) || {}).name) || x.lord || '') + (x.per ? '・' + esc(x.per) : '') + (x.motto ? '<br>「' + esc(x.motto) + '」' : '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
+    var ld = (K.by[s.flags.kuni || 0] || {}).land, far = 0; K.fac.map(function (x, f) { return [x, f, owns(s, f).length]; }).sort(function (a, b) { return b[2] - a[2]; }).forEach(function (z) { // 只列同一片土地上的勢力，領國多的在前；隔海的收起來
+      var x = z[0], f = z[1], n = z[2]; if (x.hide || f === me(s) || !n && !d.ally[f]) return; if (n && !owns(s, f).some(function (q) { return (K.by[q.i != null ? q.i : q] || {}).land === ld; })) { far++; if (V7Era.on(s) || !showFar) return; } var r = relOf(s, f), ally = d.ally[f];
+      h += '<tr style="border-top:1px solid #ddd"><td style="min-width:220px">' + (CREST[f] ? '<img src="../assets/art2/crest/' + CREST[f] + '.webp" alt="" style="width:34px;height:34px;vertical-align:middle;margin-right:6px;border-radius:50%;background:#fff">' : '<span style="display:inline-block;width:11px;height:11px;background:' + x.c + ';border:1px solid #333"></span> ') + '<b style="color:' + x.c + '">' + esc(x.n) + '</b>' + (n === 0 ? '（無領國）' : '') + '<br>' + (V7Axis.face(V7Kuni.lordOf(f)) ? '<span style="float:left;margin-right:8px">' + V7Pic.face(V7Axis.face(V7Kuni.lordOf(f)), 46) + '</span>' : '') + '<small>家主 ' + esc((V7Kuni.lordOf(f) && (G.getCharacterById(V7Kuni.lordOf(f)) || {}).name) || x.lord || '') + (x.per ? '・' + esc(x.per) : '') + (x.motto ? '<br>「' + esc(x.motto) + '」' : '') + '</small></td><td style="text-align:center">' + n + '</td><td style="text-align:center">' + attitude(r) + ' ' + r + (ally ? ' ★同盟' : '') + '</td><td>' +
         (n ? '<button data-dp="gift" data-f="' + f + '">贈禮 100 貫</button> ' + (ally ? '<button data-dp="break" data-f="' + f + '">解盟</button>' : '<button data-dp="ally" data-f="' + f + '"' + (rank >= 3 ? '' : ' disabled title="需足輕大將以上"') + '>提議同盟</button>') : '') + '</td></tr>';
     });
-    h += '</table></div><div id="dp-msg" style="min-height:1.4em;color:#a33;margin:6px 0">' + esc(lastMsg) + '</div><h3 style="margin:6px 0">勢力戰報</h3><div style="font-size:13px;color:#444">' + (d.log.length ? d.log.map(esc).join('<br>') : '尚無戰事。每個月各勢力可能開戰、易主。') + '</div>';
-    box.innerHTML = h;
+    h += '</table></div>' + (far && !V7Era.on(s) ? '<p><button id="dp-far">' + (showFar ? '收起' : '列出') + '海外的 ' + far + ' 家勢力</button></p>' : '') + '<div id="dp-msg" style="min-height:1.4em;color:#a33;margin:6px 0">' + esc(lastMsg) + '</div><h3 style="margin:6px 0">勢力戰報</h3><div style="font-size:13px;color:#444">' + (d.log.length ? d.log.map(esc).join('<br>') : '尚無戰事。每個月各勢力可能開戰、易主。') + '</div>';
+    box.innerHTML = h; var fb = $('dp-far'); if (fb) fb.onclick = function () { showFar = !showFar; draw(); };
     box.querySelectorAll('button[data-dp]').forEach(function (b) { b.onclick = function () { act(b.dataset.dp, +b.dataset.f); }; });
   }
   function build() {

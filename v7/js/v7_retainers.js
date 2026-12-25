@@ -21,6 +21,7 @@
     var r = rt(s), key = s.year + ':' + s.month + ':' + (inCn(s) ? 'cn' : 'jp'); if (r.poolM === key && r.pool.length) return;
     var world = inCn(s) ? '三國' : null;
     var all = (G.data.characters || []).filter(function (c) { return !V7Kuni.taken(s, c.id) && !(V7Kuni.K && V7Kuni.K.fac.some(function (x, f) { return !x.hide && V7Kuni.lordOf(f) === c.id; })) && (world ? c.world === '三國' : c.world !== '三國'); });
+    if (!world && V7Era.on(s)) { var fr = all.filter(function (c) { return V7Kuni.affil(c) == null; }); if (fr.length >= 4) all = fr; } // 有主家的人不會出現在在野名簿
     r.pool = all.sort(function () { return Math.random() - 0.5; }).slice(0, 10).map(function (c) { return c.id; }); r.poolM = key;
   }
   function recruit(id) {
@@ -77,10 +78,10 @@
     if (!r.list.length) h += '<p style="color:#777">還沒有家臣。從下面的在野名簿登用人才。</p>';
     r.list.forEach(function (m) {
       var c = chr(m.id), opts = '<option value="">（未任命）</option>' + ids.map(function (i) { return '<option value="' + i + '"' + (m.kuni === +i ? ' selected' : '') + '>' + esc(K.by[i].n) + '國城主</option>'; }).join('');
-      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:5px 0"><b>' + esc(c.name) + '</b>　武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 魅' + c.魅力 + ' 統' + c.統御 + '　忠誠 <b>' + m.loy + '</b><br><select data-as="' + m.id + '">' + opts + '</select> <button data-rw="' + m.id + '">賞賜 100 貫</button> <button data-ds="' + m.id + '">放逐</button></div>';
+      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:5px 0;overflow:hidden"><span style="float:left;margin-right:10px">' + V7Pic.face(V7Axis.face(c.id), 58, 66, { ch: esc(c.name[0]) }) + '</span><b>' + esc(c.name) + '</b>　武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 魅' + c.魅力 + ' 統' + c.統御 + '　忠誠 <b>' + m.loy + '</b><br><select data-as="' + m.id + '">' + opts + '</select> <button data-rw="' + m.id + '">賞賜 100 貫</button> <button data-ds="' + m.id + '">放逐</button></div>';
     });
     h += '<h3 style="margin:8px 0 4px">在野名簿（每月刷新' + (inCn(s) ? '，目前在中原：三國人物' : '') + '）</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px">';
-    r.pool.forEach(function (id) { var c = chr(id); if (!c) return; h += '<div style="border:1px solid #ddd;border-radius:8px;padding:5px 8px;font-size:13px"><b>' + esc(c.name) + '</b>（' + esc(c.初始據點 || '') + '）<br>武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 外' + c.外交 + ' 魅' + c.魅力 + ' 統' + c.統御 + '<br><button data-rc="' + id + '"' + (r.list.length >= cp ? ' disabled' : '') + '>登用 ' + cost(c) + ' 貫</button></div>'; });
+    r.pool.forEach(function (id) { var c = chr(id); if (!c) return; h += '<div style="border:1px solid #ddd;border-radius:8px;padding:5px 8px;font-size:14px;display:flex;gap:9px;align-items:center">' + V7Pic.face(V7Axis.face(c.id), 64, 76, { ch: esc(c.name[0]) }) + '<div><b>' + esc(c.name) + '</b>' + (c.初始據點 ? '（' + esc(c.初始據點) + '）' : '') + '<br>武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 外' + c.外交 + ' 魅' + c.魅力 + ' 統' + c.統御 + '<br><button data-rc="' + id + '"' + (r.list.length >= cp ? ' disabled' : '') + '>登用 ' + cost(c) + ' 貫</button></div></div>'; });
     h += '</div><p style="color:#a33;min-height:1.3em">' + esc(msg) + '</p>'; box.innerHTML = h;
     box.querySelectorAll('button[data-rc]').forEach(function (b) { b.onclick = function () { recruit(b.dataset.rc); }; });
     box.querySelectorAll('button[data-rw]').forEach(function (b) { b.onclick = function () { reward(b.dataset.rw); }; });
