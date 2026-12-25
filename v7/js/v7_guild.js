@@ -155,6 +155,8 @@
     b.querySelectorAll('[data-ga]').forEach(function (e) { e.onclick = function () { var a = e.dataset.ga; if (a === 'oust') oust(t); else if (a === 'split') split(t); else if (a === 'send') send(t, tgt); else raid(t, tgt, a === 'lead'); }; });
   }
   window.V7Guild = {
+    mart: function (k) { return ZONE[k] || q(k).n; },
+    crew: function (t, k) { var o = {}, l = land(k), B; Object.keys(GR[t]).forEach(function (id) { GR[t][id][3].forEach(function (x) { if (land(x) === l) o[x] = id; }); }); B = Object.keys(o).map(Number).sort(function (a, b) { return d2(a, k) - d2(b, k); }); return B.length ? gname(t, o[B[0]]) : '一方'; },
     sea: function (k) { return SEA[k] || q(k).n; }, who: function (s, t, k) { var o = gd(s)[t].own[k]; return gname(t, o) + (o === 'me' ? '' : '，頭領 ' + (head(t, o) || {}).name); },
     init: function (g, r) {
       G = g; R = r; SATO = V7Life.SATO; var e = document.createElement('section'), ref = $('siege-card'); e.className = 'card'; e.id = 'guild-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>群雄版圖</h2><div id="guild-panel"></div>'; ref.parentNode.insertBefore(e, ref);
