@@ -68,9 +68,12 @@
   function place(s) { var a = pos(s); if (!a) return by(s.flags.kuni || 0).castle; var l = by(s.flags.kuni || 0).land, p = points(l).filter(function (p) { return dist(a, [p.x, p.y]) < 6; })[0]; return p ? name(p) : by(s.flags.kuni || 0).n + '的野外'; }
   /* 町：flags.mach＝人在哪一國的町裡。開大地圖時換回野外座標 */
   function mach(s) { var m = s && s.flags && s.flags.mach; return m != null && !s.flags.pos && (s.flags.kuni || 0) === m ? m : null; }
+  /* v7.86 忍里與海賊砦：flags.hide＝{t:'n'|'p', k:國}，跟町一樣可以走進去 */
+  function hide(s) { var h = s && s.flags && s.flags.hide; return h && !s.flags.pos && (s.flags.kuni || 0) === h.k ? h : null; }
+  function goHide(s, t, k) { if (!V7Guild.has(s, t === 'n' ? 'ninja' : 'pirate', k)) return false; delete s.flags.pos; delete s.flags.mach; s.flags.kuni = k; s.flags.hide = { t: t, k: k }; return true; }
   function mp(k) { return pt('m:' + k); }
-  function leave() { var s = G.state, m = mach(s); if (m == null) { delete s.flags.mach; return null; } var p = mp(m); delete s.flags.mach; if (!p) return null; s.flags.pos = [p.x, p.y]; return 'sp:m:' + m; }
-  function castleD(s) { var p = mp(s.flags.kuni || 0), q = by(s.flags.kuni || 0); return p ? Math.max(1, Math.round(dist([p.x, p.y], [q.x, q.y]) / SP)) : 1; }
+  function leave() { var s = G.state, hd = hide(s), hp = hd && pt(hd.t + ':' + hd.k), m = mach(s); delete s.flags.hide; if (hp) { s.flags.pos = [hp.x, hp.y]; return 'sp:' + hd.t + ':' + hd.k; } if (m == null) { delete s.flags.mach; return null; } var p = mp(m); delete s.flags.mach; if (!p) return null; s.flags.pos = [p.x, p.y]; return 'sp:m:' + m; }
+  function castleD(s) { var hd = hide(s), p = hd ? pt(hd.t + ':' + hd.k) : mp(s.flags.kuni || 0), q = by(s.flags.kuni || 0); return p ? Math.max(1, Math.round(dist([p.x, p.y], [q.x, q.y]) / SP)) : 1; }
   function toCastle() { leave(); home(false, true); }
   function home(free, force) { // 回城下町：人在野外就先走回去；人在町的位置就直接進町
     var s = G && G.state; if (!s || !s.flags || !s.flags.pos) return; var hm = mp(s.flags.kuni || 0); if (!force && !free && hm && at(s, hm)) { delete s.flags.pos; s.flags.mach = hm.k; return; } var q = by(s.flags.kuni || 0), a = s.flags.pos, tgt = q.i === 0 && s.locationId ? V7Map.loc(s.locationId) || [q.x, q.y] : [q.x, q.y], d = free ? 0 : Math.max(1, Math.round(dist(a, tgt) / SP)); delete s.flags.pos; if (d && !s.ending) { G.advanceDays(d); V7Hyojo.toast('走了 ' + d + ' 天，回到' + q.castle + '的城下町'); } R();
@@ -92,7 +95,7 @@
   }
   function bind(box, sel) {
     box.querySelectorAll('[data-ld]').forEach(function (e) { e.onclick = function () {
-      var a = e.dataset.ld, s = G.state; msg = ''; if (a === 'go') return go(sel); if (a === 'town') { home(false, true); return V7Town.show(); } if (a === 'machi') return $('sc-t-town').click(); if (a === 'sub') return V7Campaign.open(+sel.split(':')[2], 'atk', null, null, false, sel.split(':')[1] === 'u' ? 2 : 1); if (a === 'in') { home(true); return sel.split(':')[1] === 'n' ? V7Town.openFac('dojo', 'sato-card') : V7Town.openFac('shou', 'guild-card'); }
+      var a = e.dataset.ld, s = G.state; msg = ''; if (a === 'go') return go(sel); if (a === 'town') { home(false, true); return V7Town.show(); } if (a === 'machi') return $('sc-t-town').click(); if (a === 'sub') return V7Campaign.open(+sel.split(':')[2], 'atk', null, null, false, sel.split(':')[1] === 'u' ? 2 : 1); if (a === 'in') { goHide(s, sel.split(':')[1], +sel.split(':')[2]); return $('sc-t-town').click(); }
       if (a === 'zen') { msg = V7Life.zen(); V7Map.open(sel); return; }
       var res = G.runSystem(function (s) { if (a === 'rest') { V7Life.tire(s, -25); return { ok: true, message: '看著看著，日子就過去了。體力 +25。' }; } if (a === 'camp') { V7Life.tire(s, -4); return { ok: true, message: '在樹下睡了一夜。' }; } if (V7Life.vit(s) < 10) return { ok: false, message: '累得走不動了。' }; V7Life.tire(s, 5); var k = a === 'herb' ? '醫術' : '鍛冶', n = 1 + rnd(3) + lv(s, k) + (a === 'herb' && s.month >= 3 && s.month <= 10 ? 1 : 0); s.flags[a] = (s.flags[a] || 0) + n; up(s, k, 0.5); return { ok: true, message: a === 'herb' ? '採到 ' + n + ' 把藥草。' : '淘出 ' + n + ' 袋砂鐵。' }; }, 0);
       msg = res && res.message || ''; if (res && res.ok) G.advanceDays(a === 'camp' ? 1 : 3); R(); V7Map.open(sel);
@@ -124,6 +127,6 @@
   }
   window.V7Land = {
     init: function (g, r) { G = g; R = r; loadMask().then(function () { PT = {}; }); var e = document.createElement('section'), ref = document.getElementById('siege-card'); e.className = 'card'; e.id = 'med-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>調藥・火藥</h2><div id="med-panel"></div>'; ref.parentNode.insertBefore(e, ref); var c = document.createElement('section'); c.className = 'card'; c.id = 'machi-card'; c.style.gridColumn = '1/-1'; c.innerHTML = '<h2>町之市</h2><div id="machi-panel"></div>'; ref.parentNode.insertBefore(c, ref); var P = window.V7Core.prototype, am = P._advanceMonth; P._advanceMonth = function () { var x = am.apply(this, arguments); try { if (this.state && !this.state.ending) this.state.gold += income(this.state); } catch (er) { console.error(er); } return x; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; }); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { med(); machi(); } catch (x) { console.error(x); } }; },
-    mach: mach, machiName: function (k) { return MACHI[k]; }, leave: leave, toCastle: toCastle, castleD: castleD, icons: icons, land: land, info: info, bind: bind, pos: pos, place: place, home: home, sub: sub, subName: subName, takeSub: takeSub, SEE: SEE, find: function (k) { return 'sp:z:' + k; }, _dbg: { points: points, land: land, path: path, go: go, name: name }
+    hide: hide, goHide: goHide, hideName: function (h) { return name({ t: h.t, k: h.k }); }, mach: mach, machiName: function (k) { return MACHI[k]; }, leave: leave, toCastle: toCastle, castleD: castleD, icons: icons, land: land, info: info, bind: bind, pos: pos, place: place, home: home, sub: sub, subName: subName, takeSub: takeSub, SEE: SEE, find: function (k) { return 'sp:z:' + k; }, _dbg: { points: points, land: land, path: path, go: go, name: name }
   };
 })();

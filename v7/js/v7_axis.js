@@ -128,7 +128,7 @@
   function boss(s) { var c = car(s); if (rank(s) >= 1) return { n: s.career.lordName, i: img(s.career.lordId) }; var p = V7Hyojo.pathOf(s), w = p && wayBoss(s, p); return w ? { n: chr(w).name, i: img(w) } : { n: p && p.lv >= 5 ? { merchant: '大番頭', ninja: '長老', pirate: '老船頭' }[p.id] : c.lordName, i: '../assets/art2/' + { merchant: 'town/folk/merchant_m_rich', ninja: 'town/folk/elder_man', pirate: 'town/folk/fisherman_m_mid' }[(p || {}).id || 'merchant'] + '.webp' }; }
   function council() {
     var s = G.state, c = car(s), B = boss(s), nm = V7Hyojo.meetName(s), ttl = s.year + '年' + s.month + '月　' + nm + '（' + kn(home(s)) + '）', m = s.flags.meirei;
-    s.flags.hyM = absM(s); V7Hyojo.nextCall(s); if (day(s) > 5 && s.flags.joinM !== absM(s)) V7Hyojo.addMerit(s, -8, '評定遲到，被當眾責備'); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); } else { mates(s); s.flags.mates.L.forEach(function (x) { x.m += 20 + rnd(40); }); }
+    s.flags.hyM = absM(s); V7Hyojo.nextCall(s); if (day(s) > 5 && s.flags.hyWait !== absM(s) && s.flags.joinM !== absM(s)) V7Hyojo.addMerit(s, -8, '評定遲到，被當眾責備'); if (rank(s) >= 1) { s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) + 2, 0, 100); Object.keys(peersOf(s) && s.flags.peers).forEach(function (id) { s.flags.peers[id] += 25 + rnd(45); }); } else { mates(s); s.flags.mates.L.forEach(function (x) { x.m += 20 + rnd(40); }); }
     function step1() { // 上次主命的評價
       if (!m) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「諸位到齊了。' + (rank(s) < 1 && c.lv >= 5 ? '頭領，請您定奪。' : (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : (c.rankLevel >= 3 ? '近來各地都不平靜，大家要多出力。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。'))) + '」', btns: [['聽候吩咐', promo]] });
       var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
@@ -175,8 +175,8 @@
     }
     if (seat == null) return; show('');
   }
-  function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Campaign && V7Campaign.busy) || (window.V7Roads && V7Roads.open) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov'); }
-  function dueNow(s) { return s && !s.ending && !s.pendingEventId && V7Hyojo.meetNow(s) && day(s) <= 10 && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
+  function busy() { return ov || (window.V7Siege && V7Siege.busy) || (window.V7Campaign && V7Campaign.busy) || (window.V7Roads && V7Roads.open) || (window.V7Grid2 && V7Grid2.busy) || $('dlg-ov') || $('sc-ov'); }
+  function dueNow(s) { return s && !s.ending && !s.pendingEventId && V7Hyojo.meetNow(s) && (day(s) <= 10 || s.flags.hyWait === absM(s)) && s.flags.hyM !== absM(s) && (car(s) || indep(s)) && home(s) != null; }
   function check() {
     var s = G.state; if (!s || !K() || busy()) return;
     if (rank(s) >= 1 && home(s) == null) { var ln = s.career.lordName; s.career = null; s.flags.meirei = null; s.flags.peers = null; log(s, '【主家滅亡】' + ln + '失去了所有領國。你又成了浪人。'); V7Hyojo.toast('主家滅亡，你成了浪人'); R(); return; }
@@ -184,7 +184,8 @@
   }
   function miss(s) { // 上旬過了還沒出席
     if (s.flags.camp) return; // 出征在外不算缺席
-    if (!V7Hyojo.meetNow(s) || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; s.flags.hyM = absM(s); V7Hyojo.nextCall(s);
+    if (!V7Hyojo.meetNow(s) || day(s) <= 10 || s.flags.hyM === absM(s) || !car(s) || home(s) == null) return; if (here(s) === home(s) && !(window.V7Land && V7Land.mach(s) != null)) { s.flags.hyWait = absM(s); return; } // 人就在當地，不算缺席：等畫面空下來馬上開會
+    s.flags.hyM = absM(s); V7Hyojo.nextCall(s);
     if (s.flags.joinM === absM(s)) return; var m = s.flags.meirei; s.flags.meirei = null; V7Hyojo.addMerit(s, m ? -30 : -15, '缺席' + V7Hyojo.meetName(s) + (m ? '，主命作廢' : '')); if (rank(s) >= 1) s.affinity[s.career.lordId] = clamp((s.affinity[s.career.lordId] || 0) - 4, 0, 100); V7Hyojo.toast('錯過了' + V7Hyojo.meetName(s) + '（功勳下降）');
   }
 
@@ -269,8 +270,9 @@
   function sv(c, f) { return N.serve == null ? (WAY[c.id] && (f == null || WAY[c.id][2] >= 4) ? 2 : f != null ? 1 : 0) : N.serve === 2 && !WAY[c.id] || N.serve === 1 && f == null ? 0 : N.serve; }
   function enter(s, w) { // 直接入行：階級、功勳、手下與本錢照身分給
     var P = V7Hyojo.PATHS[w[0]], lv = w[2]; s.flags.path = { id: w[0], lv: lv, merit: P.ladder[lv - 1][1], home: w[1] }; s.flags.kuni = w[1];
-    s.gold = Math.max(s.gold, w[0] === 'merchant' ? [300, 600, 1200, 2400, 4000][lv - 1] : [300, 400, 500, 700, 1000][lv - 1]); s.stats.名望 = Math.max(s.stats.名望, [10, 15, 25, 38, 50][lv - 1]); if (w[0] === 'merchant') s.stats.商才 = Math.max(s.stats.商才, 20 + lv * 6); else { s.stats.武藝 = Math.max(s.stats.武藝, 20 + lv * 5); V7Guild._dbg.gd(s).men = [0, 0, 80, 250, 500][lv - 1]; }
+    s.gold = Math.max(s.gold, w[0] === 'merchant' ? [300, 600, 1200, 2400, 4000][lv - 1] : [300, 400, 500, 700, 1000][lv - 1]); s.stats.名望 = Math.max(s.stats.名望, [10, 15, 25, 38, 50][lv - 1]); if (w[0] === 'merchant') s.stats.商才 = Math.max(s.stats.商才, 20 + lv * 6); else { s.stats.武藝 = Math.max(s.stats.武藝, 20 + lv * 5); V7Guild._dbg.gd(s).men = [0, 0, 80, 250, 500][lv - 1]; atHide(s); }
   }
+  function atHide(s) { var w = s.flags.path; if (w && /ninja|pirate/.test(w.id)) V7Land.goHide(s, w.id === 'ninja' ? 'n' : 'p', w.home); } // 忍者、海賊從自家的里、砦開局
   var lordFac = V7Kuni.lordFac, facOf = V7Kuni.affil;
   function eras() { // 開局年代：八個史實年，加上全員同世的夢幻與降鬼
     var D = V7Era.D.eras, L = Object.keys(D).map(function (y) { return ['y' + y, y + ' 年', D[y].t, D[y].d]; }).concat([['sengoku', '夢幻', '群雄同世', '不分年代，所有名將同時在世。人物不改名，歷史大事仍會發生。'], ['oni', '異聞', '降鬼七家', '妖幕府作亂，七個家族各守一方。']]), d = L.filter(function (x) { return x[0] === N.scen; })[0];
@@ -324,6 +326,7 @@
   function init(game, render, first) {
     G = game; R = render; rp = new window.V7RankPromotion(); css();
     var P = Object.getPrototypeOf(game), adv = P.advanceDays, am = P._advanceMonth;
+    setInterval(function () { var s = G.state; if (s && s.flags && dueNow(s) && !busy() && !(window.V7Map && V7Map.busy) && !(window.V7Task && V7Task.on)) check(); }, 900); // 事件視窗關掉後補開會議
     P.advanceDays = function (n) { n = Math.round(n || 0); while (n > 0 && !this.state.ending) { var d = Math.min(5, n); adv.call(this, d); n -= d; miss(this.state); } };
     P._advanceMonth = function () { var r = am.apply(this, arguments); try { month(this.state); } catch (e) { console.error('v7 axis', e); } return r; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
     if (game.state && game.state.ending && game.state.ending.id === 'end_wanderer') game.state.ending = null; // 舊版三年到期的存檔可以接著玩

@@ -80,7 +80,7 @@
     // 街上與大地圖的小人：依性別、行當、身分換樣子
     spr: function () {
       var s = G && G.state, c = s && this.cid() && G.getCharacterById(this.cid()), t = c ? (c.tag || '') + c.name : '', p = s && window.V7Hyojo && V7Hyojo.pathOf(s), k = s && s.career && s.career.rankLevel >= 1; if (s && s.gender === 'f' || /姬|正室|賢母|女|夫人|御前/.test(t)) return 'hero_female';
-      if (/僧|法主|寺|上人/.test(t)) return 'npc_monk'; if (k) return 'npc_samurai'; if (p) return { merchant: 'npc_merchant', ninja: 'npc_ronin', pirate: 'hero_male' }[p.id]; return Object.keys((s && s.flags.conq) || {}).length ? 'npc_samurai' : 'hero_male';
+      if (/僧|法主|寺|上人/.test(t)) return 'npc_monk'; if (k) return 'npc_samurai'; if (p) return { merchant: 'npc_merchant', ninja: 'npc_ninja', pirate: 'npc_pirate' }[p.id]; return Object.keys((s && s.flags.conq) || {}).length ? 'npc_samurai' : 'hero_male';
     }
   };
 })();
