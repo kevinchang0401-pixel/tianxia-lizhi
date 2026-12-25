@@ -45,8 +45,9 @@
   function drop(s, x) { s.flags.arm = arms(s).filter(function (y) { return y !== x && y.id !== x.id; }); }
   function fall(s, x) { // 城破
     var o = V7Kuni.owner(s, x.b), left = lands(s, o), me = V7Kuni.myFac(s);
-    var hist = K().scen === 'sengoku', last = left <= 1, cap = me != null && o === me && V7Kuni.capital(s, o) === x.b;
-    if (cap && !x.lost || last && (!hist && o !== -1 || o === -1 && !x.lost || s.year < 1563 && o !== -1 || o === me && o !== -1)) return hold(s, x, '死守成功');
+    var hist = K().scen === 'sengoku' || V7Era.on(s), last = left <= 1, cap = me != null && o === me && V7Kuni.capital(s, o) === x.b;
+    if (V7Era.on(s) && o !== -1 && o !== me && x.f !== me && !x.help && (V7Chron.guard(s, x.b) || Math.random() < 0.75)) return hold(s, x);
+    if (cap && !x.lost || last && (!hist && o !== -1 || o === -1 && !x.lost || s.year < (s.flags.y0 || 1560) + 3 && o !== -1 || o === me && o !== -1)) return hold(s, x, '死守成功');
     if (o === -1) { delete s.flags.conq[x.b]; if (s.flags.dom) delete s.flags.dom[x.b]; fame(s, -3); if (s.flags.seat === x.b) delete s.flags.seat; }
     s.flags.facOv = s.flags.facOv || {}; s.flags.facOv[x.b] = x.f; drop(s, x);
     var t = fn(x.f) + ' 攻下 ' + fn(o) + ' 的 ' + kn(x.b) + '（' + K().by[x.b].castle + '）' + (last && o !== -1 ? '，' + fn(o) + ' 滅亡' : ''); news(s, t);
@@ -75,7 +76,7 @@
   }
   function revolt(s) { // 盛極必亂：領國太多的大勢力，舊主遺臣會起兵復國
     var me = V7Kuni.myFac(s), c = {}; K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (o >= 0 && o !== me) (c[o] = c[o] || []).push(q); });
-    Object.keys(c).forEach(function (f) { var n = c[f].length; if (n < 8 || Math.random() > (n - 6) * 0.012) return; var L = c[f].filter(function (q) { return q.f !== +f && V7Kuni.capital(s, +f) !== q.i; }), q = L[rnd(L.length)]; if (!q || q.f === me) return; s.flags.facOv[q.i] = q.f; news(s, fn(q.f) + ' 舊臣在 ' + kn(q.i) + ' 起兵，脫離 ' + fn(+f)); });
+    Object.keys(c).forEach(function (f) { var n = c[f].length; if (n < 8 || Math.random() > (n - 6) * 0.012) return; var L = c[f].filter(function (q) { return q.f !== +f && V7Kuni.capital(s, +f) !== q.i; }), q = L[rnd(L.length)]; if (!q || q.f === me || V7Era.on(s) && (V7Chron.guard(s, q.i) || !lands(s, q.f) || Math.random() < 0.7)) return; s.flags.facOv[q.i] = q.f; news(s, fn(q.f) + ' 舊臣在 ' + kn(q.i) + ' 起兵，脫離 ' + fn(+f)); });
   }
   function pos(x) { var a = K().by[x.a], b = K().by[x.b], t = Math.min(0.72, x.d / x.n * 0.72); if (window.V7Map && V7Map.along && a.land === b.land) return V7Map.along(x.a, x.b, t); return [a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]; }
 

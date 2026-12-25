@@ -11,7 +11,7 @@
   function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
   /* [id, 史實年, 月, 國, 勝方, 敗方, 事件名, 情勢, 照史實的結果, 勝方得到的國, 死去的敗方家主?] 國 45 以上與 16～23 屬三國 */
   var E = [
-    ['okehazama', 1560, 5, 0, '織田家', '今川家', '桶狹間', '今川的大軍一路西進，城寨接連失火。清洲城裡，有人整夜沒睡。', '大雨掩住了馬蹄聲。織田軍直撲今川本陣，西進的大軍一哄而散。', [], 1],
+    ['okehazama', 1560, 5, 0, '織田家', '今川家', '桶狹間', '今川的大軍一路西進，城寨接連失火。清洲城裡，有人整夜沒睡。', '大雨掩住了馬蹄聲。織田軍直撲今川本陣，西進的大軍一哄而散。', [[2, '德川家']], 1],
     ['kawanaka', 1561, 9, 13, '上杉家', '武田家', '川中島', '霧從千曲川上升起，兩軍隔著白茫茫的一片，誰也不知道對方已經多近。', '霧散時兩軍幾乎撞在一起。血戰一整天，各自說自己贏了。', []],
     ['inaba', 1567, 8, 1, '織田家', '齋藤家', '稻葉山城', '美濃的老臣一個接一個往尾張送信。', '山城在火光裡易主，城下改了新的名字。', [1]],
     ['gassan', 1566, 11, 37, '毛利家', '尼子家', '月山富田城', '圍城進入第二年，城裡已經開始殺馬。', '尼子一門開城，山陰換了主人。', [37]],
@@ -30,6 +30,30 @@
     ['odawara', 1590, 7, 14, '織田家', '北條家', '小田原', '城裡的評議開了一次又一次，始終沒有結論。', '北條開城。關東從此換了主人。', [14, 26], 1],
     ['sekigahara', 1600, 9, 1, '德川家', '織田家', '關原', '天下分成東西兩邊。大霧中，兩軍都在等山上那支軍隊動。', '山上的軍隊衝了下來，衝向自己人。不到一天，天下定了。', [1, 11]],
     ['osaka', 1615, 5, 10, '德川家', '織田家', '大坂夏之陣', '護城河已經被填平，城裡的人卻還在笑著喝酒。', '天守在夜裡燃燒，亂世最後一把火照亮了海面。', [10]],
+    /* 以下只在年代劇本發生（第 12 欄 1）。國可寫 [國, 家]：那一國由待起的家獨立拿走；敗方 '@國' ＝當時佔著那一國的家 */
+    ['dainei', 1551, 9, 39, '大內家', '大內家', '大寧寺', '西國最風雅的城裡，歌會照常舉行。守門的兵換了一批生面孔。', '山口的繁華一夜燒盡，名門當主在寺中自盡。', [], 1, 1],
+    ['hirai', 1552, 1, 25, '北條家', '山內上杉家', '平井城', '關東管領的旗還掛著，城裡的馬卻已經不夠了。', '管領丟下城池北走越後，上野換了旗幟。', [25], 0, 1],
+    ['katsurao', 1553, 8, 13, '武田家', '村上家', '葛尾城', '兩度擊退武田的猛將，這次等不到援軍。', '葛尾城不戰而陷，北信濃的人往越後逃去。', [13], 0, 1],
+    ['itsuku', 1555, 10, 39, '毛利家', '大內家', '嚴島', '大軍擠在一座小島上。海面起了風，沒有人相信會有船來。', '暴風雨的夜裡，小船從島的背面靠岸。天亮時大軍已無退路。', [39], 0, 1],
+    ['nagara', 1556, 4, 1, '齋藤家', '齋藤家', '長良川', '父與子隔著一條河擺開了陣勢。', '蝮蛇敗給了自己的兒子，死前卻說：看走眼的是我。', [], 1, 1],
+    ['toyama', 1560, 3, 33, '上杉家', '神保家', '富山城', '越後的軍隊踏著殘雪越過了國境。', '神保棄城逃走，越中歸入越後。', [33], 0, 1],
+    ['eiroku', 1565, 5, 8, '三好家', '足利幕府', '永祿之變', '御所的門還沒修好。將軍把收藏的名刀一把一把插在榻榻米上。', '將軍換了一把又一把刀，直到再沒有刀可換。京都沒有了公方。', [8], 1, 1],
+    ['minowa', 1566, 9, 25, '武田家', '長野家', '箕輪城', '老城主的遺言是：不要告訴別人我死了。', '箕輪城力戰而陷，赤旗越過了碓冰峠。', [25], 0, 1],
+    ['joraku', 1568, 9, 11, '織田家', '六角家', '上洛', '岐阜的軍隊往京都移動，隊伍中間有一頂公方的轎子。', '觀音寺城一夜陷落。公方回到京都，小谷的年輕當主也在江北站穩了腳。', [[11, '淺井家'], [8, '足利幕府']], 0, 1],
+    ['okawachi', 1569, 10, 3, '織田家', '北畠家', '大河內城', '伊勢的國司守著一座孤城，兵糧一天天少下去。', '國司收織田的次男為養子，伊勢易主。', [3], 0, 1],
+    ['makishima', 1573, 7, 8, '織田家', '足利幕府', '槙島城', '公方在宇治川的沙洲上舉兵，來的人比預想中少。', '公方被送出京都，兩百多年的幕府就此落幕。', [8], 0, 1],
+    ['tenjin', 1575, 9, 36, '宇喜多家', '浦上家', '天神山城', '備前的謀臣把主家的重臣一個個請去喝酒。', '天神山城落入舊臣之手，備前有了新主人。', [[36, '宇喜多家']], 0, 1],
+    ['shigi', 1577, 10, 9, '織田家', '松永家', '信貴山城', '使者帶來最後的條件：交出那只茶釜。', '老人登上天守，城與他一起消失在火裡。', [9], 1, 1],
+    ['mimikawa', 1578, 11, 44, '島津家', '大友家', '耳川', '南下的大軍渡過了河，對岸的兵退得太乾脆。', '伏兵四起，河面上擠滿了逃命的人。', [44], 0, 1],
+    ['miki', 1580, 1, 34, '織田家', '@34', '三木城', '城裡的米已經吃完兩個月。', '城主以一死換得城兵的性命，播磨平定。', [34], 0, 1],
+    ['kaga', 1580, 11, 32, '織田家', '@32', '加賀平定', '百姓當家近百年的國，迎來了最後一個冬天。', '北陸軍攻入金澤御堂，加賀歸了織田。', [32], 0, 1],
+    ['tottori', 1581, 10, 35, '織田家', '@35', '鳥取城', '入秋前，有商人用高價把城裡的米全買走了。', '城中餓得沒有人能站起來，守將開城。', [35], 0, 1],
+    ['jingo', 1582, 10, 12, '德川家', '織田家', '甲信之亂', '甲斐和信濃忽然沒有了主人，三家的軍隊同時動了。', '三河的當主搶先一步，甲斐與駿河換了旗。', [12, 15], 0, 1],
+    ['shizu', 1583, 4, 11, '豐臣家', '織田家', '賤岳', '餘吳湖的兩岸，昔日的同僚各自紮了營。', '大軍一夜急行五十里。北之庄在火中落幕，天下有了新的主人。', [[10, '豐臣家'], [8, '豐臣家'], [9, '豐臣家'], [11, '豐臣家'], [1, '豐臣家'], [31, '豐臣家'], [34, '豐臣家'], [35, '豐臣家']], 0, 1],
+    ['komaki', 1584, 4, 0, '德川家', '豐臣家', '長久手', '兩邊都把營寨築得像城，誰先動誰就輸。', '繞道偷襲的別動隊在長久手全滅，兩雄最後在談判桌上分出高下。', [], 0, 1],
+    ['okita', 1584, 3, 43, '島津家', '龍造寺家', '沖田畷', '大軍走上了泥田中間的一條窄路。', '前後動彈不得的大軍被衝散，肥前之熊倒在陣中。', [], 1, 1],
+    ['kinai', 1585, 3, 4, '豐臣家', '雜賀眾', '紀州征伐', '鐵砲的聲音從山裡一直響到海邊。', '太田城被水圍困，紀州的鐵砲終於停了。', [4], 0, 1],
+    ['suriage', 1589, 6, 28, '伊達家', '蘆名家', '摺上原', '磐梯山下颳著西風，沙子打得人睜不開眼。', '風向忽然轉了。獨眼的年輕人走進黑川城。', [28], 0, 1],
     ['guandu', 200, 10, 51, '魏', null, '官渡', '北方的大軍連營數十里。曹營裡的糧只夠一個月。', '一夜之間烏巢的糧倉全部燒光，北方大軍不戰自潰。', []],
     ['chibi', 208, 11, 61, '吳', '魏', '赤壁', '北軍的船用鐵索連成一片。江面上，風向還是西北。', '東南風起。火船撞進連營，整條江都在燃燒。', []],
     ['weinan', 211, 8, 45, '魏', '蜀', '潼關', '西涼的騎兵出現在渭水邊，箭像雨一樣落在渡船上。', '一封塗改過的信讓西涼諸將互相猜疑，聯軍散了。', []],
@@ -45,7 +69,15 @@
   ];
   function isC(e) { return e[1] < 1000; }
   function yr(e) { return isC(e) ? e[1] + C0 : e[1]; }
-  function fid(n) { var r = null; if (n) K().fac.forEach(function (f, i) { if (!f.hide && f.n === n) r = i; }); return r; }
+  function fid(n) { // 年代劇本認固定家名（德川家在 1567 年前叫松平家）；羽柴起家後，寫著織田家的後期大事改算豐臣
+    var r = null; if (!n) return r; if (n[0] === '@') { r = V7Kuni.owner(G.state, +n.slice(1)); return r >= 0 ? r : null; } if (n === '織田家' && G.state && G.state.year >= 1585 && V7Era.on(G.state)) { var t = V7Era.fid('豐臣家'); if (t >= 0 && !K().fac[t].hide) return t; }
+    K().fac.forEach(function (f, i) { if (!f.hide && (f.al || f.n) === n) r = i; }); return r;
+  }
+  function sideN(n) { var f = fid(n); return f != null ? K().fac[f].n : n; }
+  function eraOk(s, e) { // 只在年代劇本的大事；待起的家要能起才算
+    if (e[11] && !V7Era.on(s)) return false; var w = e[9].filter(function (x) { return x.length; }); if (e[0] === 'shizu' && V7Kuni.lordOf(V7Era.fid('織田家')) === 'sg_001') return false;
+    if ((e[0] === 'shizu' || e[0] === 'tenjin') && (!V7Era.can(s, e[4]) || V7Kuni.lordOf(V7Era.fid(e[4])) === V7Hero.cid() && s.career.rankLevel < 5)) return false; if (e[0] === 'nagara' && V7Kuni.lordOf(fid(e[4])) !== 'sg_118') return false; if (e[0] === 'dainei' && V7Kuni.lordOf(fid(e[4])) !== 'sg_228') return false; return true;
+  }
   function st(s) { var c = s.flags.chr; if (!c) { c = s.flags.chr = { d: {}, p: null }; } return c; }
   function absM(s) { return s.year * 12 + s.month; }
   function at(e) { return yr(e) * 12 + e[2]; }
@@ -53,8 +85,9 @@
   function kn(k) { return K().by[k].n; }
   function get(id) { return E.filter(function (e) { return e[0] === id; })[0]; }
   function ok(s, e) { // 兩方都還在，且地方仍在當事人手上
+    if (!eraOk(s, e)) return false; if (e[0] === 'shizu' || e[0] === 'tenjin') { var B = fid(e[5]); return B != null && e[9].some(function (x) { return V7Kuni.owner(s, x[0]) === B; }); }
     var a = fid(e[4]), b = fid(e[5]); if (a == null || !lands(s, a)) return false; if (e[5] && e[5] !== e[4] && (b == null || !lands(s, b))) return false;
-    if (e[0] === 'honnoji') return V7Kuni.lordOf(a) === 'sg_001'; if (!e[5]) return true; var o = V7Kuni.owner(s, e[3]); if (o === -1) return false; if (e[9].length) return e[9].some(function (k) { return V7Kuni.owner(s, k) === b; });
+    if (e[0] === 'honnoji') return V7Kuni.lordOf(a) === 'sg_001'; if (!e[5]) return true; var o = V7Kuni.owner(s, e[3]); if (o === -1) return false; if (e[9].length && !e[9][0].length) return e[9].some(function (k) { return V7Kuni.owner(s, k) === b; });
     var A = K().kuni.filter(function (k) { return V7Kuni.owner(s, k.i) === a; }), near = o === a || o === b || V7Kuni.neighbors(e[3]).some(function (k) { var x = V7Kuni.owner(s, k); return x === a || x === b; }); return !!A.length && near;
   }
   function log(t) { G._pushLog(t); }
@@ -62,7 +95,7 @@
   function tick(s) {
     var c = st(s), n = absM(s); if (s.year === 1621 && s.month === 12 && !c.end) c.end = 1; if (c.p) { settle(s, get(c.p), false); }
     E.forEach(function (e) {
-      if (c.d[e[0]]) return; var t = at(e); if (t < n) { c.d[e[0]] = 'n'; return; }
+      if (c.d[e[0]]) return; if (e[11] && !V7Era.on(s)) return; var t = at(e); if (t < n) { c.d[e[0]] = t < (s.flags.y0 || 1560) * 12 + 1 ? 'p' : 'n'; return; }
       if (t === n + 1 && ok(s, e)) { log('【風聲】' + kn(e[3]) + '有大事將起：' + e[7]); V7Hyojo.toast('風聲：下個月' + kn(e[3]) + '恐有大事'); }
       if (t === n) { if (!ok(s, e)) { c.d[e[0]] = 'n'; return; } if (c.p) settle(s, e, false); else c.p = e[0]; }
     });
@@ -70,24 +103,25 @@
   function weak(s, f, v) { if (window.V7Nobu) K().kuni.forEach(function (k) { if (V7Kuni.owner(s, k.i) === f) V7Nobu._x.weaken(s, k.i, v); }); }
   /* flip：玩家讓史實的敗方打贏 */
   function settle(s, e, flip) {
-    var c = st(s), a = fid(e[4]), b = fid(e[5]), t; if (c.p === e[0]) c.p = null; c.d[e[0]] = flip ? 'x' : 'h'; if (a == null) return '';
-    if (flip) { t = e[0] === 'honnoji' ? '叛軍被擊退，' + e[4] + '的家主走出了火場。這一夜，歷史拐了個彎。' : e[5] + '反敗為勝！' + e[4] + '倉皇退兵，往後的故事沒有人說得準。'; if (e[0] !== 'honnoji') weak(s, a, { cut: 0.18, mor: 12 }); log('【天下大事】' + e[6] + '：' + t); return t; }
+    var c = st(s), a = fid(e[4]), b = fid(e[5]), t; if (c.p === e[0]) c.p = null; c.d[e[0]] = flip ? 'x' : 'h'; if (a == null && !(e[9][0] || []).length) return '';
+    if (flip) { t = e[4] === e[5] ? '叛軍被擊退，' + sideN(e[4]) + '的家主走出了火場。這一夜，歷史拐了個彎。' : sideN(e[5]) + '反敗為勝！' + sideN(e[4]) + '倉皇退兵，往後的故事沒有人說得準。'; if (e[4] !== e[5]) weak(s, a, { cut: 0.18, mor: 12 }); log('【天下大事】' + e[6] + '：' + t); return t; }
     t = e[8]; if (b != null && b !== a) {
-      e[9].forEach(function (k) { if (V7Kuni.owner(s, k) === b) { (s.flags.facOv = s.flags.facOv || {})[k] = a; } }); weak(s, b, { cut: 0.15, mor: 12 });
+      var W = {}; e[9].forEach(function (k) { if (!k.length || !V7Era.on(s)) return; var o = V7Kuni.owner(s, k[0]); if (o >= 0 && (o === b || e[0] === 'joraku' || e[0] === 'okehazama')) (W[k[1]] = W[k[1]] || []).push(k[0]); });
+      e[9].forEach(function (k) { if (k.length) return; if (V7Kuni.owner(s, k) === b) { (s.flags.facOv = s.flags.facOv || {})[k] = a; } }); weak(s, b, { cut: 0.15, mor: 12 }); Object.keys(W).forEach(function (h) { if (!V7Era.rise(s, h, W[h]) && a != null) W[h].forEach(function (k) { if (V7Kuni.owner(s, k) === b && e[0] === 'joraku') (s.flags.facOv = s.flags.facOv || {})[k] = a; }); });
     }
-    if (e[10] && b != null && lands(s, b) && window.V7House && V7House.fallen) V7House.fallen(s, b, e[6]); log('【天下大事】' + e[6] + '：' + t); return t;
+    if (e[10] && b != null && lands(s, b) && window.V7House && V7House.fallen) { if (e[0] === 'honnoji' && V7Era.on(s) && V7Hero.cid() !== 'sg_002') { (s.flags.dead = s.flags.dead || {}).sg_002 = 1; V7Kuni.syncDead(s); } V7House.fallen(s, b, e[6]); } log('【天下大事】' + e[6] + '：' + t); return t;
   }
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
     var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (c && c.end === 1 && !c.p && !s.pendingEventId && !s.ending && !V7Campaign.busy && !V7War.busy && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return era(s, c); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
-    var a = fid(e[4]), b = fid(e[5]), me = V7Kuni.myFac(s), d = (s.flags.kuni || 0) === e[3] ? 0 : V7Map.days(s.flags.kuni || 0, e[3]) || 99, can = d <= 10 && !s.flags.sick, B = [], A = [], hon = e[0] === 'honnoji', o = V7Kuni.owner(s, e[3]);
-    if (can && !hon && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + e[x[1] === 'a' ? 4 : 5] + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
-    if (can && hon) { B.push('衝進火場救人' + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
+    var a = fid(e[4]), b = fid(e[5]), me = V7Kuni.myFac(s), d = (s.flags.kuni || 0) === e[3] ? 0 : V7Map.days(s.flags.kuni || 0, e[3]) || 99, can = d <= 10 && !s.flags.sick, B = [], A = [], hon = e[4] === e[5], o = V7Kuni.owner(s, e[3]);
+    if (can && !hon && a != null && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + sideN(e[x[1] === 'a' ? 4 : 5]) + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
+    if (can && hon) { B.push((e[0] === 'honnoji' ? '衝進火場救人' : '趕去救家主') + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
     var face = [a, b].filter(function (f, i, L) { return f != null && L.indexOf(f) === i; }).map(function (f) { var u = V7Axis.face(V7Kuni.lordOf(f)); return u ? '<img src="' + u + '" alt="" style="width:110px;height:110px;object-fit:cover;object-position:top;border-radius:10px;margin:0 8px">' : ''; }).join('');
     var i = await V7SanCamp.card('<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '</p><p>' + face + '</p><p>' + esc(e[7]) + '</p>', B), pick = A[i], flip = false, r = null; s = G.state; c = st(s); if (c.p !== e[0]) return;
     if (pick) {
       c.p = null; c.d[e[0]] = 'h'; s.flags.kuni = e[3]; if (d) G.advanceDays(d); if (G.state.ending) return R();
-      if (pick === 'hon') r = await new Promise(function (go) { V7Grid2.brawl(G, R, { n: 6, lv: 3, name: '桔梗紋的兵', title: '本能寺', solo: true, cls: 'spear', scene: 'dojo', done: function (w) { go({ won: w, alive: w }); } }); });
+      if (pick === 'hon') r = await new Promise(function (go) { V7Grid2.brawl(G, R, { n: 6, lv: 3, name: e[0] === 'honnoji' ? '桔梗紋的兵' : '叛軍的兵', title: e[6], solo: true, cls: 'spear', scene: 'dojo', done: function (w) { go({ won: w, alive: w }); } }); });
       else { var f = pick === 'a' ? a : b, foe = pick === 'a' ? b : a; r = await V7Campaign.serve(e[3], o === f ? 'def' : 'atk', f, foe); }
       s = G.state; flip = !!(r && (pick === 'a' ? false : r.won)); if (r) reward(s, pick === 'hon' ? a : pick === 'a' ? a : b, r, e);
     }
@@ -102,14 +136,22 @@
   function reward(s, f, r, e) {
     var good = r.won || r.alive && r.kill > 250, l = V7Kuni.lordOf(f), me = V7Kuni.myFac(s); if (!good) { r.t = '你在亂軍中負傷退下。'; return; }
     s.stats.名望 = cl(s.stats.名望 + (r.won ? 6 : 3), 0, 100); if (l) s.affinity[l] = cl((s.affinity[l] || 0) + 12, 0, 100); if (me === f) V7Hyojo.addMerit(s, r.won ? 150 : 60, e[6] + '參戰'); else s.gold += r.won ? 200 : 80;
-    r.t = '名望 +' + (r.won ? 6 : 3) + '、' + e[f === fid(e[4]) ? 4 : 5] + '家主好感 +12' + (me === f ? '、功勳 +' + (r.won ? 150 : 60) : '、謝禮 ' + (r.won ? 200 : 80) + ' 貫');
+    r.t = '名望 +' + (r.won ? 6 : 3) + '、' + sideN(e[f === fid(e[4]) ? 4 : 5]) + '家主好感 +12' + (me === f ? '、功勳 +' + (r.won ? 150 : 60) : '、謝禮 ' + (r.won ? 200 : 80) + ' 貫');
   }
   function draw() {
     var b = $('chron-panel'); if (!b || !K()) return; var s = G.state, c = st(s), n = absM(s), T = { h: '照史實', x: '改寫', n: '沒有發生' };
     var row = function (e) { var d = c.d[e[0]], soon = !d && at(e) - n <= 12; return '<tr style="opacity:' + (d === 'n' ? 0.5 : 1) + '"><td>' + yr(e) + ' 年 ' + e[2] + ' 月</td><td>' + (d || soon ? '<b>' + esc(e[6]) + '</b>' : '？？？') + '</td><td>' + (d || soon ? kn(e[3]) : '') + '</td><td>' + (d ? '<span style="color:' + (d === 'x' ? '#c7681a' : d === 'h' ? '#0f7a5a' : '#777') + '">' + T[d] + '</span>' : soon ? '風雨欲來' : '') + '</td></tr>'; };
-    b.innerHTML = '<p>史上的大事會照年份發生。發生的前一個月會有風聲，當月人在十日路程內就能投入任一方。讓敗方打贏，歷史就會改寫。當事的勢力已經滅亡時，事情就不會發生。</p>' + [['戰國', false], ['三國（1560 年相當於西元 200 年）', true]].map(function (z) { return '<details' + (z[1] === (K().by[s.flags.kuni || 0].land === 'cn') ? ' open' : '') + '><summary><b>' + z[0] + '</b></summary><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><tbody>' + E.filter(function (e) { return isC(e) === z[1]; }).sort(function (x, y) { return at(x) - at(y); }).map(row).join('') + '</tbody></table></div></details>'; }).join('');
+    b.innerHTML = '<p>史上的大事會照年份發生。發生的前一個月會有風聲，當月人在十日路程內就能投入任一方。讓敗方打贏，歷史就會改寫。當事的勢力已經滅亡時，事情就不會發生。</p>' + [['戰國', false], ['三國（1560 年相當於西元 200 年）', true]].map(function (z) { return '<details' + (z[1] === (K().by[s.flags.kuni || 0].land === 'cn') ? ' open' : '') + '><summary><b>' + z[0] + '</b></summary><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><tbody>' + E.filter(function (e) { return isC(e) === z[1] && c.d[e[0]] !== 'p' && (!e[11] || V7Era.on(s)); }).sort(function (x, y) { return at(x) - at(y); }).map(row).join('') + '</tbody></table></div></details>'; }).join('');
+  }
+  /* 年代劇本：還沒發生的大事所爭的國、當事勢力的本城，不會被別家的混戰先拿走（玩家自己動手不受限），天下才會照著史實走 */
+  function guard(s, k) {
+    if (!V7Era.on(s)) return false; var c = st(s), n = absM(s), o = V7Kuni.owner(s, k); return E.some(function (e) {
+      if (isC(e) || c.d[e[0]] || at(e) < n) return false; var a = fid(e[4]), b = fid(e[5]); if (o !== a && o !== b) return false;
+      return e[3] === k || e[9].some(function (x) { return (x.length ? x[0] : x) === k; }) || V7Kuni.capital(s, o) === k;
+    });
   }
   window.V7Chron = {
+    guard: guard,
     init: function (g, r) {
       G = g; R = r; var ref = $('dipl-card') || $('siege-card'), e = document.createElement('section'); e.className = 'card'; e.id = 'chron-card'; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>天下大事</h2><div id="chron-panel"></div>'; ref.parentNode.insertBefore(e, ref);
       var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); ask(); } catch (x) { console.error(x); } };

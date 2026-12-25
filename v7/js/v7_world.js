@@ -21,15 +21,18 @@
   /* 家臣依家名歸隊（人在別國的城，仍算自家的人） */
   var CN_LORD = { 6: 'sk_006', 7: 'sk_001', 8: 'sk_007' };
   function load() {
-    if (!P) P = fetch('./data/v7_kuni.json?v=768').then(function (r) { return r.json(); }).then(function (j) {
+    if (!P) P = Promise.all([fetch('./data/v7_kuni.json?v=768').then(function (r) { return r.json(); }), V7Era.load()]).then(function (a) { var j = a[0];
       K = j; K.by = {}; K.kuni.forEach(function (q) { q.f0 = q.f; K.by[q.i] = q; }); K.fac0 = K.fac.slice(); K.scen = 'oni'; if (G && G.state) apply(G.state); return K;
     });
     return P;
   }
   function apply(s) {
-    if (!K || !s) return; var sc = (s.flags && s.flags.scen) || 'oni'; if (K.scen === sc) return; K.scen = sc;
+    if (!K || !s) return; var sc = (s.flags && s.flags.scen) || 'oni'; if (K.scen !== sc) build(s, sc); V7Era.sync(s);
+  }
+  function build(s, sc) {
+    K.scen = sc;
     K.fac.length = 0; K.fac0.forEach(function (f) { K.fac.push(f); }); K.kuni.forEach(function (q) { q.f = q.f0; });
-    if (sc !== 'sengoku') return;
+    if (V7Era.on(s)) V7Era.build(s, K); else if (sc !== 'sengoku') return; else
     HOUSES.forEach(function (h, i) {
       var c = chr(h[2]), idx = i === 0 ? 0 : 8 + i, ks = h.slice(3);
       K.fac[idx] = { n: h[0], c: h[1], lordId: h[2], lord: c ? c.name : '', per: c ? String(c.tag).split('/').slice(1).join('・') : '', dip: '中立', motto: '' };
@@ -40,16 +43,16 @@
   function chr(id) { return G ? G.getCharacterById(id) : null; }
   function owner(s, i) { var f = s.flags || {}; if (f.conq && f.conq[i]) return -1; return f.facOv && f.facOv[i] != null ? f.facOv[i] : K.by[i].f; } // -1＝主角自己的領地
   function lordOf(f) { if (!K || !K.fac[f]) return null; var hs = G && G.state && G.state.flags && G.state.flags.hs; if (hs && hs.lord[f]) return hs.lord[f]; if (CN_LORD[f]) return CN_LORD[f]; if (K.fac[f].lordId) return K.fac[f].lordId; return f === 0 ? 'sg_001' : 'lord_' + f; }
-  function kuniOf(c) { if (!c) return 0; if (CASTLE[c.初始據點] != null) return CASTLE[c.初始據點]; if (K) { var q = K.kuni.filter(function (k) { return k.n === c.初始據點; })[0]; if (q) return q.i; } return 0; }
+  function kuniOf(c) { if (!c) return 0; if (c._k != null) return c._k; if (CASTLE[c.初始據點] != null) return CASTLE[c.初始據點]; if (K) { var q = K.kuni.filter(function (k) { return k.n === c.初始據點; })[0]; if (q) return q.i; } return 0; }
   function heroId(s) { return s && s.hero && s.hero.cid; }
   /* 被斬首的人從名冊移到墓園，之後不會再出現；換存檔或重開時還原 */
   var grave = {};
-  function syncDead(s) { var d = (s && s.flags && s.flags.dead) || {}, L = G && G.data && G.data.characters; if (!L) return; Object.keys(grave).forEach(function (id) { if (!d[id]) { L.push(grave[id]); delete grave[id]; } }); Object.keys(d).forEach(function (id) { var i = L.findIndex(function (c) { return c.id === id; }); if (i >= 0) { grave[id] = L[i]; L.splice(i, 1); } }); }
+  function syncDead(s) { var d = s && s.flags ? Object.assign({}, s.flags.dead, V7Era.off(s)) : {}, L = G && G.data && G.data.characters; if (!L) return; Object.keys(grave).forEach(function (id) { if (!d[id]) { L.push(grave[id]); delete grave[id]; } }); Object.keys(d).forEach(function (id) { var i = L.findIndex(function (c) { return c.id === id; }); if (i >= 0) { grave[id] = L[i]; L.splice(i, 1); } }); }
   function taken(s, id) { return id === heroId(s) || (((s.flags || {}).ret || {}).list || []).some(function (m) { return m.id === id; }); }
   function lordFac(id) { for (var i = 0; i < K.fac.length; i++) if (!K.fac[i].hide && lordOf(i) === id) return i; return null; }
   /* 人物的主家：家主本人→自家；三國看勢力欄；戰國看家名；劍豪、商人、茶人等是自由身（null） */
   function affil(c) {
-    if (!c) return null; var f = lordFac(c.id); if (f != null) return f; if (c.world === '三國') return { 魏: 6, 蜀: 7, 吳: 8 }[c.勢力] || null;
+    if (!c) return null; if (c.world !== '三國' && G && G.state && V7Era.on(G.state)) return V7Era.affil(G.state, c); var f = lordFac(c.id); if (f != null) return f; if (c.world === '三國') return { 魏: 6, 蜀: 7, 吳: 8 }[c.勢力] || null;
     if (/劍豪|浪人|茶聖|豪商|名醫|藝能|槍豪|伊賀|大三島/.test(c.tag)) return null; var h = String(c.tag).split('/')[0], i = -1; K.fac.forEach(function (x, n) { if (!x.hide && x.n === h) i = n; });
     return i >= 0 ? i : /豐臣|織田|前田/.test(h) ? 0 : K.by[kuniOf(c)].f;
   }
@@ -68,7 +71,7 @@
   function myFac(s) { var c = s.career; if (c && c.rankLevel >= 1) return c.fac != null ? c.fac : 0; return Object.keys((s.flags || {}).conq || {}).length ? -1 : null; }
   window.V7Kuni = {
     syncDead: syncDead, myFac: myFac, lordFac: lordFac, affil: affil,
-    bind: function (game) { G = game; var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 劍術: 70, 兵法: 70 } } : null; }; },
+    bind: function (game) { G = game; V7Era.attach(game); var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 劍術: 70, 兵法: 70 } } : null; }; },
     load: load, apply: function () { if (G && G.state) apply(G.state); }, get K() { return K; }, owner: owner, lordOf: lordOf, kuniOf: kuniOf, garrison: garrison, capital: capital, neighbors: neighbors, taken: taken, HOUSES: HOUSES, CASTLE: CASTLE
   };
   window.V7Hero = {

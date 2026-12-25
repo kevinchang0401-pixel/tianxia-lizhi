@@ -72,8 +72,8 @@
   var C = V7WarCards({ T: T, strike: strike, hurt: hurt, dmg: dmg, pals: pals, foesOf: foesOf, foesAt: foesAt, units: units, live: live, dist: dist, log: log, gateHit: gateHit, who: who, lvOf: lvOf, wet: wet, rng: rngOf, can: canShoot, windF: windF, free: free, gold: function () { return G.state.gold; }, pay: function (n) { G.state.gold -= n; }, get B() { return B; } });
   function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
   function cardsOf(u) { // 會的特技：能力與技藝夠就會；名將獨門看本人；一般武將最多記 14 張
-    var own = [], L = Object.keys(C).filter(function (k) { var w = C[k].who; if (w && w.split('|').indexOf(u.n) >= 0 && u.cid !== 'player') { own.push(k); return false; } return C[k].ok(u); });
-    if (u.cid === 'player') { var h = V7Hero.cid && G.getCharacterById(V7Hero.cid()); Object.keys(C).forEach(function (k) { if (C[k].who && h && C[k].who.split('|').indexOf(h.name) >= 0 && u.tac >= 3 && L.indexOf(k) < 0) L.push(k); }); if (window.V7San) V7San.warCards().forEach(function (k) { if (C[k] && L.indexOf(k) < 0) L.push(k); }); return L; }
+    var own = [], L = Object.keys(C).filter(function (k) { var w = C[k].who; if (w && w.split('|').indexOf(V7Era.orig(u.cid, u.n)) >= 0 && u.cid !== 'player') { own.push(k); return false; } return C[k].ok(u); });
+    if (u.cid === 'player') { var h = V7Hero.cid && G.getCharacterById(V7Hero.cid()); Object.keys(C).forEach(function (k) { if (C[k].who && h && C[k].who.split('|').indexOf(V7Era.orig(h.id, h.name)) >= 0 && u.tac >= 3 && L.indexOf(k) < 0) L.push(k); }); if (window.V7San) V7San.warCards().forEach(function (k) { if (C[k] && L.indexOf(k) < 0) L.push(k); }); return L; }
     var base = L.filter(function (k) { return C[k].g <= 2; }), rest = L.filter(function (k) { return C[k].g > 2; }).sort(function (a, b) { return hash(u.cid + a) - hash(u.cid + b); }).slice(0, 10); return own.concat(base, rest);
   }
   function side(u) { return B.kind === 'field' ? 'f' : u.team === B.atk ? 'a' : 'd'; }

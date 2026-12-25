@@ -25,15 +25,15 @@
   function kin(a, b) { return a && b && a.world === b.world && a.name.slice(0, 2) === b.name.slice(0, 2); }
   function score(c) { return (c.統御 || 0) + (c.政治 || 0) + (c.魅力 || 0) * 0.7 + (c.智力 || 0) * 0.5; }
   function heirs(s, f, old) { // 嫡系優先，其次同族，再其次家中最有能力的人
-    var o = chr(old), my = V7Hero.cid(), H = HEIR[old] || [], ret = ((s.flags.ret || {}).list || []).map(function (m) { return m.id; });
+    var o = chr(old), my = V7Hero.cid(), H = V7Era.on(s) && V7Era.heir(old) || HEIR[old] || [], ret = ((s.flags.ret || {}).list || []).map(function (m) { return m.id; });
     return G.data.characters.filter(function (c) { return c.id !== old && ret.indexOf(c.id) < 0 && (V7Kuni.affil(c) === f || H.indexOf(c.id) >= 0) && (V7Kuni.lordFac(c.id) == null) && !(s.flags.dead || {})[c.id]; }).map(function (c) { var i = H.indexOf(c.id); return [i >= 0 ? 1000 - i * 50 : kin(c, o) ? 500 + score(c) / 10 : score(c) / 4, c.id]; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; }).filter(function (id) { return id !== my || V7Kuni.myFac(s) === f; });
   }
   function setLord(s, f, id) {
-    var h = hs(s), c = s.career; h.lord[f] = id; h.age[f] = AGE[id] && AGE[id] < 45 ? AGE[id] : 20 + hash(id) % 16; if (s.flags.dead) delete s.flags.dead[id];
+    var h = hs(s), c = s.career; h.lord[f] = id; h.age[f] = V7Era.on(s) && V7Era.age(s, id) != null ? V7Era.age(s, id) : AGE[id] && AGE[id] < 45 ? AGE[id] : 20 + hash(id) % 16; if (s.flags.dead) delete s.flags.dead[id];
     if (c && c.rankLevel >= 1 && (c.fac || 0) === f) { c.lordId = id; c.lordName = nm(id); if (s.affinity[id] == null) s.affinity[id] = 0; s.affinity[id] = Math.max(20, s.affinity[id]); }
   }
   function die(s, f, why) {
-    var h = hs(s), old = V7Kuni.lordOf(f), H = heirs(s, f, old), me = V7Kuni.myFac(s), n = K().fac[f].n; delete h.ill[f]; if (!H.length) { h.age[f] = 50; return false; }
+    var h = hs(s), old = V7Kuni.lordOf(f); V7Era.child(s, old); var H = heirs(s, f, old), me = V7Kuni.myFac(s), n = K().fac[f].n; delete h.ill[f]; if (!H.length) { h.age[f] = 50; return false; }
     var mine = me === f && V7Hero.cid() && H[0] === V7Hero.cid(), c = H.filter(function (id) { return id !== V7Hero.cid(); }); (s.flags.dead = s.flags.dead || {})[old] = 1;
     if (!mine && !c.length) { mine = me === f; if (!mine) return false; }
     log('【訃報】' + n + '家主' + nm(old) + (why ? '於' + why + '身故' : '病逝') + '，享年 ' + Math.floor(h.age[f]) + '。'); if (c.length) setLord(s, f, c[0]); V7Kuni.syncDead(s);
@@ -51,7 +51,7 @@
     var mates = V7Kuni.garrison(s, +Object.keys(C)[0], 14, f).filter(function (c) { return V7Kuni.affil(c) === f && c.id !== V7Hero.cid(); }), r = s.flags.ret = s.flags.ret || { list: [], pool: [], poolM: '' }, room = Math.min(8, n * 2 + 2);
     mates.forEach(function (c) { if (r.list.length < room && !r.list.some(function (m) { return m.id === c.id; }) && (how !== 'usurp' || (s.affinity[c.id] || 0) >= 20 || Math.random() < 0.4)) r.list.push({ id: c.id, loy: how === 'usurp' ? 45 : 65, kuni: null }); });
     s.career = null; s.flags.meirei = null; s.flags.peers = null; s.stats.名望 = Math.min(100, s.stats.名望 + (how === 'usurp' ? 3 : 12)); if (how === 'usurp') { var D = s.flags.dipl = s.flags.dipl || { rel: {}, base: {}, ally: {}, log: [], infamy: 0 }; D.infamy = (D.infamy || 0) + 12; }
-    G.addFeat({ id: 'katoku', name: how === 'usurp' ? '下剋上' : '繼承家督', path: '武士', summary: V7Hero.name() + (how === 'usurp' ? '在主君身故後奪下家督，成為一國之主。' : '在眾臣擁戴下繼承家督。') }); log('【家督】' + V7Hero.name() + '成為' + K().fac[f].n + '當主，領有 ' + n + ' 國！'); toast('你成為' + K().fac[f].n + '當主！');
+    G.addFeat(how === 'rise' ? { id: 'rise', name: '自立門戶', path: '武士', summary: V7Hero.name() + '舉起自己的旗，成為一方大名。' } : { id: 'katoku', name: how === 'usurp' ? '下剋上' : '繼承家督', path: '武士', summary: V7Hero.name() + (how === 'usurp' ? '在主君身故後奪下家督，成為一國之主。' : '在眾臣擁戴下繼承家督。') }); log('【家督】' + V7Hero.name() + '成為' + K().fac[f].n + '當主，領有 ' + n + ' 國！'); toast('你成為' + K().fac[f].n + '當主！');
   }
   function uP(s) { var r = (s.career || {}).rankLevel || 0; return cl(0.1 + ((s.abil || {}).魅力 || 40) / 300 + s.stats.名望 / 300 + (r - 6) * 0.1 + ((s.flags.ret || {}).list || []).length * 0.02, 0.05, 0.85); }
   function pend() { // 主家喪主：依身分決定你能做什麼
@@ -76,9 +76,9 @@
   }
   function lordMonth(s) {
     var h = hs(s), hero = V7Hero.cid(); K().fac.forEach(function (x, f) {
-      var id = V7Kuni.lordOf(f); if (x.hide || !id || id === hero || !lands(s, f).length || (h.pend && h.pend.f === f)) return; if (h.age[f] == null) h.age[f] = AGE[id] || 24 + hash(id) % 28; h.age[f] += 1 / 12; var a = h.age[f];
+      var id = V7Kuni.lordOf(f); if (x.hide || !id || id === hero || !lands(s, f).length || (h.pend && h.pend.f === f)) return; if (h.age[f] == null) h.age[f] = AGE[id] || 24 + hash(id) % 28; h.age[f] += 1 / 12; var a = h.age[f], era = V7Era.on(s) && V7Era.age(s, id) != null; if (era) a = h.age[f] = V7Era.age(s, id);
       if (h.ill[f] != null) { h.ill[f]--; if (h.ill[f] <= 0) die(s, f); return; }
-      if (Math.random() < (a < 45 ? 0.0003 : (a - 44) * 0.0011)) { if (!heirs(s, f, id).length) { h.age[f] = Math.min(a, 50); return; } if (V7Kuni.myFac(s) === f) { h.ill[f] = 2 + rnd(5); log('【主君】' + nm(id) + '臥病在床，家中人心浮動。可到「仕官・晉升」探病獻藥。'); toast('主君' + nm(id) + '病倒了'); } else die(s, f); }
+      if (era ? V7Era.due(s, id) : Math.random() < (a < 45 ? 0.0003 : (a - 44) * 0.0011)) { if (era) V7Era.child(s, id); if (!heirs(s, f, id).length) { h.age[f] = Math.min(a, 50); return; } if (V7Kuni.myFac(s) === f) { h.ill[f] = 2 + rnd(5); log('【主君】' + nm(id) + '臥病在床，家中人心浮動。可到「仕官・晉升」探病獻藥。'); toast('主君' + nm(id) + '病倒了'); } else die(s, f); }
     });
   }
   function heal() { // 探病獻藥
@@ -165,7 +165,7 @@
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); setTimeout(function () { try { if (K()) pend(); } catch (e) { console.error(e); } }, 60); };
   }
   window.V7House = {
-    fallen: function (s, f, why) { var h = hs(s); if (!(h.age[f] > 0)) h.age[f] = V7House.lordAge(s, f); return V7Kuni.lordOf(f) !== V7Hero.cid() && die(s, f, why); }, init: init, heal: heal, badge: function (s) { return hs(s).ask.length; }, ism: ism, aff: aff, ill: function (s) { var f = V7Kuni.myFac(s); return f != null && f >= 0 && hs(s).ill[f] != null; }, lordAge: function (s, f) { var h = hs(s), id = V7Kuni.lordOf(f); return Math.floor(h.age[f] || AGE[id] || 24 + hash(id) % 28); },
+    fallen: function (s, f, why) { var h = hs(s); if (!(h.age[f] > 0)) h.age[f] = V7House.lordAge(s, f); return V7Kuni.lordOf(f) !== V7Hero.cid() && die(s, f, why); }, init: init, inherit: inherit, heal: heal, badge: function (s) { return hs(s).ask.length; }, ism: ism, aff: aff, ill: function (s) { var f = V7Kuni.myFac(s); return f != null && f >= 0 && hs(s).ill[f] != null; }, lordAge: function (s, f) { var h = hs(s), id = V7Kuni.lordOf(f); return V7Era.on(s) && V7Era.age(s, id) != null ? V7Era.age(s, id) : Math.floor(h.age[f] || AGE[id] || 24 + hash(id) % 28); },
     _dbg: { die: function (f) { return die(G.state, f); }, pend: pend, choose: function (a) { return choose(G.state, a); }, hs: function () { return hs(G.state); }, heirs: function (f) { return heirs(G.state, f, V7Kuni.lordOf(f)); }, month: function () { month(G.state); }, CMD: CMD, ASK: ASK, POL: POL }
   };
 })();
