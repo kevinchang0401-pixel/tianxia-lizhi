@@ -139,9 +139,10 @@
       qi: 40, maxqi: 56 + Math.round((ab.智力 || 40) / 8), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
     hero.lv10 = hl; hero.sig = st.sp && st.sp.武藝 ? '無影一閃' : null;
     units.push(hero);
-    var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k); return c && sameWorld(c); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
+    var LD = {}; V7Kuni.K.fac.forEach(function (x, f) { LD[V7Kuni.lordOf(f)] = 1; }); if (st.career && st.career.lordId) LD[st.career.lordId] = 1; LD[V7Hero.cid()] = 1; // 各家當主不會陪你打山賊
+    var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k); return c && sameWorld(c) && !LD[k]; }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; });
-    for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0) pool.push(all[i].id);
+    for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0 && !LD[all[i].id]) pool.push(all[i].id);
     pool.slice(0, nA).forEach(function (id) { units.push(charUnit(core, id, 'a')); });
     var mult = 1 + Math.random(), nE = Math.max(2, Math.min(12, Math.round(units.length * mult)));
     var C = Arena.castles[scen], gen = [];
@@ -242,6 +243,15 @@
       b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field', o.auto);
     });
   }
+  /* 街道上的妖魔：帶同伴就地討伐，done(勝, 逃) */
+  var HUNT = [['野狐', 'fox'], ['小鬼', 'oni'], ['怨靈', 'wraith'], ['竹精', 'bamboo'], ['天狗', 'tengu']];
+  function hunt(core, render, done) {
+    return loadData().then(function () {
+      if (B) return; var b = build(core, null, null), L = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), y = HUNT[rnd(HUNT.length)], n = Math.min(4, L.length + 1), i, img = '../assets/art/unit_' + y[1] + '.jpg';
+      for (i = 0; i < n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: y[0] + (n > 1 ? i + 1 : ''), side: 'e', kind: 'yokai', wid: 'claw', img: img, hp: 72 + rnd(16), atk: 17 + rnd(4), def: 1 }), { lv10: 2 + rnd(3) }));
+      b.units = L; b.scen = 'duel'; b.duel = { done: done }; return play(core, render, b, '街道討伐：' + y[0], 'field');
+    });
+  }
   function startDuel(core, render, o) {
     return loadData().then(function () {
       var b = build(core, 'arena', null), a = b.units[0];
@@ -283,7 +293,7 @@
   };
   window.V7Grid2 = {
     get busy() { return !!B; },
-    draw: draw, startDuel: startDuel, brawl: brawl, tourney: tourney,
+    draw: draw, startDuel: startDuel, brawl: brawl, hunt: hunt, tourney: tourney,
     _dbg: { load: loadData, build: build, toDuel: toDuel, charUnit: charUnit, get DATA() { return DATA; } }
   };
 })();

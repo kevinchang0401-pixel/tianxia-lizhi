@@ -228,7 +228,10 @@
     });
   }
   /* 手機版畫面比戰場窄：鏡頭跟著行動的人 */
-  function cam(x) { var w = $('.du-cw'); if (w && w.scrollWidth > w.clientWidth + 4) w.scrollTo({ left: x * cv.clientWidth / WW - w.clientWidth / 2, behavior: 'smooth' }); }
+  function cam(x, now) { // 手機畫面比戰場窄：把 x 移到中間，但自己一定要看得到
+    var w = $('.du-cw'); if (!w || w.scrollWidth <= w.clientWidth + 4) return; var v = w.clientWidth * WW / cv.clientWidth, h = B.hero;
+    if (h && B.phase === 'cmd') x = cl(x, h.x - v * 0.36, h.x + v * 0.36); w.scrollTo({ left: (x - v / 2) * cv.clientWidth / WW, behavior: now ? 'auto' : 'smooth' });
+  }
   function bar(h) { var b = $('#du-bar'); if (b) b.innerHTML = h; }
   function menu() {
     B.phase = 'cmd'; B.sel = null; var h = B.hero, L = cardsOf(h), nf = foes(h).sort(function (a, b) { return D(h, a) - D(h, b); })[0]; cam(nf ? h.x * 0.6 + nf.x * 0.4 : h.x);
@@ -371,7 +374,7 @@
   }
   function prep() {
     return new Promise(function (res) {
-      var h = B.hero, W = B.o.weapons || [], i = Math.max(0, W.findIndex(function (w) { return w.on; })), d = document.createElement('div'); d.className = 'du-m'; ov.appendChild(d); cam(500);
+      var h = B.hero, W = B.o.weapons || [], i = Math.max(0, W.findIndex(function (w) { return w.on; })), d = document.createElement('div'); d.className = 'du-m'; ov.appendChild(d); cam(h.x, 1);
       function draw() {
         d.innerHTML = '<div><h3>' + esc(B.o.title || '個人戰') + '</h3><div>對手：' + B.U.filter(function (u) { return u.side === 'e'; }).map(function (u) { return esc(u.name) + '（' + C[u.cls].n + '）'; }).join('、') + '</div>' + (W.length ? '<div class="du-wp">' + W.map(function (w, j) { return '<button data-w="' + j + '" class="' + (j === i ? 'on' : '') + '">' + esc(w.name) + '　' + C[w.cls].n + '　' + C[w.cls].art + ' Lv' + w.lv + '</button>'; }).join('') + '</div><div>開戰後不能換武器。</div>' : '') + '<div class="du-b" style="margin:12px 0 0"><button data-go="1"><b>開戰</b></button></div></div>';
       }

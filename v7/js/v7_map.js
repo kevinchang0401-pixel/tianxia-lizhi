@@ -228,7 +228,7 @@
         '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(f.dip || '') + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + V7Yoko.ride(rt[0]) + ' 天' + (V7Yoko.spd() ? '（騎馬）' : '') + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));
-      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + V7Yoko.ride(rt[0]) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '');
+      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + V7Yoko.ride(rt[0]) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, V7Yoko.ride(rt[0]));
       var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
@@ -242,9 +242,9 @@
     } else if (t === 'army') { h = V7Roads.info(G.state, k) || '這支軍隊已經散去。';
     } else if (t === 'sp' || t === 'free') { h = V7Land.info(sel, lock);
     } else if (t === 'yokai') {
-      h = '<b>遊蕩妖魔</b><br>街道上有妖氣聚集，放著不管會擾民。<br><button class="btn-primary" id="mp-yk">討伐（格子戰）</button>';
+      h = '<b>遊蕩妖魔</b><br>街道上有妖氣聚集，放著不管會擾民。<br><button class="btn-primary" id="mp-yk"' + (lock ? ' disabled' : '') + '>出城討伐（來回約 ' + ykDays(yokai[+k]) + ' 天）</button>';
     }
-    box.innerHTML = h; if (t === 'sp' || t === 'free') V7Land.bind(box, sel);
+    box.innerHTML = h; if (t === 'kuni' && q.land === 'cn' || t !== 'kuni' && view === 'cn') V7Term.fix(box, 1); if (t === 'sp' || t === 'free') V7Land.bind(box, sel);
     box.querySelectorAll('[data-war]').forEach(function (e) { e.onclick = function () { var v = e.dataset.war.split('|'); V7Roads.joinWar(v[0], v[1]); }; if (lock) e.disabled = true; });
     box.querySelectorAll('[data-buy],[data-sell]').forEach(function (e) { e.onclick = function () { V7Roads.trade(G.state, e.dataset.buy ? 'buy' : 'sell', e.dataset.buy || e.dataset.sell); }; if (lock) e.disabled = true; });
     var b;
@@ -254,7 +254,7 @@
     if ((b = $('mp-go'))) b.onclick = function () { travelLoc(k); };
     if ((b = $('mp-trip'))) b.onclick = function () { trip(+k); };
     if ((b = $('mp-castle'))) b.onclick = function () { window.V7Town.openFac('jisha', 'grid2-card'); };
-    if ((b = $('mp-yk'))) b.onclick = function () { yokai.splice(+k, 1); sel = null; window.V7Town.openFac('jisha', 'grid2-card'); };
+    if ((b = $('mp-yk'))) b.onclick = function () { var z = yokai[+k], n = ykDays(z); if (busy || !z) return; yokai.splice(+k, 1); sel = null; hunt().then(function (x) { G.advanceDays(n + x); R(); window.V7Map.show(host, G, R, true); }); };
     if ((b = $('mp-atk'))) b.onclick = function () { if (window.V7Siege) window.V7Siege.preset(k, 'atk'); window.V7Town.openFac('shiro', 'siege-card'); };
     if ((b = $('mp-def'))) b.onclick = function () { if (window.V7Siege) window.V7Siege.preset(k, 'def'); window.V7Town.openFac('shiro', 'siege-card'); };
   }
@@ -268,14 +268,27 @@
   /* 遠行：一天一天走，路上會遇到人、關所、妖魔與行軍；抵達下一國時可以停 */
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var lastP = null;
+  function hunt() { // 討伐妖魔，打完才往下走
+    return new Promise(function (ok) { V7Grid2.hunt(G, R, function (won, flee) {
+      var s = G.state; if (won) { s.gold += 60; s.stats.名望 = Math.min(100, s.stats.名望 + 3); G._pushLog('在街道上討伐了妖魔，沿路村子送來謝禮 60 貫。名望 +3。'); } else if (!flee) { var l = Math.min(s.gold, 50); s.gold -= l; G._pushLog('討伐妖魔失利，丟了 ' + l + ' 貫，養傷 3 日。'); }
+      V7Hyojo.toast(won ? '討伐成功！貫 +60、名望 +3' : flee ? '甩開了妖魔' : '討伐失利，養傷 3 日'); ok(won ? 0 : flee ? 1 : 3);
+    }); });
+  }
+  function tripWarn(s, n) { // 出遠門前提醒主命期限與評定
+    var m = s.flags.meirei, d = (s.flags.travelDays || 0) + 1, a = s.year * 12 + s.month, o = [], c = s.career && s.career.rankLevel >= 1;
+    if (m && m.due != null) { var left = (m.due - a) * 30 + 11 - d; if (n > left) o.push('主命只剩 ' + Math.max(0, left) + ' 天，走到那裡就過期了'); else if (n * 2 > left) o.push('主命剩 ' + left + ' 天，去了再回來會超過期限'); }
+    if ((c || m) && !V7Hyojo.irreg(s)) { var k = s.month % 2 ? (d <= 5 ? 0 : 2) : 1, t = k * 30 + 5 - d; if (k && n * 2 > t) o.push('來回約 ' + n * 2 + ' 天，趕不上 ' + ((s.month + k - 1) % 12 + 1) + ' 月的' + V7Hyojo.meetName(s)); }
+    return o.length ? '<br><small style="color:#b03a1a;font-weight:700">' + o.join('；') + '。</small>' : '';
+  }
   async function glide() { // 主角從上一天的位置走到今天的位置；快走出畫面時鏡頭跟上
     var to = mpos, fr = lastP && Math.hypot(lastP[0] - to[0], lastP[1] - to[1]) < 90 ? lastP : to, n = 8; for (var i = 1; i <= n; i++) { mpos = [fr[0] + (to[0] - fr[0]) * i / n, fr[1] + (to[1] - fr[1]) * i / n]; var h = $('mp-flag'); if (!h || i === n) drawLayer(); else { h.setAttribute('transform', 'translate(' + mpos[0] + ' ' + mpos[1] + ') scale(' + px() + ')'); var sv = h.querySelector('svg'); if (sv) sv.setAttribute('viewBox', (Math.floor(performance.now() / 90) % 5) * 256 + ' 0 256 256'); } if (host && vb && $('mp-svg')) { var dx = mpos[0] - vb[0] - vb[2] / 2, dy = mpos[1] - vb[1] - vb[3] / 2; if (Math.abs(dx) > vb[2] * 0.22 || Math.abs(dy) > vb[3] * 0.2) setVb([vb[0] + dx * 0.16, vb[1] + dy * 0.16, vb[2]]); } await wait(26); }
     mpos = to; lastP = to;
   }
+  function ykDays(z) { if (!z) return 0; var c = curKuni(G.getState()), o = [z[2], z[3]].map(function (i) { return i === c ? 0 : route(c, i)[0] || 0; }); return Math.max(2, 2 * V7Yoko.ride(Math.min(o[0], o[1])) + V7Yoko.ride(V7Roads.legDays(z[2], z[3]))); }
   async function trip(to) {
-    var s = G.getState(), rt = route(curKuni(s), to); if (rt[0] == null || busy) return; var seq = rt[1], sl = seaLeg(seq), st = G.state, tot = 0, at = seq[0], why = ''; if (sl) st.gold -= fare(sl);
+    var s = G.getState(), rt = route(curKuni(s), to); if (rt[0] == null || busy) return; var seq = rt[1], sl = seaLeg(seq), st = G.state, tot = 0, at = seq[0]; if (sl) st.gold -= fare(sl);
     var st0 = flagPos(G.getState()); lastP = st0; delete tf(st).pos; busy = true; stopReq = false; info(); var sb = $('mp-stop'); if (sb && seq.length > 2) { sb.style.display = ''; sb.textContent = '在下一國停下'; }
-    async function days(n) { for (; n > 0 && !G.state.ending; n--) { G.advanceDays(1); tot++; } }
+    async function days(n) { for (; n > 0 && !G.state.ending; n--) { G.advanceDays(1); tot++; } V7Town.refresh(); }
     try {
       for (var i = 1; i < seq.length && !G.state.ending; i++) {
         var a = K.by[seq[i - 1]], b = K.by[seq[i]], sea = a.land !== b.land, n = V7Yoko.ride(V7Roads.legDays(a.i, b.i)), p0 = i === 1 ? st0 : [a.x, a.y], met = {};
@@ -283,19 +296,19 @@
           var t = d / n; mpos = i === 1 && Math.hypot(p0[0] - a.x, p0[1] - a.y) > 8 || sea ? [p0[0] + (b.x - p0[0]) * t, p0[1] + (b.y - p0[1]) * t] : along(way(a.i, b.i), t); await days(1); if (!sea && landOf(a.i) === view) await glide(); else await wait(70); if (sea) continue;
           var y = (yokai || []).findIndex(function (z) { return (z[2] === a.i && z[3] === b.i || z[2] === b.i && z[3] === a.i); });
           if (y >= 0 && d === Math.ceil(n / 2)) {
-            yokai.splice(y, 1); var v = await V7Roads.ask({ t: '街道上的妖氣', d: '天還沒黑，路上卻一個人也沒有。前方的霧裡有東西在動。', img: '../assets/art2/hero/m_exorcist_sengoku.webp', o: [['拔刀討伐（在此停下，進入格子戰）', 'f'], ['繞開這段路（+2 日）', 'r']] });
-            if (v === 'f') { why = 'yokai'; if (t >= 0.5) at = b.i; break; } await days(2); continue;
+            yokai.splice(y, 1); var v = await V7Roads.ask({ t: '街道上的妖氣', d: '天還沒黑，路上卻一個人也沒有。前方的霧裡有東西在動。', img: '../assets/art2/hero/m_exorcist_sengoku.webp', o: [['拔刀討伐', 'f'], ['繞開這段路（+2 日）', 'r']] });
+            await days(v === 'f' ? await hunt() : 2); continue;
           }
           var A = V7Roads.arms(G.state).find(function (x) { return !met[x.id] && x.d < x.n && x.d > 0 && (x.a === b.i && x.b === a.i && x.d / x.n + t >= 1 || x.a === a.i && x.b === b.i && Math.abs(x.d / x.n - t) < 0.2); });
           if (A) { met[A.id] = 1; await days(await V7Roads.meetArmy(G.state, A)); continue; }
           if (d < n && Math.random() < 0.055) await days(await V7Roads.encounter(G.state, t < 0.5 ? a.i : b.i));
         }
-        if (why) break; at = b.i; if (stopReq) break;
+        at = b.i; if (stopReq) break;
       }
     } catch (e) { console.error('v7 trip', e); }
     mpos = null; busy = false; tf(G.state).kuni = at; if (at === 0) G.moveTo('loc_kiyosu'); view = landOf(at); vb = null;
     spend(0, (sl ? '搭船（' + sl[2] + '，船費 ' + fare(sl) + ' 貫）並' : '') + '沿街道遠行 ' + tot + ' 天，抵達' + K.by[at].n + '・' + K.by[at].castle + '。'); yokai = null; sel = 'kuni:' + at; R();
-    if (why) window.V7Town.openFac('jisha', 'grid2-card'); else window.V7Map.show(host, G, R, true);
+    window.V7Map.show(host, G, R, true); V7Town.refresh();
   }
   function travelLoc(id) {
     var s = G.getState(), cur = curKuni(s), pts = [], n = 0;
@@ -361,6 +374,7 @@
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { drawLayer(); info(); } },
     bind: function (game) { G = game; return load(); }, days: function (a, b) { var n = route(a, b)[0]; return n ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
+    state: function () { return G && G.state; },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }
   };
 })();

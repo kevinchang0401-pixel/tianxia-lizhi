@@ -96,7 +96,7 @@
   }
   function list() {
     var s = G.state, L = steps(s), S = sg(s), c = current(s); if (!L || !idle(s)) return;
-    V7SanCamp.card('<h2>' + esc(V7Hero.name()) + '的人生</h2><div class="sga-l">' + L.slice().sort(function (x, y) { return x.y[0] - y.y[0]; }).map(function (p) { var d = S.d[p.id], x = S.x[p.id]; return '<div' + (x ? ' style="opacity:.45"' : '') + '><i>' + p.y[0] + '</i>' + (d || p === c ? '<b>' + esc(p.t) + '</b>' : x ? esc(p.t) : '？？？') + '　' + (d === 'past' ? '往事' : d ? '✓' : x ? '錯過了' : p === c ? '<small>' + esc(hintOf(s, p)) + '</small>' : '') + '</div>'; }).join('') + '</div>', ['關閉']);
+    V7SanCamp.card('<h2>' + esc(V7Hero.name()) + '的人生</h2><div class="sga-l">' + L.slice().sort(function (x, y) { return x.y[0] - y.y[0]; }).map(function (p) { var d = S.d[p.id], x = S.x[p.id]; return '<div' + (x ? ' style="opacity:.45"' : '') + '><i>' + (d || p === c || p.y[2] === p.y[0] ? p.y[0] : p.y[0] + '～' + p.y[2]) + '</i>' + (d || p === c ? '<b>' + esc(p.t) + '</b>' : x ? esc(p.t) : '？？？') + '　' + (d === 'past' ? '往事' : d ? '✓' : x ? '錯過了' : p === c ? '<small>' + esc(hintOf(s, p)) + '</small>' : '') + '</div>'; }).join('') + '</div>', ['關閉']);
   }
   function check() { var s = G && G.state; if (!s || !V7Kuni.K) return; chip(s); if (!steps(s) || !idle(s)) return; var p = current(s), S = sg(s); if (!p || absD(s) < S.t || p.need && p.need(s) || p.k != null && s.flags.kuni !== p.k) return; play(p); }
   window.V7Saga = { stage: stage,

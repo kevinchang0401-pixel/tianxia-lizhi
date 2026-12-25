@@ -87,7 +87,7 @@
       '#cp-bt{background:#fbf5e6;border-radius:10px;padding:8px}@media(max-width:900px){.cp-g{grid-template-columns:1fr}}';
     document.head.appendChild(e);
   }
-  function frame(html, bg) { css(); if (!ov) { ov = document.createElement('div'); ov.id = 'cp-ov'; document.body.appendChild(ov); } ov.style.backgroundImage = 'linear-gradient(#1a130ec0,#1a130ee8),url(../assets/art2/bg/' + (bg || (K().by[camp().k].land === 'cn' ? 'bg_council_cn' : 'bg_council_jp')) + '.webp)'; ov.innerHTML = '<div id="cp-in">' + html + '</div>'; }
+  function frame(html, bg) { css(); if (!ov) { ov = document.createElement('div'); ov.id = 'cp-ov'; document.body.appendChild(ov); } ov.style.backgroundImage = 'linear-gradient(#1a130ec0,#1a130ee8),url(../assets/art2/bg/' + (bg || 'bg_council_jp').replace('_jp', K().by[camp().k].land === 'cn' ? '_cn' : '_jp') + '.webp)'; ov.innerHTML = '<div id="cp-in">' + html + '</div>'; V7Term.fix(ov); }
   function close() { if (ov) { ov.remove(); ov = null; } }
   function on(q, f) { ov.querySelectorAll(q).forEach(function (e) { if (e.tagName === 'INPUT' || e.tagName === 'SELECT') e.onchange = function () { f(e.dataset, e.value); }; else e.onclick = function () { f(e.dataset); }; }); }
   function pic(id) { var i = face(id); return i ? '<img src="' + esc(i) + '" alt="">' : '<i>' + esc(nameOf(id).charAt(0)) + '</i>'; }
@@ -135,7 +135,7 @@
       if (C.plan === 'raid') { if (ok) { C.fx.confuse = 2; res = '拂曉奇襲得手，敵營一片混亂！'; } else { C.cmd.forEach(function (c) { c.mor -= 15; }); res = '敵軍早有防備，奇襲撲了個空。我軍士氣 −15。'; } }
       if (C.plan === 'fire') { if (ok) { C.en.forEach(function (e) { e.sol = Math.round(e.sol * 0.85); }); C.ef = Math.ceil(C.ef / 2); res = '輜重燒了一整夜，敵兵 −15%，存糧減半！'; } else { C.cmd.forEach(function (c) { c.sol = Math.round(c.sol * 0.94); }); res = '放火的人被發現了，折損了一些人手。'; } }
       if (C.plan === 'lure') { if (ok) { C.sally = 1; C.en.forEach(function (e) { e.mor -= 20; }); res = '敵軍以為我軍潰退，爭先恐後追出城來！'; } else { C.en.forEach(function (e) { e.mor = Math.min(110, e.mor + 10); }); res = '敵將看穿了佯敗，城頭上傳來一陣哄笑。'; } } if (ok) up('智力', 1); }
-    delete s.flags.pos; var sally = C.role === 'atk' ? !C.sub && (C.sally || sum(C.en) > sum(C.cmd) * 0.9 || Math.random() < 0.25) : k === 'field';
+    C.home = s.flags.kuni || 0; delete s.flags.pos; var sally = C.role === 'atk' ? !C.sub && (C.sally || sum(C.en) > sum(C.cmd) * 0.9 || Math.random() < 0.25) : k === 'field';
     if (C.role === 'atk') { var d = march(C); if (sally && d >= 4 && Math.random() < 0.6) { C.rest = Math.floor(d / 2); d -= C.rest; } if (d) { pass(d); C.stock = Math.max(0, C.stock - eat(sum(C.cmd)) * d); s = G.state; s.flags.kuni = C.k; if (C.k === 0) G.moveTo('loc_kiyosu'); } } if (gone()) return;
     (res ? V7Roads.tell(PLAN[C.plan].n, res, face(wise(C))) : Promise.resolve()).then(function () {
       if (sally) return V7Roads.tell(C.rest ? '行軍途中遭遇' : '兩軍對陣', (C.rest ? '前鋒翻過山坡，正好撞上' + fn(C.foe) + '的旗號。兩邊都來不及退。' : C.role === 'atk' ? fn(C.foe) + '不願困守，在城外擺開陣勢。' : '你打開城門，把陣勢擺在' + fn(C.foe) + '軍的去路上。') + '敵軍 ' + sum(C.en) + '，我軍 ' + sum(C.cmd) + '。擊潰總大將' + (C.spy || 1 ? '「' + nameOf(C.en[0].cid) + '」' : '') + '，敵軍就會動搖。', face(C.en[0].cid)).then(function () { return fight(C, true); });
@@ -191,6 +191,10 @@
         await V7Roads.ask({ t: C.role === 'atk' ? (C.soft ? '開城' : '勝鬨') : '敵軍退了', d: C.role === 'atk' ? (C.soft ? '城門緩緩打開，守將獨自走出來，把刀放在地上。' + cityName + '沒有再多流一滴血。' : cityName + '的天守插上了我軍的旗幟。') : '敵軍丟下一地的旗子，' + cityName + '守住了。', img: V7Hero.img(), bg: null, o: [['清點戰果：折損 ' + Math.max(0, (C.n0 || 0) - sum(C.cmd)) + '，敵損 ' + kill + '，功勳 +' + merit, 1]] });
       } else { if (!C.quit) fame(-3); await V7Roads.ask({ t: C.peace ? '議和' : C.quit ? '撤退' : '敗戰', d: C.peace ? '雙方交換誓書，各自收兵。' : C.quit ? '你下令收兵。帶得回去的人，比帶不回去的城重要。' : '兵敗如山倒。你在亂軍中被部下硬拉上馬，回頭只看得見煙。', img: V7Hero.img(), o: [['重整旗鼓：帶回 ' + sum(C.cmd) + ' 人', 1]] }); }
       wear(C); refund(C); s = G.state;
+      if (!won && C.role === 'atk') { // 沒拿下城：交惡，整軍走回出發的地方
+        var DP = s.flags.dipl; if (DP && !C.peace && C.foe >= 0) { if (DP.ally && DP.ally[C.foe]) { delete DP.ally[C.foe]; DP.rel[C.foe] = -60; } else DP.rel[C.foe] = Math.max(-100, Math.min((DP.rel[C.foe] || 0) - 20, -30)); }
+        if (C.home != null && s.flags.kuni !== C.home) { var bd = V7Map.days(C.k, C.home) || 1; G.advanceDays(bd); s = G.state; s.flags.kuni = C.home; if (C.home === 0) G.moveTo('loc_kiyosu'); G._pushLog('你帶著隊伍走了 ' + bd + ' 天，退回' + K().by[C.home].n + '。'); }
+      }
       if (C.sub) merit = Math.round(merit * 0.5); if (merit && s.career && s.career.rankLevel >= 1) V7Hyojo.addMerit(s, merit, (C.role === 'atk' ? '攻下' : '守住') + cityName);
       s.flags.camp = null; if (C.sub) { if (won) { V7Land.takeSub(s, C.k, C.sub); G._pushLog('【合戰】占下支城' + cityName + '，' + K().by[C.k].castle + '失去屏障。'); } } else window.dispatchEvent(new CustomEvent('v7siege', { detail: { mapId: 'camp', kuni: C.k, from: C.own, role: C.role, won: won, core: G } }));
       if (won) for (i = 0; i < C.taken.length; i++) await captive(C, C.taken[i]);
@@ -218,7 +222,7 @@
     s.gold -= g * v; L.forEach(function (c) { var m = ((s.flags.ret || {}).list || []).filter(function (x) { return x.id === c.cid; })[0]; if (m) m.loy = clamp(m.loy + [-4, 6, 14][v === 3 ? 2 : v], 0, 100); aff(c.cid, [0, 3, 7][v === 3 ? 2 : v]); });
   }
   function arena(t) { // 借用合戰的全螢幕戰場
-    css(); if (!ov) { ov = document.createElement('div'); ov.id = 'cp-ov'; document.body.appendChild(ov); } ov.style.backgroundImage = 'linear-gradient(#1a130ec0,#1a130ee8),url(../assets/art2/bg/bg_dojo_jp.webp)'; ov.innerHTML = '<div id="cp-in"><div class="cp-h"><span>' + esc(t) + '</span></div><div id="cp-bt"></div></div>'; return { box: document.getElementById('cp-bt'), close: close };
+    css(); if (!ov) { ov = document.createElement('div'); ov.id = 'cp-ov'; document.body.appendChild(ov); } ov.style.backgroundImage = 'linear-gradient(#1a130ec0,#1a130ee8),url(' + V7Term.img('../assets/art2/bg/bg_dojo_jp.webp') + ')'; ov.innerHTML = '<div id="cp-in"><div class="cp-h"><span>' + esc(V7Term.t(t)) + '</span></div><div id="cp-bt"></div></div>'; return { box: document.getElementById('cp-bt'), close: close };
   }
   /* 從軍／助守：在別人的軍團裡當備隊大將，只能指揮自己這一隊 */
   async function serve(k, role, f, foe, o) { // o：自己帶的兵、士氣與副將

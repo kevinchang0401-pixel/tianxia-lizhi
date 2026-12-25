@@ -163,9 +163,9 @@
   /* ================= 路上遭遇 ================= */
   function ask(o) { // {t 標題,d 內文,img,o:[[字,值,停用]]} → Promise(值)
     return new Promise(function (res) {
-      if (box) box.remove(); box = document.createElement('div'); box.id = 'rd-ov'; box.style.cssText = 'position:fixed;inset:0;z-index:8700;background:#0009;display:flex;align-items:center;justify-content:center;font-family:"Microsoft JhengHei",sans-serif';
+      if (V7Term.on()) o = Object.assign({}, o, { img: V7Term.img(o.img), bg: V7Term.img(o.bg) }); if (box) box.remove(); box = document.createElement('div'); box.id = 'rd-ov'; box.style.cssText = 'position:fixed;inset:0;z-index:8700;background:#0009;display:flex;align-items:center;justify-content:center;font-family:"Microsoft JhengHei",sans-serif';
       box.innerHTML = '<div style="width:min(94vw,640px);max-height:92vh;overflow:auto;background:#161018 ' + (o.bg ? 'url(' + o.bg + ') center/cover' : '') + ';border:2px solid #d9b45a;border-radius:12px;color:#ffe9b0"><div style="background:linear-gradient(#0004,#000d 55%);padding:16px 18px"><div style="display:flex;gap:14px;align-items:flex-end;min-height:150px">' + (o.img ? '<img src="' + o.img + '" alt="" style="height:170px;max-width:36%;object-fit:cover;object-position:top;border-radius:8px">' : '') + '<div style="flex:1"><div style="font-size:19px;font-weight:700;color:#ffd97a">' + esc(o.t) + '</div><div style="font-size:16px;line-height:1.7;margin-top:6px">' + esc(o.d) + '</div></div></div>' + o.o.map(function (b, i) { return '<button class="ax-b" data-i="' + i + '"' + (b[2] ? ' disabled' : '') + '>' + esc(b[0]) + '</button>'; }).join('') + '</div></div>';
-      document.body.appendChild(box); box.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { box.remove(); box = null; res(o.o[+b.dataset.i][1]); }; });
+      V7Term.fix(box); document.body.appendChild(box); box.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { box.remove(); box = null; res(o.o[+b.dataset.i][1]); }; });
     });
   }
   function tell(t, d, img, bg) { return ask({ t: t, d: d, img: img, bg: bg, o: [['繼續趕路', 1]] }); }

@@ -61,7 +61,7 @@
     var bg = EBG[evt.id] || BG[(evt.conditions || {}).locationId] || BG[st.locationId] || 'bg_council_jp';
     close(true);
     ov = document.createElement('div'); ov.id = 'dlg-ov';
-    ov.innerHTML = '<div id="dlg-st" style="background-image:url(../assets/art2/bg/' + bg + '.webp)"><div class="dlg-ttl">' + esc(evt.title) + '</div><div id="dlg-box"><span id="dlg-nm"></span><div id="dlg-tx"></div><div id="dlg-ch"></div></div></div>';
+    ov.innerHTML = '<div id="dlg-st" style="background-image:url(' + V7Term.img('../assets/art2/bg/' + bg + '.webp') + ')"><div class="dlg-ttl">' + esc(evt.title) + '</div><div id="dlg-box"><span id="dlg-nm"></span><div id="dlg-tx"></div><div id="dlg-ch"></div></div></div>';
     document.body.appendChild(ov); active = evt.id;
     $('dlg-tx').onclick = function () { if (typing) typing(); };
     say(a, 'none', evt.description, function () {

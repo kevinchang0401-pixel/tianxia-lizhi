@@ -58,7 +58,7 @@
     if (z === 'h') return V7Duel.K.filter(function (k) { return k.cls !== 'claw'; }).map(function (k) { return ['h:' + k.id, k.n, k.d]; }); if (z === 't') return T.map(function (x) { return ['t:' + x.id, x.n, x.d + (x.v ? '（' + x.ab + ' +' + x.v + '）' : ''), null, x.c]; });
     if (z === 'w') return V7Chron._dbg.E.map(function (e) { return ['w:' + e[0], e[6], (e[1] < 1000 ? '三國 ' : '') + e[1] + ' 年']; });
     if (z === 'm') { var L = []; K().kuni.forEach(function (q) { L.push(['m:k' + q.i, q.castle, q.n]); }); Object.keys(V7Land.SEE).forEach(function (i) { L.push(['m:z' + i, V7Land.SEE[i][0], (K().by[i] || {}).n + '・名所']); }); K().kuni.forEach(function (q) { var u = V7Land.machiName(q.i); if (u) L.push(['m:c' + q.i, u, q.n + '・町']); }); return L; }
-    if (z === 's') { var S = []; Object.keys(V7Saga._dbg.BOOK).forEach(function (c) { V7Saga._dbg.BOOK[c].forEach(function (p) { S.push(['s:' + c + ':' + p.id, p.t, jp(c, '') + '・' + p.y[0] + ' 年']); }); }); return S; }
+    if (z === 's') { var S = []; Object.keys(V7Saga._dbg.BOOK).forEach(function (c) { V7Saga._dbg.BOOK[c].forEach(function (p) { S.push(['s:' + c + ':' + p.id, p.t, jp(c, '') + '・' + p.y[0] + (p.y[2] !== p.y[0] ? '～' + p.y[2] : '') + ' 年']); }); }); return S; }
     var E = store().en || {}; return V7End.E.map(function (x) { return ['e:' + x[0], x[1], '結局・' + x[2]]; }).concat(Object.keys(store().c).filter(function (k) { return k[0] === 'e' && !/^e:v_/.test(k); }).map(function (k) { return [k, E[k.slice(2)] || '功名', '功名']; }));
   }
   var TAB = [['p', '人物札'], ['h', '秘技札'], ['t', '稱號札'], ['w', '合戰札'], ['m', '名所札'], ['s', '人生札'], ['e', '結局札']];
