@@ -19,8 +19,8 @@
  *
  * 基本用法（瀏覽器）：
  *   const trainer = new window.V7MasterTraining(charactersJson);
- *   const masters = trainer.findMasters('劍術', 80);
- *   const res = trainer.trainWithMaster(gameState, masters[0].id, '劍術');
+ *   const masters = trainer.findMasters('武藝', 80);
+ *   const res = trainer.trainWithMaster(gameState, masters[0].id, '武藝');
  * ============================================================================
  */
 (function (root, factory) {
@@ -33,7 +33,7 @@
   'use strict';
 
   var ALL_SKILLS = [
-    '劍術', '槍術', '弓術', '馬術', '砲術',
+    '武藝', '弓術', '砲術', '忍術', '馬術',
     '兵法', '算術', '交涉', '禮法', '醫術',
     '茶道', '鍛冶', '採礦', '採藥', '伐木', '漁獵', '開墾'
   ];
@@ -147,7 +147,7 @@
 
     // 同步微幅提升對應大屬性
     if (playerState.stats) {
-      if (['劍術', '槍術', '弓術', '馬術', '砲術'].indexOf(skillName) !== -1) {
+      if (['武藝', '弓術', '砲術', '忍術', '馬術'].indexOf(skillName) !== -1) {
         playerState.stats['武藝'] = clamp((playerState.stats['武藝'] || 0) + 4, 0, 100);
       } else if (['算術', '交涉', '採礦', '鍛冶'].indexOf(skillName) !== -1) {
         playerState.stats['商才'] = clamp((playerState.stats['商才'] || 0) + 4, 0, 100);

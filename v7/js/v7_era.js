@@ -16,7 +16,7 @@
   function hero(s) { return s.hero && s.hero.cid; }
   function last(L, y) { var r = null; L.forEach(function (x) { if (x[0] <= y) r = x; }); return r; }
 
-  function load() { return fetch('./data/v7_era.json?v=771').then(function (r) { return r.json(); }).then(function (j) { D = j; }); }
+  function load() { return fetch('./data/v7_era.json?v=780').then(function (r) { return r.json(); }).then(function (j) { D = j; }); }
   function attach(game) { // 把新增人物併進名冊，並記下每個人的原名
     G = game || G; var L = G && G.data && G.data.characters; if (!D || !L || !L.length || base.sg_001) return; D.people.forEach(function (p) { if (!L.some(function (c) { return c.id === p.id; })) L.push(p); });
     L.forEach(function (c) { if (D.life[c.id]) base[c.id] = { c: c, n: c.name, t: c.tag, k: c.k }; });
@@ -104,7 +104,7 @@
     V7SanCamp.card(h, q.t === 'lord' ? ['舉旗獨立，成為' + F.n + '當主（' + nm + '）', '時機未到，繼續侍奉' + from] : ['留在' + from, '轉投' + F.n]).then(function (i) {
       open = false; G.runSystem(function (s) {
         s.flags.era.ask = null; if (q.t === 'lord') { if (i !== 0) return { ok: true, message: '你按下了眾人的手，把旗子收回箱底。' }; var L = q.ks.filter(function (k) { return V7Kuni.owner(s, k) >= 0; }); if (!L.length) return { ok: false, message: '領地已經易主，錯過了時機。' }; grant(s, q.f, L); V7House.inherit(s, q.f, 'rise'); sync(s); return { ok: true, message: F.n + '從今天起獨立！' }; }
-        if (i === 1 && s.career) { var c = s.career, x = chr(lid); Object.keys(s.flags.conq || {}).forEach(function (k) { s.flags.facOv[k] = q.f; delete s.flags.conq[k]; }); c.fac = q.f; c.lordId = lid; c.lordName = x.name; c.rankLevel = Math.min(c.rankLevel, 4); var r = new window.V7RankPromotion().getRankInfo(c.rankLevel); c.rankId = r.id; c.rankName = r.name; s.affinity[lid] = Math.max(40, s.affinity[lid] || 0); s.flags.meirei = null; s.flags.peers = null; return { ok: true, message: '你帶著家人搬到新主君的城下。' }; }
+        if (i === 1 && s.career) { var c = s.career, x = chr(lid); Object.keys(s.flags.conq || {}).forEach(function (k) { s.flags.facOv[k] = q.f; delete s.flags.conq[k]; }); c.fac = q.f; c.lordId = lid; c.lordName = x.name; c.rankLevel = Math.max(2, Math.min(c.rankLevel, 4)); var r = new window.V7RankPromotion().getRankInfo(c.rankLevel); c.rankId = r.id; c.rankName = r.name; s.affinity[lid] = Math.max(40, s.affinity[lid] || 0); s.flags.meirei = null; s.flags.peers = null; return { ok: true, message: '你帶著家人搬到新主君的城下。' }; }
         return { ok: true, message: '你把信收進抽屜，照常登城。' };
       }, 0); R();
     });
@@ -113,7 +113,7 @@
   /* ---------- 開局：身分照資歷給 ---------- */
   function rankAt(s, c, f) { // 回傳 { lv, k:自己的城所在國（城主以上才有）}
     var l = D.life[c.id], y0 = s.year, al = K().fac[f].al, first = y0, avg = (c.統御 + c.武力 + c.智力 + c.政治 + c.外交 + c.魅力) / 6, a = serve(s, c.id), cap = V7Kuni.capital(s, f); l.a.forEach(function (x) { if (x[0] <= y0 && (x[1] === al || al === '豐臣家' && x[1] === '織田家') && x[0] < first) first = x[0]; });
-    var n = y0 - first, lv = Math.min(avg >= 80 ? 4 : avg >= 70 ? 3 : avg >= 58 ? 2 : 1, Math.max(1, Math.floor(n / 5))); if (n >= 25 && avg >= 64) lv = Math.max(lv, 4); if (n >= 7 && avg >= 78) lv = Math.max(lv, 4);
+    var n = y0 - first, lv = Math.min(avg >= 80 ? 4 : avg >= 70 ? 3 : 2, Math.max(2, Math.floor(n / 5))); if (n >= 25 && avg >= 64) lv = Math.max(lv, 4); if (n >= 7 && avg >= 78) lv = Math.max(lv, 4);
     if (n >= 8 && a.k !== cap && (last(l.a, y0) || [y0])[0] !== first && V7Kuni.owner(s, a.k) === f) { var top = G.data.characters.filter(function (x) { return base[x.id] && x._k === a.k && affil(s, x) === f; }).sort(function (x, z) { return z.統御 + z.政治 - x.統御 - x.政治; })[0]; if (top && top.id === c.id) return { lv: avg >= 78 ? 6 : 5, k: a.k }; }
     return { lv: lv, k: null };
   }

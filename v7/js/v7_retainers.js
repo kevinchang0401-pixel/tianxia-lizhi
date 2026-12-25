@@ -61,7 +61,7 @@
   function monthTick(core) {
     var s = core.state, r = rt(s); if (!r.list.length) return; var pay = 0;
     r.list.slice().forEach(function (m) {
-      var c = chr(m.id), sal = 20; if (s.gold >= sal) { s.gold -= sal; pay += sal; m.loy = Math.min(100, m.loy + (m.kuni != null ? 1 : 0)); } else m.loy -= 6;
+      var c = chr(m.id), sal = 5; if (s.gold >= sal) { s.gold -= sal; pay += sal; m.loy = Math.min(100, m.loy + (m.kuni != null ? 1 : 0)); } else m.loy -= 6;
       if (m.kuni != null) {
         var d = ensureDom(s, m.kuni);
         if (d) { if (d.a < 10 && Math.random() < (c.政治 || 40) / 260) d.a++; if (d.c < 10 && Math.random() < (c.魅力 || 40) / 260) d.c++; d.t = Math.min(V7Nobu.cap(s, m.kuni), (d.t || 0) + Math.round((c.統御 || 40) * 0.8)); if (d.o < 100 && Math.random() < 0.4) d.o++; if (d.w < 5 && Math.random() < (c.武力 || 40) / 900) d.w++; }
@@ -72,7 +72,7 @@
   }
   function draw() {
     var box = $('ret-panel'); if (!box || !K) return; var s = G.getState(), r = rt(s); refreshPoolLocal(s); var h = '', cp = cap(s), ids = conqIds(s);
-    h += '<p>家臣 <b>' + r.list.length + '／' + cp + '</b>　每月俸祿 20 貫／人　（上限＝身分÷2×2＋領國數×2；身分 ' + rank(s) + '、領國 ' + ids.length + '）</p>';
+    h += '<p>家臣 <b>' + r.list.length + '／' + cp + '</b>　每月俸祿 5 貫／人　（上限＝身分÷2×2＋領國數×2；身分 ' + rank(s) + '、領國 ' + ids.length + '）</p>';
     h += '<h3 style="margin:6px 0">家臣</h3>';
     if (!r.list.length) h += '<p style="color:#777">還沒有家臣。從下面的在野名簿登用人才。</p>';
     r.list.forEach(function (m) {

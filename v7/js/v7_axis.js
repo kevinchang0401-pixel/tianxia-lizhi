@@ -37,7 +37,7 @@
     trade: { n: '振興市集', a: '智力', s: '算術', t: '招商、定度量衡，讓市集熱鬧起來', good: '外地商隊決定常駐', badt: '兩家商號為攤位大打出手' },
     wall: { n: '修築城防', a: '統御', s: '鍛冶', t: '加高石垣、疏浚城壕', good: '石匠頭目帶來一批好手', badt: '一段石垣塌了，得重砌' },
     drill: { n: '操練兵卒', a: '統御', s: '兵法', t: '把新募的兵練成能上陣的隊伍', good: '兵卒士氣大振，自願加練', badt: '操練太急，傷了不少人' },
-    patrol: { n: '巡邏緝盜', a: '武力', s: '劍術', t: '肅清領內盜賊，安定人心', good: '村民主動通報賊窩', badt: '中了盜賊的埋伏' }
+    patrol: { n: '巡邏緝盜', a: '武力', s: '武藝', t: '肅清領內盜賊，安定人心', good: '村民主動通報賊窩', badt: '中了盜賊的埋伏' }
   };
   var POOL = { samurai: ['till', 'trade', 'wall', 'drill', 'patrol', 'rice', 'gun', 'spy', 'envoy', 'siege'], merchant: ['trade', 'rice', 'gun', 'envoy'], ninja: ['spy', 'spy', 'patrol', 'gun'], pirate: ['sea', 'sea', 'rice', 'patrol'] };
   var MIN = { gun: 2, spy: 2, envoy: 3, siege: 4 };
@@ -264,7 +264,7 @@
   }
 
   /* ================= 選主角 ================= */
-  var JOBS = { samurai: ['武士', { 統御: 8, 武力: 12 }, { 劍術: 15, 兵法: 10 }], merchant: ['商人', { 智力: 10, 外交: 8 }, { 算術: 18, 交涉: 12 }], ninja: ['忍者', { 武力: 8, 智力: 10 }, { 劍術: 12, 馬術: 8 }], pirate: ['海賊', { 武力: 10, 統御: 8 }, { 砲術: 14, 槍術: 8 }], exorcist: ['退魔師', { 智力: 10, 武力: 6 }, { 禮法: 16, 劍術: 6 }], doctor: ['醫者', { 智力: 12, 魅力: 6 }, { 醫術: 20 }], smith: ['鍛冶師', { 武力: 8, 政治: 6 }, { 鍛冶: 20 }], tea: ['茶人', { 魅力: 12, 外交: 6 }, { 茶道: 20, 禮法: 8 }] };
+  var JOBS = { samurai: ['武士', { 統御: 8, 武力: 12 }, { 武藝: 15, 兵法: 10 }], merchant: ['商人', { 智力: 10, 外交: 8 }, { 算術: 18, 交涉: 12 }], ninja: ['忍者', { 武力: 8, 智力: 10 }, { 忍術: 16, 武藝: 6 }], pirate: ['海賊', { 武力: 10, 統御: 8 }, { 砲術: 14, 武藝: 8 }], exorcist: ['退魔師', { 智力: 10, 武力: 6 }, { 禮法: 16, 武藝: 6 }], doctor: ['醫者', { 智力: 12, 魅力: 6 }, { 醫術: 20 }], smith: ['鍛冶師', { 武力: 8, 政治: 6 }, { 鍛冶: 20 }], tea: ['茶人', { 魅力: 12, 外交: 6 }, { 茶道: 20, 禮法: 8 }] };
   var N = null;
   function newGame(first) {
     css(); close(); N = N || { tab: 'jp', cid: 'sg_019', scen: 'y1560', job: 'samurai', sex: 'm', w: 'sengoku', name: '', k: 0, serve: 1, q: '' }; N.first = first === true; ov = document.createElement('div'); ov.id = 'ax-ov'; document.body.appendChild(ov); page();
@@ -304,7 +304,7 @@
       s.flags.ret = { list: G.data.characters.filter(function (x) { return x.id !== c.id && facOf(x) === f && (x.world === '三國') === (c.world === '三國'); }).sort(function (a, b) { return b.統御 + b.武力 - a.統御 - a.武力; }).slice(0, era ? clamp(own.length * 2 + 2, 4, 10) : 4).map(function (x, i) { return { id: x.id, loy: 80, kuni: null, mer: [950, 750, 380, 320][i] || 200, m0: [950, 750, 380, 320][i] || 200, rk: i < 2 ? 3 : 2 }; }), pool: [], poolM: '' };
       own.forEach(function (i) { V7Naisei._dbg.dom(i).t = 700; });
     } else if (c && f != null && N.serve) {
-      var h = V7Kuni.capital(s, f), E = era ? V7Era.rankAt(s, c, f) : null, lv = avg >= 80 ? 3 : avg >= 70 ? 2 : 1, l = V7Kuni.lordOf(f); if (E) lv = E.lv; s.affinity[l] = 40; s.stats.名望 = [15, 20, 25, 38, 48, 58, 68][lv]; s.career = { lordId: l, lordName: chr(l).name, fac: f, rankLevel: lv, rankId: rp.getRankInfo(lv).id, rankName: rp.getRankInfo(lv).name, merit: rp.getRankInfo(lv).minMerit, castleName: null }; s.flags.kuni = h; k = h; if (E && E.k != null) { s.flags.conq = {}; s.flags.conq[E.k] = 1; s.flags.seat = s.flags.kuni = k = E.k; s.gold = 900; V7Naisei._dbg.dom(k).t = 500; }
+      var h = V7Kuni.capital(s, f), E = era ? V7Era.rankAt(s, c, f) : null, lv = avg >= 80 ? 3 : 2, l = V7Kuni.lordOf(f); if (E) lv = E.lv; s.affinity[l] = 40; s.stats.名望 = [15, 20, 25, 38, 48, 58, 68][lv]; s.career = { lordId: l, lordName: chr(l).name, fac: f, rankLevel: lv, rankId: rp.getRankInfo(lv).id, rankName: rp.getRankInfo(lv).name, merit: rp.getRankInfo(lv).minMerit, castleName: null }; s.flags.kuni = h; k = h; if (E && E.k != null) { s.flags.conq = {}; s.flags.conq[E.k] = 1; s.flags.seat = s.flags.kuni = k = E.k; s.gold = 900; V7Naisei._dbg.dom(k).t = 500; }
     }
     s.logs = [s.year + '年1月：' + nm + '（' + age(s) + ' 歲）在' + kn(k) + '展開了新的人生。']; if (N.tab === 'me') s.flags.joinM = 0; V7Fuda.start(s); N = null; close(); if (window.V7Map && V7Map.hide) V7Map.hide(); R(); V7Town.show(); check();
   }

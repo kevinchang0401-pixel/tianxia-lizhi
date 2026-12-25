@@ -148,8 +148,7 @@
         名望: 15
       },
       skills: {
-        劍術: 20,
-        槍術: 15,
+        武藝: 20,
         兵法: 15,
         算術: 20,
         交涉: 15,
@@ -234,7 +233,7 @@
       if (gains[key]) {
         var delta = grow(this.state.stats[key], gains[key] * mult * 0.5);
         this.state.stats[key] = clamp(this.state.stats[key] + delta, 0, 100);
-        summaryParts.push(key + ' +' + delta);
+        summaryParts.push((key === '武藝' ? '武名' : key) + ' +' + delta);
       }
     }, this);
 
@@ -385,7 +384,7 @@
       if (req.商才 && s.stats.商才 < req.商才) pass = false;
       if (req.名望 && s.stats.名望 < req.名望) pass = false;
       if (req.gold && s.gold < req.gold) pass = false;
-      if (req.minSwordSkill && (s.skills.劍術 || 0) < req.minSwordSkill) pass = false;
+      if (req.minSwordSkill && (s.skills.武藝 || 0) < req.minSwordSkill) pass = false;
       if (req.maxAffinity && maxAff < req.maxAffinity) pass = false;
       if (req.bondedCount && bondedCount < req.bondedCount) pass = false;
       if (req.monthReached) pass = false; // v7.40：不再三年到期就結束

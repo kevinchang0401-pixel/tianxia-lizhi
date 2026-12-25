@@ -68,7 +68,7 @@
 
     var playerPower = Math.round(
       Number((playerState && playerState.stats && playerState.stats['武藝']) || 30) * 0.7 +
-      Number((playerState && playerState.skills && playerState.skills['劍術']) || 20) * 0.4 +
+      Number((playerState && playerState.skills && playerState.skills['武藝']) || 20) * 0.4 +
       Number(options.equipBonus || 0) * 0.5
     );
 
@@ -84,7 +84,7 @@
     ];
 
     opponents.forEach(function (op) {
-      var opPow = Math.round(Number(op['武力'] || 60) * 0.65 + Number((op['技藝熟練'] && op['技藝熟練']['劍術']) || 50) * 0.3);
+      var opPow = Math.round(Number(op['武力'] || 60) * 0.65 + Number((op['技藝熟練'] && op['技藝熟練']['武藝']) || 50) * 0.3);
       fighters.push({
         id: op.id,
         name: op.name,
@@ -203,7 +203,7 @@
         playerState.flags.tournamentChampion = true;
         reward = { gold: 600, 名望: 15, 武藝: 8 };
         if (Array.isArray(playerState.logs)) {
-          playerState.logs.unshift('★ 御前武道大會奪冠！獲得賞金 +600 貫、名望 +15、武藝 +8！');
+          playerState.logs.unshift('★ 御前武道大會奪冠！獲得賞金 +600 貫、名望 +15、武名 +8！');
         }
       }
     }

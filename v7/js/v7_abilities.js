@@ -11,14 +11,14 @@
   if (!Core) return;
 
   var STATS = ['統御', '武力', '智力', '政治', '外交', '魅力'];
-  var SKILLS = ['劍術', '槍術', '弓術', '馬術', '砲術', '兵法', '算術', '交涉', '禮法', '茶道'];
+  var SKILLS = ['武藝', '弓術', '砲術', '忍術', '馬術', '兵法', '算術', '交涉', '禮法', '茶道'];
   var LVT = [10, 30, 50, 70, 90];            // Lv1～Lv5 的熟練門檻
   var CAP_NORMAL = 89, CAP_SPECIAL = 100;
   var APT = { A: 1.3, B: 1.0, C: 0.75 };
   // 技藝練到會一起帶動的能力
-  var LINK = { 劍術: '武力', 槍術: '武力', 弓術: '武力', 馬術: '統御', 砲術: '智力', 兵法: '統御', 算術: '智力', 交涉: '外交', 禮法: '政治', 茶道: '魅力' };
+  var LINK = { 武藝: '武力', 弓術: '武力', 忍術: '智力', 馬術: '統御', 砲術: '智力', 兵法: '統御', 算術: '智力', 交涉: '外交', 禮法: '政治', 茶道: '魅力' };
   // 特殊技（原創命名）：領悟後該技藝上限提高到 Lv5
-  var SPECIAL = { 劍術: '無影一閃', 槍術: '貫穿天地', 弓術: '百步穿楊', 馬術: '人馬一體', 砲術: '連環齊射', 兵法: '神機妙算', 算術: '千金一算', 交涉: '舌戰群雄', 禮法: '天下典範', 茶道: '一期一會' };
+  var SPECIAL = { 武藝: '無影一閃', 忍術: '月影無痕', 弓術: '百步穿楊', 馬術: '人馬一體', 砲術: '連環齊射', 兵法: '神機妙算', 算術: '千金一算', 交涉: '舌戰群雄', 禮法: '天下典範', 茶道: '一期一會' };
   // 三條行動順便鍛鍊的能力
   var ACT = {
     act_train: { 武力: 5, 統御: 2, 智力: 1 },
@@ -27,7 +27,7 @@
   };
 
   // v7.7 kevin 12/20：學技能主要看人物相關的天生能力（原人物資質）＋隨機運氣，不玩迷你遊戲
-  var REL = { 劍術: ['武力'], 槍術: ['武力', '統御'], 弓術: ['武力', '智力'], 馬術: ['統御', '武力'], 砲術: ['智力', '武力'],
+  var REL = { 武藝: ['武力'], 忍術: ['智力', '武力'], 弓術: ['武力', '智力'], 馬術: ['統御', '武力'], 砲術: ['智力', '武力'],
     兵法: ['統御', '智力'], 算術: ['智力', '政治'], 交涉: ['外交', '魅力'], 禮法: ['政治', '魅力'], 茶道: ['魅力', '智力'],
     醫術: ['智力'], 鍛冶: ['武力', '智力'], 採礦: ['武力'], 採藥: ['智力'], 伐木: ['武力'], 漁獵: ['武力'], 開墾: ['政治'] };
   function aptF(st, sk) {
@@ -53,6 +53,17 @@
     return inc;
   }
 
+  // v7.80 戰鬥技能與原作一樣是四種：舊存檔的劍術、槍術合併成武藝（取高者），沒有忍術的補上；足輕一級併入足輕組頭
+  function migrate(st) {
+    if (!st) return st;
+    var k = st.skills || (st.skills = {}), p = st.sp || {};
+    if (k.劍術 != null || k.槍術 != null) { k.武藝 = Math.max(k.武藝 || 0, k.劍術 || 0, k.槍術 || 0); delete k.劍術; delete k.槍術; }
+    if (p.劍術 || p.槍術) p.武藝 = true; delete p.劍術; delete p.槍術;
+    if (st.apt) { delete st.apt.劍術; delete st.apt.槍術; }
+    if (k.忍術 == null) k.忍術 = Math.round((k.馬術 || 0) * 0.5);
+    if (window.V7RankPromotion) V7RankPromotion.migrate(st);
+    return st;
+  }
   function ensure(st) {
     if (!st || st.abil) return st;
     // 舊存檔：以現有武藝／商才／名望推算六維，資質全部 B
@@ -80,7 +91,7 @@
   var _load = Core.prototype.loadFromStorage;
   Core.prototype.loadFromStorage = function (s) {
     var r = _load.call(this, s);
-    if (r && r.ok) { ensure(this.state); deriveApt(this.state); SKILLS.forEach(function (k) { if (this.state.skills[k] == null) this.state.skills[k] = 0; }, this); }
+    if (r && r.ok) { migrate(this.state); ensure(this.state); deriveApt(this.state); SKILLS.forEach(function (k) { if (this.state.skills[k] == null) this.state.skills[k] = 0; }, this); }
     return r;
   };
 

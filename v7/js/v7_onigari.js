@@ -33,7 +33,7 @@
     var res = G.runSystem(function (s) {
       if (s.gold < 150) return { ok: false, message: '祈願需要 150 貫。' }; s.gold -= 150; var g = GODS[k], f = s.flags; f.gods = f.gods || {}; f.gods[k] = (f.gods[k] || 0) + 1; s.stats[g.st] = Math.min(100, s.stats[g.st] + 2);
       if (f.gods[k] >= 3) { f.gods[k] = 0; s.stats[g.st] = Math.min(100, s.stats[g.st] + 5); if (s.abil) { var ak = g.st === '武藝' ? '武力' : g.st === '商才' ? '政治' : '魅力'; s.abil[ak] = Math.min(100, (s.abil[ak] || 0) + 2); } return { ok: true, message: g.n + '賜下神賜！' + g.st + ' 永久 +5（連同祈願 +2）。' }; }
-      return { ok: true, message: '向' + g.n + '祈願，' + g.st + ' +2，神緣 ' + f.gods[k] + '／3。' };
+      return { ok: true, message: '向' + g.n + '祈願，' + (g.st === '武藝' ? '武名' : g.st) + ' +2，神緣 ' + f.gods[k] + '／3。' };
     }, 0); msg = res && res.message || ''; R();
   }
   /* 迷宮 */
@@ -49,7 +49,7 @@
       if (t === 'fight') { p = Math.max(0.2, Math.min(0.9, 0.35 + s.stats.武藝 / 220 + d.hp / d.max * 0.2 - C.lv * 0.05 - d.floor * 0.02)); if (Math.random() < p) { g = 40 + d.floor * 25 + rnd(40); d.loot += g; L.push('第 ' + d.floor + ' 層：擊退妖物，得戰利品 ' + g + ' 貫。'); } else { dm = 20 + C.lv * 8 + d.floor * 4 + rnd(14); d.hp -= dm; L.push('第 ' + d.floor + ' 層：戰鬥吃虧，生命 −' + dm + '。'); } }
       else if (t === 'chest') { if (Math.random() < 0.55) { g = 70 + d.floor * 30 + rnd(60); d.loot += g; L.push('第 ' + d.floor + ' 層：寶箱！得 ' + g + ' 貫。'); } else { dm = 15 + C.lv * 6; d.hp -= dm; L.push('第 ' + d.floor + ' 層：寶箱有機關，生命 −' + dm + '。'); } }
       else if (t === 'spring') { var hv = Math.round(d.max * 0.3); d.hp = Math.min(d.max, d.hp + hv); L.push('第 ' + d.floor + ' 層：找到靈泉，生命 +' + hv + '。'); }
-      else { var r = rnd(3); if (r === 0) { s.stats.名望 = Math.min(100, s.stats.名望 + 1); L.push('第 ' + d.floor + ' 層：奇遇——救出被困的旅人，名望 +1。'); } else if (r === 1) { s.stats.武藝 = Math.min(100, s.stats.武藝 + 1); L.push('第 ' + d.floor + ' 層：奇遇——古壁刻著劍譜，武藝 +1。'); } else { dm = 12 + C.lv * 5; d.hp -= dm; L.push('第 ' + d.floor + ' 層：奇遇——踩到毒霧，生命 −' + dm + '。'); } }
+      else { var r = rnd(3); if (r === 0) { s.stats.名望 = Math.min(100, s.stats.名望 + 1); L.push('第 ' + d.floor + ' 層：奇遇——救出被困的旅人，名望 +1。'); } else if (r === 1) { s.stats.武藝 = Math.min(100, s.stats.武藝 + 1); L.push('第 ' + d.floor + ' 層：奇遇——古壁刻著劍譜，武名 +1。'); } else { dm = 12 + C.lv * 5; d.hp -= dm; L.push('第 ' + d.floor + ' 層：奇遇——踩到毒霧，生命 −' + dm + '。'); } }
       if (d.hp <= 0) { L.push('生命耗盡，被迫撤退，戰利品全失。'); s.flags.dunLast = L.slice(-4); s.flags.dun = null; return { ok: true, message: '撤退！戰利品全失。' }; }
       d.floor++; if (d.floor > C.fl) { d.cleared = true; L.push('地下迷宮通關！可帶著戰利品離開，或直接挑戰城主。'); }
       return { ok: true };
@@ -60,7 +60,7 @@
     var box = $('oni-panel'); if (!box) return; var s = G.getState(), f = s.flags, h = '', L = legacy();
     h += '<h3 style="margin:4px 0">世代交替（傳承）</h3><p>目前第 <b>' + (f.gen || 1) + '</b> 代。' + (L ? '下一代將繼承傳承點 <b>' + L.lp + '</b>（新開局自動加成）。' : '達成結局後，成績會化成傳承點，讓下一代的主角起點更高。') + (f.legacyGain ? '　本代成績 +' + f.legacyGain + ' 傳承點。' : '') + '</p>';
     var bt = f.bounty; h += '<h3 style="margin:8px 0 4px">限時討伐令</h3><p>' + (bt ? '朝廷下令：<b>' + esc(CASTLES[bt.id].n) + '</b>，限 ' + Math.max(0, bt.due - absM(s) + 1) + ' 個月內攻陷（賞金 400 貫、名望 +6；逾期罰 100 貫、名望 −5）。' : '目前沒有討伐令（1、4、7、10 月發布）。') + '　已完成 ' + (f.bountyDone || 0) + ' 件。</p>';
-    h += '<h3 style="margin:8px 0 4px">交神</h3><div>' + Object.keys(GODS).map(function (k) { var g = GODS[k]; return '<button data-god="' + k + '" title="' + esc(g.d) + '">' + g.n + '（' + g.st + '）神緣 ' + ((f.gods || {})[k] || 0) + '／3　祈願 150 貫</button> '; }).join('') + '</div>';
+    h += '<h3 style="margin:8px 0 4px">交神</h3><div>' + Object.keys(GODS).map(function (k) { var g = GODS[k]; return '<button data-god="' + k + '" title="' + esc(g.d) + '">' + g.n + '（' + (g.st === '武藝' ? '武名' : g.st) + '）神緣 ' + ((f.gods || {})[k] || 0) + '／3　祈願 150 貫</button> '; }).join('') + '</div>';
     h += '<h3 style="margin:8px 0 4px">迷宮探索</h3>';
     var d = f.dun;
     if (!d) { h += '<p>探索妖魔城地下迷宮（補給 100 貫）：逐層選門，生命耗盡就撤退、戰利品全失。</p>' + Object.keys(CASTLES).map(function (k) { var C = CASTLES[k]; return '<button data-en="' + k + '">' + C.n + '（' + C.fl + ' 層）</button> '; }).join('') + (f.dunLast ? '<div style="font-size:13px;color:#555;margin-top:4px">上次：' + f.dunLast.map(esc).join('／') + '</div>' : ''); }

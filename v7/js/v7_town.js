@@ -234,7 +234,7 @@
   function hudText() {
     var s = G.getState(); if (!s) return '';
     var loc = G.getLocationById(s.locationId);
-    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）　貫 <b>' + s.gold + '</b>　武藝 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 + (window.V7Fuda && V7Fuda.title(s) ? '　<b style="color:#ffd97a">〈' + esc(V7Fuda.title(s)) + '〉</b>' : '') + (window.V7Life ? '　體力 <b>' + Math.round(V7Life.vit(s)) + '</b>' + (s.flags.sick ? ' <b style="color:#a33">生病</b>' : '') : '') +
+    return '<b>' + s.year + '年' + s.month + '月</b>（' + season() + '・' + tod() + '）　貫 <b>' + s.gold + '</b>　武名 ' + s.stats.武藝 + '・商才 ' + s.stats.商才 + '・名望 ' + s.stats.名望 + (window.V7Fuda && V7Fuda.title(s) ? '　<b style="color:#ffd97a">〈' + esc(V7Fuda.title(s)) + '〉</b>' : '') + (window.V7Life ? '　體力 <b>' + Math.round(V7Life.vit(s)) + '</b>' + (s.flags.sick ? ' <b style="color:#a33">生病</b>' : '') : '') +
       (window.V7Land && V7Land.mach(s) != null ? '　所在：<b>' + esc(V7Kuni.K.by[V7Land.mach(s)].n) + '・' + esc(V7Land.machiName(V7Land.mach(s))) + '（町）</b>' : awayKuni() ? '　所在：<b>' + esc(awayKuni().n) + '・' + esc(awayKuni().castle) + '</b>' : '　所在：<select id="sc-loc">' + G.data.locations.map(function (l) { return '<option value="' + l.id + '"' + (l.id === s.locationId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>');
   }
   function refresh() {

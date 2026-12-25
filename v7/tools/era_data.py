@@ -598,6 +598,8 @@ for y,t in ERA.items():
         L.append([n,l]+[int(z) for z in p[2:]])
     ks=[k for h in L for k in h[2:]]; want=set(range(16))|set(range(24,45)); assert sorted(ks)==sorted(want),(y,want-set(ks),[k for k in ks if ks.count(k)>1])
     eras[y]=dict(t=T[y][0],d=T[y][1],h=L)
+from skills4 import four # 四種戰鬥技能：劍術＋槍術合併成武藝
+for c in new: four(c)
 json.dump(dict(life=life,people=new,color=H,eras=eras,alias={'德川家':[[0,'松平家'],[1567,'德川家']],'上杉家':[[0,'長尾家'],[1561,'上杉家']],'豐臣家':[[0,'羽柴家'],[1586,'豐臣家']]}),open('/home/user/tianxia-lizhi/v7/data/v7_era.json','w'),ensure_ascii=False,separators=(',',':'))
 for y in eras: print(y,sum(1 for l in life.values() if l['a'] and l['a'][0][0]<=y<=l['d']))
 

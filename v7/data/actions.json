@@ -10,7 +10,7 @@
       "category": "武藝成長",
       "timeCostMonths": 1,
       "goldCost": 20,
-      "description": "於道場或山道磨練劍術、槍術與兵法，提升武藝與武力，累積劍聖出路基礎。",
+      "description": "於道場或山道磨練劍術、槍術與兵法，提升武名與武力，累積劍聖出路基礎。",
       "baseGains": {
         "武藝": 8,
         "名望": 2,
@@ -18,8 +18,7 @@
         "gold": 0
       },
       "skillGrowth": {
-        "劍術": 5,
-        "槍術": 3,
+        "武藝": 6,
         "兵法": 2
       },
       "targetEnding": "end_kensei"

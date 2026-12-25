@@ -372,10 +372,10 @@
       }
       reward = rw;
       msg = '★ 率領【' + partyNames + '】於 ' + battle.turn + ' 回合攻克《' + battle.castle.name +
-        '》！獲得賞金 +' + rw.gold + ' 貫、名望 +' + rw.fame + '、武藝 +' + rw.martial + '！';
+        '》！獲得賞金 +' + rw.gold + ' 貫、名望 +' + rw.fame + '、武名 +' + rw.martial + '！';
     } else {
       msg = '率領【' + partyNames + '】挑戰《' + battle.castle.name + '》苦戰 ' + battle.turn +
-        ' 回合仍不敵撤退，建議先強化「對妖加成」裝備或提升武藝後再戰。';
+        ' 回合仍不敵撤退，建議先強化「對妖加成」裝備或提升武名後再戰。';
     }
 
     if (Array.isArray(state.logs)) state.logs.unshift(msg);

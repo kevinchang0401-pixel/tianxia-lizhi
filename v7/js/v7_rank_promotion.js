@@ -34,14 +34,15 @@
 
   var RANKS = [
     { level: 0, id: 'ronin',           name: '浪人',     minMerit: 0,    minFame: 0,  minLordAffinity: 0,  monthlyStipend: 0,   troopCap: 0,    perks: ['自由行動', '可投效大名仕官'] },
-    { level: 1, id: 'ashigaru',        name: '足輕',     minMerit: 0,    minFame: 10, minLordAffinity: 15, monthlyStipend: 40,  troopCap: 100,  perks: ['承接基礎主命', '領取月俸'] },
-    { level: 2, id: 'ashigaru_kumigashira', name: '足輕組頭', minMerit: 60,  minFame: 15, minLordAffinity: 25, monthlyStipend: 60,  troopCap: 300,  perks: ['帶隊巡邏', '主命報酬+15%'] },
-    { level: 3, id: 'ashigaru_taisho', name: '足輕大將', minMerit: 200,  minFame: 25, minLordAffinity: 35, monthlyStipend: 90, troopCap: 600,  perks: ['參與軍議', '可申請配下武士'] },
-    { level: 4, id: 'samurai_taisho',  name: '侍大將',   minMerit: 600,  minFame: 40, minLordAffinity: 50, monthlyStipend: 140, troopCap: 1200, perks: ['率領騎鐵精銳', '可獨當一面執行攻略'] },
-    { level: 5, id: 'busho',           name: '部將',     minMerit: 1400, minFame: 55, minLordAffinity: 60, monthlyStipend: 200, troopCap: 2000, perks: ['評定提案權', '軍費配給提升'] },
-    { level: 6, id: 'karo',            name: '家老',     minMerit: 3000, minFame: 75, minLordAffinity: 70, monthlyStipend: 300, troopCap: 3000, perks: ['主家重臣', '可舉薦同僚與聯姻'] },
-    { level: 7, id: 'castle_lord',     name: '城主',     minMerit: 4500, minFame: 85, minLordAffinity: 80, monthlyStipend: 450, troopCap: 5000, perks: ['獲封一國一城', '達成城主出路核心條件'] }
+    null, // 舊版的「足輕」。原作仕官就是足輕組頭，v7.80 起拿掉；下面讓 1 指向組頭，讀舊資料才不會出錯
+    { level: 2, id: 'ashigaru_kumigashira', name: '足輕組頭', minMerit: 0,   minFame: 10, minLordAffinity: 15, monthlyStipend: 10,  troopCap: 300,  perks: ['承接主命', '領取月俸', '帶隊巡邏'] },
+    { level: 3, id: 'ashigaru_taisho', name: '足輕大將', minMerit: 200,  minFame: 25, minLordAffinity: 35, monthlyStipend: 20, troopCap: 600,  perks: ['參與軍議', '可申請配下武士'] },
+    { level: 4, id: 'samurai_taisho',  name: '侍大將',   minMerit: 600,  minFame: 40, minLordAffinity: 50, monthlyStipend: 35, troopCap: 1200, perks: ['率領騎鐵精銳', '可獨當一面執行攻略'] },
+    { level: 5, id: 'busho',           name: '部將',     minMerit: 1400, minFame: 55, minLordAffinity: 60, monthlyStipend: 50, troopCap: 2000, perks: ['評定提案權', '軍費配給提升'] },
+    { level: 6, id: 'karo',            name: '家老',     minMerit: 3000, minFame: 75, minLordAffinity: 70, monthlyStipend: 70, troopCap: 3000, perks: ['主家重臣', '可舉薦同僚與聯姻'] },
+    { level: 7, id: 'castle_lord',     name: '城主',     minMerit: 4500, minFame: 85, minLordAffinity: 80, monthlyStipend: 100, troopCap: 5000, perks: ['獲封一國一城', '達成城主出路核心條件'] }
   ];
+  RANKS[1] = RANKS[2];
 
   function ensureCareer(playerState) {
     if (!playerState.career) {
@@ -55,7 +56,9 @@
         castleName: null
       };
     }
-    return playerState.career;
+    var c = playerState.career;
+    if (c.rankLevel === 1) { c.rankLevel = 2; c.rankId = RANKS[2].id; c.rankName = RANKS[2].name; } // 舊存檔的足輕
+    return c;
   }
 
   function V7RankPromotion() {
@@ -73,7 +76,7 @@
   };
 
   /**
-   * 投效指定大名仕官，由浪人晉為「足輕」。
+   * 投效指定大名仕官，由浪人成為「足輕組頭」。
    */
   V7RankPromotion.prototype.joinLord = function (playerState, lordId, lordName) {
     var career = ensureCareer(playerState);
@@ -83,21 +86,21 @@
     var targetId = lordId || 'sg_001';
     var targetName = lordName || '織田信長';
     var aff = Number((playerState.affinity && playerState.affinity[targetId]) || 0);
-    var ashigaru = this.ranks[1];
-    if (aff < ashigaru.minLordAffinity) {
+    var first = this.ranks[1];
+    if (aff < first.minLordAffinity) {
       return {
         ok: false,
-        message: '與 ' + targetName + ' 好感度不足（仕官需 >= ' + ashigaru.minLordAffinity + '，目前 ' + aff + '）。'
+        message: '與 ' + targetName + ' 好感度不足（仕官需 >= ' + first.minLordAffinity + '，目前 ' + aff + '）。'
       };
     }
     career.lordId = targetId;
     career.lordName = targetName;
-    career.rankLevel = ashigaru.level;
-    career.rankId = ashigaru.id;
-    career.rankName = ashigaru.name;
-    var msg = '正式仕官於「' + targetName + '」麾下，獲封身分【足輕】（月俸 ' + ashigaru.monthlyStipend + ' 貫）。';
+    career.rankLevel = first.level;
+    career.rankId = first.id;
+    career.rankName = first.name;
+    var msg = '正式仕官於「' + targetName + '」麾下，獲封身分【' + first.name + '】（月俸 ' + first.monthlyStipend + ' 貫）。';
     if (Array.isArray(playerState.logs)) playerState.logs.unshift(msg);
-    return { ok: true, rank: ashigaru, message: msg };
+    return { ok: true, rank: first, message: msg };
   };
 
   /**
@@ -176,5 +179,6 @@
   };
 
   V7RankPromotion.RANKS = RANKS;
+  V7RankPromotion.migrate = function (s) { if (s && s.career) ensureCareer(s); };
   return V7RankPromotion;
 });

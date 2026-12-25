@@ -63,7 +63,7 @@
     var units = [], i;
     var eqb = { atk: 0, def: 0, hp: 0, human: 0, yokai: 0 };
     try { if (window.V7Equipment) { var cb = new window.V7Equipment(core.data.items).calculateBonuses(st); eqb = { atk: Math.round(cb.baseValue * 0.25), def: Math.round(cb.baseValue * 0.08), hp: Math.round(cb.baseValue * 0.5), human: cb.humanBonusPct, yokai: cb.demonBonusPct }; } } catch (e) { }
-    var sp = st.sp && st.sp.劍術 ? '無影一閃' : '重斬';
+    var sp = st.sp && st.sp.武藝 ? '無影一閃' : '重斬';
     units.push({ id: 'player', name: (window.V7Hero ? V7Hero.name() : '主角'), side: 'a', hp: Math.round(70 + (ab.統御 || 40) * 0.5) + eqb.hp, atk: Math.round(12 + (ab.武力 || 40) * 0.35) + eqb.atk, def: eqb.def, pH: eqb.human, pY: eqb.yokai, mov: 3, skill: sp, cd: 0, img: (window.V7Hero ? V7Hero.img() : HERO) });
     var ids = Object.keys(st.affinity).filter(function (k) { return core.getCharacterById(k) && (!window.V7World || window.V7World.same(k)); })
       .sort(function (a, b) { return st.affinity[b] - st.affinity[a]; }).slice(0, 2);
@@ -118,7 +118,7 @@
     if (!B) {
       var locked = !st || st.pendingEventId || st.ending;
       var cl = {}; ((st && st.flags && st.flags.clearedCastles) || []).forEach(function (k) { cl[k] = true; });
-      var h0 = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將。招牌技用該名將自己的招牌技名（主角領悟劍術特殊技後換成「無影一閃」）。裝備請在「更多系統→裝備」穿戴。勝利有獎勵，花 1 個月。妖魔城軍隊打不了，只能這支 3 人組進城。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>討伐山賊（對人）</button> ';
+      var h0 = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將。招牌技用該名將自己的招牌技名（主角領悟武藝特殊技後換成「無影一閃」）。裝備請在「更多系統→裝備」穿戴。勝利有獎勵，花 1 個月。妖魔城軍隊打不了，只能這支 3 人組進城。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>討伐山賊（對人）</button> ';
       Object.keys(CASTLES).forEach(function (k) {
         var C = CASTLES[k], ok = !C.need || cl[C.need];
         h0 += '<button class="btn-primary" data-castle="' + k + '"' + (locked || !ok ? ' disabled' : '') + '>' + (cl[k] ? '✓ ' : '') + C.name + (ok ? '' : '（需先攻下' + CASTLES[C.need].name + '）') + '</button> ';

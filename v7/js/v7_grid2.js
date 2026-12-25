@@ -95,7 +95,7 @@
 
   /* ---------- 單位 ---------- */
   var ART_BAND = { p: '../assets/art2/p/' };
-  function lvOf(skills, art) { var m = { '符術': '禮法', '忍術': '馬術', '打擊': '槍術' }; var v = skills[art] != null ? skills[art] : skills[m[art]] || 0; return v; }
+  function lvOf(skills, art) { var m = { '符術': '禮法', '劍術': '武藝', '槍術': '武藝', '打擊': '武藝' }; return skills[m[art] || art] || 0; }
   function mkUnit(o) {
     var w = DATA.tm[R(o.wid)];
     var u = { id: o.id, name: o.name, side: o.side, kind: o.kind || 'human', w: w, wid: w.id, img: o.img || null, hp: o.hp, maxhp: o.hp, atk: o.atk, def: o.def || 0, pH: o.pH || 0, pY: o.pY || 0,
@@ -111,10 +111,10 @@
   }
   function allyWeapon(c, duel) {
     if (c['武器'] && DATA && DATA.tm && DATA.tm[c['武器']] && !(duel && c['武力'] >= 60 && DATA.tm[c['武器']].art === '兵法')) return c['武器'];
-    var s = c['技藝熟練'] || {}, best = '劍術', bv = -1;
-    (duel && c['武力'] >= 60 ? ['劍術', '槍術', '弓術', '砲術'] : ['劍術', '槍術', '弓術', '砲術', '兵法']).forEach(function (k) { if ((s[k] || 0) > bv) { bv = s[k] || 0; best = k; } });
+    var s = c['技藝熟練'] || {}, best = '武藝', bv = -1;
+    (duel && c['武力'] >= 60 ? ['武藝', '弓術', '砲術'] : ['武藝', '弓術', '砲術', '兵法']).forEach(function (k) { if ((s[k] || 0) > bv) { bv = s[k] || 0; best = k; } });
     var h = 0; for (var i = 0; i < c.id.length; i++) h += c.id.charCodeAt(i);
-    return { '劍術': h % 2 ? 'tachi' : 'katana', '槍術': h % 3 ? 'yari' : 'naginata', '弓術': 'bow', '砲術': 'tepo', '兵法': 'gunbai' }[best];
+    return { '武藝': c['槍'] ? (h % 3 ? 'yari' : 'naginata') : h % 2 ? 'tachi' : 'katana', '弓術': 'bow', '砲術': 'tepo', '兵法': 'gunbai' }[best];
   }
   function eqBonus(core) {
     var e = { atk: 0, def: 0, hp: 0, h: 0, y: 0, name: '' };
@@ -134,10 +134,10 @@
   function build(core, scen, heroW) {
     var st = core.state, ab = st.abil || {}, sk = st.skills || {}, eq = eqBonus(core), units = [], i;
     var hw = DATA.tm[heroW] ? heroW : R(weaponFromName(eq.name)), wt = DATA.tm[hw];
-    var hl = Math.min(10, (window.V7Abil ? window.V7Abil.lv(lvOf(sk, wt.art)) : 1) * 2 + (st.sp && st.sp[wt.art] ? 0 : 0)); if (hl < 1) hl = 1;
+    var hl = Math.min(10, (window.V7Abil ? window.V7Abil.lv(lvOf(sk, wt.art)) : 1) * 2 ); if (hl < 1) hl = 1;
     var hero = mkUnit({ id: 'player', name: (window.V7Hero ? V7Hero.name() : '主角'), side: 'a', wid: hw, img: (window.V7Hero ? V7Hero.img() : HERO), hp: Math.round(75 + (ab.統御 || 40) * 0.55) + eq.hp, atk: Math.round(10 + (wt.type === '術' ? ab.智力 || 40 : ab.武力 || 40) * 0.36) + eq.atk, def: eq.def, pH: eq.h, pY: eq.y,
       qi: 40, maxqi: 56 + Math.round((ab.智力 || 40) / 8), spd: 10 + Math.round(((ab.武力 || 40) + (sk.馬術 || 0)) / 10), hv: (sk.馬術 || 0) >= 30 });
-    hero.lv10 = hl; hero.sig = st.sp && st.sp.劍術 ? '無影一閃' : null;
+    hero.lv10 = hl; hero.sig = st.sp && st.sp.武藝 ? '無影一閃' : null;
     units.push(hero);
     var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k); return c && sameWorld(c); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; });
@@ -185,14 +185,14 @@
     if (/鎌/.test(name || '')) return 'chain'; if (/苦無|手裡劍|忍刀/.test(name || '')) return 'kunai'; if (!w) return 'blade'; if (w.id === 'claw') return 'claw'; if (w.id === 'wp_shinobi') return 'kunai';
     return { 劍術: 'blade', 打擊: 'blade', 槍術: 'spear', 弓術: 'bow', 砲術: 'gun', 忍術: 'kunai', 兵法: 'talis', 符術: 'talis', 禮法: 'talis' }[w.art] || 'blade';
   }
-  function skLv(sk, cls) { sk = sk || {}; return cls === 'talis' ? Math.max(lv5(sk.禮法), lv5(sk.兵法)) : cls === 'kunai' || cls === 'chain' ? (sk.忍術 != null ? lv5(sk.忍術) : lv5(sk.馬術)) : lv5(sk[{ blade: '劍術', spear: '槍術', bow: '弓術', gun: '砲術', claw: '劍術' }[cls]]); }
+  function skLv(sk, cls) { sk = sk || {}; return cls === 'talis' ? Math.max(lv5(sk.禮法), lv5(sk.兵法)) : cls === 'kunai' || cls === 'chain' ? lv5(sk.忍術) : lv5(sk[{ blade: '武藝', spear: '武藝', bow: '弓術', gun: '砲術', claw: '武藝' }[cls]]); }
   function toDuel(core, u) {
     var st = core.state, hero = u.id === 'player', c = hero ? null : core.getCharacterById(String(u.id).replace(/^e_/, '')) || (core.data.characters || []).filter(function (x) { return x.name === u.name; })[0];
     var cls = clsOf(u.w), sk = hero ? st.skills : c ? c['技藝熟練'] : null, name = '';
     if (c && cls === 'blade' && /忍|伊賀|甲賀|根來/.test((c.tag || '') + c.name)) cls = c.id.charCodeAt(c.id.length - 1) % 2 ? 'chain' : 'kunai';
     var d = { id: u.id, name: u.name, side: u.side, kind: u.kind, cls: cls, img: u.img, hp: u.hp, maxhp: u.maxhp, atk: u.atk, def: u.def, pH: u.pH, pY: u.pY, boss: u.boss, famous: !!c,
       str: hero ? (st.abil || {}).武力 || 40 : c ? c['武力'] : u.boss ? Math.min(95, 45 + u.atk * 1.4) : u.kind === 'yokai' ? 52 : 40 + u.lv10 * 3, lv: sk ? skLv(sk, cls) : Math.min(4, Math.round(u.lv10 / 2)) };
-    if (sk) { d.tac = lv5(sk.兵法); d.med = lv5(sk.醫術); d.calc = lv5(sk.算術); d.nego = lv5(sk.交涉); d.nin = cls === 'kunai' || cls === 'chain' ? d.lv : (sk.忍術 != null ? lv5(sk.忍術) : Math.max(0, lv5(sk.馬術) - 1)); }
+    if (sk) { d.tac = lv5(sk.兵法); d.med = lv5(sk.醫術); d.calc = lv5(sk.算術); d.nego = lv5(sk.交涉); d.nin = cls === 'kunai' || cls === 'chain' ? d.lv : lv5(sk.忍術); }
     var t = c ? (c.tag || '') + c.name : ''; d.spr = hero ? (st.gender === 'f' ? 'hero_female' : 'hero_male') : /僧|法主|寺|上人|道士|仙/.test(t) ? 'npc_monk' : /姬|正室|賢母|女|夫人|御前/.test(t) ? 'npc_miko' : !c || /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai';
     if (/shutendoji|boss_eclipse|boss_oni/.test(u.img || '')) d.anim = 'demonlord';
     if (hero) {

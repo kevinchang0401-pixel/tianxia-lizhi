@@ -10,16 +10,16 @@
   function rnd(n) { return Math.floor(Math.random() * n); }
   /* 生涯路線（商人／忍者／海賊）：和仕官同一套「定期會議→主命→功勳→晉升」，各有階級、月收入與結局 */
   var PATHS = {
-    merchant: { n: '商人', meet: '寄合', boss: '商會頭', ladder: [['見習', 0], ['手代', 300], ['番頭', 1500], ['支配人', 4500], ['當主', 10000]], inc: 40, endName: '商都之主', endText: '你的商船與倉庫遍布東海道，大名也要向你借糧借錢。世人稱你為「商都之主」，一紙手形便可左右戰局。', need: function (s) { return s.stats.商才 >= 20 ? '' : '商才需 20 以上（目前 ' + s.stats.商才 + '）'; } },
-    ninja: { n: '忍者', meet: '密會', boss: '忍頭', ladder: [['下忍', 0], ['中忍', 300], ['上忍', 1500], ['元締', 4500], ['頭目', 10000]], inc: 25, endName: '影之頭領', endText: '各國的情報都在你手上流轉，連大名也不知道自己的家臣有誰是你的眼線。你成為忍眾的頭領，影子裡的天下之主。', need: function (s) { return s.stats.武藝 >= 20 ? '' : '武藝需 20 以上（目前 ' + s.stats.武藝 + '）'; } },
-    pirate: { n: '海賊', meet: '船議', boss: '船頭', ladder: [['水夫', 0], ['水夫頭', 300], ['船頭', 1500], ['船大將', 4500], ['頭領', 10000]], inc: 30, endName: '海上之王', endText: '伊勢灣到瀨戶內的航路都插著你的旗，往來商船都要向你繳「帆別錢」。你成了海上之王。', need: function (s) { return s.stats.武藝 >= 20 || s.gold >= 300 ? '' : '武藝需 20 以上，或貫高 300 以上'; } }
+    merchant: { n: '商人', meet: '寄合', boss: '商會頭', ladder: [['見習', 0], ['手代', 300], ['番頭', 1500], ['支配人', 4500], ['當主', 10000]], inc: 20, endName: '商都之主', endText: '你的商船與倉庫遍布東海道，大名也要向你借糧借錢。世人稱你為「商都之主」，一紙手形便可左右戰局。', need: function (s) { return s.stats.商才 >= 20 ? '' : '商才需 20 以上（目前 ' + s.stats.商才 + '）'; } },
+    ninja: { n: '忍者', meet: '密會', boss: '忍頭', ladder: [['下忍', 0], ['中忍', 300], ['上忍', 1500], ['元締', 4500], ['頭目', 10000]], inc: 12, endName: '影之頭領', endText: '各國的情報都在你手上流轉，連大名也不知道自己的家臣有誰是你的眼線。你成為忍眾的頭領，影子裡的天下之主。', need: function (s) { return s.stats.武藝 >= 20 ? '' : '武名需 20 以上（目前 ' + s.stats.武藝 + '）'; } },
+    pirate: { n: '海賊', meet: '船議', boss: '船頭', ladder: [['水夫', 0], ['水夫頭', 300], ['船頭', 1500], ['船大將', 4500], ['頭領', 10000]], inc: 15, endName: '海上之王', endText: '伊勢灣到瀨戶內的航路都插著你的旗，往來商船都要向你繳「帆別錢」。你成了海上之王。', need: function (s) { return s.stats.武藝 >= 20 || s.gold >= 300 ? '' : '武名需 20 以上，或貫高 300 以上'; } }
   };
   function pathOf(s) { var p = s.flags && s.flags.path; return p && p.lv >= 1 ? p : null; }
   function car(s) {
     if (s.career && s.career.rankLevel >= 1) return s.career;
     var p = pathOf(s); if (!p) return null; var P = PATHS[p.id]; p.rankLevel = p.lv; p.rankName = P.ladder[p.lv - 1][0]; p.lordName = P.boss; p.lordId = null; return p;
   }
-  var CN_RANK = { '足輕': '兵卒', '足輕組頭': '伍長', '足輕大將': '都伯', '侍大將': '校尉', '部將': '中郎將', '家老': '長史', '城主': '太守', '浪人': '遊俠' };
+  var CN_RANK = { '足輕組頭': '伍長', '足輕大將': '都伯', '侍大將': '校尉', '部將': '中郎將', '家老': '長史', '城主': '太守', '浪人': '遊俠' };
   var KL = null; V7Kuni.load().then(function (j) { KL = {}; j.kuni.forEach(function (q) { KL[q.i] = q.land; }); }).catch(function () { });
   function rankShow(s, n) { var k = s.flags && s.flags.kuni; return KL && k != null && KL[k] === 'cn' && CN_RANK[n] ? CN_RANK[n] + '（' + n + '）' : n; }
   function meetName(s) { var p = pathOf(s); return p && !(s.career && s.career.rankLevel >= 1) ? PATHS[p.id].meet : '評定'; }
@@ -40,7 +40,7 @@
   /* 主命種類：base 為發令當下的基準值，ok 判斷是否達成 */
   var KINDS = [
     { k: 'gold', min: 1, text: function (m) { return '籌措軍資：兩個月內，手上貫高比現在多 ' + m.goal + ' 貫。'; }, goal: function (s, r) { return 120 + r * 60; }, base: function (s) { return s.gold; }, ok: function (s, m) { return s.gold >= m.base + m.goal; }, merit: 45 },
-    { k: 'train', min: 1, text: function (m) { return '鍛鍊武藝：兩個月內，武藝提高 ' + m.goal + ' 點。'; }, goal: function (s, r) { return 3; }, base: function (s) { return s.stats.武藝; }, ok: function (s, m) { return s.stats.武藝 >= m.base + m.goal; }, merit: 50 },
+    { k: 'train', min: 1, text: function (m) { return '鍛鍊武藝：兩個月內，武名提高 ' + m.goal + ' 點。'; }, goal: function (s, r) { return 3; }, base: function (s) { return s.stats.武藝; }, ok: function (s, m) { return s.stats.武藝 >= m.base + m.goal; }, merit: 50 },
     { k: 'fame', min: 1, text: function (m) { return '揚名：兩個月內，名望提高 ' + m.goal + ' 點。'; }, goal: function (s, r) { return 4; }, base: function (s) { return s.stats.名望; }, ok: function (s, m) { return s.stats.名望 >= m.base + m.goal; }, merit: 50 },
     { k: 'bond', min: 2, text: function (m) { return '結交人脈：兩個月內，與人們的好感合計提高 ' + m.goal + '。'; }, goal: function (s, r) { return 12; }, base: affSum, ok: function (s, m) { return affSum(s) >= m.base + m.goal; }, merit: 55 },
     { k: 'castle', min: 3, p: ['samurai', 'pirate'], text: function (m) { return '討妖：兩個月內，攻陷一座妖魔城。'; }, goal: function () { return 1; }, base: nCastle, ok: function (s, m) { return nCastle(s) >= m.base + 1; }, merit: 90 },

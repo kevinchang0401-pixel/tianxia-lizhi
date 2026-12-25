@@ -104,7 +104,7 @@
     var f = k === 'ha' ? x.f : V7Kuni.owner(s, x.b), me = V7Kuni.myFac(s), foe0 = k === 'ha' ? V7Kuni.owner(s, x.b) : x.f; x.hold = 1; if (serving) return; serving = 1; var r = null; try { r = await V7Campaign.serve(x.b, k === 'ha' ? 'atk' : 'def', f, foe0); } finally { serving = 0; delete x.hold; } s = G.state; if (!r || arms(s).indexOf(x) < 0 && !arms(s).some(function (y) { return y.id === x.id; })) { R(); return; } x = arms(s).find(function (y) { return y.id === id; }); var lord = f >= 0 ? V7Kuni.lordOf(f) : null, nm = fn(f), good = r.won || r.alive && r.kill > 250, t;
     x.help = clamp((x.help || 0) + (k === 'ha' ? 1 : -1) * (r.won ? 0.4 : good ? 0.1 : -0.08), -0.5, 0.5);
     if (good) { up(s, '武力', 1); fame(s, 2); if (f !== me && f !== -1) { var g = 60 + rnd(60); pay(s, g); t = (r.won ? '打了勝仗，' : '') + '你的備隊殺敵 ' + r.kill + '！' + nm + '賞 ' + g + ' 貫，名望 +2'; } else { t = (r.won ? '打了勝仗，' : '') + '你的備隊殺敵 ' + r.kill + '！名望 +2'; if (rank(s) >= 1) { V7Hyojo.addMerit(s, r.won ? 45 : 18, '參陣' + kn(x.b) + '立功'); t += '、功勳 +' + (r.won ? 45 : 18); } } if (lord && s.affinity) { s.affinity[lord] = clamp((s.affinity[lord] || 0) + 5, 0, 100); t += '，家主好感 +5'; } }
-    else { t = '混戰中負傷退下，沒撈到什麼功勞。武藝 −1'; s.stats.武藝 = Math.max(0, s.stats.武藝 - 1); }
+    else { t = '混戰中負傷退下，沒撈到什麼功勞。武名 −1'; s.stats.武藝 = Math.max(0, s.stats.武藝 - 1); }
     var foe = k === 'ha' ? V7Kuni.owner(s, x.b) : x.f; if (foe >= 0 && foe !== me && s.flags.dipl) s.flags.dipl.rel[foe] = clamp((s.flags.dipl.rel[foe] || 0) - 4, -100, 100);
     G._pushLog('【參陣】' + kn(x.b) + '：' + t + '。'); G.advanceDays(5); toast(t); R();
   }
@@ -192,7 +192,7 @@
     rival: { w: 2, ok: function (s, c) { return !!(c.who = someone(s, c.k, function (x) { return (x.武力 || 0) >= 70; })); }, run: async function (s, c) {
       var p = c.who, v = await ask({ t: '路口的武者', d: '「看你的步法，練過。」' + p.name + '（武力 ' + p.武力 + '）攔在路中央，手已經搭上刀柄。「比一場如何？」', img: face(p), o: [['接受單挑', 'y'], ['請教招式，陪他喝一杯（1 日、−20 貫）', 'd', s.gold < 20], ['婉拒，趕路要緊', 'n']] });
       s.affinity = s.affinity || {};
-      if (v === 'y') { var r = await duel(p.id); s = G.state; if (r === 'win') { fame(s, 4); s.affinity[p.id] = clamp((s.affinity[p.id] || 0) + 8, 0, 100); s.stats.武藝 = clamp(s.stats.武藝 + 2, 0, 100); await tell('勝負已分', p.name + '收刀行禮：「記住你了。」名望 +4、武藝 +2、好感 +8。', face(p)); } else if (r === 'lose') { s.affinity[p.id] = clamp((s.affinity[p.id] || 0) + 4, 0, 100); s.stats.武藝 = clamp(s.stats.武藝 + 1, 0, 100); await tell('技不如人', p.name + '把你拉起來，指點了兩句。武藝 +1、好感 +4，養傷 2 日。', face(p)); return 2; } return 0; }
+      if (v === 'y') { var r = await duel(p.id); s = G.state; if (r === 'win') { fame(s, 4); s.affinity[p.id] = clamp((s.affinity[p.id] || 0) + 8, 0, 100); s.stats.武藝 = clamp(s.stats.武藝 + 2, 0, 100); await tell('勝負已分', p.name + '收刀行禮：「記住你了。」名望 +4、武名 +2、好感 +8。', face(p)); } else if (r === 'lose') { s.affinity[p.id] = clamp((s.affinity[p.id] || 0) + 4, 0, 100); s.stats.武藝 = clamp(s.stats.武藝 + 1, 0, 100); await tell('技不如人', p.name + '把你拉起來，指點了兩句。武名 +1、好感 +4，養傷 2 日。', face(p)); return 2; } return 0; }
       if (v === 'd') { pay(s, -20); s.affinity[p.id] = clamp((s.affinity[p.id] || 0) + 6, 0, 100); if (Math.random() < 0.5) s.stats.武藝 = clamp(s.stats.武藝 + 1, 0, 100); await tell('路邊小酌', p.name + '聊起各家劍術的長短，比想像中健談。好感 +6。', face(p)); return 1; } fame(s, -1); return 0;
     } },
     meet: { w: 3, ok: function (s, c) { return !!(c.who = someone(s, c.k)); }, run: async function (s, c) {

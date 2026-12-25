@@ -71,7 +71,7 @@
   function myFac(s) { var c = s.career; if (c && c.rankLevel >= 1) return c.fac != null ? c.fac : 0; return Object.keys((s.flags || {}).conq || {}).length ? -1 : null; }
   window.V7Kuni = {
     syncDead: syncDead, myFac: myFac, lordFac: lordFac, affil: affil,
-    bind: function (game) { G = game; V7Era.attach(game); var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 劍術: 70, 兵法: 70 } } : null; }; },
+    bind: function (game) { G = game; V7Era.attach(game); var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 武藝: 70, 兵法: 70 } } : null; }; },
     load: load, apply: function () { if (G && G.state) apply(G.state); }, get K() { return K; }, owner: owner, lordOf: lordOf, kuniOf: kuniOf, garrison: garrison, capital: capital, neighbors: neighbors, taken: taken, HOUSES: HOUSES, CASTLE: CASTLE
   };
   window.V7Hero = {

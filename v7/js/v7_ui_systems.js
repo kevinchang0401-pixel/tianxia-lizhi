@@ -7,9 +7,9 @@
   'use strict';
   var G, R, mt, rp, cs, rl, tc, to, fx, db, eq, dc;
   var tempArt = {}, artMap = {}, anim2 = {}, atkMan = { entries: {} };
-  var tab = 'train', skillSel = '劍術', dexSel = 'sg_001', busy = false;
+  var tab = 'train', skillSel = '武藝', dexSel = 'sg_001', busy = false;
   var HERO = '../assets/art2/hero/m_samurai_sengoku.webp';
-  var SKILLS = ['劍術', '槍術', '弓術', '馬術', '砲術', '兵法', '算術', '交涉', '禮法', '醫術', '茶道', '鍛冶', '採礦', '採藥', '伐木', '漁獵', '開墾'];
+  var SKILLS = ['武藝', '弓術', '砲術', '忍術', '馬術', '兵法', '算術', '交涉', '禮法', '醫術', '茶道', '鍛冶', '採礦', '採藥', '伐木', '漁獵', '開墾'];
   var TABS = [['train', '拜師'], ['career', '仕官'], ['shop', '店舖'], ['bond', '結緣'], ['tea', '茶會'], ['arena', '武道大會'], ['equip', '裝備'], ['castle', '妖魔城'], ['dex', '人物名鑑']];
 
   function $(id) { return document.getElementById(id); }
@@ -125,7 +125,7 @@
     });
   }
   function viewArena(box, st) {
-    box.appendChild(row('御前武道大會：8 人單淘汰。奪冠可得 600 貫、名望、武藝。', [btn('參加（10日）', function () { arena(); })]));
+    box.appendChild(row('御前武道大會：8 人單淘汰。奪冠可得 600 貫、名望、武名。', [btn('參加（10日）', function () { arena(); })]));
     var stg = document.createElement('div'); stg.id = 'v7-stage'; stg.className = 'v7stage';
     stg.style.backgroundImage = 'url(' + (to.getArenaBackground ? to.getArenaBackground() : '../assets/art2/bg/bg_dojo_jp.webp') + ')';
     stg.innerHTML = '<div class="v7side" id="v7-a"></div><div class="v7vs" id="v7-vs">　</div><div class="v7side" id="v7-b"></div>'; box.appendChild(stg);

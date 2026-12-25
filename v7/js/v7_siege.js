@@ -53,7 +53,8 @@
     return t;
   }
   function typeFromChar(c) {
-    var s = c['技藝熟練'] || {}, best = '足輕', bv = 45, m = { '槍術': '槍足輕', '馬術': '騎馬', '弓術': '弓足輕', '砲術': '鐵砲' };
+    var s = c['技藝熟練'] || {}, best = '足輕', bv = 45, m = { '馬術': '騎馬', '弓術': '弓足輕', '砲術': '鐵砲' };
+    if (c['槍'] && s['武藝'] > bv) { best = '槍足輕'; bv = s['武藝']; }
     Object.keys(m).forEach(function (k) { if ((s[k] || 0) > bv) { bv = s[k]; best = m[k]; } });
     return best;
   }
@@ -63,7 +64,7 @@
   }
   function heroTroop(core) {
     var ab = core.state.abil || {}, sk = core.state.skills || {};
-    var type = (sk.馬術 || 0) >= 60 ? '騎馬' : (sk.砲術 || 0) >= 60 ? '鐵砲' : (sk.弓術 || 0) >= 60 ? '弓足輕' : (sk.槍術 || 0) >= 60 ? '槍足輕' : '足輕';
+    var type = (sk.馬術 || 0) >= 60 ? '騎馬' : (sk.砲術 || 0) >= 60 ? '鐵砲' : (sk.弓術 || 0) >= 60 ? '弓足輕' : (sk.武藝 || 0) >= 60 ? '槍足輕' : '足輕';
     return mkTroop({ id: 'p_player', cid: 'player', name: (window.V7Hero ? V7Hero.name() : '主角'), team: 'p', img: (window.V7Hero ? V7Hero.img() : HERO), soldiers: Math.round(250 + (ab.統御 || 40) * 5), atk: ab.武力 || 40, def: ab.統御 || 40, int: ab.智力 || 40, spd: 10, type: type });
   }
   function terrainAt(x, y) { return S.cells[y] && S.cells[y][x]; }
