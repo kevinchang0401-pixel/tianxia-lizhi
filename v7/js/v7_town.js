@@ -80,7 +80,7 @@
       '.tw-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:7}.tw-fx span{position:absolute;top:-20px;animation:twfall linear infinite;opacity:.85}.tw-kuni{position:absolute;left:12px;top:10px;z-index:8;background:rgba(40,25,10,.75);color:#ffe9b0;padding:3px 12px;border-radius:8px;font-size:15px;font-weight:bold;pointer-events:none}' +
       '@keyframes twfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(60px,460px) rotate(300deg)}}@keyframes twfly{0%{top:70%;opacity:0}30%{opacity:1}100%{top:40%;transform:translateX(40px);opacity:0}}@keyframes twb{50%{transform:translateY(-5px)}}@keyframes twp{50%{opacity:.45}}@keyframes twf{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}' +
       '@media(max-width:700px){.tw-vp,.tw-world,.tw-tile{height:360px}.tw-int .dlg{width:92%;bottom:2%;font-size:13px}.tw-int .kp{height:62%;opacity:.95}.tw-sign{font-size:13px}}';
-    s.textContent += '.sc-menu{position:relative}#sc-menu-b{white-space:nowrap}#sc-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;min-width:130px;background:#1d140cf5;border:1px solid #a9843f;border-radius:8px;padding:8px}#sc-menu[hidden]{display:none}' +
+    s.textContent += '.st{position:absolute;inset:0;overflow:hidden;background:#d6c8aa}.st-wl{position:absolute;left:0;right:0;top:0;background-repeat:repeat-x}.st-bg,.st-rd{position:absolute;left:0;right:0;background-repeat:repeat-x}.st-bg{top:0}.st-s{position:absolute;display:block;pointer-events:none;max-width:none}.st.ni{filter:brightness(.4) saturate(.75) sepia(.25) hue-rotate(175deg)}.st-l{position:absolute;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#ffb64d8c,#ff9a2e2e 55%,#0000);mix-blend-mode:screen;pointer-events:none}.sc-menu{position:relative}#sc-menu-b{white-space:nowrap}#sc-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:grid;gap:4px;min-width:130px;background:#1d140cf5;border:1px solid #a9843f;border-radius:8px;padding:8px}#sc-menu[hidden]{display:none}' +
       'body.mp-full .tw-vp{position:absolute;inset:0;height:auto;border:0;border-radius:0;scrollbar-width:none}body.mp-full .tw-vp::-webkit-scrollbar{display:none}body.mp-full .tw-world,body.mp-full .tw-tile{height:100%}body.mp-full .tw-kuni{position:fixed;top:auto;margin-top:0;z-index:12;font-size:16px;border:1px solid #a9843f}body.mp-full .tw-sign{font-size:17px;padding:4px 12px;border-color:#c9a24a}body.mp-full .tw-sign small{font-size:12px}body.mp-full .tw-fig .tw-nm{font-size:13px;top:-18px;padding:1px 8px}body.mp-full .tw-say{font-size:16px;max-width:320px}' +
       'body.mp-full #tw-log{position:absolute;left:10px;bottom:10px;z-index:8;max-width:min(640px,calc(100% - 20px));box-sizing:border-box;background:#1d140cd0;color:#f4ead6!important;border-radius:8px;padding:7px 12px;font-size:14px!important;line-height:1.55;pointer-events:none}body.mp-full #tw-log:empty,body.mp-full #tw-msg:empty{display:none}body.mp-full #tw-vp~#tw-msg{position:absolute;left:10px;bottom:100px;z-index:8;background:#fff8e8;border-radius:6px;padding:4px 10px;margin:0}' +
       'body.mp-full #sc-view.in-fac{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:0;background:#120c07}body.mp-full .in-fac .tw-int{position:absolute;inset:0;border:0;border-radius:0;min-height:0}body.mp-full .in-fac .tw-int:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 30%,#0009 60%)}body.mp-full .in-fac .tw-int .kp{left:1%;right:auto;height:min(78%,42vw);z-index:0}body.mp-full .in-fac .tw-int .dlg{left:14px;bottom:14px;width:calc(42% - 28px);z-index:2;box-sizing:border-box;background:#1d140ce8;color:#f7edd8;border-color:#a9843f;font-size:17px;line-height:1.6;padding:10px 16px}body.mp-full .in-fac .tw-int .dlg b{color:#ffd98a}' +
@@ -88,8 +88,24 @@
       '@media(max-width:760px),(max-aspect-ratio:1/1){body.mp-full #sc-view.in-fac{grid-template-columns:100%;grid-template-rows:27dvh auto auto minmax(0,1fr) auto}body.mp-full .in-fac .tw-int{inset:0 0 auto 0;height:calc(27dvh + 20px)}body.mp-full .in-fac .tw-int:after{background:linear-gradient(#0000 60%,#120c07)}body.mp-full .in-fac .tw-int .kp{left:auto;right:2%;height:96%}body.mp-full .in-fac .tw-int .dlg{width:62%;left:8px;bottom:24px;font-size:14px;padding:6px 10px;line-height:1.45}body.mp-full .in-fac>:not(.tw-int){grid-column:1;margin:0 8px}body.mp-full .in-fac #tw-msg{grid-row:3}body.mp-full .in-fac .tw-intbody{grid-row:4}body.mp-full .in-fac>p{grid-row:5}body.mp-full .in-fac .tw-intbar{grid-row:2;margin:6px 8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.mp-full .in-fac .tw-intbar button{white-space:nowrap;flex:none;font-size:15px;padding:7px 11px}body.mp-full .in-fac .tw-intbody{padding:10px 11px;font-size:15px}body.mp-full .in-fac>p{padding:6px 0 8px}body.mp-full .tw-sign{font-size:15px}body.mp-full #tw-log{font-size:13px!important}}';
     document.head.appendChild(s);
   }
+  /* v7.83 日本的街景：一棟棟店照各城自己的順序排，後面是當地的遠景。圖由 tools/street_data.py 產生。[圖, 寬, 門的位置, FAC 編號] */
+  var SHOP = [['sakaba', 498, 265, 0], ['dojo', 392, 188, 1], ['gaku', 450, 202, 2], ['cha', 410, 200, 3], ['kaji', 424, 240, 4], ['shou', 422, 244, 5], ['iyaku', 344, 218, 6], ['jisha', 432, 232, 7], ['kome', 372, 140, 10], ['uma', 462, 202, 11], ['yuya', 390, 192, 12], ['minka', 400, 242, 13]], CASTLE = ['shiro', 520, 270, 8];
+  var VIEW = { 5: 'volcano', 8: 'miyako', 9: 'miyako', 12: 'fuji', 14: 'fujisea', 15: 'fujisea' }, SEAT = { 3: 1, 4: 1, 6: 1, 7: 1, 10: 1, 26: 1, 27: 1, 31: 1, 32: 1, 33: 1, 35: 1, 39: 1, 40: 1, 41: 1, 42: 1, 43: 1 }, ST = null;
+  function street() {
+    var k = G.state.flags.kuni || 0, q = V7Kuni.K && V7Kuni.K.by[k]; if (!q || q.land !== 'jp') return null; var mk = V7Land.mach(G.state), town = mk != null, sd = k * 7919 + (town ? 104729 : k === 0 ? String(G.state.locationId || '').length * 977 + String(G.state.locationId || '').charCodeAt(4) * 31 : 0) + 17;
+    function rnd() { sd = (sd * 16807 + 11) % 2147483647; return sd / 2147483647; } for (var j = 0; j < 5; j++) rnd();
+    var L = SHOP.slice(), i, t, o = [], x = 20, X = {}; for (i = L.length - 1; i > 0; i--) { j = Math.floor(rnd() * (i + 1)); t = L[i]; L[i] = L[j]; L[j] = t; } if (!town) L.push(CASTLE);
+    L.forEach(function (b, n) { if (n) { var gap = 14 + Math.floor(rnd() * 76); if (gap > 24 || rnd() < 0.4) o.push(['tree', x + gap / 2 - 89, 178, 0.68 + rnd() * 0.34]); x += gap; } o.push([b[0], x, b[1], 1]); X[b[3]] = x + b[2]; x += b[1]; });
+    var bg = VIEW[k] || (SEAT[k] || q.ter === '沿海' ? 'coast' : q.ter === '雪國' ? 'snow' : q.ter === '山地' ? 'mount' : 'plain'); if (town && /^(plain|mount)$/.test(bg) && /湊|津|浦|港|泊|關|濱/.test(V7Land.machiName(mk))) bg = 'coast'; if (k === 0 && G.state.locationId === 'loc_tsushima') bg = 'coast'; if (k === 0 && G.state.locationId === 'loc_inuyama') bg = 'mount';
+    return { L: o, x: X, w: x + (town ? 20 : 0), bg: bg };
+  }
+  function streetHtml() {
+    var z = W.H / 1080, P = '../assets/art2/town/st/', n = night(), h = '<div class="st-bg" id="st-bg" style="height:' + 900 * z + 'px;background-image:url(' + P + 'bg_' + ST.bg + '.webp);background-size:' + 2400 * z + 'px ' + 900 * z + 'px"></div><div class="st-rd" style="top:' + 800 * z + 'px;height:' + 280 * z + 'px;background-image:url(' + P + 'road.webp);background-size:' + 1400 * z + 'px ' + 280 * z + 'px"></div><div class="st-wl" style="height:' + 900 * z + 'px;background-image:url(' + P + 'wall.webp);background-size:' + 480 * z + 'px ' + 900 * z + 'px"></div>';
+    ST.L.slice().sort(function (a, b) { return (b[0] === 'tree') - (a[0] === 'tree'); }).forEach(function (b) { var H = 900 * z * b[3]; h += '<img class="st-s" alt="" draggable="false" src="' + P + b[0] + '.webp" style="left:' + b[1] * z + 'px;top:' + (b[0] === 'tree' ? 862 * z - H * 0.95 : 0) + 'px;height:' + H + 'px">'; });
+    return '<div class="st' + (n ? ' ni' : '') + '">' + h + '</div>' + (n ? Object.keys(ST.x).map(function (i) { return '<i class="st-l" style="left:' + ST.x[i] * z + 'px;top:' + 700 * z + 'px;width:' + 460 * z + 'px;height:' + 420 * z + 'px"></i>'; }).join('') : '');
+  }
   function layout() {
-    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; W.tiles = 1; W.tile = W.w = Math.round(W.H * LONG.w / LONG.h);
+    var vp = $('tw-vp'); W.H = vp ? vp.clientHeight : 420; ST = street(); if (ST) { var z = W.H / 1080; W.tiles = 0; W.w = Math.round(ST.w * z); W.tile = W.w; facX = FAC.map(function (f, i) { return Math.round((ST.x[i] || 0) * z); }); return; } W.tiles = 1; W.tile = W.w = Math.round(W.H * LONG.w / LONG.h);
     facX = FAC.map(function (f, i) { return Math.round(LONG.doors[i] / LONG.w * W.w); });
   }
   function gy(y) { return W.H * (LONG.road[0] + (LONG.road[1] - LONG.road[0]) * y) / LONG.h; } // y: 0..1 ground depth
@@ -102,9 +118,9 @@
     // v7.23：CMD-243 中原長街景（門位與日本版相同），人在中原時改用 _cn 街景與漢代店名
     var akc = awayKuni(), cnT = !!(akc && akc.land === 'cn');
     var img = '../assets/art2/town/' + (night() ? 'town_night_xl' : 'town_day_xl') + (cnT ? '_cn' : '') + '.webp', h = '';
-    for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
+    if (ST) h += streetHtml(); for (var i = 0; i < W.tiles; i++) h += '<div class="tw-tile" style="left:' + i * W.tile + 'px;width:' + W.tile + 'px;background-image:url(' + img + ')"></div>';
     FAC.forEach(function (f, i) {
-      f = fac(i); var cf = cnT && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id]; if (f.hid) return; h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cf ? cf[0] + ' ' + cf[1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
+      f = fac(i); var cf = cnT && CN_FAC[f.n === '湯屋' ? 'yuya' : f.id]; if (f.hid || ST && ST.x[i] == null) return; h += '<div class="tw-sign" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(W.H * 0.14) + 'px">' + (cf ? cf[0] + ' ' + cf[1] : f.ic + ' ' + f.n) + '<small>點此進入</small></div>';
       h += '<div class="tw-door" data-f="' + i + '" style="left:' + facX[i] + 'px;top:' + Math.round(gy(0.2) - 10) + 'px"></div>';
     });
     var TT = { 朝: 'rgba(255,236,190,.14)', 晝: 'rgba(0,0,0,0)', 黃昏: 'rgba(235,120,40,.26)', 夜: 'rgba(20,30,80,.12)' }, se = season(), fx = '';
@@ -127,7 +143,7 @@
       var x0 = W.w * (0.08 + 0.16 * j), n = { c: { id: v[0], name: v[2], tag: cnL ? '街坊' : '城下町', line: v[3], folk: (cnL ? FOLK_CN : FOLK) + v[0] + '.webp' }, x: x0, y: 0.3 + Math.random() * 0.6, dir: j % 2 ? -1 : 1, lo: Math.max(80, x0 - 260), hi: Math.min(W.w - 80, x0 + 260), pause: 0, el: null, spr: 1 };
       n.el = fig('npc', SPR + v[1] + '.webp', v[2], 1); n.el.dataset.n = npcs.length; wd.appendChild(n.el); npcs.push(n); place(n);
     });
-    wd.onclick = onWorld;
+    wd.onclick = onWorld; if (ST) { var vp0 = $('tw-vp'), par = function () { var b = $('st-bg'); if (b) b.style.backgroundPositionX = Math.round(vp0.scrollLeft * 0.72) + 'px'; }; vp0.onscroll = par; par(); }
     $('tw-vp').scrollLeft = Math.max(0, hero.x - $('tw-vp').clientWidth / 2);
   }
   function fig(cls, src, name, spr) {
@@ -165,7 +181,7 @@
     var dt = Math.min(0.05, (performance.now() - (tick.last || performance.now())) / 1000); tick.last = performance.now();
     if (inFac == null) {
       if (hero.moving) {
-        var dx = hero.tx - hero.x, dy = (hero.ty - hero.y) * 180, d = Math.hypot(dx, dy), sp = 260 * dt;
+        var dx = hero.tx - hero.x, dy = (hero.ty - hero.y) * 180, d = Math.hypot(dx, dy), sp = (hero.sp = Math.max(hero.sp || 0, 380, d * 1.15)) * dt; if (d <= sp) hero.sp = 0; // 再遠也大約一秒就走到，不讓人等
         if (d <= sp) { hero.x = hero.tx; hero.y = hero.ty; hero.moving = false; hero.walking = false; hero.el.classList.remove('walk'); if (hero.enter != null) { var f = hero.enter; hero.enter = null; enter(f); } }
         else { hero.x += dx / d * sp; hero.y += (hero.ty - hero.y) / d * sp / 180 * 180 / 180 * (Math.abs(hero.ty - hero.y) > 0 ? 1 : 0); hero.y += ((hero.ty - hero.y) * Math.min(1, sp / Math.max(1, d)) * 0.9); hero.face = dx >= 0 ? 1 : -1; hero.walking = true; hero.el.classList.add('walk'); }
         place(hero);
