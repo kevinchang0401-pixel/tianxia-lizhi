@@ -280,7 +280,7 @@
   function bgSrc() {
     var sc = B.o.scene || 'field', s = window.V7Hero && V7Hero.G ? V7Hero.G() : null, cn = !!B.o.cn, M = B.o.month || 5; if (B.o.bg) return B.o.bg;
     if (sc === 'dojo') return cn ? '../assets/art2/bg/budo_luoyang.webp' : /武道大會|御前/.test(B.o.title || '') ? '../assets/art2/bg/' + (M === 12 || M < 3 ? 'budo_owari' : 'budo_yamashiro') + '.webp' : '../assets/art2/bg/bg_dojo_jp.webp';
-    if (sc === 'castle') return '../assets/bg/' + (/偷學|忍/.test(B.o.title || '') ? 'tac_town' : 'tac_shrine') + '.jpg'; if (M === 12 || M < 3) return '../assets/bg/tac_snow.jpg';
+    if (sc === 'castle') return '../assets/bg/' + (/偷學|忍/.test(B.o.title || '') ? 'tac_town' : 'tac_shrine') + '.jpg'; if ((M === 12 || M < 3) && !/海|賊船/.test(B.o.title || '')) return '../assets/bg/tac_snow.jpg';
     var L = ['tac_bamboo', 'tac_mountain', 'tac_coast'], h = 0, n = B.o.title || ''; if (/海|船|港|賊船/.test(n)) return '../assets/bg/tac_coast.jpg'; if (/討債|用心棒|酒/.test(n)) return '../assets/bg/tac_town.jpg'; for (var i = 0; i < n.length; i++) h += n.charCodeAt(i); return '../assets/bg/' + L[(h + M) % 2] + '.jpg';
   }
   function paintBg() {
