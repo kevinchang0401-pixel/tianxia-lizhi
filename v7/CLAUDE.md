@@ -126,3 +126,4 @@
 - v7.95：CMD-250/252 立繪 145 張（`assets/art2/p/jp/sg_*.webp`＋去背＋臉部資料）；CMD-265 場面圖 30 張（`bg/chr_*.webp`，`v7_chron.js` 的 `CH`）；自動存檔 `V7Auto`（`v7_calendar.js` 開頭，另存 `tx7_auto_v1`，開網頁讀較新的一格）；事件條件多了 `years`、`notHero`，且人不在尾張不觸發。
 - v7.96：人生劇情加四人——`js/v7_saga_shingen.js`（12 幕）、`_kenshin.js`（11 幕）、`_masamune.js`（14 幕）、`_yukimura.js`（13 幕）。年代參考 CMD-257，避開總表第 863 列列出的錯誤。`a.move` 遇到沒有領地的勢力回 false；`a.duel` 首次使用（川中島一騎討）。隔好幾年的兩段要拆成兩步，別用 `gap`。
 - v7.97：人生劇情再加四人——`js/v7_saga_mitsunari.js`（14 幕）、`_kanbei.js`（12 幕）、`_toshiie.js`（14 幕）、`_keiji.js`（11 幕）。劇本裡的技能名（軍學、鐵砲、劍術、槍術）在 `v7_saga.js` 的 `SK` 對應到遊戲的兵法、砲術、武藝；舊存檔會自動併回。
+- v7.98：人生劇情再加四人——`js/v7_saga_musashi.js`（13 幕）、`_rikyu.js`（12 幕）、`_kanetsugu.js`（13 幕）、`_yoshihiro.js`（12 幕）。劇本工具新增 `a.hold(大事id)`（先佔住，免得大事卡片同時跳出）與 `a.chron(大事id, flip)`（照輸贏結算那件天下大事）。`a.end` 的結局帶 `own:1`，`v7_end.js` 直接演它，不再套通用結局。武藏在 `era_data.py` 改為 1598 年登場。

@@ -104,10 +104,10 @@
   async function play() {
     var s = G.state; if (busy || !s || !s.ending || s.flags.edSeen || !K() || document.querySelector('#ax-ov,#dlg-ov,#sc-ov,#du-ov,#g2-ov')) return; busy = true;
     try {
-      var why = s.flags.edWhy = s.flags.edWhy || s.ending.id, L = list(s).slice(0, 4), i = 0, e, nm = V7Hero.name();
+      var why = s.flags.edWhy = s.flags.edWhy || s.ending.id, own = s.ending.own, L = own ? [[s.ending.id, s.ending.name, '一生', 0, s.ending.summary]] : list(s).slice(0, 4), i = 0, e, nm = V7Hero.name(); // own：人生劇情寫好的專屬結局，不再另外挑
       if (L.length > 1 && L[1][0] !== 'v_heibon') i = await page('world_bg', '<div class="k">一生的收場</div><h2>' + esc(nm) + '</h2><p class="t">後來的人，會記得哪一個' + esc(nm) + '？</p><div class="ed-c">' + L.filter(function (x) { return x[0] !== 'v_heibon'; }).map(function (x, j) { return '<button data-i="' + j + '">' + x[1] + (V7Fuda.own('e:' + x[0]) ? '' : '　<span style="color:#ff9d7a;font-size:15px">未收集</span>') + '<small>' + x[2] + '</small></button>'; }).join('') + '</div>');
       if (G.state !== s) return done(); e = L[i]; if (why === 'end_1621') s.ending.id = why; V7Fuda._dbg.scan(s); apply(s, e); var F = folk(s), A = V7Saga.stage({ t: e[1], bg: 'bg_council_jp' }); A.el.style.backgroundImage = 'url(../assets/bg/' + (BG[e[2]] || 'world_bg') + '.jpg)'; if ($('ed-ov')) $('ed-ov').remove();
-      await A.say('', s.year + ' 年' + ({ end_life: '的冬天特別長。' + nm + '躺在看得見院子的房間裡。', end_1621: '，天下已經很久沒有打仗了。', end_fell: '。' + nm + '的路，停在了這一夜。' }[why] || '，' + nm + '把刀掛回牆上，沒有再取下來。')); for (var j = 0; j < F.length; j++) await A.say(F[j][0], F[j][1]);
+      if (!own) await A.say('', s.year + ' 年' + ({ end_life: '的冬天特別長。' + nm + '躺在看得見院子的房間裡。', end_1621: '，天下已經很久沒有打仗了。', end_fell: '。' + nm + '的路，停在了這一夜。' }[why] || '，' + nm + '把刀掛回牆上，沒有再取下來。')); for (var j = 0; j < F.length; j++) await A.say(F[j][0], F[j][1]);
       await A.say('', s.ending.summary); A.close(); if (G.state !== s) return done(); s.flags.edSeen = 1; R(); card(s, e);
     } catch (x) { console.error('v7 end', x); s.flags.edSeen = 1; } done();
   }

@@ -7,7 +7,6 @@
   function free(s) { return V7Kuni.myFac(s) === -1 ? '你已經有自己的領地了。' : ''; }
   function mates(s, L) { return L.filter(function (id) { return alive(s, id); }); }
   function vv(s) { return (s.flags.saga || {}).v || {}; }
-  function flag(s, k) { var c = s.flags.chr = s.flags.chr || {}; (c.d = c.d || {})[k] = 'h'; if (c.p === k) c.p = null; }
 
   V7Saga.add('sg_027', [
     { id: 'm_tea', t: '第三碗茶', y: [1575, 1, 1577, 12], k: 11, dead: gone(HIDE), bg: 'bg_teahouse_jp', go: async function (a) {
@@ -64,13 +63,13 @@
       var i = await a.ask(['「我知道。」', '「可是，我答應過那個人。」', '「你把所有會輸的理由，都告訴我。」'], '他的眼睛已經看不見了，臉卻朝著你。'); await a.say(TANI, ['……（站起來，走到門口，又走回來）唉。', '那個人死了，佐吉。……唉。真拿你沒辦法。', '第一，別當總大將，請毛利去坐。第二，對人客氣一點。第三……第三，算了。'][i]); await a.say('', '他在垂井住了三天。第四天早上，他又回來了。'); await a.say(TANI, '那碗茶，我還沒有還你。'); a.aff(TANI, 30); a.v().tani = 1; a.abil(i === 2 ? '智力' : '魅力', 5); if (i === 2) a.v().sugar = 1;
     } },
     { id: 'm_seki', t: '笹尾山', y: [1600, 9, 1600, 12], k: 1, need: free, dead: gone(IEY), bg: 'bg_council_jp', go: async function (a) {
-      var v = a.v(), lv = 5; flag(a.s, 'sekigahara'); await a.say(SAKON, '主公，昨晚的雨停了。霧這麼濃，看不見，也好。'); await a.say('', '你拉了一晚上的肚子。大一大萬大吉的旗，濕答答地貼在竿子上。一人為眾人，眾人為一人，天下大吉。');
+      var v = a.v(), lv = 5; a.hold('sekigahara'); await a.say(SAKON, '主公，昨晚的雨停了。霧這麼濃，看不見，也好。'); await a.say('', '你拉了一晚上的肚子。大一大萬大吉的旗，濕答答地貼在竿子上。一人為眾人，眾人為一人，天下大吉。');
       var i = await a.ask(['親自騎馬去松尾山，找小早川秀秋', '親自騎馬去找島津', '「哪裡也不去。我就站在這裡，讓大家都看得見。」'], '山上的旗，一面也沒有動。'); if (i === 0) { await a.say(KOBA, '……你為什麼要來？你只要派個人來催就好了啊。大家，都是派人來催的。'); await a.say('me', '你在那邊打得不好，太閤罵你，那份報告是我寫的。我寫得太硬了。對不起。'); await a.say(KOBA, '（十九歲的孩子，忽然哭了起來）'); lv = 4; a.aff(KOBA, 40); } else if (i === 1) await a.say('島津義弘', '今天，各打各的。……不過，你親自來，倒是第一次。'); else { await a.say(SAKON, '那就站直一點。……很好。'); a.abil('統御', 4); }
       await a.cg('sc_seki', '霧散了。整個盆地，都是人的聲音。'); var w1 = await a.fight({ n: 6, lv: lv, name: '黑田與細川的兵', mates: mates(a.s, [SAKON, TANI]) }); await a.say(SAKON, w1 ? '（渾身是血，笑著回來）推回去三次了！那邊的人說，晚上作夢都會聽見我喊衝啊！' : '……主公。在下的一半俸祿，今天，還給您。'); if (!w1) a.dead(SAKON);
       var turn = i === 0 && (v.sugar || w1) || i !== 0 && w1 && v.sugar && a.roll(0.35); await a.say('', turn ? '中午，松尾山動了。一萬五千人衝下山，朝著金色的扇子衝了過去。' : '中午，松尾山動了。一萬五千人衝下山，朝著吉繼的陣衝了過去。'); if (!turn) { await a.say(TANI, '……果然。佐吉，茶，很好喝。'); a.dead(TANI); }
       var w2 = await a.fight({ n: turn ? 5 : 8, lv: turn ? 4 : 5, name: '家康的本陣', mates: mates(a.s, [SAKON, UKITA]) });
-      if (w2) { await a.say(IEY, '……我活到五十九歲，第一次，看錯了人。'); a.dead(IEY); v.seki = 1; a.fame(30); a.abil('統御', 8); a.feat(['sg_m_seki', '大一大萬大吉', '在關原，贏了。']); await a.say('', alive(a.s, TANI) ? '吉繼摸索著走過來，問你：贏了嗎？你說贏了。他說：那，明天開始，記得對人客氣一點。' : '你坐在吉繼的陣幕裡，倒了一碗茶，放在他坐過的地方。'); await a.say('me', '……戰死的人的名字，拿來給我。一個，也不能少。'); return; }
-      v.seki = 2; a.fame(6); await a.say(SAKON, '走吧，主公！活著，才有下一次！'); await a.say('', '你脫下鎧甲，走進了伊吹山的雨裡。');
+      if (w2) { await a.say(IEY, '……我活到五十九歲，第一次，看錯了人。'); a.chron('sekigahara', true); a.dead(IEY); v.seki = 1; a.fame(30); a.abil('統御', 8); a.feat(['sg_m_seki', '大一大萬大吉', '在關原，贏了。']); await a.say('', alive(a.s, TANI) ? '吉繼摸索著走過來，問你：贏了嗎？你說贏了。他說：那，明天開始，記得對人客氣一點。' : '你坐在吉繼的陣幕裡，倒了一碗茶，放在他坐過的地方。'); await a.say('me', '……戰死的人的名字，拿來給我。一個，也不能少。'); return; }
+      v.seki = 2; a.chron('sekigahara', false); a.fame(6); await a.say(SAKON, '走吧，主公！活著，才有下一次！'); await a.say('', '你脫下鎧甲，走進了伊吹山的雨裡。');
     } },
     { id: 'm_kaki', t: '柿子', y: [1600, 9, 1601, 6], k: null, after: ['m_seki'], dead: function (s) { return vv(s).seki === 1; }, bg: 'bg_shrine_jp', go: async function (a) {
       await a.say('', '山裡的一個農夫，把你藏在岩洞裡，每天送韭菜粥來。追兵貼了告示：藏匿者，全村連坐。'); var i = await a.ask(['「去告發我吧。你的恩情，我用這條命還。」', '趁夜離開，不連累他', '「韭菜粥，很好吃。真的。」']); await a.say('', ['農夫跪在地上，怎麼也不肯去。你自己走了出去。', '走到第二個山口，田中吉政的人已經等在那裡。', '農夫哭了。你一直想著，明年的年貢，不能讓他們多收。'][i]); await a.say(YOSHIMASA, '石田大人。……還是叫您治部少輔吧。肚子，好些了嗎？'); await a.say(MASA, '你也有今天！'); await a.say('me', '沒能把你綁成這樣，是我的遺憾。'); await a.say('', '京都的街上，你坐在車子裡。你說口渴，警衛沒有水，遞過來一顆柿子。');
