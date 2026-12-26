@@ -32,6 +32,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  // 已有家室的人：[配偶, 成親那年]。配偶過世，或玩家就是那位配偶，才能提親
+  var WED = { sg_020: ['sg_019', 1561], sg_150: ['sg_016', 1558], sg_047: ['sg_056', 1586], sg_117: ['sg_116', 1578], sg_406: ['sg_088', 1579], sg_407: ['sg_089', 1564], sg_103: ['sg_102', 1581], sk_129: ['sk_128', 0], sk_073: ['sk_004', 0] };
+
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
   }
@@ -69,6 +72,12 @@
     if (Number(playerState.gold || 0) < cost) {
       return { ok: false, message: '貫高不足，無法購置禮品（需要 ' + cost + ' 貫）。' };
     }
+    // 同一個人一個月收兩份禮就好，再多是負擔
+    playerState.flags = playerState.flags || {};
+    var gm = playerState.flags.giftM = playerState.flags.giftM || {}, now = playerState.year * 12 + playerState.month, got = gm[npcId];
+    if (!got || got[0] !== now) got = gm[npcId] = [now, 0];
+    if (got[1] >= 2) return { ok: false, message: (npcName || npcId) + '連忙搖手：「這個月已經收了您兩份禮，再收就說不過去了。」（下個月再來）' };
+    got[1]++;
     playerState.gold -= cost;
     var gain = clamp(Math.round(cost / 15) + 4, 5, 22);
     playerState.affinity[npcId] = clamp((playerState.affinity[npcId] || 0) + gain, 0, 100);
@@ -124,6 +133,8 @@
     if (rel.spouseId) {
       return { ok: false, message: '已與 ' + rel.spouseName + ' 成親，不可重婚。' };
     }
+    var wed = WED[npcId], dead = (playerState.flags && playerState.flags.dead) || {};
+    if (wed && !dead[wed[0]] && playerState.year >= wed[1] && (playerState.hero || {}).cid !== wed[0]) return { ok: false, message: (npcName || npcId) + '已經有家室了。' };
     var aff = Number(playerState.affinity[npcId] || 0);
     var fame = Number((playerState.stats && playerState.stats['名望']) || 0);
     if (aff < 85) return { ok: false, message: '好感度不足（成親需 >= 85，目前 ' + aff + '）。' };
@@ -142,7 +153,7 @@
     if (!playerState.flags) playerState.flags = {};
     playerState.flags.isMarried = true;
 
-    var msg = '★ 喜結良緣！你與 ' + rel.spouseName + ' 正式成親，尾張諸將皆來祝賀（名望 +10）！';
+    var msg = '★ 喜結良緣！你與 ' + rel.spouseName + ' 正式成親，親友和同僚都來祝賀（名望 +10）！';
     if (Array.isArray(playerState.logs)) playerState.logs.unshift(msg);
     return { ok: true, spouseId: rel.spouseId, spouseName: rel.spouseName, message: msg };
   };

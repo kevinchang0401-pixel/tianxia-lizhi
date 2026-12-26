@@ -127,3 +127,4 @@
 - v7.96：人生劇情加四人——`js/v7_saga_shingen.js`（12 幕）、`_kenshin.js`（11 幕）、`_masamune.js`（14 幕）、`_yukimura.js`（13 幕）。年代參考 CMD-257，避開總表第 863 列列出的錯誤。`a.move` 遇到沒有領地的勢力回 false；`a.duel` 首次使用（川中島一騎討）。隔好幾年的兩段要拆成兩步，別用 `gap`。
 - v7.97：人生劇情再加四人——`js/v7_saga_mitsunari.js`（14 幕）、`_kanbei.js`（12 幕）、`_toshiie.js`（14 幕）、`_keiji.js`（11 幕）。劇本裡的技能名（軍學、鐵砲、劍術、槍術）在 `v7_saga.js` 的 `SK` 對應到遊戲的兵法、砲術、武藝；舊存檔會自動併回。
 - v7.98：人生劇情再加四人——`js/v7_saga_musashi.js`（13 幕）、`_rikyu.js`（12 幕）、`_kanetsugu.js`（13 幕）、`_yoshihiro.js`（12 幕）。劇本工具新增 `a.hold(大事id)`（先佔住，免得大事卡片同時跳出）與 `a.chron(大事id, flip)`（照輸贏結算那件天下大事）。`a.end` 的結局帶 `own:1`，`v7_end.js` 直接演它，不再套通用結局。武藏在 `era_data.py` 改為 1598 年登場。
+- v7.99：Gemini 立繪 CMD-252／253 共 190 張、CMD-265 後 16 張場面圖、CMD-266 城的建築圖（`st/shiro2.webp`、`cn_shiro2.webp`）。修試玩問題：主命畫面 `#vt-ov` 開著也自動存檔；開選單時藏主命牌；地圖勢力清單跟著更新；送禮同一人每月兩份、已有家室的人不能提親（`v7_relationship.js` 的 `WED`）；忍者密會先看位階；押貨雇的護衛會擋路上盜賊。生卒年以 `v7_era.json` 為準，`bio_data.py` 會把 `v7_bio.json` 對齊。待重畫的 86 人清單在 `docs/gemini/redraw.json`（CMD-267）。

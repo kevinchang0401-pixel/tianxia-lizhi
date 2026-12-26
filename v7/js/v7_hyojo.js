@@ -51,7 +51,7 @@
     var c = car(s); if (!c) return; c.merit = Math.max(0, (c.merit || 0) + n);
     note(s, (n >= 0 ? '功勳 +' : '功勳 ') + n + '：' + why); pathPromote(s);
   }
-  function note(s, t) { var L = s.flags.hyojoLog = s.flags.hyojoLog || []; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 8) L.length = 8; if (G && G._pushLog) G._pushLog('【評定】' + t); }
+  function note(s, t) { var L = s.flags.hyojoLog = s.flags.hyojoLog || []; L.unshift(s.year + '年' + s.month + '月　' + t); if (L.length > 8) L.length = 8; if (G && G._pushLog) G._pushLog('【' + (s.career || pathOf(s) ? meetName(s) : '評定') + '】' + t); }
   function absM(s) { return s.year * 12 + s.month; }
 
   function issue(s) {

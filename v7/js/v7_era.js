@@ -18,8 +18,8 @@
 
   var BIO = {};
   function load() {
-    fetch('./data/v7_bio.json?v=798').then(function (r) { return r.json(); }).then(function (j) { BIO = j; }).catch(function () { }); // 來歷只是補充，讀不到也能玩
-    return fetch('./data/v7_era.json?v=798').then(function (r) { return r.json(); }).then(function (j) { D = j; });
+    fetch('./data/v7_bio.json?v=799').then(function (r) { return r.json(); }).then(function (j) { BIO = j; }).catch(function () { }); // 來歷只是補充，讀不到也能玩
+    return fetch('./data/v7_era.json?v=799').then(function (r) { return r.json(); }).then(function (j) { D = j; });
   }
   /* 人物來歷：只講到 y 年為止，之後的事玩家自己會遇到；沒有紀錄回傳 null */
   function bio(id, y) {

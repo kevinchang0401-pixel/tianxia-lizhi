@@ -6,7 +6,7 @@
   'use strict';
   var KEY = 'tx7_auto_v1', G, last = '';
   function at(k) { try { var x = JSON.parse(localStorage.getItem(k)); return x && x.state ? x : null; } catch (e) { return null; } }
-  function busy(s) { return !s || !s.hero || s.ending || V7Map.busy || V7War.busy || V7Siege.busy || V7Campaign.busy || V7Grid2.busy || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov,#vt-ov'); }
+  function busy(s) { return !s || !s.hero || s.ending || V7Map.busy || V7War.busy || V7Siege.busy || V7Campaign.busy || V7Grid2.busy || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov'); } // 主命現場（#vt-ov）每選完一步狀態就是完整的，可以存
   function save() { var s = G && G.state; if (busy(s)) return false; try { localStorage.setItem(KEY, JSON.stringify({ savedAt: new Date().toISOString(), version: 'auto', state: s })); return true; } catch (e) { return false; } }
   function tick() { var s = G.state, k = s && [s.year, s.month, Math.floor((s.flags.travelDays || 0) / 10), s.flags.hyM].join(); if (k && k !== last && save()) last = k; }
   window.V7Auto = {

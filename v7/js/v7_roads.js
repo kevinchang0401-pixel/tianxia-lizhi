@@ -168,7 +168,7 @@
       V7Term.fix(box); document.body.appendChild(box); box.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { box.remove(); box = null; res(o.o[+b.dataset.i][1]); }; });
     });
   }
-  function tell(t, d, img, bg) { return ask({ t: t, d: d, img: img, bg: bg, o: [['繼續趕路', 1]] }); }
+  function tell(t, d, img, bg) { return ask({ t: t, d: d, img: img, bg: bg, o: [['知道了', 1]] }); }
   function duel(id) { return new Promise(function (res) { V7Grid2.startDuel(G, R, { bId: id, done: function (w, f) { setTimeout(function () { res(w ? 'win' : f ? 'flee' : 'lose'); }, 30); } }); }); }
   function pc(p) { return '（把握 ' + Math.round(p * 100) + '%）'; }
   function someone(s, k, t) { // 附近國裡的一位真人物
@@ -179,7 +179,8 @@
   /* 每件事：w 權重、ok 條件、run(s,情境) 回傳多花的天數 */
   var EV = {
     bandit: { w: 3, run: async function (s, c) {
-      var n = 3 + rnd(5), toll = Math.min(s.gold, 30 + rnd(50)), pt = clamp(ab(s, '魅力') / 160 + ab(s, '外交') / 300, 0.1, 0.8);
+      var n = 3 + rnd(5), toll = Math.min(s.gold, 30 + rnd(50)), pt = clamp(ab(s, '魅力') / 160 + ab(s, '外交') / 300, 0.1, 0.8), mt = s.flags.meirei, gd = mt && mt.k === 'ship' && mt.gd || 0; // 押貨時雇的護衛：槍手嚇得退，浪人擋得住五人以下的小股
+      if (gd === 2 || gd === 1 && n <= 5) { await tell('山道上的盜賊', gd === 2 ? n + ' 個漢子從林子裡探出頭，看見一整排槍尖，又縮了回去。車隊照走不誤。' : n + ' 個漢子堵住去路。四名浪人一言不發地拔了刀，對方罵了幾句，自己散了。', CH + 'm_pirate_sengoku.webp'); return 0; }
       var v = await ask({ t: '山道上的盜賊', d: n + ' 個漢子堵住去路，領頭的拍著刀鞘：「留下 ' + toll + ' 貫，人可以走。」', img: CH + 'm_pirate_sengoku.webp', o: [['拔刀硬闖（個人戰，打輸會被搶光）', 'f'], ['給錢了事（−' + toll + ' 貫）', 'p'], ['勸他們散了' + pc(pt), 't'], ['掉頭繞遠路（+2 日）', 'r']] });
       if (v === 'p') { pay(s, -toll); return 0; } if (v === 'r') return 2;
       if (v === 'f') {

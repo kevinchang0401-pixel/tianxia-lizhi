@@ -376,7 +376,7 @@
     hide: function () { host = null; }, css: css, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
     open: function (k) { sel = k; if (host && $('mp-svg')) { drawLayer(); info(); } },
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
-    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } drawLayer(); info(); } },
+    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } var rk = host.querySelector('.mp-rk'), rb = rankBar(G.state); if (rk && rk._h !== rb) { rk.outerHTML = rb; host.querySelector('.mp-rk')._h = rb; } drawLayer(); info(); } },
     bind: function (game) { G = game; return load(); }, days: function (a, b) { var n = route(a, b)[0]; return n ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
     state: function () { return G && G.state; },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }

@@ -10,6 +10,9 @@ FIX = {'後北條家': '北條家', '石山本願寺': '本願寺', '長尾（�
 # 指揮Claude 複查（2026-12-26）抓到的居城年代錯誤：(人, 年) → 居城
 CASTLE = {('sg_111', 1568): '波切城', ('sg_111', 1582): '波切城', ('sg_026', 1600): '名島城', ('sg_452', 1584): ''}
 
+# 兩份資料不同時定下的生年：松永久秀採日文維基的永正五年，北條早雲採現在通行的康正二年
+YEAR = {'sg_120': {'b': 1508}, 'sg_080': {'b': 1456}}
+
 
 def house(t):
     t = FIX.get(t, t)
@@ -32,9 +35,13 @@ bio, era = json.load(open(BIO, encoding='utf-8')), json.load(open(ERA, encoding=
 n = 0
 for i, l in era['life'].items():
     b = bio.get(i, {})
+    l.update(YEAR.get(i, {}))
+    if 'b' in b and not l.get('c'):  # 早就核對過的人，以 v7_era 為準，兩份資料只留一個版本
+        b['b'], b['d'] = l['b'], l['d']
     if l.get('c') and 'b' in b:  # 只動還標「約」的人；早就核對過的不改
         l['b'], l['d'] = b['b'], b['d']
         del l['c']
         n += 1
+json.dump(bio, open(BIO, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 json.dump(era, open(ERA, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('年表', len(bio), '人；這次確認生卒年', n, '人；還標約', sum('c' in l for l in era['life'].values()), '人')
