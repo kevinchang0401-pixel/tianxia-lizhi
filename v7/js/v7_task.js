@@ -78,6 +78,7 @@
     burn: { n: '夜襲火計', aim: '燒掉城中的糧倉', got: '火舌竄上屋頂，半座城都亮了。', deep: '再去點火藥庫' },
     rumor: { n: '散布流言', aim: '讓守軍彼此猜疑', got: '第二天，每個人看旁邊的人都多看了一眼。', deep: '連重臣枕邊也放一封信' }
   };
+  var SV = {}, EXT = {}; // v7_task2.js 登記：走訪三地型、自訂型（連場打鬥、登門勸人）
   var WAY = { climb: ['翻牆潛行', '武力', '忍術'], mask: ['喬裝混入', '魅力', '交涉'], lure: ['聲東擊西', '智力', '忍術'], force: ['無聲制伏', '武力', '武藝'] };
   var SEEN = [ // [關卡 0~2, 狀況, 最合適的做法]
     [0, '城門前排著一長列挑夫，門卒正一個個翻看籮筐。', 'mask'], [0, '今晚沒有月亮，東側的石垣長滿了藤蔓。', 'climb'], [0, '門卒只有兩個，一個在打盹。', 'force'], [0, '橋頭的守兵很警覺，河對岸堆著一垛乾草。', 'lure'],
@@ -103,8 +104,9 @@
   }
   function effect(s, m, lv) { // 對那座城造成的影響：之後攻打它時守軍較弱
     if (lv === 2) { s.stats.名望 = clamp(s.stats.名望 + 2, 0, 100); }
-    var N = window.V7Nobu && V7Nobu.weaken; if (N) N(s, m.kuni, { spy: { cut: 0.05 * lv }, steal: { mor: 8 * lv }, burn: { food: 0.25 * lv }, rumor: { mor: 12 * lv } }[m.k]);
+    var N = window.V7Nobu && V7Nobu.weaken; if (N) N(s, m.kuni, { spy: { cut: 0.05 * lv }, steal: { mor: 8 * lv }, burn: { food: 0.25 * lv }, rumor: { mor: 12 * lv } }[m.k] || scale(INF[m.k].w, lv)); if (lv === 1 && INF[m.k].fx) m.last[1] += INF[m.k].fx(s, m);
   }
+  function scale(w, n) { var o = {}; Object.keys(w || {}).forEach(function (k) { o[k] = w[k] * n; }); return o; }
 
   /* ================= 建立主命 ================= */
   function near(s, k, n, far) { // 從 k 出發，路程由近到遠
@@ -113,14 +115,15 @@
   function make(s, k, r) {
     var h = V7Axis.home(s), m = { k: k, prog: 0, goal: 100, merit: 0, log: [], last: null }, t, L;
     if (/^(escort|toll|seadrill)$/.test(k) && s.skills.水軍 == null) s.skills.水軍 = 10 + r * 10;
-    if (W[k]) { m.goal = 90 + r * 20; m.merit = 50 + r * 6; m.text = W[k].n + '：' + W[k].t + '。'; return m; }
-    if (INF[k]) { t = V7Axis.foes(s); if (!t.length) t = near(s, h, 8, [3, 12]).map(function (x) { return x[0]; }); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.st = m.al = 0; infPick(m); m.merit = 80 + r * 9; m.text = '潛入' + kn(m.kuni) + '（' + Q(m.kuni).castle + '），' + INF[k].aim + '。'; return m; }
-    if (k === 'survey') { L = near(s, h, 6); if (L.length < 3) return null; m.ks = L.sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return x[0]; }); m.done = {}; m.merit = 70 + r * 8; m.text = '探聽行情：走訪' + m.ks.map(kn).join('、') + '，把物價抄回來。'; return m; }
+    if (EXT[k]) { m = EXT[k].make(s, m, r); if (m) m.merit = V7Task2.MER[k] + r * 6; return m; }
+    if (W[k]) { m.goal = 90 + r * 20; m.merit = (window.V7Task2 && V7Task2.MER[k] || 50) + r * 6; if (W[k].away) { m.kuni = V7Task2.place(s, W[k].away); if (m.kuni == null) return null; m.text = W[k].n + '：到' + kn(m.kuni) + '，' + W[k].t + '。'; return m; } m.text = W[k].n + '：' + W[k].t + '。'; return m; }
+    if (INF[k]) { t = V7Axis.foes(s); if (INF[k].coast) t = t.filter(function (x) { return Q(x).ter === '沿海'; }); if (!t.length) t = near(s, h, INF[k].coast ? 60 : 8, INF[k].coast ? [2, 20] : [3, 12]).filter(function (x) { return !INF[k].coast || Q(x[0]).ter === '沿海'; }).map(function (x) { return x[0]; }); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.st = m.al = 0; infPick(m); m.merit = 80 + r * 9; m.text = '潛入' + kn(m.kuni) + '（' + Q(m.kuni).castle + '），' + INF[k].aim + '。'; return m; }
+    if (k === 'survey' || SV[k]) { L = near(s, h, 6); if (L.length < 3) return null; m.ks = L.sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return x[0]; }); m.done = {}; m.merit = (SV[k] ? V7Task2.MER[k] : 70) + r * 8; m.text = SV[k] ? SV[k].t + '：走訪' + m.ks.map(kn).join('、') + '，' + SV[k].d + '。' : '探聽行情：走訪' + m.ks.map(kn).join('、') + '，把物價抄回來。'; return m; }
     if (k === 'ship') { L = near(s, h, 12, [4, 12]); if (!L.length) return null; m.kuni = L[rnd(L.length)][0]; m.gd = null; m.merit = 85 + r * 9; m.text = '押貨交割：把一批' + (['絹布', '木棉', '漆器', '乾鮑', '紙', '茶葉'][rnd(6)]) + '運到' + kn(m.kuni) + '，賣個好價錢。'; return m; }
     if (k === 'deal') { L = V7Axis.others(s).filter(function (f) { var c = V7Kuni.capital(s, f); return c !== h && (V7Map.days(h, c) || 99) <= 16; }); if (!L.length) return null; m.fac = L[rnd(L.length)]; m.kuni = V7Kuni.capital(s, m.fac); m.merit = 85 + r * 9; m.text = '招攬主顧：到' + kn(m.kuni) + '說動' + T.K().fac[m.fac].n + '，把採買交給我們商號。'; return m; }
     return null;
   }
-  function name(k) { return W[k] ? W[k].n : INF[k] ? INF[k].n : { survey: '探聽行情', ship: '押貨交割', deal: '招攬主顧' }[k]; }
+  function name(k) { return W[k] ? W[k].n : INF[k] ? INF[k].n : SV[k] ? SV[k].n : EXT[k] ? EXT[k].n : { survey: '探聽行情', ship: '押貨交割', deal: '招攬主顧' }[k]; }
 
   /* ================= 現場畫面 ================= */
   function css() {
@@ -147,8 +150,9 @@
     if (INF[m.k] && m.st == null) { m.st = clamp(Math.floor(m.prog / 25), 0, 4); m.al = 0; infPick(m); } // 舊存檔
     var k = here(s), h = V7Axis.home(s);
     if (m.k === 'siege') return null; if (m.k === 'rice') return null; if (m.k === 'gun') return T.GUNS[k] ? null : Object.keys(T.GUNS).map(Number).filter(function (j) { return Q(j).land === Q(k).land; }).sort(function (a, b) { return (V7Map.days(k, a) || 99) - (V7Map.days(k, b) || 99); })[0];
-    if (T.prog(s, m) >= m.goal && !W[m.k] && !(INF[m.k] && k === m.kuni && m.st < 6)) return k === h ? null : h; if (W[m.k] || m.k === 'sea') return k === h ? null : h;
-    if (m.k === 'survey') return m.ks.indexOf(k) >= 0 && !m.done[k] ? null : m.ks.filter(function (i) { return !m.done[i]; }).sort(function (a, b) { return (V7Map.days(k, a) || 99) - (V7Map.days(k, b) || 99); })[0];
+    if (T.prog(s, m) >= m.goal && !W[m.k] && !(INF[m.k] && k === m.kuni && m.st < 6)) return k === h ? null : h; if (W[m.k] && W[m.k].away) return k === m.kuni || k === h && T.prog(s, m) >= m.goal ? null : T.prog(s, m) >= m.goal ? h : m.kuni; if (W[m.k] || m.k === 'sea') return k === h ? null : h;
+    if (EXT[m.k]) { var g = EXT[m.k].goal(s, m); return k === g ? null : g; }
+    if (m.ks) return m.ks.indexOf(k) >= 0 && !m.done[k] ? null : m.ks.filter(function (i) { return !m.done[i]; }).sort(function (a, b) { return (V7Map.days(k, a) || 99) - (V7Map.days(k, b) || 99); })[0];
     if (m.k === 'ship' && m.gd == null) return k === h ? null : h; return k === m.kuni ? null : m.kuni;
   }
   function step(d) { var m = G.state.flags.meirei; if (m && m.last) T.log(m, m.last[1]); T.spend(d); R(); }
@@ -157,13 +161,13 @@
   function act(i) {
     var s = G.state, m = s.flags.meirei; if (lock(s)) return; var w = W[m.k], o = w.S[m.sit][i], v = 14 + T.ab(s, w.a) * 0.16 + T.sk(s, w.s) * 0.12, pay = o[1].charAt(0) === '$' ? +o[1].slice(1) : 0, ok;
     if (pay) { if (s.gold < pay) return; s.gold -= pay; v *= 1.15; ok = 1; } else { ok = Math.random() < P(s, o); v *= ok ? 1.3 + Math.random() * 0.2 : 0.4; if (Math.random() < (ok ? 0.7 : 0.4)) T.up(s, o[2]); }
-    v = Math.round(v); m.prog += v; if (m.k === 'toll' && ok && !pay) s.gold += 8 + rnd(10); if (window.V7Life) V7Life.tire(s, 5); m.last = [ok ? 1 : 0, o[ok ? 4 : 5] + '進度 +' + v]; pick(m); step(5);
+    v = Math.round(v); m.prog += v; if (m.k === 'toll' && ok && !pay) s.gold += 8 + rnd(10); if (window.V7Life) V7Life.tire(s, 5); m.last = [ok ? 1 : 0, o[ok ? 4 : 5] + '進度 +' + v]; if (w.fx && !m.fx && m.prog >= m.goal) { m.fx = 1; m.last[1] += w.fx(s, m); } pick(m); step(5);
   }
   function pick(m) { var n = W[m.k].S.length, i = rnd(n); if (i === m.sit) i = (i + 1) % n; m.sit = i; }
 
   function probe(i) { // 探行情
-    var s = G.state, m = s.flags.meirei, k = here(s); if (lock(s)) return; var o = PROBE[i], pay = o[1].charAt(0) === '$' ? +o[1].slice(1) : 0; if (pay && s.gold < pay) return; if (pay) s.gold -= pay; var ok = Math.random() < P(s, o); if (ok && !pay) T.up(s, o[2]);
-    m.done[k] = ok ? 2 : 1; var n = 0; Object.keys(m.done).forEach(function (x) { n += m.done[x] === 2 ? 42 : 20; }); m.prog = n; if (n === 126) m.prog = 150; m.last = [ok ? 1 : 0, kn(k) + '：' + o[ok ? 4 : 5] + '米每石 ' + T.ricePrice(s, k) + ' 貫']; step(3);
+    var s = G.state, m = s.flags.meirei, k = here(s); if (lock(s)) return; var V = SV[m.k], o = (V ? V.o : PROBE)[i], pay = o[1].charAt(0) === '$' ? +o[1].slice(1) : 0; if (pay && s.gold < pay) return; if (pay) s.gold -= pay; var ok = Math.random() < P(s, o); if (ok && !pay) T.up(s, o[2]);
+    m.done[k] = ok ? 2 : 1; var n = 0; Object.keys(m.done).forEach(function (x) { n += m.done[x] === 2 ? 42 : 20; }); m.prog = n; if (n === 126) m.prog = 150; m.last = [ok ? 1 : 0, kn(k) + '：' + o[ok ? 4 : 5] + (V ? '' : '米每石 ' + T.ricePrice(s, k) + ' 貫')]; if (V && V.fx && n >= 100 && !m.fx) { m.fx = 1; m.last[1] += V.fx(s, m); } step(3);
   }
   var PROBE = [['在酒場請人喝一輪，聽他們發牢騷', '魅力', '交涉', 55, '哪家囤了貨、哪家缺錢，全聽到了。', '喝醉的是你。'], ['在市集比價，默默記帳', '智力', '算術', 55, '十二樣貨的價錢，一樣不差。', '抄到一半被當成稅吏趕了出來。'], ['塞點錢給問屋的帳房', '$20', '', 0, '帳本攤開讓你看個夠。', '']];
   function guard(n) { var s = G.state, m = s.flags.meirei, c = [0, 40, 90][n]; if (lock(s) || s.gold < c) return; s.gold -= c; m.gd = n; m.d0 = V7Map.days(here(s), m.kuni) || 5; m.last = [1, ['貨裝上了車，你自己押隊。', '四名浪人跟在車旁。', '十二名槍手前後護著，車隊浩浩蕩蕩出發。'][n]]; step(1); }
@@ -178,7 +182,7 @@
   function optB(s, o, f) { var pay = o[1].charAt(0) === '$'; return btn(esc(o[0]) + '<small>' + (pay ? '花 ' + o[1].slice(1) + ' 貫，一定辦成' : '靠' + o[1] + ' ' + T.ab(s, o[1]) + '、' + o[2] + ' ' + T.sk(s, o[2]) + '　' + mark(P(s, o))) + '</small>', f, pay && s.gold < +o[1].slice(1)); }
   function build(s, m) { // {bg|draw, who:[圖,名], text, btns}
     var k = here(s), h = V7Axis.home(s), p = T.prog(s, m), go = goal(s, m), X = { b: [] }, w = W[m.k], done = p >= m.goal;
-    if (go != null || (done && !w && !(INF[m.k] && k === m.kuni) && !/^(rice|gun)$/.test(m.k))) { X.bg = BG + 'tac_mountain.jpg'; X.t = go == null ? '事情辦妥了，等' + V7Hyojo.meetName(s) + '時覆命就好。' : (done ? '差事辦妥了，回' + kn(h) + '覆命吧。' : '這件差事要到<b>' + kn(go) + '</b>（' + esc(Q(go).castle) + '）才能辦。') + '路程約 ' + (V7Map.days(k, go) || '?') + ' 天，期限還剩 ' + left(s, m) + ' 天。'; if (go != null) X.b.push(btn('動身前往' + kn(go) + '<small>沿街道走，路上可以停下</small>', function () { travel(go); })); else { var q = rest(s, m); if (q) X.b.push(q); } return X; }
+    if (go != null || (done && w && w.away && k !== m.kuni) || (done && !w && !(INF[m.k] && k === m.kuni) && !/^(rice|gun)$/.test(m.k))) { X.bg = BG + 'tac_mountain.jpg'; X.t = go == null ? '事情辦妥了，等' + V7Hyojo.meetName(s) + '時覆命就好。' : (done ? '差事辦妥了，回' + kn(h) + '覆命吧。' : '這件差事要到<b>' + kn(go) + '</b>（' + esc(Q(go).castle) + '）才能辦。') + '路程約 ' + (V7Map.days(k, go) || '?') + ' 天，期限還剩 ' + left(s, m) + ' 天。'; if (go != null) X.b.push(btn('動身前往' + kn(go) + '<small>沿街道走，路上可以停下</small>', function () { travel(go); })); else { var q = rest(s, m); if (q) X.b.push(q); } return X; }
     if (w) {
       if (m.sit == null || !w.S[m.sit]) pick(m); X.bg = w.bg; X.draw = DRAW[m.k]; X.who = ['../assets/art2/town/folk/' + w.who[1] + '.webp', w.who[0]]; X.night = w.night; X.t = esc(w.S[m.sit][0]); if (done) X.t = (p >= m.goal * 1.5 ? '<b>做到了一倍半，這是大功！</b>' : '<b>已經達成。</b>再做到 ' + Math.ceil(m.goal * 1.5) + ' 就算大功。') + '<br>' + X.t;
       w.S[m.sit].slice(1).forEach(function (o, i) { X.b.push(optB(s, o, function () { act(i + 1); })); });
@@ -187,7 +191,8 @@
       if (m.st >= 6) X.t = '該拿的都拿了。回' + kn(h) + '覆命吧。'; else { X.t = (m.st === 4 ? '<b>目的達成。</b>現在回去就能覆命；也可以' + INF[m.k].deep + '，成了就是大功。<br>' : '') + esc(SEEN[m.sit] ? SEEN[m.sit][1] : '');
         Object.keys(WAY).forEach(function (q) { var y = WAY[q]; X.b.push(btn(y[0] + '<small>靠' + y[1] + ' ' + T.ab(s, y[1]) + '、' + y[2] + ' ' + T.sk(s, y[2]) + (q === 'force' ? '　動了手，風聲可能走漏' : '') + '</small>', function () { infGo(q); })); }); if (m.al) X.b.push(btn('蟄伏三天<small>等風頭過去，警戒 −1</small>', function () { infGo('wait'); })); }
       if (m.st >= 4 && k !== h) X.b.push(btn('撤回' + kn(h) + '<small>約 ' + (V7Map.days(k, h) || '?') + ' 天</small>', function () { travel(h); }));
-    } else if (m.k === 'survey') { X.bg = A2 + 'bg/bg_merchant_jp.webp'; X.t = '到了' + kn(k) + '。要怎麼打聽這裡的行情？'; PROBE.forEach(function (o, i) { X.b.push(optB(s, o, function () { probe(i); })); }); }
+    } else if (EXT[m.k]) EXT[m.k].build(s, m, X);
+    else if (m.ks) { var V = SV[m.k]; X.bg = V ? V.bg : A2 + 'bg/bg_merchant_jp.webp'; X.t = '到了' + kn(k) + '。' + (V ? V.q : '要怎麼打聽這裡的行情？'); (V ? V.o : PROBE).forEach(function (o, i) { X.b.push(optB(s, o, function () { probe(i); })); }); }
     else if (m.k === 'ship' && m.gd == null) { X.bg = BG + 'sakai.jpg'; X.t = '貨已經備齊。到' + kn(m.kuni) + '約 ' + (V7Map.days(k, m.kuni) || '?') + ' 天，路上不太平，要帶多少人護送？'; [['自己押隊', '省錢，遇劫的機會大', 0], ['雇四名浪人', '花 40 貫', 40], ['雇一隊槍手', '花 90 貫，幾乎沒人敢動', 90]].forEach(function (o, i) { X.b.push(btn(o[0] + '<small>' + o[1] + '</small>', function () { guard(i); }, s.gold < o[2])); }); }
     else if (m.k === 'ship') { X.bg = BG + 'sakai.jpg'; X.t = '車隊到了' + kn(k) + '，買家已經在看貨。怎麼賣？'; SELL.forEach(function (o, i) { X.b.push(optB(s, o, function () { sell(i); })); }); }
     else if (m.k === 'envoy' || m.k === 'deal') { var lid = V7Kuni.lordOf(m.fac), l = G.getCharacterById(lid) || {}; X.bg = A2 + 'bg/bg_council_' + (Q(k).land === 'cn' ? 'cn' : 'jp') + '.webp'; X.who = [face(lid), l.name]; X.t = esc(l.name || '家主') + (m.log.length ? '等著聽你往下說。' : m.k === 'deal' ? '打量著你：「商人來我這裡，圖的是什麼？」' : '在上座坐定：「遠道而來，有話直說。」'); SAY[m.k].forEach(function (o) { X.b.push(btn('「' + o[1] + '」<small>靠' + o[2] + ' ' + T.ab(s, o[2]) + '、交涉 ' + T.sk(s, '交涉') + '　猜中對方脾氣事半功倍</small>', function () { T.persuade(o[0]); })); }); }
@@ -198,6 +203,7 @@
       V7Kuni.neighbors(k).filter(function (j) { return ri || T.GUNS[j]; }).map(function (j) { return [j, ri ? T.ricePrice(s, j) : T.gunPrice(s, j)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2).forEach(function (x) { if (!done) X.b.push(btn('去' + kn(x[0]) + '買<small>每' + u + '約 ' + x[1] + ' 貫，路程 ' + (V7Map.days(k, x[0]) || '?') + ' 天</small>', function () { travel(x[0]); })); }); if (done && k !== h) X.b.push(btn('運回' + kn(h) + '<small>約 ' + (V7Map.days(k, h) || '?') + ' 天</small>', function () { travel(h); }));
     } else if (m.k === 'sea') { var f = s.flags.sea || { ships: [] }; X.bg = BG + 'pirate.jpg'; X.t = '瞭望的水手喊了起來：外海有敵船！' + (f.ships.length ? '我方有 ' + f.ships.length + ' 艘船可以出戰。' : '你還沒有船，頭領可以先借你兩艘。'); if (!f.ships.length) X.b.push(btn('向頭領借兩艘關船<small>功勳 −10</small>', function () { s.flags.sea = s.flags.sea || { ships: [], win: 0 }; s.flags.sea.ships.push(1, 1); V7Hyojo.addMerit(s, -10, '向頭領借船'); step(1); })); else ['海賊小隊（2 艘）', '海賊船團（3 艘）', '倭寇大艦隊（5 艘）'].forEach(function (t, i) { X.b.push(btn('迎戰' + t + '<small>' + ['勝算較大', '要有像樣的船隊', '拚命的一仗'][i] + '</small>', function () { hide(); V7YokaiSea._dbg.start(i); })); }); }
     else if (m.k === 'siege') { X.bg = BG + 'sanadamaru.jpg'; X.t = '目標是' + kn(m.kuni) + '的' + esc(Q(m.kuni).castle) + '。軍議編成之後就能出陣。'; X.b.push(btn('召開軍議，率軍出陣', function () { hide(); V7Axis.sortie(m.kuni); })); }
+    if (w && done && k !== h) X.b.push(btn('回' + kn(h) + '覆命<small>約 ' + (V7Map.days(k, h) || '?') + ' 天</small>', function () { travel(h); }));
     if (w && done && k === h) X.b.push(rest(s, m)); X.b = X.b.filter(Boolean);
     return X;
   }
@@ -267,6 +273,6 @@
   function after() {
     var s = G && G.state; if (!s) return; if (ov || view) { if (lock(s) || ov && ov._m !== s.flags.meirei || V7Axis.open || V7Grid2.busy || V7Duel.busy || V7War.busy || V7Campaign.busy || $('dlg-ov')) { hide(); if (!s.flags.meirei) view = 0; } else if (ov) draw(); } chip();
   }
-  window.V7Task = { make: make, name: name, has: function (k) { return !!(W[k] || INF[k] || /^(survey|ship|deal)$/.test(k)); }, work: function (k) { return !!W[k]; }, inf: function (k) { return !!INF[k]; }, open: open, hide: hide, get on() { return !!ov; }, _dbg: { W: W, INF: INF, act: act, infGo: infGo, goal: goal, infP: infP, P: P },
+  window.V7Task = { make: make, name: name, has: function (k) { return !!(W[k] || INF[k] || SV[k] || EXT[k] || /^(survey|ship|deal)$/.test(k)); }, work: function (k) { return !!W[k]; }, inf: function (k) { return !!INF[k]; }, open: open, hide: hide, get on() { return !!ov; }, _dbg: { W: W, INF: INF, SV: SV, EXT: EXT, probe: probe, act: act, infGo: infGo, goal: goal, infP: infP, P: P },
     init: function (game, render) { G = game; R = render; T = V7Axis.T; css(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { after(); } catch (e) { console.error('v7 task', e); } }; } };
 })();

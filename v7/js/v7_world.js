@@ -52,7 +52,7 @@
   function lordFac(id) { for (var i = 0; i < K.fac.length; i++) if (!K.fac[i].hide && lordOf(i) === id) return i; return null; }
   /* 人物的主家：家主本人→自家；三國看勢力欄；戰國看家名；劍豪、商人、茶人等是自由身（null） */
   function affil(c) {
-    if (!c) return null; if (c.world !== '三國' && G && G.state && V7Era.on(G.state)) return V7Era.affil(G.state, c); var f = lordFac(c.id); if (f != null) return f; if (c.world === '三國') return { 魏: 6, 蜀: 7, 吳: 8 }[c.勢力] || null;
+    if (!c) return null; var hv = G && G.state && G.state.flags && G.state.flags.hire; if (hv && hv[c.id] != null && lordFac(c.id) == null) return hv[c.id]; if (c.world !== '三國' && G && G.state && V7Era.on(G.state)) return V7Era.affil(G.state, c); var f = lordFac(c.id); if (f != null) return f; if (c.world === '三國') return { 魏: 6, 蜀: 7, 吳: 8 }[c.勢力] || null;
     if (/劍豪|浪人|茶聖|豪商|名醫|藝能|槍豪|伊賀|大三島/.test(c.tag)) return null; var h = String(c.tag).split('/')[0], i = -1; K.fac.forEach(function (x, n) { if (!x.hide && x.n === h) i = n; });
     return i >= 0 ? i : /豐臣|織田|前田/.test(h) ? 0 : K.by[kuniOf(c)].f;
   }

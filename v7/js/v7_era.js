@@ -60,7 +60,7 @@
     }
     var z = L[L.length - 1], o = V7Kuni.owner(s, z[2]); return { f: o >= 0 ? o : null, k: z[2] };
   }
-  function affil(s, c) { var f = V7Kuni.lordFac(c.id); return f != null ? f : base[c.id] ? serve(s, c.id).f : null; }
+  function affil(s, c) { var f = V7Kuni.lordFac(c.id), h = (s.flags.hire || {})[c.id]; return f != null ? f : h != null ? h : base[c.id] ? serve(s, c.id).f : null; }
 
   /* ---------- 名字、住處、在世名單跟著年份走 ---------- */
   var HOLD = { 羽柴秀吉: function (s) { return !s.career || s.career.rankLevel >= 5; }, 豐臣秀吉: function (s) { return Object.keys(s.flags.conq || {}).length >= 8; }, 德川家康: function (s) { return V7Kuni.myFac(s) === -1; } };

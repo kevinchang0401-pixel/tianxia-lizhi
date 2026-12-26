@@ -32,8 +32,12 @@
 
   /* ================= 主命 ================= */
   /* work：在本城一次做 5 天；[能力, 技藝, 說明, 順帶成長的能力] */
-  var POOL = { samurai: ['till', 'trade', 'wall', 'drill', 'patrol', 'rice', 'gun', 'spy', 'envoy', 'siege'], merchant: ['shop', 'survey', 'ship', 'deal', 'rice', 'gun'], ninja: ['spy', 'steal', 'burn', 'rumor', 'genin'], pirate: ['sea', 'escort', 'toll', 'seadrill'] };
-  var MIN = { gun: 2, spy: 2, envoy: 3, siege: 4 };
+  var POOL = { // 每種差事要到第幾級才會派下來
+    samurai: { till: 1, trade: 1, wall: 1, patrol: 1, rice: 1, horse: 1, talent: 1, drill: 2, gun: 2, spy: 2, ship: 2, conscript: 3, burn: 3, rumor: 3, envoy: 3, court: 4, mine: 4, siege: 4, recruit: 5, extend: 5 },
+    merchant: { shop: 1, survey: 1, ship: 1, rice: 1, gun: 1, debt: 1, ad: 1, treasure: 1, talent: 1, deal: 2, loan: 2, invest: 2, fort: 2, recruit: 3 },
+    ninja: { spy: 1, rumor: 1, genin: 1, guard: 1, nuke: 1, trend: 1, talent: 1, burn: 1, steal: 2, route: 2, raid: 2, kill: 2, snatch: 2, recruit: 2, fort: 3, envoy: 3 },
+    pirate: { seadrill: 1, toll: 1, escort: 1, shipyard: 1, harbor: 1, spy: 1, sea: 1, bigship: 2, boat: 2, coast: 2, route: 2, recruit: 2, block: 3, iron: 3, envoy: 3 }
+  };
   var GUNS = { 10: 1, 11: 1, 4: 1, 5: 1, 43: 1, 52: 1, 20: 1, 60: 1, 16: 1 };
   function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
   function ricePrice(s, k) { var q = K().by[k], b = { 平原: 0.8, 雪國: 1, 沿海: 1.1, 山地: 1.3 }[q.ter] || 1, m = s.month; return Math.round(100 * b * (0.85 + hash(k + ':' + absM(s)) % 36 / 100) * (m >= 9 && m <= 11 ? 0.8 : m >= 5 && m <= 7 ? 1.25 : 1) * (window.V7Kuwa ? V7Kuwa.riceF(s, k) : 1)) / 100; }
@@ -58,9 +62,10 @@
     return m;
   }
   function options(s) {
-    var c = car(s), id = c === s.career ? 'samurai' : c.id, r = c.rankLevel, L = POOL[id].filter(function (k) { return r >= (MIN[k] || 1) || id !== 'samurai'; }).sort(function () { return Math.random() - 0.5; }), out = [], used = {};
-    L.forEach(function (k) { if (out.length >= 3 || used[k]) return; var m = make(s, k); if (m) { used[k] = 1; out.push(m); } }); return out;
+    var c = car(s), id = c === s.career ? 'samurai' : c.id, r = c.rankLevel, U = POOL[id], z = {}, L = Object.keys(U).filter(function (k) { z[k] = Math.random() - (U[k] === Math.min(r, id === 'samurai' ? 5 : 3) ? 0.25 : 0) + ((s.flags.mrLast || []).indexOf(k) >= 0 ? 0.6 : 0); return r >= U[k]; }).sort(function (a, b) { return z[a] - z[b]; }), out = [], used = {};
+    L.forEach(function (k) { if (out.length >= 4 || used[k]) return; var m = make(s, k); if (m) { used[k] = 1; out.push(m); } }); return out;
   }
+  function opens(s) { var c = car(s); if (!c) return ''; var U = POOL[c === s.career ? 'samurai' : c.id], n = c.rankLevel, L; for (n++; n <= 5; n++) { L = Object.keys(U).filter(function (k) { return U[k] === n; }); if (L.length) return '再升' + (n - c.rankLevel > 1 ? ' ' + (n - c.rankLevel) + ' ' : '一') + '級，就能接：' + L.map(kname).join('、'); } return ''; }
   function kname(k) { return V7Task.name(k) || ({ rice: '採買軍糧', gun: '採買鐵砲', spy: '敵國偵察', envoy: '出使外交', siege: '攻城略地', sea: '掃蕩敵船' }[k] || k); }
   function prog(s, m) { return m.k === 'sea' ? ((s.flags.sea || {}).win || 0) - m.base : m.prog; }
 
@@ -158,7 +163,7 @@
     function orders() {
       if (!car(s)) return close(); var L = options(s); if (!L.length) L = [make(s, 'patrol')];
       stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「接下來兩個月，誰願意擔下這些差事？」<br><small>完成得功勳；做到一倍半有大功；做不到一半會被責罰。</small>', btns: L.map(function (m) {
-        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：' + (V7Hyojo.irreg(s) ? '下次召集之前，至少有兩個月' : '下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前') + '。散會後點畫面上的主命牌，就能去辦。</small>', btns: [['領命退下', end]] }); }];
+        return ['<b>' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + (m.fund ? '　公款 ' + m.fund + ' 貫' : '') + '<br><small>' + esc(m.text) + '</small>', function () { s.flags.meirei = m; s.flags.mrLast = [m.k].concat(s.flags.mrLast || []).slice(0, 3); s.flags.meirei.log = []; log(s, '【' + nm + '】領命「' + kname(m.k) + '」：' + m.text); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「好！就交給你。」<br>' + esc(m.text) + '<br><small>期限：' + (V7Hyojo.irreg(s) ? '下次召集之前，至少有兩個月' : '下次' + nm + '（' + ((s.month + 1) % 12 + 1) + '月上旬）之前') + '。散會後點畫面上的主命牌，就能去辦。</small>', btns: [['領命退下', end]] }); }];
       }).concat([['這次先不接（留時間給自己）', function () { log(s, '【' + nm + '】這次沒有接主命。'); end(); }]]) });
     }
     function end() { close(); spend(1); R(); }
@@ -195,7 +200,7 @@
     var box = $('hyojo-panel'); if (!box || !K()) return; var s = G.state, c = car(s), m = s.flags.meirei, h = '', k = here(s), hk = home(s), nm = V7Hyojo.meetName(s);
     if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月 1～5 日在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
     if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。評定與寄合在奇數月 1～5 日，忍者與海賊由頭領不定期召集。</p>'; return; }
-    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）' + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
+    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）' + (opens(s) ? '<br><small>' + opens(s) + '</small>' : '') + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
     if (m && m.k && make0(m)) {
       var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
       h += '<div style="border:2px solid #d9b45a;border-radius:10px;padding:10px;background:#fff8e6"><b style="font-size:17px">' + esc(kname(m.k)) + '</b>　功勳 ' + m.merit + '　<b>' + (V7Hyojo.irreg(s) && left <= 10 ? '隨時可能召集' : '剩 ' + Math.max(0, left) + ' 天') + '</b><br>' + esc(m.text) + '<div class="ax-pg"><i style="width:' + Math.min(100, r / 1.5 * 100) + '%"></i><u style="left:66.6%"></u></div>進度 <b>' + p + '／' + m.goal + '</b>' + (r >= 1.5 ? '　<b style="color:#0f7a5a">大功！</b>' : r >= 1 ? '　<b style="color:#0f7a5a">已達成</b>' + (/^(siege|envoy|sea|deal)$/.test(m.k) ? '' : '，做到 ' + Math.ceil(m.goal * 1.5) + ' 算大功') : '');
