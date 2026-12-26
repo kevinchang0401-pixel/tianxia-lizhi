@@ -137,3 +137,4 @@
 - v8.06：`js/v7_kuwa.js` 時局：時疫（`flags.eki`，沿 `V7Kuni.neighbors` 傳播，染病機會由 `v7_life.daily` 讀 `V7Kuwa.sickP`）、囤米（上月成交量在月底換成 `flags.rx` 漲跌，兩處米價都乘 `V7Kuwa.riceF`）、遷都（獨立大名仕官頁，`flags.seat`）、暗殺（`kage-card`；家主走 `V7House.fallen`，其他人寫 `flags.dead` 再 `syncDead`；仇家 `flags.venge` 走 `EV.kataki`）。單行程式碼裡不要用 `//` 註解：v8.03 因此讓政變失敗的後果沒有執行。
 - v8.07：名所圖補齊（63/63），`assets/art2/sight/z國號.webp`。
 - v8.08：`js/v7_task2.js` 主命擴充 26 種（工事 13、走訪 3、潛入 2、連場打鬥 8、登門勸誘），登記進 `V7Task._dbg`；`v7_axis.js` 的 POOL 改成「主命→最低身分」；`flags.hire` 記錄被說動來投的人。
+- v8.09：`js/v7_dai.js` 大命（flags.dai）與家中評定（家臣的 `job`、flags.daiRep 覆命）；評定席上的銜接在 `v7_axis.js` 的 council／hostCouncil。

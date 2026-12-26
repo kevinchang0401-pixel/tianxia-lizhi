@@ -62,7 +62,7 @@
   function fresh(m) { if (m.mer == null) { var c = chr(m.id) || {}, a = Math.max(0, ((c.統御 || 40) + (c.武力 || 40) + (c.智力 || 40) + (c.政治 || 40)) / 4 - 52); m.mer = Math.round(a * 13); m.rk = 0; for (var i = 5; i > 0; i--) if (m.mer >= RT[i]) { m.rk = Math.min(3, i); break; } m.m0 = m.mer; } return m; }
   function rk(m) { return fresh(m).rk || 0; }
   function merit(s, id, n) { var m = man(s, id); if (!m) return; fresh(m); m.mer += Math.round(n * (1 + (ownE(s, 'mer') || 0))); }
-  function busy(s, id) { return nb(s).task.some(function (t) { return t.who === id; }) || Object.keys(nb(s).env).some(function (f) { return nb(s).env[f] === id; }); }
+  function busy(s, id) { return !!(man(s, id) || {}).job || nb(s).task.some(function (t) { return t.who === id; }) || Object.keys(nb(s).env).some(function (f) { return nb(s).env[f] === id; }); }
   function post(m) { if (m.kuni != null) return q(m.kuni).n + '城主'; if (m.dk) { var a = m.dk.split(':'); return GUN[a[0]][a[1]] + '郡' + (rk(m) >= 1 ? '領主' : '代官'); } return '無職'; }
 
   /* ---------- 狀態 ---------- */
