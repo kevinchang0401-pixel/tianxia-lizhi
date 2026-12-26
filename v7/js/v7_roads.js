@@ -29,7 +29,7 @@
   /* ================= 軍隊 ================= */
   function raise(s, f, a, b) { // f 從 a 國出兵打 b 國
     var L = arms(s); if (L.length >= 5 || L.some(function (x) { return x.b === b || (x.a === b && x.b === a); })) return null;
-    var g = V7Kuni.garrison(s, a, 6).filter(function (c) { return V7Kuni.affil(c) === f && !L.some(function (x) { return x.c === c.id; }); })[0], o = V7Kuni.owner(s, b), me = V7Kuni.myFac(s);
+    var g = V7Kuni.garrison(s, a, 6).filter(function (c) { return V7Kuni.affil(c) === f && !L.some(function (x) { return x.c === c.id; }); })[0], o = V7Kuni.owner(s, b), me = V7Kuni.myFac(s); if (window.V7Takumi && V7Takumi.pax(s, f, o)) return null; // 茶席上約好的和睦
     var x = { id: absD(s) + '_' + b, f: f, a: a, b: b, d: 0, n: legDays(a, b), c: g ? g.id : null, siege: 0, help: 0 }; L.push(x);
     if (me != null && o === me || o === -1) { G._pushLog('【軍情】' + fn(f) + (g ? '以' + g.name + '為將，' : '') + '從' + kn(a) + '出兵，' + x.n + ' 日內將兵臨' + K().by[b].castle + '！'); toast('敵襲！' + fn(f) + '正往' + kn(b) + '進軍'); }
     else if (me != null && f === me) G._pushLog('【軍情】主家出兵攻打' + fn(o) + '的' + kn(b) + '，' + x.n + ' 日後抵達。');
