@@ -1,0 +1,53 @@
+/* v8.04 宗矩的一生（引擎見 v7_saga.js）。史實骨架，台詞與選項全部自寫。無刀取、大坂七人斬、坂崎事件、不動智、活人劍等逸話照用。1621 年以後的幕，要選擇繼續活下去才看得到。 */
+(function () {
+  'use strict';
+  var DAD = 'sg_138', IEY = 'sg_035', HIDET = 'sg_046', TOSHI = 'sg_266', MUSA = 'sg_136', HON = 'sg_037', TADA = '小野忠明', TAKU = '澤庵', IEMI = '德川家光', JUBE = '柳生十兵衛', SAKA = '坂崎直盛', SARU = '猿';
+  function alive(s, id) { return !(s.flags.dead || {})[id]; }
+  function gone(id) { return function (s) { return !alive(s, id); }; }
+  function mates(s, L) { return L.filter(function (id) { return alive(s, id); }); }
+  function chrd(s, k) { return ((s.flags.chr || {}).d || {})[k]; }
+  function toku(s) { var c = s.career; return c && c.rankLevel >= 1 && (c.fac || 0) === V7Era.fid('德川家') ? '' : '要在德川家。'; }
+
+  V7Saga.add('sg_139', [
+    { id: 'y_muto', t: '空手', y: [1594, 1, 1599, 6], k: 26, need: toku, dead: function (s) { return !alive(s, DAD) || !alive(s, IEY); }, bg: 'bg_dojo_jp', go: async function (a) {
+      await a.say('', '那年在京都，家康公拿著木刀，要試一試父親。六十幾歲的石舟齋，兩手空空，走了過去。下一刻，木刀飛到了天花板上。'); await a.say(IEY, '……請您，當我的老師。'); await a.say(DAD, '老朽老了。這是我的第五個兒子，又右衛門。給您用吧。'); await a.say('', '從那天起，你在江戶住下。兩百石。屋子很小，每天早上，都有人來踢館。'); var i = await a.ask(['一個一個，都空手接下來', '「請進。先喝茶。」', '「今天是第幾個了？」']); var w = await a.fight({ n: 3, lv: 3, name: '踢館的浪人', scene: 'dojo' }); await a.say(IEY, w ? ['哦。跟你父親，一模一樣嘛。', '他們，怎麼坐在那裡喝茶？「喝著喝著，就忘記要打了。」……這個，你父親不會。', '（數了數）第十一個。你，有好好吃飯嗎？'][i] : '（看著你臉上的瘀青）……你父親，是第幾次才接到的？「他說，三百次。」那，不急。'); a.skill('劍術', 12); a.aff(IEY, 25); a.merit(150); a.fame(5); a.v().muto = 1; a.feat(['sg_y_muto', '空手', '石舟齋的第五個兒子，留在了江戶。']);
+    } },
+    { id: 'y_sato', t: '回柳生去', y: [1600, 7, 1600, 9], k: 9, need: toku, dead: function (s) { return chrd(s, 'sekigahara') === 'x'; }, bg: 'bg_council_jp', hint: '柳生的村子，在大和。', go: async function (a) {
+      await a.say('', '上杉在北邊造反，三成在西邊舉旗。家康公在小山叫你：回大和去，讓那邊的人，不要亂動。'); await a.say(DAD, '（在田裡，拔蘿蔔）……回來了。腳步聲，變重了。'); await a.say('', '柳生的地，早年因為隱田，被豐臣沒收了。父親，就一直種著別人的田。'); var i = await a.ask(['「父親。這一仗，把地拿回來。」', '一起，把蘿蔔拔完', '「我的腳步聲，是因為怕。」']); await a.say(DAD, ['地？……（拍拍土）拿不拿得回來，蘿蔔都會長的。不過，你去吧。', '……你小時候，都會拔斷。今天，一根也沒有斷。', '嗯。怕，就對了。不怕的人，腳步聲太輕，活不久。'][i]); var ok = a.roll(0.45 + a.ab('外交') / 250); await a.say('', ok ? '你走遍了伊賀和大和的山，喝了三十幾家的茶。西軍的人來招兵的時候，每一家都說：腰痛。' : '有一半的村子，答應了不動。另一半，把門關上了。'); a.merit(ok ? 260 : 130); a.abil('外交', 6); a.fame(4); a.v().sato = 1;
+    } },
+    { id: 'y_seki', t: '兩千石的霧', y: [1600, 9, 1601, 6], k: 1, need: toku, after: ['y_sato'], dead: function (s) { return chrd(s, 'sekigahara') === 'x'; }, gap: 3, bg: 'sc_seki', hint: '霧裡的關原，在美濃。', go: async function (a) {
+      await a.say('', '霧。什麼都看不見，只聽見盔甲的聲音。你站在家康公的旁邊。'); await a.say(IEY, '（一直咬著指甲）……又右衛門。石田那邊的島左近，和你父親很熟吧？'); await a.say('me', '是。他來喝過茶。'); await a.say(IEY, '他，會怎麼來？'); var i = await a.ask(['「從正面。他一輩子，都從正面。」', '「請您，不要再咬指甲了。」', '一句話不說，站到了他的前面']); var w = await a.fight({ n: 5, lv: 4, name: '衝進本陣的兵' }); await a.say(IEY, [ '……真的。（看著霧裡衝過來的人影）真是，可惜的男人。', '……（把手，放了下來，然後，又放回嘴邊）', '（從你的肩膀後面，看了出去）……你好高。看不見了。'][i]); await a.say('', w ? '中午以後，霧散了。贏了。柳生的兩千石，一寸也不少，還了回來。' : '你的手臂上，多了一條很長的傷。柳生的地，還了回來。'); await a.say(DAD, '（收到了信，走到田邊，說了一聲）……是我們的了。（然後，繼續拔蘿蔔）'); a.merit(w ? 400 : 240); a.gold(200); a.fame(8); a.rank(4); a.v().seki = 1; a.feat(['sg_y_seki', '柳生的田', '父親種了很多年的田，又是自己的了。']);
+    } },
+    { id: 'y_hide', t: '將軍的老師', y: [1601, 9, 1605, 12], k: 26, need: toku, dead: gone(HIDET), bg: 'bg_dojo_jp', go: async function (a) {
+      await a.say(HIDET, '（規規矩矩地行禮）請多指教。……父親說，我沒有打仗的才能。'); await a.say(TADA, '（一刀流的小野，也是老師。從不客氣，把秀忠公的手，打得又青又腫）劍，是用來砍人的！在榻榻米上，學不會！'); await a.say(HIDET, '（揉著手）……小野說的，是對的嗎？'); var i = await a.ask(['「對。但那是一個人的劍。您的劍，是不用拔的。」', '「我也被打腫過。這裡，要冰一下。」', '「請您，讓我們兩個比一次。」']); if (i === 2) { var w = await a.fight({ n: 1, lv: 5, name: '小野忠明', cls: 'sword', scene: 'dojo' }); await a.say(TADA, w ? '……（收起了木刀）你，明明很強。為什麼，要教那種軟綿綿的東西？' : '哼。就這樣？……不過，你剛才，有一次可以打到我的眼睛。你沒有打。'); } else await a.say(HIDET, ['不用拔的劍……那，要怎麼練？「先練，怎麼聽人說話。」', '（笑了）小野，從來沒有說過這種話。'][i]); a.aff(HIDET, 35); a.merit(200); a.skill('劍術', 8); a.abil('智力', 5); a.fame(5); a.v().hide = 1; a.feat(['sg_y_hide', '不用拔的劍', '成了將軍的老師，教的是不用拔的劍。']);
+    } },
+    { id: 'y_maki', t: '卷軸給了別人', y: [1604, 1, 1607, 12], k: 9, need: toku, dead: gone(DAD), bg: 'bg_teahouse_jp', hint: '柳生的父親，來信叫你回去。', go: async function (a) {
+      await a.say(DAD, '（躺著，手邊放了一個卷軸）印可狀。新陰流的全部，都在這裡面。'); await a.say(TOSHI, '（大哥的兒子，跪在旁邊，肩膀又寬又直）'); await a.say(DAD, '……給兵庫。'); await a.say('', '屋子裡，靜得聽得見蟲叫。你的手，已經伸出去一半了。'); var i = await a.ask(['「……是。恭喜你，兵庫。」', '「父親。為什麼，不是我？」', '「那，請給我一根蘿蔔。」']); await a.say(DAD, ['……你的手，在抖。很好。會抖，還可以說恭喜。', '你的劍，比這個大。裝不進去。', '（笑到咳嗽）……廚房，自己拿。'][i]); await a.say(TOSHI, '叔父。我會，守住它。'); await a.say('', '那年春天，父親走了。寫了一首和歌：這門手藝，像石頭做的船，浮不起來。所以，他叫石舟齋。'); a.dead(DAD); a.aff(TOSHI, [25, -10, 15][i]); a.abil('魅力', 6); a.skill('劍術', 10); a.fame(3); a.v().maki = i; a.feat(['sg_y_maki', '石頭的船', '卷軸給了別人，父親給了他別的東西。']);
+    } },
+    { id: 'y_musa', t: '不比', y: [1607, 1, 1613, 12], k: 26, need: toku, dead: gone(MUSA), bg: 'bg_dojo_jp', go: async function (a) {
+      await a.say(MUSA, '（站在門口，頭髮像一把草）柳生。跟我比一次。'); await a.say('', '他的眼睛，和從前來踢館的那些人，都不一樣。他不是來贏的，他是來看的。'); var i = await a.ask(['「將軍家的劍，不和人比。」', '「比。」把門關上', '「你，多久沒有洗澡了？」']); if (i === 1) { var w = await a.duel(MUSA); await a.say(MUSA, w ? '……（木刀，斷成了兩截。看著斷掉的地方）好。我知道了。' : '（木刀，停在你的額頭上，沒有碰到）……你的劍，心裡有別人。所以，慢了一點。'); a.skill('劍術', 14); a.abil('武力', 6); a.fame(w ? 10 : -2); if (w) a.feat(['sg_y_musa', '關上的門', '那天的比試，沒有人看見，也沒有人說出去。']); } else { await a.say(MUSA, i ? '……（聞了聞自己的袖子）三年。「先去洗。然後，喝茶。」他真的去洗了。' : '那你的劍，用來做什麼？「讓別人，也不用比。」……（想了很久）那種劍，我不會。'); a.abil('智力', 5); a.fame(4); } a.aff(MUSA, 30); a.v().musa = 1;
+    } },
+    { id: 'y_nana', t: '七個人', y: [1615, 4, 1615, 12], k: 10, need: toku, dead: gone(HIDET), bg: 'sc_osaka', go: async function (a) {
+      await a.say('', '大坂。最後一天。敵人穿過了三層陣地，衝到了秀忠公的馬前面。周圍的人，全都跑散了。'); await a.say(HIDET, '宗、宗矩！'); await a.say('', '四十五歲。你一輩子，教人家不要拔劍。'); var i = await a.ask(['拔劍', '「請您，把眼睛閉上。」', '「……父親。對不起。」']); var w = await a.fight({ n: 7, lv: 4, name: '決死隊' }); await a.say(HIDET, ['……七個。（聲音在發抖）一眨眼，七個。', '（張開了眼睛，地上躺著七個人。看著你的背影，說不出話來）', '……宗矩？你，在哭嗎？'][i]); await a.say('me', w ? '……請不要，告訴別人。' : '（膝蓋跪在地上，用劍撐著）……還有嗎？'); await a.say('', '你一輩子，只在人前殺過這七個人。後來，再也沒有拔過。'); a.aff(HIDET, 35); a.merit(w ? 500 : 280); a.fame(w ? 14 : 6); a.abil('武力', 5); a.rank(5); a.v().nana = 1; a.feat(['sg_y_nana', '七個人', '一輩子只拔過一次劍，一次七個人。']);
+    } },
+    { id: 'y_saka', t: '朋友的門', y: [1616, 7, 1617, 12], k: 26, need: toku, bg: 'bg_council_jp', go: async function (a) {
+      await a.say('', '坂崎出羽守，把自己關在家裡，要搶走將軍的女兒千姬。大軍圍住了他的房子。他，是你的朋友。'); await a.say(HON, '最好的辦法，是讓他的家臣，趁他喝醉了砍掉他的頭。這樣，不用打仗。'); await a.say('me', '……讓我，一個人進去。不帶刀。'); await a.say(SAKA, '（滿臉通紅，抱著長槍）宗矩！你也是，來騙我的嗎！'); var i = await a.ask(['「我是，來跟你喝酒的。」', '「家臣，三百個人。你死了，他們怎麼辦？」', '「……外面，都是人。我來，陪你坐著。」']); await a.say(SAKA, ['……（把槍，放了下來）你啊。每次，都空手來。', '……（看了看窗外，看了很久）……他們，會有飯吃嗎？「我，來保證。」', '（坐了下來，靠在一起，誰也沒有說話，坐到天亮）'][i]); var ok = a.roll(0.45 + a.ab('外交') / 220); await a.say('', ok ? '天亮以後，他切腹了。只有他一個人。三百個家臣，一個一個走出了門。你把他的家紋，加到了自己的衣服上：兩頂斗笠。' : '天還沒亮，不知道是誰，先動手了。你把他的家紋，留了下來，縫在自己的衣服上：兩頂斗笠。'); a.abil('外交', 8); a.abil('魅力', 5); a.merit(ok ? 360 : 180); a.fame(8); a.v().saka = 1; a.feat(['sg_y_saka', '兩頂斗笠', '把朋友的家紋，縫在自己的衣服上，穿了一輩子。']);
+    } },
+    { id: 'y_saru', t: '猴子', y: [1617, 1, 1621, 11], k: 26, need: toku, bg: 'bg_dojo_jp', go: async function (a) {
+      await a.say('', '你養了一隻猴子。牠每天坐在道場的角落，看你教人。有一天，來了一個很有自信的浪人。'); await a.say('浪人', '請指教！'); await a.say('me', '先跟牠比吧。'); await a.say(SARU, '（戴上了小小的護面，拿起了小小的竹刀）'); await a.say('', '啪。啪。啪。浪人輸了三次，臉紅得像柿子，走了。一個月後，他又來了，站在門口，肩膀放得很鬆。'); await a.say(SARU, '（看了他一眼，把竹刀丟在地上，跑到了你的背後）'); var i = await a.ask(['「牠說，你贏了。」', '「這一個月，你做了什麼？」', '「牠比我，看得清楚。」']); await a.say('浪人', ['……還沒有，開始啊？「開始了。你站在門口的時候。」', '……看我家的貓。每天。「很好。」', '（跪了下來，對著猴子，行了一個大禮）'][i]); a.skill('劍術', 8); a.abil('魅力', 5); a.abil('智力', 4); a.fame(4); a.v().saru = 1; a.feat(['sg_y_saru', '猴子', '道場裡最會看人的，是一隻猴子。']);
+    } },
+    { id: 'y_iemi', t: '任性的孩子', y: [1620, 1, 1624, 12], k: 26, need: toku, bg: 'bg_dojo_jp', go: async function (a) {
+      await a.say(IEMI, '（將軍的長子，十七歲，講話會結巴）宗、宗矩！昨天晚上，我、我去街上砍人試刀！'); await a.say('', '沒有人敢罵他。你的長子十兵衛，在他旁邊當陪練，一隻眼睛，看著地上。'); await a.say(JUBE, '（小聲）父親，不要說。說了會被趕走的。'); var i = await a.ask(['「把刀給我。」當著他的面，折斷', '「那個人，叫什麼名字？」', '「今天晚上，我陪您去。」帶他去看那個人的家']); await a.say(IEMI, ['！！……你、你敢！（過了很久）……對、對不起。', '……名、名字？（愣住了）……不、不知道。「那麼，我們去問。」', '（站在破屋子外面，聽著裡面的哭聲，一直，一直，沒有動）'][i]); await a.say('', '那天以後，他再也沒有去過。他見人就說：我做得到天下，是因為有宗矩教我。'); if (i === 0) await a.say(JUBE, '（被叫去閉門思過了，臉上卻在笑）父親。您的劍，剛才，好快。'); a.merit(300); a.abil('魅力', 6); a.fame(8); a.rank(6); a.v().iemi = 1; a.feat(['sg_y_iemi', '那個人叫什麼名字', '教會了將來的將軍，問一個名字。']);
+    } },
+    { id: 'y_taku', t: '不動', y: [1622, 1, 1633, 12], k: 26, need: toku, bg: 'bg_shrine_jp', go: async function (a) {
+      await a.say(TAKU, '（和尚，吃著醃蘿蔔，自己做的）看見刀來了，心就停在刀上。停在敵人身上，停在自己身上，停在哪裡，都會被砍。'); await a.say('me', '那，要放在哪裡？'); await a.say(TAKU, '放在哪裡都不行。不放，它就到處都是。千手觀音有一千隻手，心要是停在一隻手上，其他九百九十九隻，就都沒有用了。'); var i = await a.ask(['「……我的心，停在一個卷軸上。二十年了。」', '「蘿蔔，再給我一塊。」', '「大師你自己，停在哪裡？」']); await a.say(TAKU, ['（把蘿蔔推過來）嗯。那個卷軸，大概也很累了。放它走吧。', '你看。剛才，就沒有停。', '（筷子停在半空中）……哈哈哈！停在蘿蔔上！被砍了！'][i]); await a.say('', '這個人，後來因為頂撞了將軍，被流放到北邊的雪國。你每年，都替他求情。求了三年，把他求了回來。'); a.abil('智力', 9); a.skill('劍術', 8); a.fame(5); a.v().taku = 1; a.feat(['sg_y_taku', '不動', '心不停在任何地方，就到處都是。']);
+    } },
+    { id: 'y_katsu', t: '活人劍', y: [1632, 1, 1639, 12], k: 26, need: toku, after: ['y_taku'], bg: 'bg_teahouse_jp', go: async function (a) {
+      await a.say('', '你寫了一本書，三卷。《進履橋》、《殺人刀》、《活人劍》。'); await a.say(JUBE, '（翻著書，用一隻眼睛看）「殺一個壞人，讓一萬個人活下來。」……父親。那七個人，是壞人嗎？'); await a.say('', '筆，停在紙上。墨，慢慢地暈開了。'); var i = await a.ask(['「不是。所以，我才寫這本書。」', '「你覺得呢？」', '「……我每天，都在想。」']); await a.say(JUBE, ['……（把書，輕輕地合起來）那我，會抄十遍。', '我覺得……他們，也在保護一個人。「嗯。」跟您一樣。', '（把燈，挪近了一點）……那我，陪您想。'][i]); await a.say('', '你成了大目付，天下的大名，走過你的門口都會放輕腳步。你一輩子沒有打過仗，卻從兩百石，走到了一萬兩千石。'); a.merit(400); a.rank(7); a.abil('政治', 7); a.fame(12); a.gold(400); a.v().katsu = 1; a.feat(['sg_y_katsu', '活人劍', '一本書，寫給七個不知道名字的人。']);
+    } },
+    { id: 'y_end', t: '蘿蔔', y: [1645, 1, 1650, 12], k: 26, need: toku, after: ['y_iemi'], bg: 'bg_clinic_jp', go: async function (a) {
+      await a.say(IEMI, '（將軍，親自來了，坐在你的被子旁邊）宗矩。你還有什麼，想要的嗎？'); await a.say(JUBE, '（靠在門上，看著院子）'); var i = await a.ask(['「柳生的田，還給村子裡的人吧。」', '「您現在，會問名字了嗎？」', '「……蘿蔔。柳生的。」']); await a.say(i === 1 ? IEMI : JUBE, ['（低下了頭）……是。都照您說的。', '會。每一個，都問。「……那，我就沒有什麼，可以教的了。」', '（從背後，拿了出來，上面還有泥巴）……我昨天，就去拔了。一根，也沒有斷。'][i]); a.fame(12); a.abil('魅力', 5); a.feat(['sg_y_end', '蘿蔔', '最後想要的，不是地，也不是名聲。']);
+      var j = await a.ask(['把蘿蔔，放在枕頭旁邊', '「還有一招，沒有教完。扶我起來。」'], '外面，有一隻猴子，在屋頂上看著。'); if (j === 0) a.end(['end_munenori', '不用拔的劍', '柳生宗矩七十六歲。將軍後來常常嘆氣：這件事，要是宗矩還在，就可以問他了。他的刀，擦得很亮，刀鞘裡積了一層灰。他說過，那層灰，是他這輩子最得意的東西。']);
+    } }
+  ]);
+})();
