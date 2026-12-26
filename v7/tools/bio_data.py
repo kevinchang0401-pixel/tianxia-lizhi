@@ -7,6 +7,9 @@ D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data')
 BIO, ERA = os.path.join(D, 'v7_bio.json'), os.path.join(D, 'v7_era.json')
 FIX = {'後北條家': '北條家', '石山本願寺': '本願寺', '長尾（上杉）家': '長尾家', '蠣崎（松前）家': '松前家'}
 
+# 指揮Claude 複查（2026-12-26）抓到的居城年代錯誤：(人, 年) → 居城
+CASTLE = {('sg_111', 1568): '波切城', ('sg_111', 1582): '波切城', ('sg_026', 1600): '名島城', ('sg_452', 1584): ''}
+
 
 def house(t):
     t = FIX.get(t, t)
@@ -21,7 +24,7 @@ if len(sys.argv) > 1:
             o['f'] = x['父']
         if x['生年'] and x['卒年']:
             o['b'], o['d'] = x['生年'], x['卒年']
-        o['r'] = [[q['起始年'], house(q['勢力'] or ''), q['身分'] or '', q['居城'] or ''] for q in x['所屬'] if q['起始年']]
+        o['r'] = [[q['起始年'], house(q['勢力'] or ''), q['身分'] or '', CASTLE.get((i, q['起始年']), q['居城'] or '')] for q in x['所屬'] if q['起始年']]
         out[i] = o
     json.dump(out, open(BIO, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 

@@ -176,6 +176,10 @@
       '#mp-info{position:absolute;left:10px;bottom:10px;width:min(460px,calc(100% - 20px));max-height:56%;overflow:auto;z-index:3;box-sizing:border-box;background:linear-gradient(#2c2218f5,#1a130df5);border:2px solid #a9843f;border-radius:10px;padding:12px 40px 12px 16px;color:#f4ead6;font-size:15px;line-height:1.65;box-shadow:0 6px 24px #0008}#mp-info:empty{display:none}#mp-info b{color:#ffe08a}#mp-info small{color:#cdbd9c!important}#mp-info div{color:inherit;background:#0003!important}#mp-info .mp-x{position:absolute;right:8px;top:8px;min-width:0;padding:2px 9px}#mp-stop{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4}.mp-help{max-width:520px;margin-top:6px;background:#1d140cf0;color:#fff4dc;border:1px solid #a9843f;border-radius:8px;padding:10px 14px;font-size:14px;line-height:1.7}' +
       '@media(max-width:700px){body.mp-full #scene-card .sc-top{padding:4px 6px;font-size:12px}body.mp-full #scene-card .sc-top button{font-size:14px;padding:5px 9px}body.mp-full .sc-top .sc-hud{flex:1 1 100%;order:5;font-size:12px;line-height:1.35;max-height:2.7em;overflow:hidden}.mp-rk{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:12px}.mp-at{font-size:13px;padding:4px 9px}.mp-top{right:66px;left:6px;top:6px}.mp-btn{right:6px;top:6px;gap:5px}.mp-w button{font-size:14px;padding:7px 8px}#mp-info{left:0;bottom:0;width:100%;max-height:46%;border-width:2px 0 0;border-radius:12px 12px 0 0}}'; document.head.appendChild(e);
   }
+  function atLine() { // 左上角：人在哪、第幾天
+    var s = G.getState(), f = tf(s), k = K.by[curKuni(s)];
+    return '<b>' + esc(k.i === 0 && !f.pos ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : (f.pos ? V7Land.place(G.state) + '（野外）' : k.n + '・' + k.castle)) + '</b>　' + season(s.month) + '　' + s.month + ' 月 ' + ((f.travelDays || 0) + 1) + ' 日';
+  }
   function render() {
     var s = G.getState(); if (!s || !host) return;
     var flags = tf(s), d = flags.travelDays || 0, se = season(s.month), ck = K.by[curKuni(s)];
@@ -184,7 +188,7 @@
     if (!yokai) spawnYokai(s);
     var W = D.viewBox[0], H = D.viewBox[1]; css(); drawn = null;
     host.innerHTML = '<div class="mp-w"><svg id="mp-svg" viewBox="' + vb.join(' ') + '" xmlns="' + NS + '"><defs><mask id="mp-land-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + H + '"><image href="../assets/wm3/' + view + '_land.webp" x="0" y="0" width="' + W + '" height="' + H + '"/></mask></defs>' + bg(view) + '<g id="mp-tiles"></g><rect width="' + W + '" height="' + H + '" fill="' + TINT[se] + '" pointer-events="none"/><g id="mp-layer"></g></svg>' +
-      '<div class="mp-top"><span class="mp-at"><b>' + esc(curKuni(s) === 0 && !flags.pos ? '尾張・' + ((G.getLocationById(s.locationId) || {}).name || '') : (flags.pos ? V7Land.place(G.state) + '（野外）' : ck.n + '・' + ck.castle)) + '</b>　' + se + '　本月第 ' + (d + 1) + ' 天</span>' + rankBar(s) + '<div class="mp-help" id="mp-help" hidden>點城看這一國的資訊、沿街道遠行；點空地可以離開街道自由走。放大可看到支城、町、名所、忍里、海賊砦。港口可搭船往' + (view === 'cn' ? '日本' : '中原') + '。★＝你的領地，紫色光圈＝妖魔城，紫火＝遊蕩妖魔' + (rankLv() >= 4 ? '；點相鄰敵國可出兵' : '') + '。滾輪或雙指縮放、拖曳移動。</div></div>' +
+      '<div class="mp-top"><span class="mp-at" id="mp-at">' + atLine() + '</span>' + rankBar(s) + '<div class="mp-help" id="mp-help" hidden>點城看這一國的資訊、沿街道遠行；點空地可以離開街道自由走。放大可看到支城、町、名所、忍里、海賊砦。港口可搭船往' + (view === 'cn' ? '日本' : '中原') + '。★＝你的領地，紫色光圈＝妖魔城，紫火＝遊蕩妖魔' + (rankLv() >= 4 ? '；點相鄰敵國可出兵' : '') + '。滾輪或雙指縮放、拖曳移動。</div></div>' +
       '<div class="mp-btn"><button id="mp-zi" title="放大">＋</button><button id="mp-zo" title="縮小">－</button><button id="mp-me" title="回到主角">主角</button>' + (view === 'jp' ? '<button id="mp-home" title="回到尾張">尾張</button><button id="mp-kinai" title="畿內・東海">近畿</button><button id="mp-all" title="天下全圖">天下</button><button id="mp-cn" title="看中原地圖">中原</button>' : '<button id="mp-all" title="中原全圖">全圖</button><button id="mp-jp" title="看日本地圖">日本</button>') + '<button id="mp-land" title="勢力版圖：淡色、濃色、不顯示">版圖</button><button id="mp-q" title="說明">？</button></div><button id="mp-stop" class="btn-primary" style="display:none">在下一國停下</button><div id="mp-info"></div></div>';
     vb = clampVb(vb); $('mp-svg').setAttribute('viewBox', vb.join(' ')); $('mp-q').onclick = function () { $('mp-help').hidden = !$('mp-help').hidden; }; $('mp-me').onclick = function () { if (landOf(curKuni(G.state)) !== view) { view = null; vb = null; return render(); } var p = flagPos(G.getState()); setVb(around(p[0], p[1], Math.min(vb[2], fitW(620)))); };
     drawLayer(); bind(); info(); $('mp-land').onclick = function () { if (!showLand) { showLand = true; strong = false; } else if (!strong) strong = true; else showLand = false; drawLayer(); }; $('mp-stop').onclick = function () { stopReq = true; this.textContent = '到下一國就停'; };
@@ -225,7 +229,7 @@
     if (t === 'kuni') {
       var q = K.by[+k], f = owner(s, q), rt = route(cur, q.i), sl = seaLeg(rt[1]), via = rt[1].slice(1, -1).map(function (i) { return K.by[i].n; });
       h = '<b>' + esc(q.n) + '國</b>（' + esc(q.reg) + '）　本城：' + esc(q.castle) + '　支城：' + esc(q.sub) + '、' + esc(V7Land.subName(q.i, 2)) + '<br>地形：' + esc(q.ter) + '　特產：' + esc(q.sp) +
-        '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(f.dip || '') + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
+        '<br>勢力：<span style="display:inline-block;width:12px;height:12px;background:' + f.c + ';border:1px solid #333;vertical-align:-1px"></span> ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(V7Diplomacy.word(s, V7Kuni.owner(s, q.i), f.dip)) + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + V7Yoko.ride(rt[0]) + ' 天' + (V7Yoko.spd() ? '（騎馬）' : '') + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));
       else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + V7Yoko.ride(rt[0]) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, V7Yoko.ride(rt[0]));
@@ -276,7 +280,7 @@
   }
   function tripWarn(s, n) { // 出遠門前提醒主命期限與評定
     var m = s.flags.meirei, d = (s.flags.travelDays || 0) + 1, a = s.year * 12 + s.month, o = [], c = s.career && s.career.rankLevel >= 1;
-    if (m && m.due != null) { var left = (m.due - a) * 30 + 11 - d; if (n > left) o.push('主命只剩 ' + Math.max(0, left) + ' 天，走到那裡就過期了'); else if (n * 2 > left) o.push('主命剩 ' + left + ' 天，去了再回來會超過期限'); }
+    if (m && m.due != null) { var left = (m.due - a) * 30 + 10 - d; if (n > left) o.push('主命只剩 ' + Math.max(0, left) + ' 天，走到那裡就過期了'); else if (n * 2 > left) o.push('主命剩 ' + left + ' 天，去了再回來會超過期限'); }
     if ((c || m) && !V7Hyojo.irreg(s)) { var k = s.month % 2 ? (d <= 5 ? 0 : 2) : 1, t = k * 30 + 5 - d; if (k && n * 2 > t) o.push('來回約 ' + n * 2 + ' 天，趕不上 ' + ((s.month + k - 1) % 12 + 1) + ' 月的' + V7Hyojo.meetName(s)); }
     return o.length ? '<br><small style="color:#b03a1a;font-weight:700">' + o.join('；') + '。</small>' : '';
   }
@@ -372,7 +376,7 @@
     hide: function () { host = null; }, css: css, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
     open: function (k) { sel = k; if (host && $('mp-svg')) { drawLayer(); info(); } },
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
-    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { drawLayer(); info(); } },
+    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } drawLayer(); info(); } },
     bind: function (game) { G = game; return load(); }, days: function (a, b) { var n = route(a, b)[0]; return n ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
     state: function () { return G && G.state; },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }

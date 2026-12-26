@@ -432,7 +432,10 @@
       var evt = this.data.events[i];
       if (s.triggeredEvents.indexOf(evt.id) !== -1) continue;
       if ((evt.land === 'cn') !== inCn) continue;
+      if (!inCn && kq && kq.i !== (evt.kuni || 0)) continue; // 事件都發生在尾張（或事件自己標的國），人在別國不觸發
       var c = evt.conditions || {};
+      if (c.years && s.flags && s.flags.y0 && (s.year < c.years[0] || s.year > c.years[1])) continue; // 照年代開局時，過了那個年代就不會發生
+      if (c.notHero && s.hero && c.notHero.indexOf(s.hero.cid) >= 0) continue; // 自己就是事件裡的對手戲，不能跟自己演
       if (c.minMonth && s.turn < c.minMonth) continue;
       if (c.locationId && s.locationId !== c.locationId) continue;
       if (c.minStats) {

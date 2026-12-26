@@ -123,3 +123,4 @@
 - v7.92：歷史場面圖 16 張（CMD-249）在 `assets/art2/bg/sc_*.webp`（1600×900）。劇本裡用 `a.cg('sc_名', 字幕)` 亮整張圖，之後留作背景；天下大事卡片的對應在 `v7_chron.js` 的 `CG`。`V7SanCamp.card` 的按鈕會放進卡片裡第一個 div，傳入的 HTML 不要用 div 開頭。
 - v7.93：第 2 輯場面圖 24 張（CMD-251）也在 `bg/sc_*.webp`，三方原的天下大事卡片一併換圖。
 - v7.94：`data/v7_bio.json`（428 人來歷，由 `tools/bio_data.py` 從 Gemini 年表產生）＋ `V7Era.bio(id, 年)`；選主角畫面與人物對話「問來歷」。跑過 `era_data.py` 之後要再跑一次 `bio_data.py`，確認過的生卒年才會寫回。
+- v7.95：CMD-250/252 立繪 145 張（`assets/art2/p/jp/sg_*.webp`＋去背＋臉部資料）；CMD-265 場面圖 30 張（`bg/chr_*.webp`，`v7_chron.js` 的 `CH`）；自動存檔 `V7Auto`（`v7_calendar.js` 開頭，另存 `tx7_auto_v1`，開網頁讀較新的一格）；事件條件多了 `years`、`notHero`，且人不在尾張不觸發。

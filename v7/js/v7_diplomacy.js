@@ -90,6 +90,7 @@
   })();
   window.addEventListener('v7siege', ev);
   window.V7Diplomacy = {
+    word: function (s, f, d0) { var D = s.flags.dipl; if (!D || !K || f < 1) return d0 || ''; if (D.ally[f]) return '同盟'; return D.rel[f] === D.base[f] && d0 ? d0 : attitude(D.rel[f] || 0); }, // 大地圖用：現在的關係，沒變過就照開局的說法
     init: function (game, render) { G = game; R = render; build(); load().then(function () { var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error(e); } }; draw(); }); },
     _dbg: { get G() { return G; }, get K() { return K; }, tick: function () { warTick(G); }, dp: function () { return dp(G.state); }, ev: ev }
   };

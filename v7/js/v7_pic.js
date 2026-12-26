@@ -2,7 +2,7 @@
  * f：{'p/xx.webp':[臉中心x, 臉中心y, 臉高, 圖寬高比]}（都是佔原圖的比例）；c：有去背版的圖，放在 assets/art2/cut/ 同名路徑。 */
 (function () {
   'use strict';
-  var D = { f: {}, c: {} }, A = 'assets/art2/', ready = fetch('./data/v7_face.json?v=791').then(function (r) { return r.json(); }).then(function (j) { D.f = j.f; j.c.forEach(function (x) { D.c[x] = 1; }); }).catch(function () { });
+  var D = { f: {}, c: {} }, A = 'assets/art2/', ready = fetch('./data/v7_face.json?v=795').then(function (r) { return r.json(); }).then(function (j) { D.f = j.f; j.c.forEach(function (x) { D.c[x] = 1; }); }).catch(function () { });
   function key(u) { u = String(u || '').split('?')[0]; var i = u.indexOf(A); if (i < 0) return null; u = u.slice(i + A.length); while (/[^/]+\/\.\.\//.test(u)) u = u.replace(/[^/]+\/\.\.\//, ''); return u; }
   function cut(u) { var k = key(u); return k && D.c[k] ? '../' + A + 'cut/' + k : u; }
   /* 臉部特寫：回傳一塊固定大小的 HTML。z 是取景範圍（臉高的倍數），越小越近 */

@@ -10,7 +10,14 @@
       "description": "織田信長於清洲城召開軍議，城下傳言今川大軍將犯尾張。你在評定間外偶遇傳令武士。",
       "conditions": {
         "minMonth": 2,
-        "locationId": "loc_kiyosu"
+        "locationId": "loc_kiyosu",
+        "years": [
+          1554,
+          1560
+        ],
+        "notHero": [
+          "sg_001"
+        ]
       },
       "choices": [
         {
@@ -34,7 +41,7 @@
               "sg_019": 10
             }
           },
-          "resultText": "秀吉對你的調度手腕刮目相看。"
+          "resultText": "米袋一車車進了城，在座的人都對你的調度手腕刮目相看。"
         }
       ]
     },
@@ -43,7 +50,11 @@
       "title": "桶狹間風雨前夜",
       "description": "暴雨將至，鳴海城周邊烽火連天，諸將人心惶惶。",
       "conditions": {
-        "minMonth": 5
+        "minMonth": 5,
+        "years": [
+          1554,
+          1560
+        ]
       },
       "choices": [
         {
@@ -71,7 +82,10 @@
       "description": "一艘滿載香料、玻璃器與火繩槍零件的南蠻商船停靠津島湊，商家競相出價。",
       "conditions": {
         "minMonth": 3,
-        "locationId": "loc_tsushima"
+        "locationId": "loc_tsushima",
+        "notHero": [
+          "sg_001"
+        ]
       },
       "choices": [
         {
@@ -165,7 +179,14 @@
       "title": "墨俁一夜城建材急徵",
       "description": "木曾川上游急需大量杉木與工匠，木下藤吉郎正四處奔走籌料。",
       "conditions": {
-        "minMonth": 8
+        "minMonth": 8,
+        "years": [
+          1560,
+          1567
+        ],
+        "notHero": [
+          "sg_019"
+        ]
       },
       "choices": [
         {
@@ -260,7 +281,15 @@
         "minMonth": 14,
         "minStats": {
           "名望": 35
-        }
+        },
+        "years": [
+          1560,
+          1562
+        ],
+        "notHero": [
+          "sg_001",
+          "sg_035"
+        ]
       },
       "choices": [
         {

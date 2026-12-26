@@ -112,7 +112,8 @@
     if (e[10] && b != null && lands(s, b) && window.V7House && V7House.fallen) { if (e[0] === 'honnoji' && V7Era.on(s) && V7Hero.cid() !== 'sg_002') { (s.flags.dead = s.flags.dead || {}).sg_002 = 1; V7Kuni.syncDead(s); } V7House.fallen(s, b, e[6]); } log('【天下大事】' + e[6] + '：' + t); return t;
   }
   var CG = { okehazama: 'oke', kawanaka: 'kawa', inaba: 'inaba', anegawa: 'ane', nagashino: 'naga', honnoji: 'honno', mikata: 'mikata', sekigahara: 'seki' };
-  function cg(e) { return CG[e[0]] ? '<i class="chr-cg" style="background-image:url(../assets/art2/bg/sc_' + CG[e[0]] + '.webp)"></i>' : ''; } // 有場面圖的大事：整張圖鋪在卡片後面
+  var CH = 'dainei eiroku gassan hirai ichijo ishiyama itsuku jingo joraku kaga kakegawa katsurao kyushu makishima miki mimikawa minowa nagara odani odawara okawachi osaka shigi shikoku shizu sunpu tenjin tenmoku tottori toyama'.split(' '); // CMD-265：這些大事有自己的圖 chr_編號.webp
+  function cg(e) { var f = CG[e[0]] ? 'sc_' + CG[e[0]] : CH.indexOf(e[0]) >= 0 ? 'chr_' + e[0] : ''; return f ? '<i class="chr-cg" style="background-image:url(../assets/art2/bg/' + f + '.webp)"></i>' : ''; } // 有場面圖的大事：整張圖鋪在卡片後面
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
     var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (c && c.end === 1 && !c.p && !s.pendingEventId && !s.ending && !V7Campaign.busy && !V7War.busy && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return era(s, c); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
