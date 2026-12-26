@@ -122,3 +122,4 @@
 - v7.91：Gemini 立繪入庫（CMD-249 兩張、CMD-250 序 1～40）放 `assets/art2/p/jp/sg_NNN.webp`，同名去背版在 `cut/`，`art_map.json` 蓋過 `temp_art.json` 的暫代圖；之後各批照同樣路徑加。
 - v7.92：歷史場面圖 16 張（CMD-249）在 `assets/art2/bg/sc_*.webp`（1600×900）。劇本裡用 `a.cg('sc_名', 字幕)` 亮整張圖，之後留作背景；天下大事卡片的對應在 `v7_chron.js` 的 `CG`。`V7SanCamp.card` 的按鈕會放進卡片裡第一個 div，傳入的 HTML 不要用 div 開頭。
 - v7.93：第 2 輯場面圖 24 張（CMD-251）也在 `bg/sc_*.webp`，三方原的天下大事卡片一併換圖。
+- v7.94：`data/v7_bio.json`（428 人來歷，由 `tools/bio_data.py` 從 Gemini 年表產生）＋ `V7Era.bio(id, 年)`；選主角畫面與人物對話「問來歷」。跑過 `era_data.py` 之後要再跑一次 `bio_data.py`，確認過的生卒年才會寫回。

@@ -16,7 +16,16 @@
   function hero(s) { return s.hero && s.hero.cid; }
   function last(L, y) { var r = null; L.forEach(function (x) { if (x[0] <= y) r = x; }); return r; }
 
-  function load() { return fetch('./data/v7_era.json?v=780').then(function (r) { return r.json(); }).then(function (j) { D = j; }); }
+  var BIO = {};
+  function load() {
+    fetch('./data/v7_bio.json?v=794').then(function (r) { return r.json(); }).then(function (j) { BIO = j; }).catch(function () { }); // 來歷只是補充，讀不到也能玩
+    return fetch('./data/v7_era.json?v=794').then(function (r) { return r.json(); }).then(function (j) { D = j; });
+  }
+  /* 人物來歷：只講到 y 年為止，之後的事玩家自己會遇到；沒有紀錄回傳 null */
+  function bio(id, y) {
+    var b = BIO[id]; if (!b) return null; var L = b.r.filter(function (x) { return x[0] <= y; }).map(function (x) { return x[0] + ' 年　' + [x[1], x[2], x[3] && x[3] !== x[1] && x[2].indexOf(x[3]) < 0 ? '居' + x[3] : ''].filter(Boolean).join('，'); });
+    return { s: b.s, f: b.f || '', L: L };
+  }
   function attach(game) { // 把新增人物併進名冊，並記下每個人的原名
     G = game || G; var L = G && G.data && G.data.characters; if (!D || !L || !L.length || base.sg_001) return; D.people.forEach(function (p) { if (!L.some(function (c) { return c.id === p.id; })) L.push(p); });
     L.forEach(function (c) { if (D.life[c.id]) base[c.id] = { c: c, n: c.name, t: c.tag, k: c.k }; });
@@ -124,7 +133,7 @@
   window.V7Era = {
     load: load, attach: attach, init: init, on: on, year: yr0, build: build, sync: sync, off: off, affil: affil, due: due, child: child, can: can, rise: rise, rankAt: rankAt, alive: alive, fid: fid, heir: function (id) { return HEIR[id]; },
     span: function (s) { var id = hero(s); return on(s) && D.life[id] ? Math.max(dy(id), D.life[id].b + 55) : null; }, // 主角的大限：史實卒年，但至少活到 55 歲
-    about: function (id) { return !!(D && D.life[id] && D.life[id].c); }, // 生卒年還沒對到公開資料
+    bio: bio, about: function (id) { return !!(D && D.life[id] && D.life[id].c); }, // 生卒年還沒對到公開資料
     age: function (s, id) { return D && D.life[id] ? s.year - D.life[id].b : null; }, orig: function (id, n) { return base[id] ? base[id].n : n; }, get D() { return D; }, _dbg: { serve: serve, month: month, dy: dy, base: base }
   };
 })();
