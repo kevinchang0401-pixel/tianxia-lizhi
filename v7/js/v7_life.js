@@ -35,6 +35,7 @@
   function daily(s, d) {
     var f = s.flags; f.vit = cl(vit(s) + d * 0.5, 1, 100);
     if (f.sick) { if (Math.random() < d * (0.006 + lv(s, '醫術') * 0.003)) { f.sick = 0; G._pushLog('【病癒】身子總算輕快起來。'); } }
+    else if (window.V7Kuwa && Math.random() < d * V7Kuwa.sickP(s)) { f.sick = 1; G._pushLog('【生病】你在疫區染上了病。能力減半，不能修行；到醫館治療。'); if (window.V7Hyojo) V7Hyojo.toast('你染上了疫病，快到醫館治療'); }
     else if (Math.random() < d * Math.pow((100 - f.vit) / 100, 2) * 0.018 * (1 - lv(s, '醫術') * 0.14)) { f.sick = 1; G._pushLog('【生病】積勞成疾，發起高燒。能力減半，不能修行；到醫館治療。'); if (window.V7Hyojo) V7Hyojo.toast('你生病了：能力減半，快到醫館治療'); }
   }
 

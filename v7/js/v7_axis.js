@@ -36,7 +36,7 @@
   var MIN = { gun: 2, spy: 2, envoy: 3, siege: 4 };
   var GUNS = { 10: 1, 11: 1, 4: 1, 5: 1, 43: 1, 52: 1, 20: 1, 60: 1, 16: 1 };
   function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 9973; return h; }
-  function ricePrice(s, k) { var q = K().by[k], b = { 平原: 0.8, 雪國: 1, 沿海: 1.1, 山地: 1.3 }[q.ter] || 1, m = s.month; return Math.round(100 * b * (0.85 + hash(k + ':' + absM(s)) % 36 / 100) * (m >= 9 && m <= 11 ? 0.8 : m >= 5 && m <= 7 ? 1.25 : 1)) / 100; }
+  function ricePrice(s, k) { var q = K().by[k], b = { 平原: 0.8, 雪國: 1, 沿海: 1.1, 山地: 1.3 }[q.ter] || 1, m = s.month; return Math.round(100 * b * (0.85 + hash(k + ':' + absM(s)) % 36 / 100) * (m >= 9 && m <= 11 ? 0.8 : m >= 5 && m <= 7 ? 1.25 : 1) * (window.V7Kuwa ? V7Kuwa.riceF(s, k) : 1)) / 100; }
   function stock(s, k, w) { var mk = s.flags.mk || {}, key = w + k + ':' + absM(s); return (w === 'r' ? 60 + hash('r' + key) % 70 : GUNS[k] ? 6 + hash('g' + key) % 8 : 0) - (mk[key] || 0); }
   function take(s, k, w, n) { var key = w + k + ':' + absM(s); if (!s.flags.mk || Object.keys(s.flags.mk).length > 30) s.flags.mk = {}; s.flags.mk[key] = (s.flags.mk[key] || 0) + n; }
   function gunPrice(s, k) { return 8 + hash('gp' + k + ':' + absM(s)) % 5; }
@@ -230,7 +230,7 @@
   }
   function careerView(box, row, btn, face, run) {
     var s = G.state, k = here(s), o = V7Kuni.owner(s, k), c = s.career;
-    if (indep(s)) { box.appendChild(row('<b>獨立大名</b>　領國 ' + conqs(s).length + '：' + conqs(s).map(function (i) { return kn(i); }).join('、') + '<br><span class="v7note">在大地圖點相鄰敵國即可出兵。內政、外交、家臣都在這座城裡處理。</span>', [])); return feats(box, row, btn); }
+    if (indep(s)) { box.appendChild(row('<b>獨立大名</b>　領國 ' + conqs(s).length + '：' + conqs(s).map(function (i) { return kn(i); }).join('、') + '<br><span class="v7note">在大地圖點相鄰敵國即可出兵。內政、外交、家臣都在這座城裡處理。</span>', [])); if (window.V7Kuwa) V7Kuwa.career(box, row, btn); return feats(box, row, btn); }
     if (!c || !c.lordId) {
       if (o === -1) box.appendChild(row('這裡是你自己的領地。', [])); else {
         var lid = V7Kuni.lordOf(o), l = chr(lid) || { name: '家主' }, a = s.affinity[lid] || 0;

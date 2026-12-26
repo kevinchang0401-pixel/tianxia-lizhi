@@ -75,7 +75,7 @@
     log('【家督】' + m); toast(m); return { ok: true, message: m };
   }
   function usurp(ok) { // v8.03 政變（v7_ie.js 算好成敗）
-    var s = G.state, f = s.career.fac || 0, l = V7Kuni.lordOf(f); if (ok) { inherit(s, f, 'usurp'); s.flags.ret.list = s.flags.ret.list.filter(function (m) { return m.id !== l; }); return; } // 舊主出家，不會留下來當家臣 Object.keys(s.flags.conq || {}).forEach(function (i) { delete s.flags.conq[i]; (s.flags.facOv = s.flags.facOv || {})[i] = f; }); delete s.flags.seat; s.affinity[l] = 0; s.career = null; s.flags.meirei = null; s.flags.peers = null; s.stats.名望 = Math.max(0, s.stats.名望 - 15); log('【家督】' + V7Hero.name() + '圖謀' + K().fac[f].n + '家督失敗，被逐出家門。');
+    var s = G.state, f = s.career.fac || 0, l = V7Kuni.lordOf(f); if (ok) { inherit(s, f, 'usurp'); s.flags.ret.list = s.flags.ret.list.filter(function (m) { return m.id !== l; }); return; } /* 舊主出家，不會留下來當家臣 */ Object.keys(s.flags.conq || {}).forEach(function (i) { delete s.flags.conq[i]; (s.flags.facOv = s.flags.facOv || {})[i] = f; }); delete s.flags.seat; s.affinity[l] = 0; s.career = null; s.flags.meirei = null; s.flags.peers = null; s.stats.名望 = Math.max(0, s.stats.名望 - 15); log('【家督】' + V7Hero.name() + '圖謀' + K().fac[f].n + '家督失敗，被逐出家門。');
   }
   function lordMonth(s) {
     var h = hs(s), hero = V7Hero.cid(); K().fac.forEach(function (x, f) {
