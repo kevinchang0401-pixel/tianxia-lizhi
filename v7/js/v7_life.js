@@ -164,7 +164,6 @@
 
   /* ================= 自宅 ================= */
   var WORKS = { dojo: ['道場', 1000, '武藝', function (s) { return Object.keys(s.flags.inka || {}).length ? '' : '要先在某個流派拿到印可'; }], tea: ['茶室', 600, '茶道', function (s) { return lv(s, '茶道') >= 3 ? '' : '茶道要 Lv3'; }], clinic: ['診療所', 500, '醫術', function (s) { return lv(s, '醫術') >= 3 ? '' : '醫術要 Lv3'; }], forge: ['鍛冶場', 700, '鍛冶', function (s) { return lv(s, '鍛冶') >= 3 ? '' : '鍛冶要 Lv3'; }] };
-  var ILL = [['發燒、咳嗽、流鼻水', '解表散寒湯'], ['腹痛、上吐下瀉', '健胃和腸散'], ['頭暈、臉色蒼白、沒力氣', '補氣養血丸']];
   function hs(s) { var f = s.flags; return f.house || (f.house = { k: here(s), bank: 0, rep: 0 }); }
   function drawHome() {
     var b = $('home-panel'); if (!b) return; var s = G.state, k = here(s), H = hs(s), dis = free() ? '' : ' disabled', h = '<p>自宅在<b>' + kn(H.k) + '</b>　金庫 <b>' + H.bank + '</b> 貫（帶在身上的錢會被山賊搶，金庫裡的不會）　體力 <b>' + Math.round(vit(s)) + '</b>' + (s.flags.sick ? '　<b style="color:#a33">生病中</b>' : '') + '</p>';
@@ -176,14 +175,12 @@
         h += '<p><b>' + WORKS[H.w][0] + '</b>　' + (H.w === 'dojo' ? '門弟 ' + (s.flags.fol || 0) + ' 人，每月束脩 ' + Math.round((s.flags.fol || 0) * 0.1) + ' 貫' : '名聲 ' + Math.floor(H.rep) + '／100') + '</p>';
         if (H.w === 'dojo') h += '<button class="btn-primary" data-h="teach"' + dis + '>親自教劍（10 日）</button>';
         if (H.w === 'tea') { var A = Object.keys(s.affinity).filter(function (i) { return G.getCharacterById(i) && V7World.same(i); }).sort(function (x, y) { return s.affinity[y] - s.affinity[x]; }).slice(0, 30), opt = function (n) { return '<select id="lf-g' + n + '">' + A.map(function (i, q) { return '<option value="' + i + '"' + (q === n ? ' selected' : '') + '>' + esc(G.getCharacterById(i).name) + '（' + s.affinity[i] + '）</option>'; }).join('') + '</select>'; }; h += A.length >= 2 ? '邀請 ' + opt(0) + ' 與 ' + opt(1) + ' <button class="btn-primary" data-h="party"' + dis + '>辦茶會（5 日，20 貫）</button>' : '<p>先結識至少兩個人。</p>'; }
-        if (H.w === 'clinic') { if (!ui.ill) ui.ill = rnd(3); var I = ILL[ui.ill % 3]; h += '<p>病人：' + I[0] + '。開什麼藥？</p>' + ILL.map(function (x, i) { return '<button data-md="' + i + '"' + dis + '>' + x[1] + '</button> '; }).join('') + '<label><input type="checkbox" id="lf-free"' + (ui.free ? ' checked' : '') + '> 不收診金（名聲加倍）</label>'; }
-        if (H.w === 'forge') h += ['細心打一把（10 日，材料 40 貫）', '用上等玉鋼打（15 日，材料 120 貫；有 6 袋砂鐵只要 40 貫，品質更好）'].map(function (t, i) { return '<button class="btn-primary" data-fg="' + i + '"' + dis + '>' + t + '</button> '; }).join('') + '<p>名刀 ' + (H.fine || 0) + ' 把</p>';
+        if (H.w === 'clinic') h += '<p>到町裡的<b>醫館</b>選「看診・出診」，就在自己的診療所替人看病，名聲會累積。</p>';
+        if (H.w === 'forge') h += ['細心打一把（10 日，材料 40 貫）', '用上等玉鋼打（15 日，材料 120 貫；有 6 袋砂鐵只要 40 貫，品質更好）'].map(function (t, i) { return '<button class="btn-primary" data-fg="' + i + '"' + dis + '>' + t + '</button> '; }).join('') + '<p>名刀 ' + (H.fine || 0) + ' 把。名將的訂製在町裡的<b>鍛冶屋</b>接，用自家爐子不必付租金。</p>';
       }
     }
     b.innerHTML = h + '<p class="lf-m">' + (msg.home || '') + '</p>';
     b.querySelectorAll('[data-h]').forEach(function (e) { e.onclick = function () { homeAct(e.dataset.h); }; }); b.querySelectorAll('[data-hw]').forEach(function (e) { e.onclick = function () { act('home', function (st) { var w = WORKS[e.dataset.hw]; st.gold -= w[1]; H.w = e.dataset.hw; H.rep = 0; if (H.w === 'dojo' && !st.flags.fol) st.flags.fol = 20; return { ok: true, message: '自宅旁蓋起了' + w[0] + '。' }; }, 10); }; });
-    var fr = $('lf-free'); if (fr) fr.onchange = function () { ui.free = fr.checked; };
-    b.querySelectorAll('[data-md]').forEach(function (e) { e.onclick = function () { act('home', function (st) { var ok = +e.dataset.md === ui.ill % 3, g = Math.round((12 + lv(st, '醫術') * 8) * (ui.free ? 0 : 1)); ui.ill = rnd(3) + 3; up(st, '醫術', 1); if (!ok) { H.rep = Math.max(0, H.rep - 4); return { ok: true, message: '藥不對症，病人更不舒服了。名聲 −4。' }; } var n = ui.free ? 4 : 2; H.rep = Math.min(100, H.rep + n); st.gold += g; if (H.rep >= 100) feat('tk_doc', '天下一名醫', '醫師', '求診的人從各國趕來，門前的隊伍從早排到晚。'); return { ok: true, message: '藥到病除。名聲 +' + n + (g ? '、診金 ' + g + ' 貫' : '') + '。' }; }, 4); }; });
     b.querySelectorAll('[data-fg]').forEach(function (e) { e.onclick = function () { var i = +e.dataset.fg; act('home', function (st) { var c = [40, 120][i], fe = i && (st.flags.iron || 0) >= 6; if (fe) { st.flags.iron -= 6; c = 40; } if (st.gold < c) return { ok: false, message: '材料錢不夠。' }; st.gold -= c; tire(st, 12); up(st, '鍛冶', 1); var q = Math.round(sk(st, '鍛冶') * 0.6 + Math.random() * 40 + i * 12 + (fe ? 5 : 0)), v = Math.round([40, 120][i] * (0.6 + q / 45)); st.gold += v; H.rep = Math.min(100, H.rep + (q > 60 ? 3 : 1)); var t = '打出一把刀，品質 ' + q + '，賣得 ' + v + ' 貫。'; if (q >= 92) { H.fine = (H.fine || 0) + 1; fame(st, 3); t += '這是能傳世的名刀！名望 +3。'; if (H.fine >= 3) feat('tk_smith', '天下一名匠', '鍛冶', '三把名刀傳世，刀銘上都刻著你的名字。'); } return { ok: true, message: t }; }, i ? 15 : 10); }; });
   }
   function homeAct(a) {

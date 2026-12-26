@@ -130,3 +130,4 @@
 - v7.99：Gemini 立繪 CMD-252／253 共 190 張、CMD-265 後 16 張場面圖、CMD-266 城的建築圖（`st/shiro2.webp`、`cn_shiro2.webp`）。修試玩問題：主命畫面 `#vt-ov` 開著也自動存檔；開選單時藏主命牌；地圖勢力清單跟著更新；送禮同一人每月兩份、已有家室的人不能提親（`v7_relationship.js` 的 `WED`）；忍者密會先看位階；押貨雇的護衛會擋路上盜賊。生卒年以 `v7_era.json` 為準，`bio_data.py` 會把 `v7_bio.json` 對齊。待重畫的 86 人清單在 `docs/gemini/redraw.json`（CMD-267）。
 - v8.00：`js/v7_tabi.js`「旅路與營生」：旅宿（yado-card）、求籤布施（fuse-card）、舊物鑑定（mono-card，含獻名物求封一城）、渡海貿易（voy-card，日本 7 港、中原 6 港）、放貸與特產開發（loan-card）、離開生涯路線與追手（掛在 path-panel、路上遭遇 `EV.oite`）、行商人（`EV.curio`）、家臣據城謀反（忠誠 35 以下的城主，`flags.tbR`）。航行中 `V7Tabi.busy` 為真，不自動存檔。戰鬥標題含「海」時用海岸背景。
 - v8.01：名所與町的史料 `data/v7_places.json`（CMD-258，`tools/places_data.py` 匯入）；名所風景圖 40 張在 `assets/art2/sight/z國號.webp`（CMD-255 前 5 批）。`V7Land.scenery(k)` 開整面風景，沒圖的名所只有文字。新圖放進資料夾後重跑匯入，`pic` 會更新，記得改 `v7_land.js` 裡 json 的 `?v=`。
+- v8.02：`js/v7_waza.js` 看診（cure-card，8 種病各 4 個病徵、8 帖藥、出診）與煉鋼訂製（order-card，砂鐵→玉鋼→名將訂製）。狀態 `flags.wz`。原本自宅診療所的三選一已移除，改到醫館；有自己的診療所、鍛冶場時名聲累積到 `flags.house.rep`。
