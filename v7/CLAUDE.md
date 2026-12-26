@@ -124,3 +124,4 @@
 - v7.93：第 2 輯場面圖 24 張（CMD-251）也在 `bg/sc_*.webp`，三方原的天下大事卡片一併換圖。
 - v7.94：`data/v7_bio.json`（428 人來歷，由 `tools/bio_data.py` 從 Gemini 年表產生）＋ `V7Era.bio(id, 年)`；選主角畫面與人物對話「問來歷」。跑過 `era_data.py` 之後要再跑一次 `bio_data.py`，確認過的生卒年才會寫回。
 - v7.95：CMD-250/252 立繪 145 張（`assets/art2/p/jp/sg_*.webp`＋去背＋臉部資料）；CMD-265 場面圖 30 張（`bg/chr_*.webp`，`v7_chron.js` 的 `CH`）；自動存檔 `V7Auto`（`v7_calendar.js` 開頭，另存 `tx7_auto_v1`，開網頁讀較新的一格）；事件條件多了 `years`、`notHero`，且人不在尾張不觸發。
+- v7.96：人生劇情加四人——`js/v7_saga_shingen.js`（12 幕）、`_kenshin.js`（11 幕）、`_masamune.js`（14 幕）、`_yukimura.js`（13 幕）。年代參考 CMD-257，避開總表第 863 列列出的錯誤。`a.move` 遇到沒有領地的勢力回 false；`a.duel` 首次使用（川中島一騎討）。隔好幾年的兩段要拆成兩步，別用 `gap`。
