@@ -138,3 +138,4 @@
 - v8.07：名所圖補齊（63/63），`assets/art2/sight/z國號.webp`。
 - v8.08：`js/v7_task2.js` 主命擴充 26 種（工事 13、走訪 3、潛入 2、連場打鬥 8、登門勸誘），登記進 `V7Task._dbg`；`v7_axis.js` 的 POOL 改成「主命→最低身分」；`flags.hire` 記錄被說動來投的人。
 - v8.09：`js/v7_dai.js` 大命（flags.dai）與家中評定（家臣的 `job`、flags.daiRep 覆命）；評定席上的銜接在 `v7_axis.js` 的 council／hostCouncil。
+- v8.10：`js/v7_mise.js` 支店・工坊（flags.mise、flags.fad）；貨號＋2000 是上等貨，行情仍由 `v7_roads.js` 計算，流行與改良加成走 `V7Mise.price`。
