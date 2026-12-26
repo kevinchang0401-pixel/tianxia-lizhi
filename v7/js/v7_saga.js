@@ -55,14 +55,17 @@
     A.ask = function (L, t) { skip = false; return new Promise(function (ok) { figs('me'); q('.sga-n').textContent = V7Hero.name(); q('.sga-x').textContent = t || '該怎麼做？'; q('.sga-g').style.display = 'none'; o.onclick = null; q('.sga-c').innerHTML = L.map(function (b, i) { return '<button data-i="' + i + '">' + esc(b) + '</button>'; }).join(''); q('.sga-c').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; e.stopPropagation(); q('.sga-c').onclick = null; q('.sga-c').innerHTML = ''; ok(+b.dataset.i); }; }); };
     A.hide = function (v) { o.style.setProperty('display', v ? 'none' : 'block', 'important'); }; A.close = function () { o.remove(); }; return A;
   }
+  /* 劇本用習慣的叫法寫，存檔裡是遊戲的技能名 */
+  var SK = { 軍學: '兵法', 鐵砲: '砲術', 劍術: '武藝', 槍術: '武藝' };
+  function fixSk(s) { Object.keys(SK).forEach(function (k) { var S = s.skills; if (!S || S[k] == null) return; S[SK[k]] = cl((S[SK[k]] || 0) + S[k], 0, 100); delete S[k]; }); } // 舊存檔：以前記在別名下的熟練度併回來
   function tools(S0, got, p) {
     function s() { return S0 || G.state; }
     return {
-      v: function () { return sg(s()).v; }, got: got, ab: function (k) { return (s().abil || {})[k] || 40; }, sk: function (k) { return (s().skills || {})[k] || 0; },
+      v: function () { return sg(s()).v; }, got: got, ab: function (k) { return (s().abil || {})[k] || 40; }, sk: function (k) { fixSk(s()); return (s().skills || {})[SK[k] || k] || 0; },
       roll: function (p) { return Math.random() < cl(p, 0.1, 0.95); },
       aff: function (id, n) { s().affinity[id] = cl((s().affinity[id] || 0) + n, 0, 100); got.push((chr(id) || {}).name + '好感 ' + (n > 0 ? '+' : '') + n); },
       merit: function (n) { if (s().career && s().career.rankLevel >= 1) { V7Hyojo.addMerit(s(), n, p.t); got.push('功勳 +' + n); } else s().stats.名望 = cl(s().stats.名望 + 3, 0, 100); }, fame: function (n) { s().stats.名望 = cl(s().stats.名望 + n, 0, 100); got.push('名望 ' + (n > 0 ? '+' : '') + n); }, gold: function (n) { s().gold = Math.max(0, s().gold + n); got.push('金錢 ' + (n > 0 ? '+' : '') + n + ' 貫'); },
-      skill: function (k, n) { s().skills[k] = cl((s().skills[k] || 0) + n, 0, 100); got.push(k + ' +' + n); }, abil: function (k, n) { s().abil[k] = cl((s().abil[k] || 40) + n, 0, 100); got.push(k + ' +' + n); }, days: function (n) { G.advanceDays(n); },
+      skill: function (k, n) { fixSk(s()); k = SK[k] || k; s().skills[k] = cl((s().skills[k] || 0) + n, 0, 100); got.push(k + ' +' + n); }, abil: function (k, n) { s().abil[k] = cl((s().abil[k] || 40) + n, 0, 100); got.push(k + ' +' + n); }, days: function (n) { G.advanceDays(n); },
       rank: function (lv) { var c = s().career; if (!c || c.rankLevel >= lv || !c.rankLevel) return; var r = new window.V7RankPromotion().getRankInfo(lv); c.rankLevel = lv; c.rankId = r.id; c.rankName = r.name; c.merit = Math.max(c.merit || 0, r.minMerit); s().stats.名望 = Math.max(s().stats.名望, r.minFame); got.push('升任' + V7Hyojo.rankShow(s(), r.name)); },
       join: function (id, loy) { var r = s().flags.ret = s().flags.ret || { list: [], pool: [], poolM: '' }; if (!G.data.characters.some(function (c) { return c.id === id; }) || r.list.some(function (m) { return m.id === id; })) return; r.list.push({ id: id, loy: loy || 80, kuni: null }); s().affinity[id] = Math.max(60, s().affinity[id] || 0); got.push('★ ' + chr(id).name + '成為家臣'); },
       castle: function (k) { var S = s(), f = S.career && (S.career.fac || 0), cap; if (!S.career) return false; cap = V7Kuni.capital(S, f); if (V7Kuni.owner(S, k) !== f || k === cap) k = V7Kuni.K.kuni.map(function (q) { return q.i; }).filter(function (i) { return i !== cap && V7Kuni.owner(S, i) === f; })[0]; if (k == null) return false; S.flags.conq = S.flags.conq || {}; S.flags.conq[k] = 1; S.flags.seat = k; V7Naisei._dbg.dom(k).t = 500; got.push('★ 成為' + V7Kuni.K.by[k].n + '的城主'); return true; },
@@ -104,6 +107,6 @@
   function check() { var s = G && G.state; if (!s || !V7Kuni.K) return; chip(s); if (!steps(s) || !idle(s)) return; var p = current(s), S = sg(s); if (!p || absD(s) < S.t || p.need && p.need(s) || p.k != null && s.flags.kuni !== p.k) return; play(p); }
   window.V7Saga = { stage: stage,
     add: function (cid, L) { BOOK[cid] = L; }, check: check, list: list, done: function (id) { var s = G.state; return !!(s.flags.saga && s.flags.saga.d[id]); }, get busy() { return busy; }, _dbg: { play: play, current: current, BOOK: BOOK, sg: sg },
-    init: function (g, r) { G = g; R = r; css(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { chip(G.state || {}); setTimeout(check, 350); } catch (e) { console.error(e); } }; }
+    init: function (g, r) { G = g; R = r; css(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { fixSk(G.state || {}); chip(G.state || {}); setTimeout(check, 350); } catch (e) { console.error(e); } }; }
   };
 })();
