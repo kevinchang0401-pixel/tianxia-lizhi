@@ -74,6 +74,9 @@
     } else m = '你向' + nm(V7Kuni.lordOf(f)) + '獻上誓書，繼續為' + K().fac[f].n + '效力。';
     log('【家督】' + m); toast(m); return { ok: true, message: m };
   }
+  function usurp(ok) { // v8.03 政變（v7_ie.js 算好成敗）
+    var s = G.state, f = s.career.fac || 0, l = V7Kuni.lordOf(f); if (ok) { inherit(s, f, 'usurp'); s.flags.ret.list = s.flags.ret.list.filter(function (m) { return m.id !== l; }); return; } // 舊主出家，不會留下來當家臣 Object.keys(s.flags.conq || {}).forEach(function (i) { delete s.flags.conq[i]; (s.flags.facOv = s.flags.facOv || {})[i] = f; }); delete s.flags.seat; s.affinity[l] = 0; s.career = null; s.flags.meirei = null; s.flags.peers = null; s.stats.名望 = Math.max(0, s.stats.名望 - 15); log('【家督】' + V7Hero.name() + '圖謀' + K().fac[f].n + '家督失敗，被逐出家門。');
+  }
   function lordMonth(s) {
     var h = hs(s), hero = V7Hero.cid(); K().fac.forEach(function (x, f) {
       var id = V7Kuni.lordOf(f); if (x.hide || !id || id === hero || !lands(s, f).length || (h.pend && h.pend.f === f)) return; if (h.age[f] == null) h.age[f] = AGE[id] || 24 + hash(id) % 28; h.age[f] += 1 / 12; var a = h.age[f], era = V7Era.on(s) && V7Era.age(s, id) != null; if (era) a = h.age[f] = V7Era.age(s, id);
@@ -166,6 +169,7 @@
   }
   window.V7House = { tre: function (id) { return tre(id); },
     fallen: function (s, f, why) { var h = hs(s); if (!(h.age[f] > 0)) h.age[f] = V7House.lordAge(s, f); return V7Kuni.lordOf(f) !== V7Hero.cid() && die(s, f, why); }, init: init, inherit: inherit, heal: heal, badge: function (s) { return hs(s).ask.length; }, ism: ism, aff: aff, ill: function (s) { var f = V7Kuni.myFac(s); return f != null && f >= 0 && hs(s).ill[f] != null; }, lordAge: function (s, f) { var h = hs(s), id = V7Kuni.lordOf(f); return V7Era.on(s) && V7Era.age(s, id) != null ? V7Era.age(s, id) : Math.floor(h.age[f] || AGE[id] || 24 + hash(id) % 28); },
+    usurp: usurp,
     _dbg: { die: function (f) { return die(G.state, f); }, pend: pend, choose: function (a) { return choose(G.state, a); }, hs: function () { return hs(G.state); }, heirs: function (f) { return heirs(G.state, f, V7Kuni.lordOf(f)); }, month: function () { month(G.state); }, CMD: CMD, ASK: ASK, POL: POL }
   };
 })();

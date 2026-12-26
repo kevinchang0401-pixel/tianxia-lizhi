@@ -131,3 +131,4 @@
 - v8.00：`js/v7_tabi.js`「旅路與營生」：旅宿（yado-card）、求籤布施（fuse-card）、舊物鑑定（mono-card，含獻名物求封一城）、渡海貿易（voy-card，日本 7 港、中原 6 港）、放貸與特產開發（loan-card）、離開生涯路線與追手（掛在 path-panel、路上遭遇 `EV.oite`）、行商人（`EV.curio`）、家臣據城謀反（忠誠 35 以下的城主，`flags.tbR`）。航行中 `V7Tabi.busy` 為真，不自動存檔。戰鬥標題含「海」時用海岸背景。
 - v8.01：名所與町的史料 `data/v7_places.json`（CMD-258，`tools/places_data.py` 匯入）；名所風景圖 40 張在 `assets/art2/sight/z國號.webp`（CMD-255 前 5 批）。`V7Land.scenery(k)` 開整面風景，沒圖的名所只有文字。新圖放進資料夾後重跑匯入，`pic` 會更新，記得改 `v7_land.js` 裡 json 的 `?v=`。
 - v8.02：`js/v7_waza.js` 看診（cure-card，8 種病各 4 個病徵、8 帖藥、出診）與煉鋼訂製（order-card，砂鐵→玉鋼→名將訂製）。狀態 `flags.wz`。原本自宅診療所的三選一已移除，改到醫館；有自己的診療所、鍛冶場時名聲累積到 `flags.house.rep`。
+- v8.03：`js/v7_ie.js` 家族（ie-card，自宅）：生子、教養、元服、聯姻、養子、結局頁「由孩子接手」（`V7Ie.succeed`，`s.hero.cid=null`，先人存 `flags.anc`）；寄騎（家臣名單 `yo:1`，不佔名額、不領俸）與奪取主家（`V7House.usurp`），兩者的按鈕在城・仕官頁。
