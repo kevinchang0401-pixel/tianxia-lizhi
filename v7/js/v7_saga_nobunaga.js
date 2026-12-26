@@ -18,7 +18,7 @@
     { id: 'n_funeral', t: '一把抹香', y: [1551, 3, 1553, 12], k: 0, need: function (s) { return lord(s) ? '' : '父親信秀還在主持織田家。'; }, bg: 'bg_shrine_jp', go: async function (a) {
       await a.say('', '萬松寺裡坐了三百個僧人。父親的牌位前，弟弟信行穿著整齊的肩衣，低頭合掌。'); await a.say(LIN, '殿下呢？喪主還沒到嗎？'); await a.say('', '你走進大殿時，頭髮用草繩綁著，腰上掛滿了袋子。誦經聲停了。');
       var i = await a.ask(['抓起一把抹香，朝牌位撒過去', '照規矩上香，然後在父親面前坐到天黑', '轉身問弟弟：「你想要這個位子嗎？」'], '香爐裡的煙，筆直地往上升。');
-      if (i === 0) { await a.say('', '灰撒了一地。沒有人敢說話，只有角落裡一個從筑紫來的客僧抬起頭，說：那位才是能擁有一國的人。'); a.abil('統御', 2); a.fame(-3); a.v().ash = 1; } else if (i === 1) { await a.say(HIRATE, '……老臣，許久沒有看過您這個樣子了。'); a.abil('魅力', 2); a.aff(HIRATE, 10); } else { await a.say(BRO, '兄長……今天，是父親的喪禮。'); await a.say('', '他沒有說「不想」。你記住了。'); a.abil('智力', 2); a.aff(BRO, -10); }
+      if (i === 0) { await a.cg('sc_kou', '灰撒了一地。沒有人敢說話，只有角落裡一個從筑紫來的客僧抬起頭，說：那位才是能擁有一國的人。'); a.abil('統御', 2); a.fame(-3); a.v().ash = 1; } else if (i === 1) { await a.say(HIRATE, '……老臣，許久沒有看過您這個樣子了。'); a.abil('魅力', 2); a.aff(HIRATE, 10); } else { await a.say(BRO, '兄長……今天，是父親的喪禮。'); await a.say('', '他沒有說「不想」。你記住了。'); a.abil('智力', 2); a.aff(BRO, -10); }
       await a.say('me', '（四十二歲。父親，您走得太早了。）');
     } },
     { id: 'n_hirate', t: '平手的信', y: [1552, 12, 1554, 6], k: 0, need: lead, bg: 'bg_council_jp', go: async function (a) {
@@ -29,7 +29,7 @@
     } },
     { id: 'n_shotoku', t: '正德寺的會面', y: [1553, 4, 1556, 3], k: 1, need: lead, dead: gone(DOSAN), hint: '岳父道三約在國境的寺院見面。', bg: 'bg_shrine_jp', go: async function (a) {
       await a.say('', '道三躲在路邊的小屋裡，從門縫偷看你的隊伍。你知道他在看。'); var i = await a.ask(['還是平常那副打扮，但帶上五百挺鐵砲', '長槍全部換成三間半，走成一條線', '只帶十個人，慢慢騎過去'], '該讓他看見什麼？');
-      await a.say('', '到了寺裡，你把屏風一立，換上長袴，束好頭髮，才走進大堂。'); await a.say(DOSAN, '……這一位是？'); await a.say('me', '是您的女婿。'); await a.say(DOSAN, ['那麼多鐵砲，花了不少錢吧。', '你的槍，比我家的長了一截。', '十個人。你是算準了我不會動手，還是算準了我動不了手？'][i]);
+      await a.cg('sc_dosan', '到了寺裡，你把屏風一立，換上長袴，束好頭髮，才走進大堂。'); await a.say(DOSAN, '……這一位是？'); await a.say('me', '是您的女婿。'); await a.say(DOSAN, ['那麼多鐵砲，花了不少錢吧。', '你的槍，比我家的長了一截。', '十個人。你是算準了我不會動手，還是算準了我動不了手？'][i]);
       var j = await a.ask(['「都是用來保護令嬡的。」', '「您在小屋裡，看得清楚嗎？」', '一句話也不多說，泡飯吃完就告辭']);
       await a.say(DOSAN, ['嘴上工夫也不差。', '……哈！哈哈哈！', '跟傳聞裡一樣沒禮貌。……我喜歡。'][j]); a.aff(DOSAN, [15, 25, 18][j]); a.skill(i === 0 ? '鐵砲' : '軍學', 8); a.ally('齋藤家');
       await a.say(DOSAN, '（回程的路上，對身邊的人）真是遺憾。我的兒子們，將來都得去那個傻瓜門前拴馬。'); a.fame(8);
@@ -64,7 +64,7 @@
     { id: 'n_ichi', t: '阿市出嫁', y: [1564, 1, 1569, 12], k: null, need: lead, dead: function (s) { return !alive(s, ICHI) || !alive(s, NAGA); }, bg: 'bg_council_jp', past: function (a) { a.v().ichi = 1; }, go: async function (a) {
       await a.say(NIWA, '往京都的路，要經過北近江。淺井家的長政年輕，有膽識，也還沒有正室。'); await a.say(ICHI, '兄長不用想那麼久。我知道自己的名字，總有一天會寫在盟約上。'); var i = await a.ask(['「去吧。他要是對妳不好，我就去接妳。」', '「妳不想去，就不用去。」', '先請長政到尾張來，讓她自己看']);
       if (i === 1) { await a.say(ICHI, '……您這個人，偶爾會說一些很狡猾的話。'); await a.say('', '婚事擱了下來。淺井家回了一封很客氣的信。'); a.aff(ICHI, 25); a.v().ichi = 0; return 2; }
-      if (i === 2) { await a.say(NAGA, '在下淺井長政。那個……馬，要從哪裡下？'); await a.say(ICHI, '（噗哧一聲）兄長，就是他了。'); a.aff(NAGA, 20); } else { await a.say(ICHI, '一言為定。'); a.aff(NAGA, 10); } a.aff(ICHI, 15); a.v().ichi = 1; a.ally('淺井家'); a.fame(3);
+      if (i === 2) { await a.say(NAGA, '在下淺井長政。那個……馬，要從哪裡下？'); await a.say(ICHI, '（噗哧一聲）兄長，就是他了。'); a.aff(NAGA, 20); } else { await a.say(ICHI, '一言為定。'); a.aff(NAGA, 10); } await a.cg('sc_ichi', '過關口的時候天還沒亮。轎簾掀開一條縫，她回頭看了一眼尾張的方向。'); a.aff(ICHI, 15); a.v().ichi = 1; a.ally('淺井家'); a.fame(3);
     } },
     { id: 'n_gifu', t: '天下布武', y: [1561, 1, 1577, 12], k: 1, need: own([1], '美濃'), bg: 'bg_council_jp', go: async function (a) {
       await a.say('', '從稻葉山的山頂往下看，長良川像一條銀線。岳父當年，就是從這裡看著尾張的吧。'); await a.say(NO, '……回來了。院子裡的那棵樹，長高了好多。'); await a.say('澤彥和尚', '岐山、岐陽、岐阜。周文王從岐山起家。三個名字，請挑一個。'); await a.say('me', '岐阜。……還有，我要一顆印。');
@@ -86,7 +86,7 @@
     { id: 'n_hiei', t: '山上的燈火', y: [1571, 9, 1574, 12], k: null, need: own([11, 8], '近江或山城'), bg: 'bg_shrine_jp', go: async function (a) {
       await a.say('', '比叡山收留了朝倉和淺井的兵。山門在京都的鬼門上立了八百年，從來沒有人對它動過手。'); await a.say(AKE, '在下已經把山下的村子都談妥了。只等您一句話。'); await a.say('sg_011', '殿下，那可是傳教大師開的山啊！'); await a.say('me', '山上的人，現在有幾個在念經？');
       var i = await a.ask(['「放火。」', '封住山路，一粒米也不准上去', '「再送一次信。這是最後一次。」'], '燈火沿著山坡，一直亮到雲裡。'); a.v().hiei = i;
-      if (i === 0) { await a.say('', '火燒了三天。從京都看過去，夜裡的天是紅的。沒有人再敢說，有什麼地方是你不敢去的。'); a.fame(-8); a.abil('統御', 5); a.aff(AKE, 10); } else if (i === 1) { await a.say('', '入冬之後，僧兵們丟下長刀，一個一個走下山來。沒有燒掉的經卷，你讓人搬到了安土。'); a.abil('政治', 4); pay(a, 150); } else { await a.say('', '住持親自下山，在你面前坐了一夜。天亮時，朝倉的兵從後山離開了。'); a.abil('外交', 4); a.fame(8); }
+      if (i === 0) { await a.cg('sc_hiei', '火燒了三天。從京都看過去，夜裡的天是紅的。沒有人再敢說，有什麼地方是你不敢去的。'); a.fame(-8); a.abil('統御', 5); a.aff(AKE, 10); } else if (i === 1) { await a.say('', '入冬之後，僧兵們丟下長刀，一個一個走下山來。沒有燒掉的經卷，你讓人搬到了安土。'); a.abil('政治', 4); pay(a, 150); } else { await a.say('', '住持親自下山，在你面前坐了一夜。天亮時，朝倉的兵從後山離開了。'); a.abil('外交', 4); a.fame(8); }
     } },
     { id: 'n_naga', t: '設樂原的木柵', y: [1575, 4, 1577, 12], k: null, need: lead, dead: gone(KATSUYORI), bg: 'bg_council_jp', go: async function (a) {
       await a.say(IEY, '長篠城撐不了幾天了。武田的騎馬隊，我在三方原見過。……不想再見第二次。'); await a.say('me', '讓每個人扛一根木頭去。'); await a.say(IEY, '木頭？'); await a.say('', '三萬人，三萬根木頭。一夜之間，原野上多了一座沒有天守的城。');
@@ -95,12 +95,12 @@
       if (w) { await a.say('', ['煙散了以後，田裡只剩下馬在走。', '他們明知道是陷阱，還是衝了過來。', '後寨起火的時候，赤色的旗子第一次往後退。'][i]); a.fame(14); a.skill('鐵砲', 10); a.feat(['sg_n_naga', '一夜木柵', '讓天下最強的騎馬隊，停在一排木頭前面。']); } else { await a.say('', '柵欄倒了兩重，第三重撐住了。勝負沒有分，但武田也沒有力氣再來第二次。'); a.fame(4); a.skill('鐵砲', 6); }
     } },
     { id: 'n_azuchi', t: '安土', y: [1576, 1, 1582, 12], k: 11, need: own([11], '近江'), bg: 'bg_council_jp', go: async function (a) {
-      await a.say(NIWA, '一塊叫蛇石的石頭，一萬人拉了三天三夜，才拉上山。'); await a.cg('sc_tenshu', '湖邊的山上，七重的高樓立了起來。最上面一層是金的，下面一層是八角的朱紅色。'); await a.say(RAN, '從這裡看得見整座湖。……晚上會不會很冷？');
+      await a.say(NIWA, '一塊叫蛇石的石頭，一萬人拉了三天三夜，才拉上山。'); await a.cg('sc_azuchi', '湖邊的山上，七重的高樓立了起來。最上面一層是金的，下面一層是八角的朱紅色。'); await a.say(RAN, '從這裡看得見整座湖。……晚上會不會很冷？');
       var i = await a.ask(['正月初一開放參觀，一人收一百文', '把家臣的家眷全部搬到城下來', '在天主裡掛滿燈籠，讓整座山亮起來（200 貫）']);
       if (i === 0) { await a.say('', '擠斷了一段石牆。你親自站在馬廄前收錢，把銅錢往背後丟。'); a.gold(500); a.aff(RAN, 10); } else if (i === 1) { await a.say('', '有人的家失了火，你才發現他把妻子留在老家。從此，再也沒有人敢只帶鍋子來上任。'); a.abil('統御', 4); } else { pay(a, 200); await a.say('傳教士', '在我的國家，國王也沒有這樣的夜晚。'); a.fame(12); a.abil('魅力', 2); }
     } },
     { id: 'n_uma', t: '京都的馬', y: [1581, 2, 1582, 5], k: 8, need: own([8], '山城'), bg: 'bg_council_jp', go: async function (a) {
-      await a.say('', '內裏的東邊圍起了馬場。天皇坐在看臺上，全國最好的馬從他面前一匹一匹走過。'); await a.say(AKE, '一切都照您的吩咐安排好了。'); await a.say(YASU, '主人。人很多。都在看我。'); await a.say('me', '看吧。讓他們看清楚，世界有多大。');
+      await a.cg('sc_uma', '內裏的東邊圍起了馬場。天皇坐在看臺上，全國最好的馬從他面前一匹一匹走過。'); await a.say(AKE, '一切都照您的吩咐安排好了。'); await a.say(YASU, '主人。人很多。都在看我。'); await a.say('me', '看吧。讓他們看清楚，世界有多大。');
       var i = await a.ask(['披上傳教士送的天鵝絨斗篷，最後一個出場', '把最好的位置讓給內藏助之妻買的那匹馬', '「光秀，你走在最前面。」']); await a.say('', ['沒有人記得那天的馬是什麼顏色，只記得你的斗篷。', '山內家的名字，一天之內傳遍了京都。', '光秀的背挺得很直。你忽然發現，他的頭髮白了不少。'][i]); a.fame([14, 8, 8][i]); if (i === 2) { a.aff(AKE, 30); a.v().ake = 1; } if (i === 1) a.abil('魅力', 3); a.aff(YASU, 10); a.skill('馬術', 8);
     } },
     { id: 'n_hon', t: '本能寺', y: [1582, 5, 1582, 12], k: 8, need: own([8], '山城'), dead: gone(AKE), hint: '京都的寺裡，備好了一場茶會。', bg: 'bg_teahouse_jp', go: async function (a) {

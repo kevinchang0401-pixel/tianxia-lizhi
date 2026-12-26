@@ -111,7 +111,7 @@
     }
     if (e[10] && b != null && lands(s, b) && window.V7House && V7House.fallen) { if (e[0] === 'honnoji' && V7Era.on(s) && V7Hero.cid() !== 'sg_002') { (s.flags.dead = s.flags.dead || {}).sg_002 = 1; V7Kuni.syncDead(s); } V7House.fallen(s, b, e[6]); } log('【天下大事】' + e[6] + '：' + t); return t;
   }
-  var CG = { okehazama: 'oke', kawanaka: 'kawa', inaba: 'inaba', anegawa: 'ane', nagashino: 'naga', honnoji: 'honno', sekigahara: 'seki' };
+  var CG = { okehazama: 'oke', kawanaka: 'kawa', inaba: 'inaba', anegawa: 'ane', nagashino: 'naga', honnoji: 'honno', mikata: 'mikata', sekigahara: 'seki' };
   function cg(e) { return CG[e[0]] ? '<i class="chr-cg" style="background-image:url(../assets/art2/bg/sc_' + CG[e[0]] + '.webp)"></i>' : ''; } // 有場面圖的大事：整張圖鋪在卡片後面
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
