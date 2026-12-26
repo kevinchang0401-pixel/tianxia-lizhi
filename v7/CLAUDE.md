@@ -133,3 +133,4 @@
 - v8.02：`js/v7_waza.js` 看診（cure-card，8 種病各 4 個病徵、8 帖藥、出診）與煉鋼訂製（order-card，砂鐵→玉鋼→名將訂製）。狀態 `flags.wz`。原本自宅診療所的三選一已移除，改到醫館；有自己的診療所、鍛冶場時名聲累積到 `flags.house.rep`。
 - v8.03：`js/v7_ie.js` 家族（ie-card，自宅）：生子、教養、元服、聯姻、養子、結局頁「由孩子接手」（`V7Ie.succeed`，`s.hero.cid=null`，先人存 `flags.anc`）；寄騎（家臣名單 `yo:1`，不佔名額、不領俸）與奪取主家（`V7House.usurp`），兩者的按鈕在城・仕官頁。
 - v8.04：六位主角人生劇情 `js/v7_saga_{motonari,ujiyasu,motochika,hanzo,muneshige,munenori}.js`（81 幕，共 22 位主角有劇情）。寫法注意：`dead` 從開局就會判斷，前一幕的結果要用 `after` 不要寫在 `dead`；自然死亡的人在卒年任一月過世，演他臨終的幕要提早開窗。
+- v8.05：`js/v7_edit.js` 編輯武將（localStorage `tx7_edit`，跨存檔）：修改人物數值可還原；自創武將 id `cu_n`，登記進 `V7Era.D.life` 與名冊，刪除後 `getCharacterById` 仍查得到。`V7Edit.boot` 要在 `V7Era.attach` 之後、讀檔之前。

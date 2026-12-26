@@ -15,7 +15,7 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function nm(id) { if (id === 'player') return (window.V7Hero ? V7Hero.name() : '主角'); var c = G.getCharacterById(id); return c ? c.name : id; }
-  function art(id) { return id === 'player' ? (window.V7Hero ? V7Hero.img() : HERO) : (artMap[id] ? '../' + artMap[id] : null); }
+  function art(id) { var u = window.V7Edit && V7Edit.pic(id); if (u) return u; return id === 'player' ? (window.V7Hero ? V7Hero.img() : HERO) : (artMap[id] ? '../' + artMap[id] : null); }
   function face(id, size) {
     var u = art(id), s = size || 44;
     return u ? '<span class="v7fp">' + V7Pic.face(u, Math.round(s * 1.3), Math.round(s * 1.5)) + '</span>'

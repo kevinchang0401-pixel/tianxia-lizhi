@@ -16,7 +16,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>天下立志傳 v8.04</title>
+  <title>天下立志傳 v8.05</title>
   <style>
     :root {
       --bg: #f6f1e7;
@@ -163,12 +163,13 @@
   <div class="wrap">
     <header>
       <div>
-        <h1>天下立志傳 v8.04</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
+        <h1>天下立志傳 v8.05</h1><p style="margin:4px 0"><a href="./index.html">← 回 v7 標題</a>　<a href="./credits.html">署名</a>　<span id="mod-line" style="font-size:13px;opacity:.75"></span></p>
         <small id="status-line">載入資料中...</small>
       </div>
       <div class="toolbar">
         <button id="btn-save">存檔</button>
         <button id="btn-load">讀檔</button>
+        <button id="btn-edit">編輯武將</button>
         <button id="btn-new">重新開局</button>
       </div>
     </header>
@@ -230,94 +231,95 @@
 
   <script>
     // 資料檔一律帶版號，改版後不會讀到瀏覽器留著的舊檔
-    (function (f) { window.fetch = function (u, o) { return f.call(window, typeof u === 'string' && /^\.\/data\/[^?]+$/.test(u) ? u + '?v=804' : u, o); }; })(window.fetch);
+    (function (f) { window.fetch = function (u, o) { return f.call(window, typeof u === 'string' && /^\.\/data\/[^?]+$/.test(u) ? u + '?v=805' : u, o); }; })(window.fetch);
   </script>
-  <script src="./js/v7_pic.js?v=804"></script>
-  <script src="./js/v7_core.js?v=804"></script>
-  <script src="./js/v7_term.js?v=804"></script>
-  <script src="./js/v7_world.js?v=804"></script>
-  <script src="./js/v7_era.js?v=804"></script>
-  <script src="./js/v7_attack.js?v=804"></script>
-  <script src="./js/v7_data_importer.js?v=804"></script>
-  <script src="./js/v7_master_training.js?v=804"></script>
-  <script src="./js/v7_rank_promotion.js?v=804"></script>
-  <script src="./js/v7_commerce_shop.js?v=804"></script>
-  <script src="./js/v7_relationship.js?v=804"></script>
-  <script src="./js/v7_tea_ceremony.js?v=804"></script>
-  <script src="./js/v7_tournament.js?v=804"></script>
-  <script src="./js/v7_equipment.js?v=804"></script>
-  <script src="./js/v7_demon_castle.js?v=804"></script>
-  <script src="./js/v7_ui_systems.js?v=804"></script>
-  <script src="./js/v7_abilities.js?v=804"></script>
-  <script src="./js/v7_grid.js?v=804"></script>
-  <script src="./js/v7_duel.js?v=804"></script>
-  <script src="./js/v7_grid2.js?v=804"></script>
-  <script src="./js/v7_life.js?v=804"></script>
-  <script src="./js/v7_siege.js?v=804"></script>
-  <script src="./js/v7_map.js?v=804"></script>
-  <script src="./js/v7_town.js?v=804"></script>
-  <script src="./js/v7_hyojo.js?v=804"></script>
-  <script src="./js/v7_diplomacy.js?v=804"></script>
-  <script src="./js/v7_naisei.js?v=804"></script>
-  <script src="./js/v7_retainers.js?v=804"></script>
-  <script src="./js/v7_debate.js?v=804"></script>
-  <script src="./js/v7_onigari.js?v=804"></script>
-  <script src="./js/v7_yokai_sea.js?v=804"></script>
-  <script src="./js/v7_bonds.js?v=804"></script>
-  <script src="./js/v7_task.js?v=804"></script>
-  <script src="./js/v7_pass.js?v=804"></script>
-  <script src="./js/v7_ico.js?v=804"></script>
-  <script src="./js/v7_people.js?v=804"></script>
-  <script src="./js/v7_axis.js?v=804"></script>
-  <script src="./js/v7_roads.js?v=804"></script>
-  <script src="./js/v7_warcards.js?v=804"></script>
-  <script src="./js/v7_look.js?v=804"></script>
-  <script src="./js/v7_war.js?v=804"></script>
-  <script src="./js/v7_rtwar.js?v=804"></script>
-  <script src="./js/v7_campaign.js?v=804"></script>
-  <script src="./js/v7_guild.js?v=804"></script>
-  <script src="./js/v7_land.js?v=804"></script>
-  <script src="./js/v7_nobu.js?v=804"></script>
-  <script src="./js/v7_house.js?v=804"></script>
-  <script src="./js/v7_clangear.js?v=804"></script>
-  <script src="./js/v7_clan.js?v=804"></script>
-  <script src="./js/v7_clanwar.js?v=804"></script>
-  <script src="./js/v7_sanduel.js?v=804"></script>
-  <script src="./js/v7_sancamp.js?v=804"></script>
-  <script src="./js/v7_san.js?v=804"></script>
-  <script src="./js/v7_chron.js?v=804"></script>
-  <script src="./js/v7_host.js?v=804"></script>
-  <script src="./js/v7_calendar.js?v=804"></script>
-  <script src="./js/v7_dialogue.js?v=804"></script>
-  <script src="./js/v7_fuda.js?v=804"></script>
-  <script src="./js/v7_end.js?v=804"></script>
-  <script src="./js/v7_yoko.js?v=804"></script>
-  <script src="./js/v7_tabi.js?v=804"></script>
-  <script src="./js/v7_waza.js?v=804"></script>
-  <script src="./js/v7_ie.js?v=804"></script>
-  <script src="./js/v7_saga.js?v=804"></script>
-  <script src="./js/v7_saga_hideyoshi.js?v=804"></script>
-  <script src="./js/v7_saga_nobunaga.js?v=804"></script>
-  <script src="./js/v7_saga_ieyasu.js?v=804"></script>
-  <script src="./js/v7_saga_mitsuhide.js?v=804"></script>
-  <script src="./js/v7_saga_shingen.js?v=804"></script>
-  <script src="./js/v7_saga_kenshin.js?v=804"></script>
-  <script src="./js/v7_saga_masamune.js?v=804"></script>
-  <script src="./js/v7_saga_yukimura.js?v=804"></script>
-  <script src="./js/v7_saga_mitsunari.js?v=804"></script>
-  <script src="./js/v7_saga_kanbei.js?v=804"></script>
-  <script src="./js/v7_saga_toshiie.js?v=804"></script>
-  <script src="./js/v7_saga_keiji.js?v=804"></script>
-  <script src="./js/v7_saga_musashi.js?v=804"></script>
-  <script src="./js/v7_saga_rikyu.js?v=804"></script>
-  <script src="./js/v7_saga_kanetsugu.js?v=804"></script>
-  <script src="./js/v7_saga_yoshihiro.js?v=804"></script>
-  <script src="./js/v7_saga_motonari.js?v=804"></script>
-  <script src="./js/v7_saga_ujiyasu.js?v=804"></script>
-  <script src="./js/v7_saga_motochika.js?v=804"></script>
-  <script src="./js/v7_saga_hanzo.js?v=804"></script>
-  <script src="./js/v7_saga_muneshige.js?v=804"></script>
-  <script src="./js/v7_saga_munenori.js?v=804"></script>
+  <script src="./js/v7_pic.js?v=805"></script>
+  <script src="./js/v7_core.js?v=805"></script>
+  <script src="./js/v7_term.js?v=805"></script>
+  <script src="./js/v7_world.js?v=805"></script>
+  <script src="./js/v7_era.js?v=805"></script>
+  <script src="./js/v7_attack.js?v=805"></script>
+  <script src="./js/v7_data_importer.js?v=805"></script>
+  <script src="./js/v7_master_training.js?v=805"></script>
+  <script src="./js/v7_rank_promotion.js?v=805"></script>
+  <script src="./js/v7_commerce_shop.js?v=805"></script>
+  <script src="./js/v7_relationship.js?v=805"></script>
+  <script src="./js/v7_tea_ceremony.js?v=805"></script>
+  <script src="./js/v7_tournament.js?v=805"></script>
+  <script src="./js/v7_equipment.js?v=805"></script>
+  <script src="./js/v7_demon_castle.js?v=805"></script>
+  <script src="./js/v7_ui_systems.js?v=805"></script>
+  <script src="./js/v7_abilities.js?v=805"></script>
+  <script src="./js/v7_grid.js?v=805"></script>
+  <script src="./js/v7_duel.js?v=805"></script>
+  <script src="./js/v7_grid2.js?v=805"></script>
+  <script src="./js/v7_life.js?v=805"></script>
+  <script src="./js/v7_siege.js?v=805"></script>
+  <script src="./js/v7_map.js?v=805"></script>
+  <script src="./js/v7_town.js?v=805"></script>
+  <script src="./js/v7_hyojo.js?v=805"></script>
+  <script src="./js/v7_diplomacy.js?v=805"></script>
+  <script src="./js/v7_naisei.js?v=805"></script>
+  <script src="./js/v7_retainers.js?v=805"></script>
+  <script src="./js/v7_debate.js?v=805"></script>
+  <script src="./js/v7_onigari.js?v=805"></script>
+  <script src="./js/v7_yokai_sea.js?v=805"></script>
+  <script src="./js/v7_bonds.js?v=805"></script>
+  <script src="./js/v7_task.js?v=805"></script>
+  <script src="./js/v7_pass.js?v=805"></script>
+  <script src="./js/v7_ico.js?v=805"></script>
+  <script src="./js/v7_people.js?v=805"></script>
+  <script src="./js/v7_axis.js?v=805"></script>
+  <script src="./js/v7_roads.js?v=805"></script>
+  <script src="./js/v7_warcards.js?v=805"></script>
+  <script src="./js/v7_look.js?v=805"></script>
+  <script src="./js/v7_war.js?v=805"></script>
+  <script src="./js/v7_rtwar.js?v=805"></script>
+  <script src="./js/v7_campaign.js?v=805"></script>
+  <script src="./js/v7_guild.js?v=805"></script>
+  <script src="./js/v7_land.js?v=805"></script>
+  <script src="./js/v7_nobu.js?v=805"></script>
+  <script src="./js/v7_house.js?v=805"></script>
+  <script src="./js/v7_clangear.js?v=805"></script>
+  <script src="./js/v7_clan.js?v=805"></script>
+  <script src="./js/v7_clanwar.js?v=805"></script>
+  <script src="./js/v7_sanduel.js?v=805"></script>
+  <script src="./js/v7_sancamp.js?v=805"></script>
+  <script src="./js/v7_san.js?v=805"></script>
+  <script src="./js/v7_chron.js?v=805"></script>
+  <script src="./js/v7_host.js?v=805"></script>
+  <script src="./js/v7_calendar.js?v=805"></script>
+  <script src="./js/v7_dialogue.js?v=805"></script>
+  <script src="./js/v7_fuda.js?v=805"></script>
+  <script src="./js/v7_end.js?v=805"></script>
+  <script src="./js/v7_yoko.js?v=805"></script>
+  <script src="./js/v7_tabi.js?v=805"></script>
+  <script src="./js/v7_waza.js?v=805"></script>
+  <script src="./js/v7_ie.js?v=805"></script>
+  <script src="./js/v7_edit.js?v=805"></script>
+  <script src="./js/v7_saga.js?v=805"></script>
+  <script src="./js/v7_saga_hideyoshi.js?v=805"></script>
+  <script src="./js/v7_saga_nobunaga.js?v=805"></script>
+  <script src="./js/v7_saga_ieyasu.js?v=805"></script>
+  <script src="./js/v7_saga_mitsuhide.js?v=805"></script>
+  <script src="./js/v7_saga_shingen.js?v=805"></script>
+  <script src="./js/v7_saga_kenshin.js?v=805"></script>
+  <script src="./js/v7_saga_masamune.js?v=805"></script>
+  <script src="./js/v7_saga_yukimura.js?v=805"></script>
+  <script src="./js/v7_saga_mitsunari.js?v=805"></script>
+  <script src="./js/v7_saga_kanbei.js?v=805"></script>
+  <script src="./js/v7_saga_toshiie.js?v=805"></script>
+  <script src="./js/v7_saga_keiji.js?v=805"></script>
+  <script src="./js/v7_saga_musashi.js?v=805"></script>
+  <script src="./js/v7_saga_rikyu.js?v=805"></script>
+  <script src="./js/v7_saga_kanetsugu.js?v=805"></script>
+  <script src="./js/v7_saga_yoshihiro.js?v=805"></script>
+  <script src="./js/v7_saga_motonari.js?v=805"></script>
+  <script src="./js/v7_saga_ujiyasu.js?v=805"></script>
+  <script src="./js/v7_saga_motochika.js?v=805"></script>
+  <script src="./js/v7_saga_hanzo.js?v=805"></script>
+  <script src="./js/v7_saga_muneshige.js?v=805"></script>
+  <script src="./js/v7_saga_munenori.js?v=805"></script>
   <script>
     (async function () {
       const game = new window.V7Core(); V7Kuni.bind(game);
@@ -444,7 +446,7 @@
       };
 
       try {
-        await game.loadData('./data'); await V7Kuni.load(); V7Era.attach(game); await V7Map.bind(game);
+        await game.loadData('./data'); await V7Kuni.load(); V7Era.attach(game); V7Edit.boot(game); await V7Map.bind(game);
         const loaded = V7Auto.boot(game);
         if (!loaded.ok) game.newGame({ playerName: '尾張新參武士' });
         V7Kuni.apply(); render();
@@ -458,7 +460,7 @@
         if (window.V7Onigari) V7Onigari.init(game, render);
         if (window.V7YokaiSea) V7YokaiSea.init(game, render);
         if (window.V7Bonds) V7Bonds.init(game, render);
-        V7Life.init(game, render); V7Axis.init(game, render, !loaded.ok); V7Task.init(game, render); V7Pass.init(game); V7Era.init(render); V7Roads.init(game, render); V7Campaign.init(game, render); V7Guild.init(game, render); V7Land.init(game, render); V7Yoko.init(game, render); V7Tabi.init(game, render); V7Waza.init(game, render); V7Ie.init(game, render); V7Nobu.init(game, render); V7House.init(game, render); V7Chron.init(game, render); V7Host.init(game, render); V7Clan.init(game, render); V7San.init(game, render);
+        V7Life.init(game, render); V7Axis.init(game, render, !loaded.ok); V7Task.init(game, render); V7Pass.init(game); V7Era.init(render); V7Roads.init(game, render); V7Campaign.init(game, render); V7Guild.init(game, render); V7Land.init(game, render); V7Yoko.init(game, render); V7Tabi.init(game, render); V7Waza.init(game, render); V7Ie.init(game, render); V7Edit.init(game, render); V7Nobu.init(game, render); V7House.init(game, render); V7Chron.init(game, render); V7Host.init(game, render); V7Clan.init(game, render); V7San.init(game, render);
         if (window.V7Calendar) V7Calendar.init(game, render); V7Auto.init(game);
         if (window.V7Dialogue) { V7Dialogue.init(game, render); } V7Saga.init(game, render); V7Fuda.init(game, render); V7End.init(game, render); if (game.state && game.state.hero && !document.getElementById('ax-ov')) render();
       } catch (err) {
