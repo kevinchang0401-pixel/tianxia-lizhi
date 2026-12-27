@@ -35,7 +35,10 @@
   function fare(r) { return r ? r[3] * 30 : 0; }
   function pxDays(a, b) { return Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 12)); }
   // 街道最短路（權重＝v6 道路難度），回傳 [天數, 經過的國]
-  function route(a, b) {
+  // 海賊有自家的船：兩國都靠海就走水路，比翻山快就搭船
+  function sail(a, b) { var s = G && G.state, p = s && window.V7Hyojo && V7Hyojo.pathOf(s), x = K.by[a], y = K.by[b]; return p && p.id === 'pirate' && x.ter === '沿海' && y.ter === '沿海' && x.land === y.land ? Math.max(2, Math.round(pxDays([x.x, x.y], [y.x, y.y]) * 0.8) + 1) : 0; }
+  function route(a, b) { var r = road(a, b), n = a === b ? 0 : sail(a, b); return n && (r[0] == null || n < r[0]) ? [n, [a, b], 1] : r; }
+  function road(a, b) {
     if (a === b) return [0, [a]];
     var dist = {}, prev = {}, Q = K.kuni.map(function (q) { return q.i; }); dist[a] = 0;
     while (Q.length) {
@@ -239,7 +242,7 @@
         '<br>勢力：' + V7Mon.html(f, 30) + ' ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(V7Diplomacy.word(s, V7Kuni.owner(s, q.i), f.dip)) + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + V7Yoko.ride(rt[0]) + ' 天' + (V7Yoko.spd() ? '（騎馬）' : '') + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));
-      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + V7Yoko.ride(rt[0]) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, V7Yoko.ride(rt[0]));
+      else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (rt[2] ? '搭自家的船前往（約 ' : (sl ? '搭船＋' : '') + '沿街道遠行（約 ') + (rt[2] ? rt[0] : V7Yoko.ride(rt[0])) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, rt[2] ? rt[0] : V7Yoko.ride(rt[0]));
       var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; h += lords(q.castle, s.year); V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
@@ -302,7 +305,7 @@
     async function days(n) { for (; n > 0 && !G.state.ending; n--) { G.advanceDays(1); tot++; } V7Town.refresh(); }
     try {
       for (var i = 1; i < seq.length && !G.state.ending; i++) {
-        var a = K.by[seq[i - 1]], b = K.by[seq[i]], sea = a.land !== b.land, n = V7Yoko.ride(V7Roads.legDays(a.i, b.i)), p0 = i === 1 ? st0 : [a.x, a.y], met = {};
+        var a = K.by[seq[i - 1]], b = K.by[seq[i]], sea = a.land !== b.land || !!rt[2], n = rt[2] ? rt[0] : V7Yoko.ride(V7Roads.legDays(a.i, b.i)), p0 = i === 1 ? st0 : [a.x, a.y], met = {};
         for (var d = 1; d <= n && !G.state.ending; d++) {
           var t = d / n; mpos = i === 1 && Math.hypot(p0[0] - a.x, p0[1] - a.y) > 8 || sea ? [p0[0] + (b.x - p0[0]) * t, p0[1] + (b.y - p0[1]) * t] : along(way(a.i, b.i), t); await days(1); if (!sea && landOf(a.i) === view) await glide(); else await wait(70); if (sea) continue;
           var y = (yokai || []).findIndex(function (z) { return (z[2] === a.i && z[3] === b.i || z[2] === b.i && z[3] === a.i); });
@@ -318,7 +321,7 @@
       }
     } catch (e) { console.error('v7 trip', e); }
     mpos = null; busy = false; tf(G.state).kuni = at; if (at === 0) G.moveTo('loc_kiyosu'); view = landOf(at); vb = null;
-    spend(0, (sl ? '搭船（' + sl[2] + '，船費 ' + fare(sl) + ' 貫）並' : '') + '沿街道遠行 ' + tot + ' 天，抵達' + K.by[at].n + '・' + K.by[at].castle + '。'); yokai = null; sel = 'kuni:' + at; R();
+    spend(0, (sl ? '搭船（' + sl[2] + '，船費 ' + fare(sl) + ' 貫）並' : '') + (rt[2] ? '坐船航行 ' : '沿街道遠行 ') + tot + ' 天，抵達' + K.by[at].n + '・' + K.by[at].castle + '。'); yokai = null; sel = 'kuni:' + at; R();
     window.V7Map.show(host, G, R, true); V7Town.refresh();
   }
   function travelLoc(id) {
@@ -384,7 +387,7 @@
     open: function (k) { sel = k; if (host && $('mp-svg')) { drawLayer(); info(); } },
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
     refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } var rk = host.querySelector('.mp-rk'), rb = rankBar(G.state); if (rk && rk._h !== rb) { rk.outerHTML = rb; host.querySelector('.mp-rk')._h = rb; } drawLayer(); info(); } },
-    bind: function (game) { G = game; return load(); }, days: function (a, b) { var n = route(a, b)[0]; return n ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
+    bind: function (game) { G = game; return load(); }, days: function (a, b) { var r = route(a, b), n = r[0]; return n && !r[2] ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
     state: function () { return G && G.state; },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }
   };

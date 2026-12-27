@@ -39,7 +39,7 @@
   function of(id, n) { return (OWN[(window.V7Era && V7Era.orig && V7Era.orig(id, n)) || n] || []).map(function (k) { return { k: k, n: J[k][0], d: J[k][1], e: eff(k) }; }); }
   var R = ['gyo', 'kaku', 'hoshi', 'hebi', 'kou', 'en', 'gan', 'hou'], E = null;
   function beats(a, b) { if (SP[a] || SP[b]) return !!(SP[a] && SP[a][10].win.indexOf(b) >= 0 || SP[b] && SP[b][10].lose.indexOf(a) >= 0); var d = (R.indexOf(b) - R.indexOf(a) + 8) % 8; return d === 1 || d === 3; }
-  function why(j, u, L) { if (SP[j]) return has(j, L || u && u.all || (u ? [u] : [])) ? '' : '要有' + SP[j][10].who + '在陣中'; return !j || !J[j] || !J[j][3] || !u || J[j][3](u) ? '' : '大將要' + J[j][2]; }
+  function why(j, u, L) { if (j === 'tamon' && !(L || u && u.all || (u ? [u] : [])).some(function (x) { return /鐵砲/.test(x.type || ''); })) return '要有鐵砲隊才打得出三段擊'; if (SP[j]) return has(j, L || u && u.all || (u ? [u] : [])) ? '' : '要有' + SP[j][10].who + '在陣中'; return !j || !J[j] || !J[j][3] || !u || J[j][3](u) ? '' : '大將要' + J[j][2]; }
   function list(u, L) { return R.concat(RS).filter(function (j) { return !why(j, u, L); }); }
   function against(j) { return R.filter(function (x) { return beats(x, j); }); }
   function names(L) { return L.map(function (j) { return J[j][0]; }).join('、'); }

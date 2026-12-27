@@ -3,8 +3,8 @@
  * 狀態：flags.en={i:{人:1} 已引薦過、r:{人:1} 已牽動過、m 主角人脈處理到哪個月、w:[國,倍率,到期月] 商機、b 讀史書的月份} */
 (function () {
   'use strict';
-  var G, R, D = null, BY = {}, ui = { y: 0, c: '' }, GOOD = { 親子: 1, 兄弟: 1, 夫妻: 1, 養子: 1, 師徒: 1, 主從: 1, 盟友: 1, 知己: 1, 茶友: 1, 祖孫: 1, 叔姪: 1, 從兄弟: 1, 翁婿: 1, 舅甥: 1, 恩義: 1 };
-  var OWN = { 夫妻: 65, 親子: 55, 養子: 50, 兄弟: 50, 知己: 45, 師徒: 45, 茶友: 40, 主從: 30, 盟友: 25, 祖孫: 50, 叔姪: 45, 從兄弟: 40, 翁婿: 45, 舅甥: 45, 恩義: 50 }, FAITH = ['', '（軍記所載）', '（傳說）'];
+  var G, R, D = null, BY = {}, ui = { y: 0, c: '' }, GOOD = { 親子: 1, 兄弟: 1, 兄妹: 1, 姊弟: 1, 姊妹: 1, 夫妻: 1, 養子: 1, 師徒: 1, 主從: 1, 盟友: 1, 知己: 1, 茶友: 1, 祖孫: 1, 叔姪: 1, 從兄弟: 1, 翁婿: 1, 舅甥: 1, 恩義: 1 };
+  var OWN = { 夫妻: 65, 親子: 55, 養子: 50, 兄弟: 50, 兄妹: 50, 姊弟: 50, 姊妹: 50, 知己: 45, 師徒: 45, 茶友: 40, 主從: 30, 盟友: 25, 祖孫: 50, 叔姪: 45, 從兄弟: 40, 翁婿: 45, 舅甥: 45, 恩義: 50 }, FAITH = ['', '（軍記所載）', '（傳說）'];
   function $(i) { return document.getElementById(i); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function absM(s) { return s.year * 12 + s.month; }
@@ -76,7 +76,7 @@
   function month(s) { own(s); ripple(s); news(s); if (F(s).w && F(s).w[2] <= absM(s)) delete F(s).w; }
   function init(g, r) {
     G = g; R = r; css(); var ref = $('siege-card'), x = document.createElement('section'); x.className = 'card'; x.id = 'shi-card'; x.style.gridColumn = '1/-1'; x.innerHTML = '<h2>史書・天下大事記</h2><div id="shi-panel"></div>'; ref.parentNode.insertBefore(x, ref);
-    fetch('./data/v7_ties.json?v=820').then(function (q) { return q.json(); }).then(function (j) { j.t.forEach(function (t) { [t[0], t[1]].forEach(function (i) { (BY[i] = BY[i] || []).push(t); }); }); D = j; if (G.state && G.state.hero) { own(G.state); draw(); } }).catch(function (e) { console.error('v7 en', e); });
+    fetch('./data/v7_ties.json?v=831').then(function (q) { return q.json(); }).then(function (j) { j.t.forEach(function (t) { [t[0], t[1]].forEach(function (i) { (BY[i] = BY[i] || []).push(t); }); }); D = j; if (G.state && G.state.hero) { own(G.state); draw(); } }).catch(function (e) { console.error('v7 en', e); });
     var P = Object.getPrototypeOf(g), am = P._advanceMonth; P._advanceMonth = function () { var y = am.apply(this, arguments); try { if (D && V7Kuni.K && !this.state.ending) month(this.state); } catch (e) { console.error('v7 en', e); } return y; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
     var pr = V7Mise.price; V7Mise.price = function (s, q, at) { var w = s.flags.en && s.flags.en.w; return pr.apply(this, arguments) * (w && w[0] === at && w[2] > absM(s) ? w[1] : 1); };
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); var s = G.state; if (!D || !s || !s.hero) return; try { if (F(s).m == null) own(s); draw(); } catch (e) { console.error('v7 en', e); } };
