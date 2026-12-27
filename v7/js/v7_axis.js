@@ -114,8 +114,14 @@
   function stage(o) { // {ttl,img,side,name,text,btns:[[html,fn,disabled]]}
     css(); close(); ov = document.createElement('div'); ov.id = 'ax-ov'; var bg = o.bg || (cn(here(G.state)) ? 'bg_council_cn' : 'bg_council_jp');
     ov.innerHTML = '<div id="ax-st" style="background-image:url(../assets/art2/bg/' + bg + '.webp)"><div id="ax-hd">' + esc(o.ttl) + '</div><div id="ax-hall">' + seats(o.side, { u: o.img, n: o.name || V7Hero.name() }) + '</div><div id="ax-box">' + (o.img ? V7Pic.face(o.img, 104, 124, { cls: 'ax-f' }) : '') + '<div class="ax-t">' + (o.name ? '<b class="n">' + esc(o.name) + '</b><br>' : '') + o.text + '</div><div id="ax-bs"></div></div></div>';
-    document.body.appendChild(ov); var bx = $('ax-bs'); (o.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'ax-b'; e.innerHTML = b[0]; e.disabled = !!b[2]; e.onclick = b[1]; bx.appendChild(e); }); V7Term.fix(ov);
+    document.body.appendChild(ov); if (o.fx) fx(o.fx); var bx = $('ax-bs'); (o.btns || []).forEach(function (b) { var e = document.createElement('button'); e.className = 'ax-b'; e.innerHTML = b[0]; e.disabled = !!b[2]; e.onclick = b[1]; bx.appendChild(e); }); V7Term.fix(ov);
   }
+  function fx(o) { // 覆命與升遷：蓋章、功勳跳數
+    var e = document.createElement('div'); e.className = 'ax-fx' + (o.bad ? ' bad' : ''); e.innerHTML = '<small>' + esc(o.sub) + '</small><b>' + o.k + '</b>' + (o.line ? '<span>' + esc(o.line) + '</span>' : '') + (o.num != null ? '<span>功勳 <i>0</i></span>' : ''); $('ax-st').appendChild(e);
+    var n = e.querySelector('i'), t0 = Date.now(); if (n) (function up() { var u = Math.max(0, Math.min(1, (Date.now() - t0 - 500) / 900)); n.textContent = (o.num >= 0 ? '＋' : '－') + Math.round(Math.abs(o.num) * u); if (u < 1 && n.isConnected) setTimeout(up, 40); })();
+  }
+  (function () { var c = document.createElement('style'); c.textContent = '@keyframes axBand{from{opacity:0;transform:scaleX(.2)}to{opacity:1;transform:none}}@keyframes axStamp{0%{opacity:0;transform:scale(3) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-4deg)}}.ax-fx{position:absolute;left:0;right:0;top:9%;z-index:8;display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;background:linear-gradient(90deg,#0000,#120a05ee 18%,#120a05ee 82%,#0000);border-block:2px solid #d9b45a;pointer-events:none;animation:axBand .3s both;color:#f7edd8}.ax-fx small{font-size:17px;color:#ffd98a}.ax-fx b{font-size:64px;line-height:1.25;color:#ffe27a;text-shadow:0 3px 0 #7a2a1a,0 0 14px #000;animation:axStamp .45s .25s both}.ax-fx.bad b{color:#c9c2b4;text-shadow:0 3px 0 #333}.ax-fx span{font-size:18px}.ax-fx i{font-style:normal;font-size:26px;font-weight:700;color:#ffe27a}'; document.head.appendChild(c); })();
+
   function peersOf(s) { // 同僚與功勳
     var f = s.flags, hk = home(s); if (hk == null) return [];
     if (!f.peers || f.peersFac !== V7Kuni.myFac(s)) { f.peers = {}; f.peersFac = V7Kuni.myFac(s); V7Kuni.garrison(s, hk, 6).filter(function (c) { return c.id !== s.career.lordId; }).slice(0, 5).forEach(function (c, i) { f.peers[c.id] = Math.round((s.career.merit || 0) * (0.6 + i * 0.25) + rnd(60)); }); }
@@ -148,16 +154,16 @@
     function step1() { // 上次主命的評價
       var dz = window.V7Dai && rank(s) >= 1 && V7Dai.settle(s); if (dz) return stage({ ttl: ttl, img: B.i, side: side(), name: B.n, text: dz.t, btns: [['叩首', m ? step1 : promo]] });
       if (!m) return stage({ ttl: ttl, img: B.i, side: side(), name: B.n, text: (head ? '你在主位坐下。「都到齊了。這兩個月的活，由我分派。」' : '「諸位到齊了。' + (s.flags.meireiDone ? '這兩個月各自辛苦，往後仍要勤勉。' : (c.rankLevel >= 3 ? '近來各地都不平靜，大家要多出力。' : V7Hero.name() + '，你是新面孔。先從小事做起，讓大家看看你的本事。')) + '」'), btns: [['聽候吩咐', promo]] });
-      var r = prog(s, m) / m.goal, mer, t; m.fund = m.fund || 0; s.flags.meirei = null;
+      var r = prog(s, m) / m.goal, mer, t, done = prog(s, m); m.fund = m.fund || 0; s.flags.meirei = null;
       if (r >= 1.5 && !/^(siege|envoy|sea|deal)$/.test(m.k)) { mer = Math.round(m.merit * 1.5); t = '「做得比吩咐的還多！這份功勞，我記下了。」'; }
       else if (r >= 1) { mer = m.merit; t = '「好，交代的事都辦妥了。」'; } else if (r >= 0.5) { mer = Math.round(m.merit * 0.3); t = '「只做了一半？念你盡力，這次不追究。」'; } else { mer = -20; t = '「這點事都辦不好，叫我怎麼把重任交給你？」'; }
       if (r >= 1 && m.fund > 0) { mer += Math.round(m.fund / 15); t += '<br>省下的公款 ' + Math.round(m.fund) + ' 貫，主君另記一功。'; }
       if (r >= 1) { s.flags.meireiDone = (s.flags.meireiDone || 0) + 1; s.stats.名望 = clamp(s.stats.名望 + 2, 0, 100); s.gold += 20 * c.rankLevel; } if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) + (r >= 1 ? 6 : r >= 0.5 ? 0 : -5), 0, 100);
-      V7Hyojo.addMerit(s, mer, (r >= 1 ? '完成' : r >= 0.5 ? '半途' : '未達成') + '主命「' + kname(m.k) + '」'); m = null;
-      stage({ ttl: ttl, img: B.i, side: side(), name: B.n, text: t + '<br><b>功勳 ' + (mer >= 0 ? '+' : '') + mer + '</b>' + (r >= 1 ? '、名望 +2、賞金 ' + 20 * c.rankLevel + ' 貫' : ''), btns: [['退回席上', promo]] });
+      V7Hyojo.addMerit(s, mer, (r >= 1 ? '完成' : r >= 0.5 ? '半途' : '未達成') + '主命「' + kname(m.k) + '」'); var card = { k: r >= 1.5 ? '大功' : r >= 1 ? '達成' : r >= 0.5 ? '半途' : '未成', bad: r < 1, sub: '覆命・' + kname(m.k), line: m.goal > 1 ? '成果 ' + Math.round(done) + '／' + m.goal : '', num: mer }; m = null;
+      stage({ ttl: ttl, img: B.i, side: side(), name: B.n, text: t + '<br><b>功勳 ' + (mer >= 0 ? '+' : '') + mer + '</b>' + (r >= 1 ? '、名望 +2、賞金 ' + 20 * c.rankLevel + ' 貫' : ''), btns: [['退回席上', promo]], fx: card });
     }
     function promo() {
-      if (rank(s) >= 1) { var q = rp.tryPromote(s); if (q.ok) return stage({ ttl: ttl, img: B.i, side: side(), name: B.n, text: '「' + V7Hero.name() + '屢立功勞，從今日起升為<b>' + esc(V7Hyojo.rankShow(s, q.rank.name)) + '</b>！」<br>月俸 ' + q.rank.monthlyStipend + ' 貫' + (q.rank.level === 4 ? '。<b>今後可以領軍出陣。</b>' : q.rank.level === 5 ? '。<b>攻下的第一座城可作為你的領地。</b>' : q.rank.level === 7 ? '。<b>可以擁有領國，也可以選擇自立。</b>' : ''), btns: [['叩謝主君', ask]] }); }
+      if (rank(s) >= 1) { var old = V7Hyojo.rankShow(s, c.rankName), q = rp.tryPromote(s); if (q.ok) return stage({ fx: { k: '昇進', sub: old + ' → ' + V7Hyojo.rankShow(s, q.rank.name), line: '月俸 ' + q.rank.monthlyStipend + ' 貫' }, ttl: ttl, img: B.i, side: side(), name: B.n, text: '「' + V7Hero.name() + '屢立功勞，從今日起升為<b>' + esc(V7Hyojo.rankShow(s, q.rank.name)) + '</b>！」<br>月俸 ' + q.rank.monthlyStipend + ' 貫' + (q.rank.level === 4 ? '。<b>今後可以領軍出陣。</b>' : q.rank.level === 5 ? '。<b>攻下的第一座城可作為你的領地。</b>' : q.rank.level === 7 ? '。<b>可以擁有領國，也可以選擇自立。</b>' : ''), btns: [['叩謝主君', ask]] }); }
       ask();
     }
     function ask() { // 提案：看能力，合時宜的多一點把握

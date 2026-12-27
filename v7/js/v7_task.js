@@ -221,9 +221,16 @@
     $('vt-ui').innerHTML = '<div class="vt-hd"><b>' + esc(T.kname(m.k)) + '</b><span>' + s.month + '月' + T.day(s) + '日・' + kn(here(s)) + '　剩 ' + left(s, m) + ' 天</span><button id="vt-x">先離開</button></div><div class="vt-pg">' + hr + '</div>' +
       (hi ? '<img class="vt-p l' + V7Pic.cls(hi) + '" style="--k:' + V7Pic.k(hi) + '" src="' + V7Pic.cut(hi) + '" alt="">' : '') + (X.who && X.who[0] ? '<img class="vt-p r' + V7Pic.cls(X.who[0]) + '" style="--k:' + V7Pic.k(X.who[0]) + '" src="' + V7Pic.cut(X.who[0]) + '" alt="">' : '') +
       '<div id="vt-bx">' + (L ? '<p class="vt-l' + (L[0] ? '' : ' no') + '">' + esc(L[1]) + '</p>' : '') + '<p class="vt-x">' + (X.who ? '<b class="n">' + esc(X.who[1] || '') + '</b>　' : '') + X.t + '</p><div class="vt-g"></div></div>';
-    var g = ov.querySelector('.vt-g'); X.b.forEach(function (b) { var e = document.createElement('button'); e.className = 'vt-b'; e.innerHTML = b.h; e.disabled = !!b.d; e.onclick = function () { var y = V7Axis.open; b.f(); if (y) return; }; g.appendChild(e); });
+    var g = ov.querySelector('.vt-g'); X.b.forEach(function (b) { var e = document.createElement('button'); e.className = 'vt-b'; e.innerHTML = b.h; e.disabled = !!b.d; e.onclick = function () { if (ov._busy) return; var y = V7Axis.open, run = function () { ov._busy = 0; b.f(); if (y) return; }; if (!X.who) return run(); // 先看到人動手，再出結果
+      ov._busy = 1; [].forEach.call(g.children, function (x) { x.disabled = true; x.style.opacity = x === e ? 1 : 0.35; }); var me = ov.querySelector('.vt-p.l'), you = ov.querySelector('.vt-p.r'); if (me) me.classList.add('vt-go'); if (you) you.classList.add('vt-hear'); setTimeout(function () { if (ov) run(); }, 850); }; g.appendChild(e); });
+    var key = m.k + m.t0, d = ov._pk === key ? Math.round(p - ov._pr) : 0; ov._pk = key; var bar = ov.querySelector('.vt-bar i');
+    if (d) { var f = document.createElement('div'); f.className = 'vt-up' + (d < 0 ? ' dn' : ''); f.textContent = (d > 0 ? '＋' : '－') + Math.abs(d); ov.appendChild(f); setTimeout(function () { f.remove(); }, 1700);
+      if (bar) { var to = bar.style.width; bar.style.width = Math.min(100, Math.max(0, ov._pr) / m.goal / 1.5 * 100) + '%'; void bar.offsetWidth; bar.style.transition = 'width .9s'; bar.style.width = to; } }
+    ov._pr = p;
     $('vt-x').onclick = function () { view = 0; hide(); chip(); }; ov._x = X; ov._m = m; ov._p = m.goal > 1 ? p / m.goal : p; if (!tick) loop();
   }
+
+  (function () { var e = document.createElement('style'); e.textContent = '@keyframes vtGo{25%{translate:14vw -10px}45%{translate:12vw 0}65%{translate:15vw -6px}100%{translate:0 0}}@keyframes vtHear{35%,75%{translate:0 0}45%{translate:8px -8px}55%{translate:-6px 0}65%{translate:4px -5px}}@keyframes vtUp{0%{opacity:0;transform:translate(-50%,24px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px)}}.vt-p.vt-go{animation:vtGo .85s ease-in-out}.vt-p.vt-hear{animation:vtHear .85s}.vt-up{position:absolute;left:50%;top:30%;z-index:9;font-size:44px;font-weight:700;color:#ffe27a;text-shadow:0 3px 6px #000,0 0 12px #000;animation:vtUp 1.6s forwards;pointer-events:none}.vt-up.dn{color:#ff9a8a}'; document.head.appendChild(e); })();
 
   /* ---------- 會隨進度改變的現場 ---------- */
   function cover(c, i, w, h, y) { var r = Math.max(w / i.width, h / i.height), W0 = i.width * r, H0 = i.height * r; c.drawImage(i, (w - W0) / 2, (h - H0) * (y == null ? 0.5 : y), W0, H0); }
