@@ -1,5 +1,5 @@
 /* v7.44 日常與求道（規則依原作官方說明書整理；程式、文字、數值皆自製）
- * 體力與生病、座與酒場的工作、賭博、自宅（休養、金庫、工作場所）、流派與道場挑戰、忍里、名所冥想、朝廷官位、御用商人、各職業的天下一條件。
+ * 體力與生病、座與酒場的工作、自宅（休養、金庫、工作場所）、流派與道場挑戰、忍里、名所冥想、朝廷官位、御用商人、各職業的天下一條件。
  * 狀態都在 flags：vit 體力、sick 生病、job 工作、jobs 本月告示、cards 已會的秘技、ryu 各流派交情、inka 印可、fol 門弟、deshi 弟子、house 自宅、court 朝廷、rinji 綸旨、goyo 御用、shinan 兵法指南役 */
 (function () {
   'use strict';
@@ -144,24 +144,6 @@
     if (j.k === 'guard' && Math.random() < 0.35) return act('job', function (st) { return endJob(st, true, '十天平安無事。'); }, 10);
     V7Grid2.brawl(G, R, { n: j.k === 'guard' ? 2 : j.n, lv: j.k === 'revenge' ? 7 : 3, name: j.k === 'revenge' ? '仇家' : j.k === 'guard' ? '鬧事浪人' : '山賊', title: j.t.split('：')[0] + (j.k === 'revenge' ? '：別讓苦主倒下' : ''), vip: j.k === 'revenge', solo: j.k !== 'bandit', ally: j.k === 'revenge' ? '苦主' : null, done: function (w, fl) { act('job', function (st) { return endJob(st, w, w ? '事情辦妥了。' : fl ? '你抽身離開。' : '你被打倒在地。'); }, j.k === 'guard' ? 10 : 4); } });
   }
-  /* 賭博：八九（牌點合計取個位，近九者勝）、擲三骰、丁半（猜兩骰合計的單雙，連中可把彩金續押） */
-  function drawBet() {
-    var b = $('bet-panel'); if (!b) return; var s = G.state, u = ui.bet, dis = free() ? '' : ' disabled', h = '', D = '⚀⚁⚂⚃⚄⚅';
-    if (!u || u.end) { h += (u ? '<div style="font-size:18px">' + u.t + '</div>' : '') + '<p>下注：' + [10, 50, 200].map(function (n) { return '<button data-b8="' + n + '"' + (s.gold >= n && free() ? '' : ' disabled') + '>八九牌 ' + n + ' 貫</button> '; }).join('') + '<br>' + [10, 50, 200].map(function (n) { return '<button data-b3="' + n + '"' + (s.gold >= n && free() ? '' : ' disabled') + '>擲三骰 ' + n + ' 貫</button> '; }).join('') + '<br>' + [10, 50, 200].map(function (n) { return '<button data-bt="' + n + '"' + (s.gold >= n && free() ? '' : ' disabled') + '>丁半 ' + n + ' 貫</button> '; }).join('') + '</p><p><small>八九牌：兩張牌，可再補一張，合計取個位，越近九越好，同點莊家贏。<br>擲三骰：擲到兩顆相同時，剩下那顆是點數；三顆相同賠三倍，四五六賠兩倍，一二三輸兩倍。同點莊家贏。<br>丁半：猜兩顆骰子的合計，雙數是丁、單數是半。猜中彩金加倍，可以收手，也可以全部續押，最多連押五把。</small></p>'; }
-    else if (u.t2) h += '<div style="font-size:20px">' + (u.d ? '開盅 ' + u.d.map(function (i) { return D[i - 1]; }).join('') + '，' + (u.d[0] + u.d[1]) + ' 點，' + ((u.d[0] + u.d[1]) % 2 ? '半' : '丁') + '！連中 <b>' + u.c + '</b> 把<br>' : '莊家搖盅，往桌上一扣。<br>') + '檯面 <b>' + u.pot + '</b> 貫</div><p><button class="btn-primary" data-ch="0">押丁（雙）</button> <button class="btn-primary" data-ch="1">押半（單）</button>' + (u.c ? ' <button data-ch="x">收手，拿走 ' + u.pot + ' 貫</button>' : '') + '</p>';
-    else h += '<div style="font-size:22px">你的牌：' + u.a.join('、') + '　合計 <b>' + pt(u.a) + '</b></div><p><button class="btn-primary" data-hit="1">補一張</button> <button class="btn-primary" data-hit="0">就這樣，攤牌</button></p>';
-    b.innerHTML = h; b.querySelectorAll('[data-b8]').forEach(function (e) { e.onclick = function () { var n = +e.dataset.b8; G.state.gold -= n; ui.bet = { n: n, a: [1 + rnd(10), 1 + rnd(10)] }; R(); }; });
-    b.querySelectorAll('[data-hit]').forEach(function (e) { e.onclick = function () { var v = ui.bet; if (+e.dataset.hit) v.a.push(1 + rnd(10)); var d = [1 + rnd(10), 1 + rnd(10)]; if (pt(d) <= 3) d.push(1 + rnd(10)); var w = pt(v.a) > pt(d); if (w) G.state.gold += v.n * 2; v.end = 1; v.t = '你 ' + v.a.join('、') + '＝<b>' + pt(v.a) + '</b>　莊家 ' + d.join('、') + '＝<b>' + pt(d) + '</b>　' + (w ? '贏 ' + v.n + ' 貫' : '輸 ' + v.n + ' 貫'); done(); }; });
-    b.querySelectorAll('[data-bt]').forEach(function (e) { e.onclick = function () { var n = +e.dataset.bt; G.state.gold -= n; ui.bet = { t2: 1, n: n, pot: n, c: 0 }; R(); }; });
-    b.querySelectorAll('[data-ch]').forEach(function (e) { e.onclick = function () {
-      var v = ui.bet, a = e.dataset.ch, take = function (t) { G.state.gold += v.pot; v.end = 1; v.t = t + '你把 <b>' + v.pot + '</b> 貫掃進懷裡，淨贏 ' + (v.pot - v.n) + ' 貫。'; done(); }; if (a === 'x') return take('');
-      v.d = [1 + rnd(6), 1 + rnd(6)]; if ((v.d[0] + v.d[1]) % 2 === +a) { v.pot *= 2; v.c++; if (v.c >= 5) return take('連中五把，莊家臉色發青。'); return R(); }
-      v.end = 1; v.t = '<span style="font-size:30px">' + v.d.map(function (i) { return D[i - 1]; }).join('') + '</span> 是' + ((v.d[0] + v.d[1]) % 2 ? '半' : '丁') + '。猜錯了，輸 ' + v.n + ' 貫。'; done(); }; });
-    b.querySelectorAll('[data-b3]').forEach(function (e) { e.onclick = function () { var n = +e.dataset.b3, a = thr(), d = thr(), F = function (x) { return x.d.map(function (i) { return D[i - 1]; }).join('') + '（' + x.t + '）'; }, w = a.v > d.v, m = w ? a.m : Math.max(a.v < 0 ? 2 : 1, d.m > 1 ? 2 : 1), g = w ? n * m : -Math.min(G.state.gold, n * m); G.state.gold += g; ui.bet = { end: 1, t: '<span style="font-size:30px">你 ' + F(a) + '　莊家 ' + F(d) + '</span><br>' + (g > 0 ? '贏 ' + g : '輸 ' + -g) + ' 貫' }; done(); }; });
-    function done() { var f = G.state.flags; f.betD = (f.betD || 0) + 1; if (f.betD >= 5) { f.betD = 0; G.advanceDays(1); } R(); }
-  }
-  function pt(a) { return a.reduce(function (x, y) { return x + y; }, 0) % 10; }
-  function thr() { for (var i = 0; i < 3; i++) { var d = [1 + rnd(6), 1 + rnd(6), 1 + rnd(6)].sort(), j = d.join(''); if (d[0] === d[2]) return { d: d, v: 20 + d[0], m: 3, t: '三顆同' }; if (j === '456') return { d: d, v: 19, m: 2, t: '四五六' }; if (j === '123') return { d: d, v: -1, m: 1, t: '一二三' }; if (d[0] === d[1]) return { d: d, v: d[2], m: 1, t: d[2] + ' 點' }; if (d[1] === d[2]) return { d: d, v: d[0], m: 1, t: d[0] + ' 點' }; } return { d: d, v: 0, m: 1, t: '沒點' }; }
 
   /* ================= 自宅 ================= */
   var WORKS = { dojo: ['道場', 1000, '武藝', function (s) { return Object.keys(s.flags.inka || {}).length ? '' : '要先在某個流派拿到印可'; }], tea: ['茶室', 600, '茶道', function (s) { return lv(s, '茶道') >= 3 ? '' : '茶道要 Lv3'; }], clinic: ['診療所', 500, '醫術', function (s) { return lv(s, '醫術') >= 3 ? '' : '醫術要 Lv3'; }], forge: ['鍛冶場', 700, '鍛冶', function (s) { return lv(s, '鍛冶') >= 3 ? '' : '鍛冶要 Lv3'; }] };
@@ -243,12 +225,12 @@
 
   function init(g, r) {
     G = g; R = r; var ref = $('siege-card'), st = document.createElement('style'); st.textContent = '.lf-m{color:#a33;min-height:1.3em}'; document.head.appendChild(st);
-    [['job-card', '座與酒場的工作', 'job-panel'], ['bet-card', '賭場', 'bet-panel'], ['ryu-card', '流派與道場', 'ryu-panel'], ['sato-card', '忍里', 'sato-panel'], ['home-card', '自宅', 'home-panel'], ['zen-card', '名所冥想', 'zen-panel'], ['court-card', '朝廷', 'court-panel'], ['goyo-card', '御用商人', 'goyo-panel']].forEach(function (a) { var e = document.createElement('section'); e.className = 'card'; e.id = a[0]; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>' + a[1] + '</h2><div id="' + a[2] + '"></div>'; ref.parentNode.insertBefore(e, ref); });
+    [['job-card', '座與酒場的工作', 'job-panel'], ['ryu-card', '流派與道場', 'ryu-panel'], ['sato-card', '忍里', 'sato-panel'], ['home-card', '自宅', 'home-panel'], ['zen-card', '名所冥想', 'zen-panel'], ['court-card', '朝廷', 'court-panel'], ['goyo-card', '御用商人', 'goyo-panel']].forEach(function (a) { var e = document.createElement('section'); e.className = 'card'; e.id = a[0]; e.style.gridColumn = '1/-1'; e.innerHTML = '<h2>' + a[1] + '</h2><div id="' + a[2] + '"></div>'; ref.parentNode.insertBefore(e, ref); });
     var P = Object.getPrototypeOf(g), adv = P.advanceDays, am = P._advanceMonth, pa = P.performAction;
     P.advanceDays = function (n) { var x = adv.apply(this, arguments); try { if (this.state && !this.state.ending) daily(this.state, Math.max(0, Math.round(n || 0))); } catch (e) { console.error('v7 life', e); } return x; }; Object.keys(adv).forEach(function (k) { P.advanceDays[k] = adv[k]; });
     P._advanceMonth = function () { var x = am.apply(this, arguments); try { month(this.state); } catch (e) { console.error('v7 life', e); } return x; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
     P.performAction = function (a) { var s = this.state; if (a === 'act_train' && s) { if (s.flags.sick) return { ok: false, message: '生病了，不能修行。先到醫館治療。' }; if (vit(s) < 15) return { ok: false, message: '體力見底，先休養。' }; } var x = pa.apply(this, arguments); if (a === 'act_train' && x && x.ok) tire(this.state, 12); return x; }; Object.keys(pa).forEach(function (k) { P.performAction[k] = pa[k]; });
-    var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); if (!G.state || !K()) return; [drawJob, drawBet, drawRyu, drawSato, drawHome, drawZen, drawCourt, drawGoyo].forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); };
+    var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); if (!G.state || !K()) return; [drawJob, drawRyu, drawSato, drawHome, drawZen, drawCourt, drawGoyo].forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); };
   }
-  window.V7Life = { SATO: SATO, zen: zen, init: init, vit: vit, tire: tire, sickF: sickF, cards: cards, just: function (s, f) { return ((s.flags.rinji || {})[f] || 0) >= absM(s); }, _dbg: { learn: learn, school: school, teach: teach, all: all, month: month, daily: daily, board: board, thr: thr, pt: pt } };
+  window.V7Life = { SATO: SATO, zen: zen, init: init, vit: vit, tire: tire, sickF: sickF, cards: cards, just: function (s, f) { return ((s.flags.rinji || {})[f] || 0) >= absM(s); }, _dbg: { learn: learn, school: school, teach: teach, all: all, month: month, daily: daily, board: board } };
 })();

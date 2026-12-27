@@ -81,10 +81,14 @@
     var p = clamp(0.25 + sk(s, '交涉') / 200 + ab(s, '外交') / 220, 0.2, 0.85), ok = Math.random() < p; s.flags.hag[key] = ok ? 0.8 : 1.1;
     m.log.unshift(ok ? '一番討價還價，掌櫃答應便宜兩成。' : '話說僵了，掌櫃反而漲了一成。'); G.runSystem(function (st) { st.skills.交涉 = clamp((st.skills.交涉 || 0) + 1, 0, 100); return { ok: true }; }, 0); spend(1); R();
   }
-  function persuade(way) { // 出使：三種說法看對方家主脾氣
-    var s = G.state, m = s.flags.meirei, l = chr(V7Kuni.lordOf(m.fac)) || {}, like = ['利', '情', '威'][hash('lk' + m.fac) % 3], a = way === '利' ? ab(s, '智力') : way === '情' ? ab(s, '魅力') : ab(s, '武力');
-    var v = 12 + a * 0.2 + ab(s, '外交') * 0.15 + sk(s, '交涉') * 0.1, t; if (way === like) { v *= 1.8; t = (l.name || '家主') + '連連點頭。'; } else if (Math.random() < 0.35) { v = -8; t = (l.name || '家主') + '臉色一沉。'; } else t = (l.name || '家主') + '不置可否。';
-    v = Math.round(v); m.prog = Math.max(0, m.prog + v); t = '以「' + { 利: '利害', 情: '情義', 威: '武威' }[way] + '」相勸：' + t + (v >= 0 ? '+' : '') + v; m.last = [v > 0 && (way === like) ? 1 : v > 0 ? 1 : 0, t]; m.log.unshift(t); if (m.log.length > 6) m.log.length = 6;
+  function wayP(s, way, f) { // 說動的機會：能力為主；智力 60 以上看得出對方脾氣，順著說更有把握
+    var a = ab(s, way === '利' ? '智力' : way === '情' ? '魅力' : '武力'); return clamp(0.12 + a / 230 + ab(s, '外交') / 330 + sk(s, '交涉') / 420 + (ab(s, '智力') >= 60 && way === taste(f) ? 0.15 : 0), 0.1, 0.95);
+  }
+  function taste(f) { return ['利', '情', '威'][hash('lk' + f) % 3]; }
+  function persuade(way) { // 出使：成敗看人物素質
+    var s = G.state, m = s.flags.meirei, l = chr(V7Kuni.lordOf(m.fac)) || {}, good = Math.random() < wayP(s, way, m.fac), a = way === '利' ? ab(s, '智力') : way === '情' ? ab(s, '魅力') : ab(s, '武力');
+    var v = 12 + a * 0.2 + ab(s, '外交') * 0.15 + sk(s, '交涉') * 0.1, t; if (good) { v *= 1.8; t = (l.name || '家主') + '連連點頭。'; } else if (Math.random() < 0.25) { v = -8; t = (l.name || '家主') + '臉色一沉。'; } else t = (l.name || '家主') + '不置可否。';
+    v = Math.round(v); m.prog = Math.max(0, m.prog + v); t = '以「' + { 利: '利害', 情: '情義', 威: '武威' }[way] + '」相勸：' + t + (v >= 0 ? '+' : '') + v; m.last = [good ? 1 : 0, t]; m.log.unshift(t); if (m.log.length > 6) m.log.length = 6;
     if (m.prog >= 100 && !m.rel) { m.rel = 1; var d = m.k === 'deal' ? null : s.flags.dipl; if (m.k === 'deal') { s.gold += 80; m.log.unshift('對方把這一季的採買全交給了你，先付訂金 80 貫。'); } if (d) d.rel[m.fac] = clamp((d.rel[m.fac] || 0) + 25, -100, 100); if (d) m.log.unshift('雙方互換誓書，關係 +25。'); } spend(4); R();
   }
 
@@ -150,15 +154,15 @@
       if (rank(s) >= 1) { var q = rp.tryPromote(s); if (q.ok) return stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: '「' + V7Hero.name() + '屢立功勞，從今日起升為<b>' + esc(V7Hyojo.rankShow(s, q.rank.name)) + '</b>！」<br>月俸 ' + q.rank.monthlyStipend + ' 貫' + (q.rank.level === 4 ? '。<b>今後可以領軍出陣。</b>' : q.rank.level === 5 ? '。<b>攻下的第一座城可作為你的領地。</b>' : q.rank.level === 7 ? '。<b>可以擁有領國，也可以選擇自立。</b>' : ''), btns: [['叩謝主君', ask]] }); }
       ask();
     }
-    function ask() { // 提案：猜主君現在想聽什麼
+    function ask() { // 提案：看能力，合時宜的多一點把握
       var PR = {
         samurai: [['內政', '政治', '增產興業，充實倉廩', '「倉裡的米，今年總覺得少了些……」'], ['軍事', '統御', '整軍經武，先發制人', '「邊境的探子回報，鄰國又在集結。」'], ['外交', '外交', '遠交近攻，結好鄰邦', '「四面皆敵，睡也睡不安穩。」']],
         merchant: [['貨', '智力', '趁便宜先囤貨，等開春再賣', '「棉價一天三變，真教人頭疼。」'], ['客', '外交', '多跑幾家大名，拿下長年的生意', '「老主顧走了兩家，新面孔卻一個也沒有。」'], ['店', '政治', '把帳目理清，省下的就是賺的', '「分店報上來的帳，總差那麼一點。」']],
         ninja: [['術', '武力', '再練半年，寧可少接也不失手', '「上個月有兩個孩子沒回來。」'], ['情', '智力', '多布眼線，消息比刀值錢', '「山下的事，我們知道得越來越晚了。」'], ['客', '外交', '跟幾家大名同時往來，誰也不得罪', '「老雇主的賞錢，一次比一次少。」']],
         pirate: [['船', '統御', '修好舊船，操練槳手', '「上次追一條商船，竟然讓它跑了。」'], ['路', '智力', '摸清潮流，守住要道', '「聽說有船專挑半夜從我們眼前溜過去。」'], ['客', '外交', '跟商人談好過路錢，細水長流', '「商船都繞遠路了，再搶下去要喝海風。」']]
-      }[c === s.career ? 'samurai' : c.id], hx = hash('h' + absM(s) + (c.lordId || c.id)) % 3, hot = PR[hx][0], hint = PR[hx][3];
-      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: hint + '<br>' + esc(B.n) + '環視眾人。<b>要提出意見嗎？</b>（說中' + (c === s.career ? '主君的心事' : '頭領的心事') + '更容易被採納）', btns: PR.map(function (o) {
-        return ['「' + o[2] + '」　<small>靠' + o[1] + ' ' + ab(s, o[1]) + '</small>', function () { var p = clamp(ab(s, o[1]) / 130 + (o[0] === hot ? 0.35 : -0.15), 0.05, 0.95), ok = Math.random() < p, n = 18 + c.rankLevel * 5; if (ok) V7Hyojo.addMerit(s, n, '意見獲採納'); else if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) - 2, 0, 100); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: ok ? '「說得好！就照你的意思辦。」<br><b>功勳 +' + n + '</b>' : '「此事容後再議。」<br>座上有人掩嘴偷笑。', btns: [['退回席上', orders]] }); }];
+      }[c === s.career ? 'samurai' : c.id], hx = hash('h' + absM(s) + (c.lordId || c.id)) % 3, hot = PR[hx][0], hint = PR[hx][3], pp = function (o) { return clamp(ab(s, o[1]) / 115 + (o[0] === hot ? 0.15 : -0.05), 0.05, 0.95); };
+      stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: hint + '<br>' + esc(B.n) + '環視眾人。<b>要提出意見嗎？</b>（採不採納，看你的能力與時機）', btns: PR.map(function (o) {
+        return ['「' + o[2] + '」　<small>靠' + o[1] + ' ' + ab(s, o[1]) + '　把握 ' + Math.round(pp(o) * 100) + '%</small>', function () { var p = pp(o), ok = Math.random() < p, n = 18 + c.rankLevel * 5; if (ok) V7Hyojo.addMerit(s, n, '意見獲採納'); else if (c.lordId) s.affinity[c.lordId] = clamp((s.affinity[c.lordId] || 0) - 2, 0, 100); stage({ ttl: ttl, img: B.i, side: peerHtml(s), name: B.n, text: ok ? '「說得好！就照你的意思辦。」<br><b>功勳 +' + n + '</b>' : '「此事容後再議。」<br>座上有人掩嘴偷笑。', btns: [['退回席上', orders]] }); }];
       }).concat([['保持沉默', orders]]) });
     }
     function orders() {
@@ -345,5 +349,5 @@
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { draw(); banner(); setTimeout(check, 30); } catch (e) { console.error(e); } };
     Promise.all(['art_map', 'temp_art'].map(function (f) { return fetch('./data/' + f + '.json').then(function (r) { return r.json(); }).catch(function () { return {}; }); })).then(function (a) { art = Object.assign({}, a[1].map || {}, a[0].map || a[0].characters || a[0]); if (first) newGame(true); else R(); });
   }
-  window.V7Axis = { repage: function () { if (N) page(); }, T: { K: K, kn: kn, here: here, day: day, absM: absM, ab: ab, sk: sk, spend: spend, prog: prog, kname: kname, buy: buy, haggle: haggle, persuade: persuade, stock: stock, ricePrice: ricePrice, gunPrice: gunPrice, GUNS: GUNS, stage: stage, shut: close, up: function (s, k) { s.skills[k] = clamp((s.skills[k] || 0) + 1, 0, 100); }, log: function (m, t) { m.log.unshift(t); if (m.log.length > 6) m.log.length = 6; } }, init: init, face: function (id) { return img(id); }, newGame: newGame, redraw: function () { if (N && $('ax-ok')) page(); }, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, others: others, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
+  window.V7Axis = { repage: function () { if (N) page(); }, T: { K: K, kn: kn, here: here, day: day, absM: absM, ab: ab, sk: sk, spend: spend, prog: prog, kname: kname, buy: buy, haggle: haggle, persuade: persuade, wayP: wayP, stock: stock, ricePrice: ricePrice, gunPrice: gunPrice, GUNS: GUNS, stage: stage, shut: close, up: function (s, k) { s.skills[k] = clamp((s.skills[k] || 0) + 1, 0, 100); }, log: function (m, t) { m.log.unshift(t); if (m.log.length > 6) m.log.length = 6; } }, init: init, face: function (id) { return img(id); }, newGame: newGame, redraw: function () { if (N && $('ax-ok')) page(); }, spoils: spoils, sortie: sortie, sortieInfo: sortieInfo, cmdRank: cmdRank, careerView: careerView, foes: foes, others: others, home: home, age: age, get open() { return !!ov; }, _dbg: { get G() { return G; }, council: council, host: hostCouncil, make: make, begin: begin, get N() { return N; }, check: check, facOf: facOf, siegeMap: siegeMap } };
 })();

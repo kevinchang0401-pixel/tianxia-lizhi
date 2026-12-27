@@ -1,4 +1,4 @@
-/* v8.02 看診與鍛冶：醫者從病徵判斷開方、到外地出診；鍛冶師煉玉鋼、接名將的訂製。
+/* v8.02 看診與鍛冶：醫者斷症開方（成敗看醫術與智力）、到外地出診；鍛冶師煉玉鋼、接名將的訂製。
  * 沒有自己的診療所、鍛冶場也能做（借醫館、鍛冶屋的地方，要付租金）。規則類別對照《太閤立志傳Ⅴ》的公開說明；文字、數值、程式皆自寫。
  * 狀態：flags.wz={ill:{d 病,n 已看出的病徵數,s 病徵順序}, call:{id,k,due,ill}, callM 上次有人來請的月, steel 玉鋼, ord:{id,t 種類,q 要求,pay,due}, ordM, cure 治好人數, made 打好件數} */
 (function () {
@@ -34,7 +34,8 @@
   var WHO = ['挑水的婦人', '咳個不停的老人', '被同伴攙著的足輕', '抱著肚子的孩子', '趕了三天路的旅人', '一臉倦容的織工', '不肯承認有病的武士', '寺裡來的小和尚'];
   function fresh(o) { var d = rnd(ILL.length); return { d: d, n: o || 1, s: [0, 1, 2, 3].sort(function () { return Math.random() - 0.5; }), w: rnd(WHO.length) }; }
   function signs(x) { return x.s.slice(0, x.n).map(function (i) { return ILL[x.d][2][i]; }).join('、'); }
-  function sick(x, tag, s) { return '<p>病徵：<b style="color:#a33">' + signs(x) + '</b></p><p>' + btn(tag + 'q', '再仔細問診、把脈（1 日）', x.n >= 4) + '</p><p>開哪一帖？</p><p>' + ILL.map(function (y, i) { return btn(tag + i, y[1], !(s.flags.herb > 0) && s.gold < 4); }).join('') + '</p><details><summary style="cursor:pointer">翻開藥方帳</summary><p>' + ILL.map(function (y) { return '<b>' + y[1] + '</b>：治' + y[0] + '（' + y[2].join('、') + '）'; }).join('<br>') + '</p></details>'; }
+  function diag(s, x) { return cl(0.18 + sk(s, '醫術') / 130 + ((s.abil || {}).智力 || 40) / 330 + (x.n - 1) * 0.1, 0.1, 0.97); }
+  function sick(x, tag, s) { return '<p>病徵：<b style="color:#a33">' + signs(x) + '</b></p><p>' + btn(tag + 'q', '再仔細問診、把脈（1 日）', x.n >= 4) + '</p><p>' + btn(tag + 'g', '斷症開方（把握 ' + Math.round(diag(s, x) * 100) + '%）', !(s.flags.herb > 0) && s.gold < 4) + '<small>看醫術與智力；多問診一次，把握再高一些。</small></p><details><summary style="cursor:pointer">翻開藥方帳</summary><p>' + ILL.map(function (y) { return '<b>' + y[1] + '</b>：治' + y[0] + '（' + y[2].join('、') + '）'; }).join('<br>') + '</p></details>'; }
   function herb(s) { if (s.flags.herb > 0) s.flags.herb--; else s.gold -= 4; }
   function drawCure() {
     var s = G.state, w = wz(s), k = here(s), ok = sk(s, '醫術') >= 20, H = own(s, 'clinic'), c = w.call, p = c && chr(c.id), h = '<p>醫術 <b>' + Math.floor(sk(s, '醫術')) + '</b>　治好過 <b>' + (w.cure || 0) + '</b> 人　藥草 ' + (s.flags.herb || 0) + ' 把（沒有就花 4 貫買）' + (H ? '　診療所名聲 ' + Math.floor(H.rep) + '／100' : '') + '</p>';
@@ -45,7 +46,7 @@
     put('cure-panel', h, function (s, a) {
       var w = wz(s), c = w.call, home = a[0] === 'i', x = home ? w.ill : c && c.ill; if (a === 'take') { c.on = 1; return '你把藥箱背上肩。' + chr(c.id).name + '在' + kn(c.k) + '等你。'; } if (a === 'no') { w.call = null; return '來人嘆了口氣，走了。'; }
       if (a[1] === 'q') { x.n++; G.advanceDays(1); up(s, '醫術', 0.5); return '你多問了幾句，又把了一次脈：還有「' + ILL[x.d][2][x.s[x.n - 1]] + '」。'; }
-      herb(s); var y = ILL[+a.slice(1)], good = +a.slice(1) === x.d, H = own(s, 'clinic'); G.advanceDays(home ? 2 : 3); s = G.state;
+      herb(s); var good = Math.random() < diag(s, x), y = ILL[good ? x.d : (x.d + 1 + rnd(ILL.length - 1)) % ILL.length], H = own(s, 'clinic'); G.advanceDays(home ? 2 : 3); s = G.state;
       if (!good) { up(s, '醫術', 0.5); if (H && home) H.rep = Math.max(0, H.rep - 3); if (!home) { c.miss = (c.miss || 0) + 1; if (c.miss >= 2) { w.call = null; fame(s, -2); aff(s, c.id, -5); return '兩帖都沒有效。' + chr(c.id).name + '的家人客氣地送你出門，另請了大夫。名望 −2。'; } } if (x.n < 4) x.n++; return y[1] + '不對症，病人更難受了。再看一次：' + signs(x) + '。'; }
       w.cure = (w.cure || 0) + 1; up(s, '醫術', home ? 1.5 : 4); if (w.cure >= 100) feat('wz_100', '活人無數', '醫師', '從' + V7Hero.name() + '手上救回來的人，已經過百。');
       if (home) { var g = Math.round((14 + sk(s, '醫術') * 0.35) * (x.n <= 2 ? 1.4 : 1) * (H ? 1 : 0.5)); s.gold += g; w.ill = null; if (H) { H.rep = Math.min(100, H.rep + (x.n <= 2 ? 4 : 2)); if (H.rep >= 100) feat('tk_doc', '天下一名醫', '醫師', '求診的人從各國趕來，門前的隊伍從早排到晚。'); } return ILL[x.d][0] + '，一帖' + y[1] + '就見效' + (x.n <= 2 ? '，只看兩眼就斷準，病人直呼神醫' : '') + '。診金 ' + g + ' 貫' + (H ? '、名聲 +' + (x.n <= 2 ? 4 : 2) : '') + '。'; }

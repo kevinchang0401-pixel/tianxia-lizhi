@@ -154,8 +154,8 @@
       nE = Math.max(2, Math.min(units.length + 1, nE));
       for (i = 0; i < nE; i++) { var c2 = gens[i % gens.length], wid2 = allyWeapon(c2); gen.push({ name: c2.name, kind: 'human', wid: wid2, img: artMap[c2.id] ? '../' + artMap[c2.id] : null, hp: Math.round(50 + c2['統御'] * 0.4), atk: Math.round(9 + c2['武力'] * 0.26), lv: Math.min(10, Math.ceil((lvOf(c2['技藝熟練'] || {}, DATA.tm[R(wid2)].art)) / 10)), def: 1 }); }
     } else {
-      var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bi = ['troop_ronin', 'troop_ninja', 'troop_ronin'];
-      for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bw[rnd(bw.length)], img: '../assets/art2/troop/' + bi[i % 3] + '.webp', hp: 74 + rnd(16), atk: 20 + rnd(5), lv: 1 + rnd(4), def: 1 });
+      var bw = ['katana', 'katana', 'yari', 'bow', 'tachi'], bwid;
+      for (i = 0; i < nE; i++) gen.push({ name: '山賊' + (i + 1), kind: 'human', wid: bwid = bw[rnd(bw.length)], img: foePic(bwid, i), hp: 74 + rnd(16), atk: 20 + rnd(5), lv: 1 + rnd(4), def: 1 });
     }
     gen.forEach(function (g, i) { var e = mkUnit({ id: 'e' + i, name: g.name, side: 'e', kind: g.kind, wid: g.wid, img: g.img, hp: g.hp, atk: g.atk, def: g.def, qi: 40, maxqi: 56, spd: 7 + rnd(6), boss: g.boss }); e.lv10 = g.lv; e.vkey = g.vkey || null; units.push(e); });
     return { units: units, over: null, scen: scen || null };
@@ -233,15 +233,17 @@
     for (i = 0; i < ids.length && r === 'win'; i++) { var b = build(core, 'arena', null), e = charUnit(core, ids[i], 'e'); b.units = [b.units[0], e]; b.scen = 'cup'; r = await play(core, render, b, title + '　第 ' + (i + 1) + ' 戰：' + e.name, 'dojo'); if (r === 'win') w++; }
     render(); done(r, w);
   }
+  /* 無名對手的立繪照手上的兵器挑：拿弓的就畫拿弓的人（v8.19，原本浪人圖與忍者圖輪流用，兵器對不上） */
+  function foePic(w, i) { var cn = !!(window.V7Map && V7Map.kuni && (V7Map.kuni() || {}).land === 'cn'); return '../assets/art2/' + (w === 'wp_shinobi' ? 'troop/troop_ninja' : cn ? (w === 'bow' || w === 'yari' || i % 2 ? 'p/bandit_sg' : 'hero/m_samurai_sanguo') : w === 'bow' ? 'troop/troop_bow' : w === 'yari' ? 'troop/troop_spear' : i % 2 ? 'p/bandit_jp' : 'troop/troop_ronin') + '.webp'; }
   /* 路邊的架：o = { n 人數, lv 1~10, name, title, solo 不帶同伴, ally 助拳者名字, scene, done(勝,逃) } */
   function brawl(core, render, o) {
     return loadData().then(function () {
-      if (B) return; var b = build(core, null, null), a = b.units.filter(function (u) { return u.side === 'a'; }), bi = ['troop_ronin', 'troop_ninja'], i, L = o.solo ? [a[0]] : a.slice(0, 4), wp = ['katana', 'yari', 'katana', 'bow'];
+      if (B) return; var b = build(core, null, null), a = b.units.filter(function (u) { return u.side === 'a'; }), i, L = o.solo ? [a[0]] : a.slice(0, 4), wp = ['katana', 'yari', 'katana', 'bow'], ew;
       if (o.ally) L.push(Object.assign(mkUnit({ id: 'ally', name: o.ally, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 70, atk: 18, def: 0 }), { lv10: 3 }));
       (o.crew || []).forEach(function (n, i) { L.push(Object.assign(mkUnit({ id: 'crew' + i, name: n, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 66, atk: 17, def: 0 }), { lv10: 3 })); });
       var yj = !o.solo && window.V7Takumi && V7Takumi.guard(core.state); if (yj) L.push(Object.assign(mkUnit({ id: 'yoj', name: yj.n, side: 'a', wid: 'katana', img: '../assets/art2/town/folk/' + yj.im + '.webp', hp: 60 + yj.lv * 7, atk: 14 + yj.lv * 2, def: 0 }), { lv10: yj.lv })); // 酒場請來的保鏢
       (o.mates || []).forEach(function (id) { if (core.getCharacterById(id)) L.push(charUnit(core, id, 'a')); });
-      for (i = 0; i < o.n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: o.name + (o.n > 1 ? i + 1 : ''), side: 'e', kind: 'human', wid: o.cls === 'kunai' ? 'wp_shinobi' : wp[(i + rnd(3)) % 4], img: '../assets/art2/troop/' + bi[o.cls ? 1 : i % 2] + '.webp', hp: 62 + o.lv * 6 + rnd(12), atk: 15 + o.lv * 2.2, def: 0 }), { lv10: o.lv }));
+      for (i = 0; i < o.n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: o.name + (o.n > 1 ? i + 1 : ''), side: 'e', kind: 'human', wid: ew = o.cls === 'kunai' ? 'wp_shinobi' : wp[(i + rnd(3)) % 4], img: foePic(ew, i), hp: 62 + o.lv * 6 + rnd(12), atk: 15 + o.lv * 2.2, def: 0 }), { lv10: o.lv }));
       b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field', o.auto);
     });
   }
