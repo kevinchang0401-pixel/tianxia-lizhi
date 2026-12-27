@@ -118,7 +118,7 @@
     if (!B) {
       var locked = !st || st.pendingEventId || st.ending;
       var cl = {}; ((st && st.flags && st.flags.clearedCastles) || []).forEach(function (k) { cl[k] = true; });
-      var h0 = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將。招牌技用該名將自己的招牌技名（主角領悟武藝特殊技後換成「無影一閃」）。裝備請在「更多系統→裝備」穿戴。勝利有獎勵，花 1 個月。妖魔城軍隊打不了，只能這支 3 人組進城。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>討伐山賊（對人）</button> ';
+      var h0 = '<p class="gnote">3 對 3 迷你格子戰：主角＋好感最高的 2 位名將。招牌技用該名將自己的招牌技名（主角領悟武藝特殊技後換成「無影一閃」）。裝備請到鍛冶屋穿戴。勝利有獎勵，花 1 個月。妖魔城軍隊打不了，只能這支 3 人組進城。</p><button id="g-start" class="btn-primary"' + (locked ? ' disabled' : '') + '>討伐山賊（對人）</button> ';
       Object.keys(CASTLES).forEach(function (k) {
         var C = CASTLES[k], ok = !C.need || cl[C.need];
         h0 += '<button class="btn-primary" data-castle="' + k + '"' + (locked || !ok ? ' disabled' : '') + '>' + (cl[k] ? '✓ ' : '') + C.name + (ok ? '' : '（需先攻下' + CASTLES[C.need].name + '）') + '</button> ';

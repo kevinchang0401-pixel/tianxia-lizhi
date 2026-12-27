@@ -146,3 +146,4 @@
 - v8.15：`js/v7_jin.js` 野戰陣形（回合制、即時共用；`V7Jin.begin/mul/spd/slots/aiTurn`，軍議選的陣在 `flags.camp.jin`）；`js/v7_hako.js` 地塊開發與劍術指南（`flags.hako`，工程放 `flags.nb.task` 的 `t:'hako'`；`bu(id)` 是家臣武力加成）。
 - v8.16：`js/v7_shu.js` 諸勢力、文化人、一門初陣（`flags.shu`、`flags.newb`；`V7Shu.has(s,k,t)`；新人 id `nb_…` 由 `V7Edit.sync` 補進名冊）；`js/v7_sei.js` 南蠻寺、試刀人、報仇、天覽試合（`flags.sei`）；囤糧在 `V7Naisei.dom(s,k).fs`；連鎖在 `v7_rtwar.js` 的 `link`；討伐令 `flags.bounty.ok` 才會罰。
 - v8.17：`js/v7_fu.js` 譜代（`m.fu`、`m.sm` 出仕月；`V7Fu.foe(s,id,f)` 判別家譜代）；南蠻貿易在 `v7_ken.js`（`flags.ken.np` 商館交情、`ns` 每季已賣）；回合制連鎖在 `v7_war.js` 的 `link/follow`（`B.lk/B.cm`）；`js/v7_kit.js` 開局身家與名器相贈（`data/items.json` 的 `owner`、`land`）；通知 `V7Hyojo.toast` 改成佇列。
+- v8.18：`js/v7_town.js` 的 `lock(it)` 看卡片有沒有可按的東西，沒有就變淡、收進「其他」，條件寫在 `WHY`。新增會鎖的設施時要補一條。

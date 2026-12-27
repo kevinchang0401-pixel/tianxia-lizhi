@@ -466,10 +466,10 @@
   function menu(box, core) {
     if (!DATA) { box.innerHTML = '<p class="gnote">載入攻城資料中…</p>'; loadData().then(function () { draw(core, RENDER); }); return; }
     var st = core.state, rk = rankLv(core), nt = maxTeams(core), locked = !st || st.pendingEventId || st.ending;
-    if (rk < 4) { box.innerHTML = '<p class="gnote">合戰演習需要身分達「侍大將」以上才能領軍（目前：' + esc((st.career && st.career.rankName) || '浪人') + '）。到「更多系統→仕官」立功晉升後開放。妖魔城不能用軍隊，請用格子戰 v2。</p>'; return; }
+    if (rk < 4) { box.innerHTML = '<p class="gnote">合戰演習需要身分達「侍大將」以上才能領軍（目前：' + esc((V7Hyojo.car(st) || {}).rankName || '浪人') + '）。到城裡仕官，立功晉升後開放。妖魔城不能用軍隊，請從寺社的「妖魔城」帶人進去。</p>'; return; }
     if (!MENU.mapId) MENU.mapId = DATA.maps[0].id; if (!MENU.setup || MENU.setup.length !== nt) MENU.setup = setupDefault(core, nt);
     var mission = missionOf(core);
-    var h = '<p class="gnote"><b>合戰演習</b>：不佔領土地的練習場。真正的出兵請在大地圖點相鄰敵國「出兵攻打」。</p><p class="gnote">身分可領 <b>' + nt + '</b> 部隊（侍大將 3、部將 4、家老／城主 5）。每回合全部隊下指令後同時結算，攻城／守城最多 30 回合；計略看智力差與運氣；兩隊相鄰可單挑（進入格子戰 v2）。</p>';
+    var h = '<p class="gnote"><b>合戰演習</b>：不佔領土地的練習場。真正的出兵請在大地圖點相鄰敵國「出兵攻打」。</p><p class="gnote">身分可領 <b>' + nt + '</b> 部隊（侍大將 3、部將 4、家老／城主 5）。每回合全部隊下指令後同時結算，攻城／守城最多 30 回合；計略看智力差與運氣；兩隊相鄰可單挑。</p>';
     if (mission) h += '<p><b>本月軍議任務：</b>' + (mission.role === 'atk' ? '攻打' : '防守') + '「' + esc(mapName(mission.mapId)) + '」（完成獎勵 ×1.5）　<button id="sg-m" class="btn-primary"' + (locked ? ' disabled' : '') + '>接下任務</button></p>';
     h += '<p>戰場：<select id="sg-map">' + DATA.maps.map(function (m) { return '<option value="' + m.id + '"' + (m.id === MENU.mapId ? ' selected' : '') + '>' + esc(m.name + '（' + m.castleType + '・難度' + m.difficulty + '）') + '</option>'; }).join('') + '</select>　立場：<select id="sg-role"><option value="atk"' + (MENU.role === 'atk' ? ' selected' : '') + '>攻城</option><option value="def"' + (MENU.role === 'def' ? ' selected' : '') + '>守城</option></select></p>';
     h += '<div>' + MENU.setup.map(function (s, i) {
