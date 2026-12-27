@@ -111,7 +111,7 @@
     var stage = rl.getAffinityStage ? rl.getAffinityStage(aff) : '';
     box.appendChild(row(face(id, 70) + '<b>' + esc(nm(id)) + '</b>　好感 ' + aff + '（' + esc(stage && stage.name || stage) + '）' +
       ((rel.bondedIds || []).indexOf(id) >= 0 ? '　★知己' : '') + (rel.spouseId === id ? '　♥配偶' : '') +
-      '<br><span class="v7note">對象用上方「結緣拜訪對象」切換。知己需好感 60，成親需好感 85、名望 40、聘禮 200 貫。</span>', [
+      '<br><span class="v7note">知己需好感 60，成親需好感 85、名望 40、聘禮 200 貫。</span>', [
       btn('談心（10日）', function () { run(function (s) { return rl.talk(s, id, nm(id)); }, 1); }),
       btn('送禮（100貫）', function () { run(function (s) { return rl.giveGift(s, id, { name: '名物', value: 100 }, nm(id)); }, 0); }),
       btn('結為知己', function () { run(function (s) { return rl.formBond(s, id, nm(id)); }, 0); }),

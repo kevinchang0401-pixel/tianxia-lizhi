@@ -6,14 +6,14 @@
   'use strict';
   var G, R, D = [], ui = { t: 0, p: 0, m: '' }, PER = 12, PIC = 60, TAB = ['茶器', '刀槍', '馬與其他'];
   // 遊戲裡已經有同名裝備或寶物的，名物帳只列資料，不重複發放
-  var SAME = { 九十九髮茄子: 1, 古天明平蜘蛛: 1, '曜變天目茶碗': 1, 童子切安綱: 1, 三日月宗近: 1, 大典太光世: 1, 鬼丸國綱: 1, 數珠丸恆次: 1, 蜻蛉切: 1, 日本號: 1, 御手杵: 1, 壓切長谷部: 1, 宗三左文字: 1, 皆朱槍: 1, 歌仙兼定: 1, 千子村正: 1, 長曾禰虎徹: 1 };
+  var SAME = { 九十九髮茄子: 1, 古天明平蜘蛛: 1, '曜變天目茶碗': 1, '曜變天目「稻葉」': 1, '曜變天目「藤田」': 1, '曜變天目「龍光院」': 1, 童子切安綱: 1, 三日月宗近: 1, 大典太光世: 1, 鬼丸國綱: 1, 數珠丸恆次: 1, 蜻蛉切: 1, 日本號: 1, 御手杵: 1, 壓切長谷部: 1, 宗三左文字: 1, 皆朱槍: 1, 歌仙兼定: 1, 千子村正: 1, 長曾禰虎徹: 1 };
   function $(i) { return document.getElementById(i); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function hash(t) { var h = 7; t = String(t); for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991; return h; }
   function cl(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function absM(s) { return s.year * 12 + s.month; }
   function st(s) { return s.flags.mb || (s.flags.mb = { h: {}, n: 0, got: {} }); }
-  function price(i) { return 260 + hash('mb' + D[i][0]) % 14 * 60 + Math.min(4, D[i][6].filter(function (h) { return h[3]; }).length) * 90; }
+  function price(i) { var x = D[i], t = x[2] + x[3] + x[4] + x[5]; return (260 + hash('mb' + x[0]) % 14 * 60 + Math.min(4, x[6].filter(function (h) { return h[3]; }).length) * 90) * (/天下三|天下第一|天下五/.test(t) ? 4 : /大名物|國寶/.test(t) ? 2 : 1); }
   function tre(id) { var i = /^mb\d+$/.test(id) ? +id.slice(2) : -1; return D[i] ? { n: D[i][0], g: price(i), v: Math.round(12 + price(i) / 45) } : null; }
   function mine(s, i) { var h = V7House.hs(s), id = 'mb' + i; return h.tre.indexOf(id) >= 0 ? 1 : (s.retainers || []).some(function (m) { return (m.tre || []).indexOf(id) >= 0; }) ? 2 : 0; }
   function alive(s, id) { if ((s.flags.dead || {})[id]) return false; if (!V7Era.on(s)) return true; var c = G.getCharacterById(id); return !(c && c.d && c.d < s.year); }
@@ -54,7 +54,7 @@
       if (c && can(s, i)) h += btn('a' + i, asked ? '這個月問過了' : a < 40 ? '求讓（好感 40 起）' : '求讓（' + Math.round(p * 0.7) + ' 貫，把握 ' + Math.round(odds(s, i) * 100) + '%）', asked || a < 40 || s.gold < Math.round(p * 0.7));
       else if (SAME[x[0]]) h += '<small>這件可以從裝備或寶庫的管道得到。</small>';
     }
-    return h + '<details><summary>來歷</summary><ol>' + x[6].filter(function (z) { return z[0] <= s.year; }).map(function (z) { return '<li>' + esc(z[1]) + '：' + esc(z[2]) + '</li>'; }).join('') + '</ol>' + esc(x[4]) + '。</details></div>';
+    return h + '<details><summary>來歷</summary><ol>' + x[6].filter(function (z) { return z[0] <= s.year; }).map(function (z) { return '<li>' + esc(z[1]) + '：' + esc(z[2]) + '</li>'; }).join('') + '</ol>' + (s.year >= 1600 ? esc(x[4]) + '。' : '') + '</details></div>';
   }
   function draw() {
     var e = $('mb-panel'), s = G.state; if (!e || !D.length || !s || !V7Kuni.K) return; css();
@@ -80,7 +80,7 @@
   }
   function init(g, r) {
     G = g; R = r; var x = document.createElement('section'), ref = $('siege-card'); x.className = 'card'; x.id = 'mb-card'; x.style.gridColumn = '1/-1'; x.innerHTML = '<h2>名物帳</h2><div id="mb-panel"></div>'; ref.parentNode.insertBefore(x, ref);
-    fetch('./data/v7_meibutsu.json?v=825').then(function (q) { return q.json(); }).then(function (j) { D = j; draw(); }).catch(function (e) { console.error('v7 meibutsu', e); });
+    fetch('./data/v7_meibutsu.json?v=827').then(function (q) { return q.json(); }).then(function (j) { D = j; draw(); }).catch(function (e) { console.error('v7 meibutsu', e); });
     var prev = window.V7AfterRender, last = 0; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); var s = G.state; if (s && absM(s) !== last) { if (last) ui.m = ''; last = absM(s); } draw(); };
   }
   window.V7Meibutsu = { init: init, tre: tre, _dbg: { owner: owner, stall: stall, act: act, odds: odds, get D() { return D; } } };

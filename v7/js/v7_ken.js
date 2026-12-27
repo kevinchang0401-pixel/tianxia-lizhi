@@ -87,6 +87,7 @@
     String(t).split('/')[0].split('・').forEach(function (n) { n = norm(n); if (/家$|幕府$|水軍$|眾$|本願寺/.test(n) && o.indexOf(n) < 0) o.push(n); });
     if (L && L.a.length) { var a = L.a.filter(function (x) { return x[1]; })[0]; if (a && o.indexOf(norm(a[1])) < 0) o.push(norm(a[1])); } return o;
   }
+  function oldName(n) { var y = G.state.year; return n === '上杉家' && y < 1561 ? '長尾家' : n === '德川家' && y < 1567 ? '松平家' : n === '豐臣家' && y < 1585 ? '羽柴家' : n; }
   function side(id) { if (id === 'player') { var h = V7Hero.cid() && chr(V7Hero.cid()); if (h) return h.world === '三國' ? 'cn' : 'jp'; return G.state.world === '三國' || (G.state.hero || {}).world === '三國' ? 'cn' : 'jp'; } return (chr(id) || {}).world === '三國' ? 'cn' : 'jp'; }
   function own(id, u) { var H = homes(id); return UQ[u][1].split('|').some(function (n) { return H.indexOf(n) >= 0; }); }
   function ownT(u) { return UQ[u][1].split('|').join('、'); }
@@ -186,7 +187,7 @@
   function view(s) {
     var m = mine(s), f = m ? -1 : V7Kuni.myFac(s), h; if (!m && (f == null || f < 0)) return '<p>學舍的門關著。仕官之後可以在主家的學舍幫忙研究；有了自己的領地，就能蓋學舍、派家臣研發。</p>';
     var sd = m ? null : facSide(s, f), Ls = Object.keys(LN).filter(function (l) { return !sd || !LN[l][3] || LN[l][3] === sd; }), H = homes('player');
-    h = '<p>' + (m ? '學舍合計 <b>' + acad(s) + '</b> 級　進行中 <b>' + jobs(s).length + '</b>／' + slots(s) + '　貫 <b>' + s.gold + '</b>' : '<b>' + esc(fn(f)) + '</b>的學舍。出一份力，研成了記功勳。') + '<br><small>★ 獨門技術只有<b>原屬該國的人</b>能研究，看出身，不看現在跟誰。' + (H.length ? '你原屬' + esc(H.join('、')) + '。' : '你沒有原屬的國。') + (m ? '學舍在「領國經營・城下設施」興建。' : '') + '</small></p>';
+    h = '<p>' + (m ? '學舍合計 <b>' + acad(s) + '</b> 級　進行中 <b>' + jobs(s).length + '</b>／' + slots(s) + '　貫 <b>' + s.gold + '</b>' : '<b>' + esc(fn(f)) + '</b>的學舍。出一份力，研成了記功勳。') + '<br><small>★ 獨門技術只有<b>原屬該國的人</b>能研究，看出身，不看現在跟誰。' + (H.length ? '你原屬' + esc(H.map(oldName).join('、')) + '。' : '你沒有原屬的國。') + (m ? '學舍在「領國經營・城下設施」興建。' : '') + '</small></p>';
     h += '<h3>共通技術</h3><div class="nb-g">' + Ls.map(function (l) { return cell(s, l, m ? '' : 'lord', f); }).join('') + '</div>';
     var U = Object.keys(UQ), me = facName(f), O = {}; if (m) { staff(s).forEach(function (id) { homes(id).forEach(function (n) { O[n] = 1; }); }); } else O[me] = 1; var A = U.filter(function (u) { return hasU(s, f, u) || UQ[u][1].split('|').some(function (n) { return O[n]; }); }), B = m ? U.filter(function (u) { return A.indexOf(u) < 0; }) : [];
     h += '<h3>獨門技術</h3>' + (A.length ? '<div class="nb-g">' + A.map(function (u) { return cell(s, u, m ? '' : 'lord', f); }).join('') + '</div>' : '<p>' + (m ? '家中還沒有出身各國名門的人。' : '這一家沒有獨門技術。') + '</p>');

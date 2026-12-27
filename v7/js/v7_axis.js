@@ -122,11 +122,12 @@
   }
   /* 行裡的同僚：同一行、離據點近的有名人物優先，其餘是沒有名字的夥伴 */
   var MATE = { merchant: [['手代・彌助', 'town/folk/peddler_m_young'], ['番頭・宗右衛門', 'town/folk/innkeeper_m_mid'], ['見習・三吉', 'town/folk/child_boy'], ['女將・阿菊', 'hero/f_merchant_sengoku']], ninja: [['中忍・霞', 'hero/f_ninja_sengoku'], ['下忍・藏', 'hero/m_ninja_sengoku'], ['下忍・疾風', 'hero/m_ninja_sanguo'], ['上忍・朧', 'hero/f_ninja_sanguo']], pirate: [['水夫頭・源太', 'hero/m_pirate_sengoku'], ['舵手・阿波', 'town/folk/fisherman_m_mid'], ['砲手・阿鐵', 'hero/f_pirate_sengoku'], ['水夫・八', 'hero/m_pirate_sanguo']] };
-  function wayBoss(s, p) { var H = Object.keys(WAY).filter(function (id) { return WAY[id][0] === p.id && WAY[id][2] >= 4 && chr(id) && id !== V7Hero.cid() && (p.id !== 'merchant' ? V7Guild.crew(p.id, WAY[id][1]) === V7Guild.crew(p.id, p.home || 0) : WAY[id][1] === (p.home || 0)); }); return p.lv >= 5 ? null : H[0] || null; }
+  function grown(s, id) { var a = window.V7Era && V7Era.on(s) ? V7Era.age(s, id) : null; return a == null || a >= 18; }
+  function wayBoss(s, p) { var H = Object.keys(WAY).filter(function (id) { return WAY[id][0] === p.id && WAY[id][2] >= 4 && chr(id) && grown(s, id) && id !== V7Hero.cid() && (p.id !== 'merchant' ? V7Guild.crew(p.id, WAY[id][1]) === V7Guild.crew(p.id, p.home || 0) : WAY[id][1] === (p.home || 0)); }); return p.lv >= 5 ? null : H[0] || null; }
   function mates(s) {
     var f = s.flags, p = V7Hyojo.pathOf(s); if (!p) return []; var B = wayBoss(s, p), g = f.mates, hid = V7Hero.cid();
     if (!g || g.id !== p.id || g.home !== p.home) {
-      var L = Object.keys(WAY).filter(function (id) { return WAY[id][0] === p.id && id !== hid && id !== B && chr(id) && (p.id === 'merchant' ? WAY[id][1] === p.home : V7Guild.crew(p.id, WAY[id][1]) === V7Guild.crew(p.id, p.home || 0)); }).slice(0, 3).map(function (id) { return { id: id }; });
+      var L = Object.keys(WAY).filter(function (id) { return WAY[id][0] === p.id && id !== hid && id !== B && chr(id) && grown(s, id) && (p.id === 'merchant' ? WAY[id][1] === p.home : V7Guild.crew(p.id, WAY[id][1]) === V7Guild.crew(p.id, p.home || 0)); }).slice(0, 3).map(function (id) { return { id: id }; });
       MATE[p.id].forEach(function (x) { if (L.length < 5) L.push({ n: x[0], i: x[1] }); }); g = f.mates = { id: p.id, home: p.home, L: L.map(function (x, i) { x.m = Math.round((p.merit || 0) * (0.55 + i * 0.12) + rnd(80)); return x; }) };
     }
     return g.L.filter(function (x) { return !x.id || chr(x.id) && x.id !== B; }).map(function (x) { return { id: x.id, n: x.id ? chr(x.id).name : x.n, img: x.id ? img(x.id) : '../assets/art2/' + x.i + '.webp', m: x.m }; }).concat([{ me: 1, n: V7Hero.name(), m: p.merit || 0 }]).sort(function (a, b) { return p.id === 'ninja' && tier(b) - tier(a) || b.m - a.m; });
@@ -265,7 +266,7 @@
     var f = V7Kuni.myFac(s), cap = V7Kuni.capital(s, f), mine = conqs(s).map(Number), used = {}; return K().kuni.filter(function (q) { return V7Kuni.owner(s, q.i) === f && q.i !== cap && mine.indexOf(q.i) < 0; }).map(function (q) { var c = V7Kuni.garrison(s, q.i, 6, f).filter(function (c) { return !used[c.id] && c.id !== V7Kuni.lordOf(f) && (s.affinity[c.id] || 0) >= 60; })[0]; if (c) used[c.id] = 1; return c && [q.i, c]; }).filter(Boolean);
   }
   function feats(box, row, btn) { var L = G.state.flags.feats || []; box.appendChild(row('<b>已達成的功名</b>　' + (L.map(function (x) { return esc(x.name) + '（' + x.y + '年）'; }).join('、') || '還沒有') + '<br><span class="v7note">隨時可以功成身退，把家業傳給下一代。</span>', [btn('隱退', function () { retire(); })])); }
-  function retire() { if (confirm('就此隱退，由下一代繼承？這段人生會在這裡結束。')) V7End.retire(); }
+  function retire() { var h = window.V7Ie && V7Ie.heirs().length; if (confirm(h ? '就此隱退，由下一代繼承？這段人生會在這裡結束。' : '家中還沒有能接手的孩子（要滿 15 歲）。就此隱退，這段人生就此結束，之後要重新開始。仍要隱退嗎？')) V7End.retire(); }
   function age(s) { return ((s.hero && s.hero.age) || 20) + s.year - (s.flags.y0 || 1560); }
   function banner() {
     var p, s = G.state; if (s.ending || !s.flags.featNew) { if ($('ax-feat')) $('ax-feat').remove(); return; } var id = s.flags.featNew, f = id && (s.flags.feats || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
