@@ -322,7 +322,7 @@
     log('── 第 ' + S.round + ' 回合 ──');
     order.forEach(function (t) { fixMove(t, S.orders[t.id] || {}); });
     draw(); await sleep(500);
-    for (var i = 0; i < order.length; i++) { await act(order[i], S.orders[order[i].id] || {}); draw(); await sleep(260); if (check()) break; }
+    for (var i = 0; i < order.length; i++) { await act(order[i], S.orders[order[i].id] || {}); draw(); await sleep(S.auto ? 900 : 260); if (check()) break; }
     if (!S.over) {
       var towers = Object.keys(S.structs).filter(function (k) { return S.structs[k].type === 'T' && S.structs[k].hp > 0; });
       towers.forEach(function (k) {
@@ -412,7 +412,7 @@
     box.querySelectorAll('button[data-card]').forEach(function (b) { b.onclick = function () { playCard(+b.dataset.card); }; });
     var go = $('sg-go'); if (go) go.onclick = function () { resolveRound(core, RENDER); };
     var au = $('sg-auto'); if (au) au.onclick = function () { S.auto = true; resolveRound(core, RENDER).then(function () { S.auto = false; }); };
-    var al = $('sg-all'); if (al) al.onclick = async function () { var me = S; S.auto = S.fast = true; while (S === me && !S.over) await resolveRound(core, RENDER); if (S === me) { S.auto = S.fast = false; draw(); } };
+    var al = $('sg-all'); if (al) al.onclick = async function () { var me = S; S.auto = true; var stop = document.createElement('button'); stop.textContent = '收回指揮'; stop.style.cssText = 'position:fixed;right:10px;bottom:10px;z-index:9999;font-size:18px;padding:10px 16px'; stop.onclick = function () { me.auto = false; stop.remove(); }; document.body.appendChild(stop); while (S === me && !S.over && S.auto) await resolveRound(core, RENDER); stop.remove(); if (S === me) { S.auto = false; draw(); } };
     var en = $('sg-end'); if (en) en.onclick = function () { finish(core); };
     var inf = $('sg-info'); if (inf) inf.onclick = function (e) { onInfo(e); };
     var lg = $('sg-log'); if (lg) lg.scrollTop = lg.scrollHeight;

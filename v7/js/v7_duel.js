@@ -60,7 +60,7 @@
   function ang(a, b) { return Math.atan2(b.y - a.y, b.x - a.x); }
   function dA(a, b) { var d = Math.abs(a - b) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; }
   var SPD = [['標準', 0.62], ['快', 0.34], ['最快', 0.14]], si = 1; try { si = cl(+(localStorage.getItem('duSpd') || 1), 0, 2); } catch (e) { }
-  function sp() { return B.auto ? Math.min(SPD[si][1], 0.2) : SPD[si][1]; } // 演出速度，記住上次選的
+  function sp() { return B.auto && si < 2 ? SPD[0][1] : SPD[si][1]; } // 演出速度，記住上次選的
   function wait(ms) { if (B.o.auto) return Promise.resolve(); return new Promise(function (r) { setTimeout(r, ms * sp()); }); }
   function im(src) { if (!src) return null; if (!imgs[src]) { imgs[src] = new Image(); imgs[src].onerror = function () { imgs[src].bad = 1; }; imgs[src].src = src; } var i = imgs[src]; return i.complete && !i.bad && i.naturalWidth ? i : null; }
   function qmax(u) { return [2, 2, 4, 6, 8, 8][cl(u.lv, 0, 5)]; }
@@ -101,7 +101,7 @@
     if (u.hp <= 0 || u.used || u.stun > 0 || u.lock > 0 || u.cmd === 'guard') return;
     var t = foes(u).filter(function (v) { return inArc(u, v); }); if (!t.length) return;
     t.sort(function (a, b) { return a.hp / power(u, a, 1) - b.hp / power(u, b, 1); }); var v = t.indexOf(u.prefer) >= 0 ? u.prefer : t[0];
-    u.used = 1; u.atkT = now(); if (C[u.cls].b > 170) shot(u, v); await wait(200); await strike(u, v, 1); if (C[u.cls].cd) u.lock = C[u.cls].cd + 1;
+    await tellAuto(u, (C[u.cls].b > 170 ? '射向 ' : '攻向 ') + v.name, 600); u.used = 1; u.atkT = now(); if (C[u.cls].b > 170) shot(u, v); await wait(200); await strike(u, v, 1); await tellAuto(u, '→ ' + B.log[B.log.length - 1], 800); if (C[u.cls].cd) u.lock = C[u.cls].cd + 1;
   }
 
   /* ---------- 秘技 ---------- */
@@ -206,13 +206,13 @@
     B.U.forEach(function (u) { if (u.hp <= 0 || stuck(u) || (u === h && u.cmd)) return; var c = pickCard(u); if (c) { u.cmd = 'skill'; u.plan = c; } else if (!u.clone && u.hp / u.maxhp < 0.3 && u.qi < qmax(u) && Math.random() < 0.35) u.cmd = 'guard'; else u.cmd = 'move'; });
     if (h.cmd === 'flee') { var nf = foes(h).filter(function (v) { return !stuck(v); }), nd = Math.min.apply(null, nf.map(function (v) { return D(h, v); }).concat([700])), pr = cl(0.15 + h.str / 250 + nd / 900 - (h.silence > 0 ? 1 : 0), 0, 0.95); if (Math.random() < pr) { log(h.name + '抽身離開。'); B.over = 'flee'; return; } pop(h, '逃不掉', '#ccc'); await wait(400); }
     var S = B.U.filter(function (u) { return u.cmd === 'skill' && u.hp > 0; }).sort(function (a, b) { return b.str + b.jit - a.str - a.jit; }), i;
-    for (i = 0; i < S.length; i++) { await cast(S[i], S[i].plan.k, S[i].plan.a); if (over()) return; }
+    for (i = 0; i < S.length; i++) { if (S[i].hp > 0) await tellAuto(S[i], '使出「' + S[i].plan.k.n + '」'); var l0 = B.log.length && B.log[B.log.length - 1]; await cast(S[i], S[i].plan.k, S[i].plan.a); if (B.log[B.log.length - 1] !== l0) await tellAuto(S[i], '→ ' + B.log[B.log.length - 1], 900); if (over()) return; }
     var M = B.U.filter(function (u) { return u.hp > 0 && (u.cmd === 'move' || u.lure) && !stuck(u); }).sort(function (a, b) { return mvR(b) + b.jit - mvR(a) - a.jit; });
     var run = []; // 走完也碰不到人的，跟別人一起走，不必一個一個等
     for (i = 0; i < M.length; i++) {
       var u = M[i]; if (u.hp <= 0 || u.stun > 0) continue; if (u === h) { await Promise.all(run); run = []; } var m = u.lure ? { x: u.lure.x, y: u.lure.y } : u.plan && u.plan.x != null ? u.plan : planMove(u); u.lure = null; if (!m) continue;
-      if (u !== h && !B.o.auto && !foes(u).some(function (v) { return !v.used && inArc(v, m) || inArc(u, v, m.x, m.y, m.f == null ? u.f : m.f); })) { run.push(walk(u, m)); await wait(90); continue; }
-      await Promise.all(run); run = []; await walk(u, m);
+      if (u !== h && !B.o.auto && !B.auto && !foes(u).some(function (v) { return !v.used && inArc(v, m) || inArc(u, v, m.x, m.y, m.f == null ? u.f : m.f); })) { run.push(walk(u, m)); await wait(90); continue; }
+      await Promise.all(run); run = []; await tellAuto(u, '移動', 450); await walk(u, m);
       var W = foes(u).filter(function (v) { return !v.used && inArc(v, u); }); for (var j = 0; j < W.length; j++) { W[j].prefer = u; await normal(W[j]); if (over()) return; }
       await normal(u); if (over()) return;
     }
@@ -239,6 +239,8 @@
     if (h && B.phase === 'cmd') x = cl(x, h.x - v * 0.36, h.x + v * 0.36); w.scrollTo({ left: (x - v / 2) * cv.clientWidth / WW, behavior: now ? 'auto' : 'smooth' });
   }
   function bar(h) { var b = $('#du-bar'); if (b) b.innerHTML = h; }
+  /* 委任時一步一步報給玩家看：誰、做什麼、結果如何 */
+  async function tellAuto(u, t, ms) { if (!B.auto || B.o.auto) return; if (u) cam(u.x); bar('<div class="du-h" style="font-size:19px">委任中　<b style="color:' + (u && u.side === 'a' ? '#8ec4ff' : '#ff9c88') + '">' + esc(u ? u.name : '') + '</b> ' + esc(t) + '</div><button data-c="stopauto">收回指揮</button>'); if (u) pop(u, '▼', '#ffe27a', 26); await wait(ms || 700); }
   function menu() {
     B.phase = 'cmd'; B.sel = null; var h = B.hero, pv = prey(h), L = cardsOf(h), nf = foes(h).sort(function (a, b) { return D(h, a) - D(h, b); })[0]; cam(nf ? h.x * 0.6 + nf.x * 0.4 : h.x);
     bar('<div class="du-h"><b>點敵人</b>就走過去攻擊；點地面只移動，會自動面向最近的敵人。</div><div class="du-b"><button data-c="atk" class="du-go">攻擊' + (pv ? '　' + esc(pv.v.name) + (pv.m.ok ? '' : '（先靠近）') : '') + '</button><button data-c="stay">自選方向</button><button data-c="guard">防禦</button>' + (B.o.flee ? '<button data-c="flee">逃亡</button>' : '') + '<button data-c="auto">委任</button><button data-c="fast">速度：' + SPD[si][0] + '</button></div>' +
@@ -249,7 +251,7 @@
     if (c === 'stopauto') { B.auto = false; bar('<span>下回合起由你操作</span>'); return; }
     if (!B.commit) return;
     if (c === 'back') return menu(); if (c === 'guard') return B.commit('guard'); if (c === 'flee') return B.commit('flee');
-    if (c === 'auto') { B.auto = true; B.commit(null); bar('<span>委任中</span> <button data-c="stopauto">收回指揮</button>'); return; }
+    if (c === 'auto') { B.auto = true; bar('<span>委任中</span> <button data-c="stopauto">收回指揮</button>'); B.commit(null); return; }
     if (c === 'atk') return strikeBest(); if (c === 'fast') { si = (si + 1) % 3; try { localStorage.setItem('duSpd', si); } catch (e) { } return menu(); }
     if (c === 'stay') { B.sel = { x: h.x, y: h.y }; B.phase = 'face'; return hint('點一下要面對的方向'); }
     if (k) {
