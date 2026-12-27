@@ -3,8 +3,8 @@
  * 狀態：flags.en={i:{人:1} 已引薦過、r:{人:1} 已牽動過、m 主角人脈處理到哪個月、w:[國,倍率,到期月] 商機、b 讀史書的月份} */
 (function () {
   'use strict';
-  var G, R, D = null, BY = {}, ui = { y: 0, c: '' }, GOOD = { 親子: 1, 兄弟: 1, 夫妻: 1, 養子: 1, 師徒: 1, 主從: 1, 盟友: 1, 知己: 1, 茶友: 1 };
-  var OWN = { 夫妻: 65, 親子: 55, 養子: 50, 兄弟: 50, 知己: 45, 師徒: 45, 茶友: 40, 主從: 30, 盟友: 25 }, FAITH = ['', '（軍記所載）', '（傳說）'];
+  var G, R, D = null, BY = {}, ui = { y: 0, c: '' }, GOOD = { 親子: 1, 兄弟: 1, 夫妻: 1, 養子: 1, 師徒: 1, 主從: 1, 盟友: 1, 知己: 1, 茶友: 1, 祖孫: 1, 叔姪: 1, 從兄弟: 1, 翁婿: 1, 舅甥: 1, 恩義: 1 };
+  var OWN = { 夫妻: 65, 親子: 55, 養子: 50, 兄弟: 50, 知己: 45, 師徒: 45, 茶友: 40, 主從: 30, 盟友: 25, 祖孫: 50, 叔姪: 45, 從兄弟: 40, 翁婿: 45, 舅甥: 45, 恩義: 50 }, FAITH = ['', '（軍記所載）', '（傳說）'];
   function $(i) { return document.getElementById(i); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function absM(s) { return s.year * 12 + s.month; }
@@ -17,7 +17,7 @@
   /* 這個人現在已經有的關係：沒開始的不說破；沒有年代的劇本全部列出 */
   function ties(s, id) {
     return (BY[id] || []).filter(function (t) { return !era(s) || !t[3] || t[3] <= s.year; }).map(function (t) {
-      var a = t[0] === id, o = a ? t[1] : t[0], k = t[2]; return { id: o, c: chr(o), k: k === '親子' ? (a ? '子女' : '父母') : k === '養子' ? (a ? '養子' : '養父') : k === '師徒' ? '師徒' : k, raw: k, d: t[5] + FAITH[t[6]] };
+      var a = t[0] === id, o = a ? t[1] : t[0], k = t[2]; return { id: o, c: chr(o), k: k === '親子' ? (a ? '子女' : '父母') : k === '養子' ? (a ? '養子' : '養父') : k === '師徒' ? '師徒' : k === '祖孫' ? (a ? '孫輩' : '祖輩') : k === '叔姪' ? (a ? '姪輩' : '叔伯') : k === '翁婿' ? (a ? '女婿' : '岳父') : k === '舅甥' ? (a ? '外甥' : '舅父') : k === '恩義' ? '撫育之恩' : k === '兄弟' ? '手足' : k, raw: k, d: t[5] + FAITH[t[6]] };
     }).filter(function (x) { return x.c && x.id !== id; });
   }
   function known(id) { return !!(D && (BY[id] || D.n[id])); }
@@ -76,10 +76,10 @@
   function month(s) { own(s); ripple(s); news(s); if (F(s).w && F(s).w[2] <= absM(s)) delete F(s).w; }
   function init(g, r) {
     G = g; R = r; css(); var ref = $('siege-card'), x = document.createElement('section'); x.className = 'card'; x.id = 'shi-card'; x.style.gridColumn = '1/-1'; x.innerHTML = '<h2>史書・天下大事記</h2><div id="shi-panel"></div>'; ref.parentNode.insertBefore(x, ref);
-    fetch('./data/v7_ties.json?v=812').then(function (q) { return q.json(); }).then(function (j) { j.t.forEach(function (t) { [t[0], t[1]].forEach(function (i) { (BY[i] = BY[i] || []).push(t); }); }); D = j; if (G.state && G.state.hero) { own(G.state); draw(); } }).catch(function (e) { console.error('v7 en', e); });
+    fetch('./data/v7_ties.json?v=820').then(function (q) { return q.json(); }).then(function (j) { j.t.forEach(function (t) { [t[0], t[1]].forEach(function (i) { (BY[i] = BY[i] || []).push(t); }); }); D = j; if (G.state && G.state.hero) { own(G.state); draw(); } }).catch(function (e) { console.error('v7 en', e); });
     var P = Object.getPrototypeOf(g), am = P._advanceMonth; P._advanceMonth = function () { var y = am.apply(this, arguments); try { if (D && V7Kuni.K && !this.state.ending) month(this.state); } catch (e) { console.error('v7 en', e); } return y; }; Object.keys(am).forEach(function (k) { P._advanceMonth[k] = am[k]; });
     var pr = V7Mise.price; V7Mise.price = function (s, q, at) { var w = s.flags.en && s.flags.en.w; return pr.apply(this, arguments) * (w && w[0] === at && w[2] > absM(s) ? w[1] : 1); };
     var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); var s = G.state; if (!D || !s || !s.hero) return; try { if (F(s).m == null) own(s); draw(); } catch (e) { console.error('v7 en', e); } };
   }
-  window.V7En = { init: init, known: known, show: show, cand: function (id) { return D ? cand(G.state, id) : []; }, intro: intro, ties: function (id) { return ties(G.state, id); }, _dbg: { news: news, ripple: ripple, own: own, D: function () { return D; } } };
+  window.V7En = { init: init, wed: function (id, y, dead) { return (BY[id] || []).filter(function (t) { var o = t[0] === id ? t[1] : t[0]; return t[2] === '夫妻' && t[3] <= y && (!t[4] || t[4] >= y) && !(dead || {})[o]; }).map(function (t) { return t[0] === id ? t[1] : t[0]; }); }, known: known, show: show, cand: function (id) { return D ? cand(G.state, id) : []; }, intro: intro, ties: function (id) { return ties(G.state, id); }, _dbg: { news: news, ripple: ripple, own: own, D: function () { return D; } } };
 })();

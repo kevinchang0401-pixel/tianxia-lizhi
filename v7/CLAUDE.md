@@ -148,3 +148,4 @@
 - v8.17：`js/v7_fu.js` 譜代（`m.fu`、`m.sm` 出仕月；`V7Fu.foe(s,id,f)` 判別家譜代）；南蠻貿易在 `v7_ken.js`（`flags.ken.np` 商館交情、`ns` 每季已賣）；回合制連鎖在 `v7_war.js` 的 `link/follow`（`B.lk/B.cm`）；`js/v7_kit.js` 開局身家與名器相贈（`data/items.json` 的 `owner`、`land`）；通知 `V7Hyojo.toast` 改成佇列。
 - v8.18：`js/v7_town.js` 的 `lock(it)` 看卡片有沒有可按的東西，沒有就變淡、收進「其他」，條件寫在 `WHY`。新增會鎖的設施時要補一條。
 - v8.19：js/v7_jin.js 的 SP＝名將專屬陣形 14 種；js/v7_mon.js 家徽（自繪 SVG）；js/v7_troop.js 兵種（canvas 自繪，V7Troop.get）；小遊戲全部取消，比試／論辯在 js/v7_sanduel.js 依素質判定，js/v7_debate.js 不再載入；data/temp_art.json 中 `_t.webp` 是同畫風調色的暫代立繪，等 Gemini 換。
+- v8.20：js/v7_meibutsu.js 名物帳（資料由 tools/meibutsu_data.py 產生，寶物 id 為 mb＋編號，走 V7House 寶庫）；人脈更正在 tools/ties_fix.py，重跑 ties_data.py 後要再跑；V7Hero.img 一律依人物 id 取圖。

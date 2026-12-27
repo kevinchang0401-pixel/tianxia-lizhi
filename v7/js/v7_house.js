@@ -100,7 +100,7 @@
   /* ================= 家寶、公主、役職、直談 ================= */
   var TEA = { cha1: ['唐物茄子茶入', 260, 14], cha2: ['井戶茶碗', 380, 18], cha3: ['芙蓉掛軸', 450, 20], cha4: ['南蠻自鳴鐘', 620, 25], cha5: ['青瓷花入', 540, 22], cha6: ['葉茶壺「松風」', 760, 29], cha7: ['肩衝茶入「初霜」', 980, 35], cha8: ['曜變天目', 1500, 48], cha9: ['蘭香木', 700, 27], cha10: ['唐馬圖屏風', 860, 32] };
   var RV = { N: 6, R: 14, SR: 24, SSR: 34, UR: 45 }, EQ = null;
-  function tre(id) { if (TEA[id]) return { n: TEA[id][0], g: TEA[id][1], v: TEA[id][2] }; var e = (EQ || []).filter(function (x) { return x.id === id; })[0]; return e ? { n: e.name, g: e.價格 || 200, v: RV[e.rarity] || 10 } : null; }
+  function tre(id) { var mb = window.V7Meibutsu && V7Meibutsu.tre(id); if (mb) return mb; if (TEA[id]) return { n: TEA[id][0], g: TEA[id][1], v: TEA[id][2] }; var e = (EQ || []).filter(function (x) { return x.id === id; })[0]; return e ? { n: e.name, g: e.價格 || 200, v: RV[e.rarity] || 10 } : null; }
   function bag(s) { var L = hs(s).tre.slice(); (s.inventory || []).forEach(function (x) { var id = typeof x === 'string' ? x : x && x.id; if (id && tre(id)) L.push(id); }); return L; }
   function drop(s, id) { var h = hs(s), i = h.tre.indexOf(id); if (i >= 0) { h.tre.splice(i, 1); return; } i = (s.inventory || []).findIndex(function (x) { return (typeof x === 'string' ? x : x && x.id) === id; }); if (i >= 0) s.inventory.splice(i, 1); }
   var HN = ['阿初', '千代', '小夜', '菊', '綾', '雪', '阿春', '琴', '楓', '志乃'];

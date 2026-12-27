@@ -33,7 +33,7 @@
   'use strict';
 
   // 已有家室的人：[配偶, 成親那年]。配偶過世，或玩家就是那位配偶，才能提親
-  var WED = { sg_020: ['sg_019', 1561], sg_150: ['sg_016', 1558], sg_047: ['sg_056', 1586], sg_117: ['sg_116', 1578], sg_406: ['sg_088', 1579], sg_407: ['sg_089', 1564], sg_103: ['sg_102', 1581], sk_129: ['sk_128', 0], sk_073: ['sk_004', 0] };
+  var WED = { sg_020: ['sg_019', 1561], sg_150: ['sg_016', 1558], sg_047: ['sg_056', 1589], sg_117: ['sg_116', 1578], sg_406: ['sg_088', 1579], sg_407: ['sg_089', 1564], sg_103: ['sg_102', 1581], sk_129: ['sk_128', 0], sk_073: ['sk_004', 0] };
 
   function clamp(v, min, max) {
     return Math.max(min, Math.min(max, v));
@@ -135,6 +135,8 @@
     }
     var wed = WED[npcId], dead = (playerState.flags && playerState.flags.dead) || {};
     if (wed && !dead[wed[0]] && playerState.year >= wed[1] && (playerState.hero || {}).cid !== wed[0]) return { ok: false, message: (npcName || npcId) + '已經有家室了。' };
+    var tw = window.V7En && V7En.wed ? V7En.wed(npcId, playerState.year, dead) : [];
+    if (tw.length && tw.indexOf((playerState.hero || {}).cid) < 0) return { ok: false, message: (npcName || npcId) + '已經有家室了。' };
     var aff = Number(playerState.affinity[npcId] || 0);
     var fame = Number((playerState.stats && playerState.stats['名望']) || 0);
     if (aff < 85) return { ok: false, message: '好感度不足（成親需 >= 85，目前 ' + aff + '）。' };

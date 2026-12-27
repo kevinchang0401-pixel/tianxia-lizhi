@@ -78,7 +78,7 @@
   window.V7CnSpr = cnSpr;
   window.V7Hero = {
     get s() { return G && G.state && G.state.hero; },
-    name: function () { return (this.s && this.s.name) || '主角'; }, img: function () { return (this.s && this.s.img) || '../assets/art2/hero/m_samurai_sengoku.webp'; }, cid: function () { return (this.s && this.s.cid) || null; },
+    name: function () { return (this.s && this.s.name) || '主角'; }, img: function () { var u = this.cid() && window.V7Axis && V7Axis.face(this.cid()); if (u) return u; return (this.s && this.s.img) || '../assets/art2/hero/m_samurai_sengoku.webp'; }, cid: function () { return (this.s && this.s.cid) || null; },
     // 街上與大地圖的小人：依性別、行當、身分換樣子
     spr: function () {
       var s = G && G.state, c = s && this.cid() && G.getCharacterById(this.cid()), t = c ? (c.tag || '') + c.name : '', p = s && window.V7Hyojo && V7Hyojo.pathOf(s), k = s && s.career && s.career.rankLevel >= 1; if (c && c.world === '三國' && !p) return cnSpr(c, V7Kuni.lordFac(c.id) != null || Object.keys((s.flags || {}).conq || {}).length); if (s && s.gender === 'f' || /姬|正室|賢母|女|夫人|御前/.test(t)) return 'hero_female';
