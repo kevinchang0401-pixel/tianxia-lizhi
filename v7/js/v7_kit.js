@@ -10,7 +10,7 @@
   function start(s, c) {
     var sk = s.skills || {}, cn = c ? c.world === '三國' : cnHere(s), b = [['武藝', sk.武藝 || 0], ['弓術', sk.弓術 || 0], ['砲術', cn ? 0 : sk.砲術 || 0], ['忍術', (sk.忍術 || 0) + 3]].sort(function (a, b) { return b[1] - a[1]; })[0][0], hi = c && c.武力 >= 75, own = c ? items().filter(function (x) { return x.owner === c.id; }) : [];
     var yr = c && V7Era.on(s) && c.world !== '三國' ? V7Era.age(s, c.id) : null, kid = yr != null && yr >= 3 && yr < 15, big = s.abil && s.abil.統御 > 50;
-    put(s, b === '弓術' ? (cn ? 'eq_065' : 'eq_003') : b === '砲術' ? 'eq_004' : b === '忍術' ? 'eq_061' : hi ? (cn ? 'eq_064' : 'eq_002') : cn ? 'eq_063' : 'eq_001');
+    put(s, b === '弓術' ? (cn ? 'eq_065' : 'eq_003') : b === '砲術' ? 'eq_004' : b === '忍術' ? 'eq_061' : hi && (cn || c.槍) ? (cn ? 'eq_064' : 'eq_002') : cn ? 'eq_063' : 'eq_001');
     put(s, cn ? (big ? 'eq_067' : 'eq_066') : big ? 'eq_028' : 'eq_027'); if (kid && own.length) s.flags.kitO = 1; else own.forEach(function (x) { put(s, x.id); });
   }
   /* 店裡賣不賣：名器不賣；中原的店賣中原的東西 */

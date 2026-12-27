@@ -216,13 +216,16 @@
   function start(core, render, scen) {
     if (B) return; if (scen === 'arena') return cup(core, render); loadData().then(function () { var C = Arena.castles[scen]; return play(core, render, build(core, scen, null), C ? C.name : scen === 'arena' ? '武道大會' : '討伐山賊', C ? 'castle' : scen === 'arena' ? 'dojo' : 'field'); });
   }
+  function rest(s, v) { if (v != null) s.flags.vit = v; return window.V7Life ? V7Life.vit(s) : 100; }
   /* 武道大會：一對一淘汰賽三場，對手一場比一場強，每場之間體力回滿 */
   async function cup(core, render) {
     await loadData(); var P = (core.data.characters || []).filter(sameWorld).sort(function (a, b) { return a['武力'] - b['武力']; }), n = P.length, i, r = 'win';
     if (n < 6) return;
     var me = (core.state.abil || {}).武力 || 40, k = 0; while (k < n - 1 && P[k]['武力'] < me) k++;
     var pick = [k * 0.4, k + (n - k) * 0.2, n * 0.9].map(function (q) { return P[Math.min(n - 1, Math.floor(q) + rnd(Math.max(1, Math.floor(n * 0.08))))]; });
+    var v0 = rest(core.state);
     for (i = 0; i < 3 && r === 'win'; i++) {
+      rest(core.state, v0); // 每場之間體力回滿到開賽時
       var b = build(core, 'arena', null), e = charUnit(core, pick[i].id, 'e'); b.units = [b.units[0], e]; b.scen = 'cup';
       r = await play(core, render, b, '武道大會　' + ['首戰', '準決勝', '決勝'][i] + '：' + e.name, 'dojo');
     }
@@ -231,7 +234,7 @@
   /* 連戰：依序打倒 ids，全勝才算贏 */
   async function tourney(core, render, ids, title, done) {
     if (B) return; await loadData(); var i, r = 'win', w = 0;
-    for (i = 0; i < ids.length && r === 'win'; i++) { var b = build(core, 'arena', null), e = charUnit(core, ids[i], 'e'); b.units = [b.units[0], e]; b.scen = 'cup'; r = await play(core, render, b, title + '　第 ' + (i + 1) + ' 戰：' + e.name, 'dojo'); if (r === 'win') w++; }
+    var v0 = rest(core.state); for (i = 0; i < ids.length && r === 'win'; i++) { rest(core.state, v0); var b = build(core, 'arena', null), e = charUnit(core, ids[i], 'e'); b.units = [b.units[0], e]; b.scen = 'cup'; r = await play(core, render, b, title + '　第 ' + (i + 1) + ' 戰：' + e.name, 'dojo'); if (r === 'win') w++; }
     render(); done(r, w);
   }
   /* 無名對手的立繪照手上的兵器挑：拿弓的就畫拿弓的人（v8.19，原本浪人圖與忍者圖輪流用，兵器對不上） */
