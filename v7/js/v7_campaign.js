@@ -95,7 +95,7 @@
   function bars(C, mine) { var a = mine, b = sum(C.en), t = a + b || 1; return '<div class="cp-bar"><b style="width:' + a / t * 100 + '%"></b></div><div style="display:flex;justify-content:space-between;font-size:14px"><span>我軍 ' + a + '</span><span>敵軍 ' + (C.spy || C.st !== 'plan' ? b : '約 ' + Math.round(b / 300) * 300 + '？') + '</span></div>'; }
   function title(C) { return (C.role === 'atk' ? '攻略 ' : '守衛 ') + K().by[C.k].n + '・' + (C.sub ? V7Land.subName(C.k, C.sub) : K().by[C.k].castle) + '　對 ' + fn(C.foe); }
   function show() { var C = camp(); if (!C) return; if (C.st === 'plan') planUI(C); else if (C.st === 'siege') siegeUI(C); else if (C.st === 'yard') yardUI(C); else if (C.st === 'after') after(); }
-  function foodTip(C) { var m = march(C), r = C.food - m; if (!m) return ''; return '<div style="margin:2px 0 6px;color:' + (r < 10 ? '#c0392b;font-weight:700' : '#5a4a30') + '">行軍 ' + m + ' 日，' + (r <= 0 ? '糧食在路上就會吃完，請多帶一些。' : '走到城下還剩 ' + r + ' 日的糧' + (r < 10 ? '，圍城撐不久。' : '。')) + '</div>'; }
+  function foodTip(C) { var m = march(C), r = C.food - m, dk = depotK(G.state, C), dt = dk.length ? '<div style="color:#0f7a5a">就近補給：' + dk.map(function (k) { return K().by[k].castle + '囤糧 ' + V7Naisei.dom(G.state, k).fs; }).join('、') + '</div>' : ''; if (!m) return dt; return dt + '<div style="margin:2px 0 6px;color:' + (r < 10 ? '#c0392b;font-weight:700' : '#5a4a30') + '">行軍 ' + m + ' 日，' + (r <= 0 ? '糧食在路上就會吃完，請多帶一些。' : '走到城下還剩 ' + r + ' 日的糧' + (r < 10 ? '，圍城撐不久。' : '。')) + '</div>'; }
   function jinU(c) { return { 統: stat(c.cid, '統御'), 武: stat(c.cid, '武力'), 智: stat(c.cid, '智力'), tac: lv(c.cid, '兵法'), type: c.type }; }
   function planUI(C) {
     var sp = split(C), T = total(C), co = cost(C), s = G.state, om = ownMax(), A = advice(C), P = pool(C), capAll = C.cmd.reduce(function (t, c) { return t + capOf(c.cid); }, 0);
@@ -128,11 +128,13 @@
     var s = G.state, C = camp(); if (!C) return true; if (s.ending) { drop(); close(); R(); return true; } var o = V7Kuni.owner(s, C.k);
     if (o !== C.own) { V7Hyojo.toast(K().by[C.k].n + '的局勢變了，這一仗打不成了。'); refund(C); drop(); close(); R(); return true; } return false;
   }
+  function depotK(s, C) { var O = s.flags.conq || {}; return (C.role === 'def' ? [C.k] : V7Kuni.neighbors(C.k)).filter(function (k) { return O[k] && (V7Naisei.dom(s, k).fs || 0) > 0; }); }
+  function depot(s, C) { depotK(s, C).forEach(function (k) { var d = V7Naisei.dom(s, k), n = C.role === 'def' ? d.fs : Math.min(d.fs, 600); d.fs -= n; C.stock += n; say(C, K().by[k].castle + '囤的兵糧 ' + n + ' 撥給了你的部隊。'); }); }
   function depart(C, k) {
     var s = G.state, co = cost(C), sp = split(C); if (co.gold > s.gold) return; s.gold -= co.gold; V7Nobu.sent(s, C); s.flags.food = Math.max(0, (s.flags.food == null ? 100 : s.flags.food) - co.food);
     var na = needArms(C); C.arms = {}; Object.keys(na).forEach(function (k) { var A = arms(s); if (na[k].buy) A[k] += na[k].buy; C.arms[k] = na[k].need; });
     var left = C.men.own; Object.keys(s.flags.conq || {}).forEach(function (i) { var d = V7Naisei.dom(s, i), n = Math.min(left, Math.max(0, d.t - 100)); d.t -= n; left -= n; (C.from = C.from || {})[i] = n; }); if (left > 0 && window.V7Host) { C.from = C.from || {}; C.fromH = left; V7Host.out(s, left); }
-    C.ownShare = C.men.own / Math.max(1, C.lent + C.men.own + C.men.hire); C.cmd.forEach(function (c, i) { c.sol = c.max = sp[i]; c.mor = Math.min(115, 100 + V7Nobu.my(s)); }); C.stock = co.f; C.n0 = sum(C.cmd); C.en0 = sum(C.en);
+    C.ownShare = C.men.own / Math.max(1, C.lent + C.men.own + C.men.hire); C.cmd.forEach(function (c, i) { c.sol = c.max = sp[i]; c.mor = Math.min(115, 100 + V7Nobu.my(s)); }); C.stock = co.f; depot(s, C); C.n0 = sum(C.cmd); C.en0 = sum(C.en);
     var P = PLAN[C.plan], res = ''; if (P.p) { var ok = Math.random() < P.p(C); C.fx = {};
       if (C.plan === 'raid') { if (ok) { C.fx.confuse = 2; res = '拂曉奇襲得手，敵營一片混亂！'; } else { C.cmd.forEach(function (c) { c.mor -= 15; }); res = '敵軍早有防備，奇襲撲了個空。我軍士氣 −15。'; } }
       if (C.plan === 'fire') { if (ok) { C.en.forEach(function (e) { e.sol = Math.round(e.sol * 0.85); }); C.ef = Math.ceil(C.ef / 2); res = '輜重燒了一整夜，敵兵 −15%，存糧減半！'; } else { C.cmd.forEach(function (c) { c.sol = Math.round(c.sol * 0.94); }); res = '放火的人被發現了，折損了一些人手。'; } }

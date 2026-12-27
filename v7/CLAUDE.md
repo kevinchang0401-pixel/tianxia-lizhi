@@ -144,3 +144,4 @@
 - v8.13：`js/v7_ken.js` 技術研發（flags.ken；獨門技術看 `homes(id)` 出身，不看現在主家；戰鬥加成走 `V7Ken.begin/mul`，領地加成走 `V7Ken.get`）；`js/v7_rep.js` 普請布告（flags.rep；修路影響 V7Map.days 與 legDays）。兩者的工期都放 flags.nb.task。
 - v8.14：CMD-268 場面圖 30 張全數接入劇情（`assets/art2/bg/life_*.webp`）。
 - v8.15：`js/v7_jin.js` 野戰陣形（回合制、即時共用；`V7Jin.begin/mul/spd/slots/aiTurn`，軍議選的陣在 `flags.camp.jin`）；`js/v7_hako.js` 地塊開發與劍術指南（`flags.hako`，工程放 `flags.nb.task` 的 `t:'hako'`；`bu(id)` 是家臣武力加成）。
+- v8.16：`js/v7_shu.js` 諸勢力、文化人、一門初陣（`flags.shu`、`flags.newb`；`V7Shu.has(s,k,t)`；新人 id `nb_…` 由 `V7Edit.sync` 補進名冊）；`js/v7_sei.js` 南蠻寺、試刀人、報仇、天覽試合（`flags.sei`）；囤糧在 `V7Naisei.dom(s,k).fs`；連鎖在 `v7_rtwar.js` 的 `link`；討伐令 `flags.bounty.ok` 才會罰。

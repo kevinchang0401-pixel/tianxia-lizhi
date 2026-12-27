@@ -25,8 +25,8 @@
   }
   /* 限時討伐 */
   function bounty(core) {
-    var s = core.state, f = s.flags; if (f.bounty) { var b = f.bounty; if ((f.clearedCastles || []).indexOf(b.id) >= 0) { s.gold += 400; s.stats.名望 = Math.min(100, s.stats.名望 + 6); if (s.career && s.career.rankLevel >= 1) s.career.merit = (s.career.merit || 0) + 40; core._pushLog('【討伐令】完成「攻陷' + CASTLES[b.id].n + '」！賞金 400 貫、名望 +6' + (s.career && s.career.rankLevel >= 1 ? '、功勳 +40' : '') + '。'); f.bounty = null; f.bountyDone = (f.bountyDone || 0) + 1; } else if (absM(s) > b.due) { s.gold = Math.max(0, s.gold - 100); s.stats.名望 = Math.max(0, s.stats.名望 - 5); core._pushLog('【討伐令】逾期未能攻陷' + CASTLES[b.id].n + '：貫高 −100、名望 −5。'); f.bounty = null; } }
-    if (!f.bounty && [1, 4, 7, 10].indexOf(s.month) >= 0) { var left = Object.keys(CASTLES).filter(function (k) { return (f.clearedCastles || []).indexOf(k) < 0 && (!(window.V7Grid2 && 0)); }); if (left.length) { var id = left[0]; f.bounty = { id: id, due: absM(s) + 3 }; core._pushLog('【討伐令】朝廷下令：三個月內攻陷' + CASTLES[id].n + '！（賞金 400 貫、名望 +6，逾期罰 100 貫與名望 −5）'); } }
+    var s = core.state, f = s.flags; if (f.bounty) { var b = f.bounty; if ((f.clearedCastles || []).indexOf(b.id) >= 0) { s.gold += 400; s.stats.名望 = Math.min(100, s.stats.名望 + 6); if (s.career && s.career.rankLevel >= 1) s.career.merit = (s.career.merit || 0) + 40; core._pushLog('【討伐令】完成「攻陷' + CASTLES[b.id].n + '」！賞金 400 貫、名望 +6' + (s.career && s.career.rankLevel >= 1 ? '、功勳 +40' : '') + '。'); f.bounty = null; f.bountyDone = (f.bountyDone || 0) + 1; } else if (absM(s) > b.due && !b.ok) f.bounty = null; else if (absM(s) > b.due) { s.gold = Math.max(0, s.gold - 100); s.stats.名望 = Math.max(0, s.stats.名望 - 5); core._pushLog('【討伐令】逾期未能攻陷' + CASTLES[b.id].n + '：貫高 −100、名望 −5。'); f.bounty = null; } }
+    if (!f.bounty && [1, 4, 7, 10].indexOf(s.month) >= 0) { var left = Object.keys(CASTLES).filter(function (k) { return (f.clearedCastles || []).indexOf(k) < 0 && (!(window.V7Grid2 && 0)); }); if (left.length) { var id = left[0]; f.bounty = { id: id, due: absM(s) + 3 }; core._pushLog('【討伐令】朝廷徵求勇士，三個月內攻陷' + CASTLES[id].n + '。（賞金 400 貫、名望 +6；到寺社「降鬼之道」揭榜，揭了榜才有逾期罰則）'); } }
   }
   /* 交神 */
   function pray(k) {
@@ -59,7 +59,7 @@
   function draw() {
     var box = $('oni-panel'); if (!box) return; var s = G.getState(), f = s.flags, h = '', L = legacy();
     h += '<h3 style="margin:4px 0">世代交替（傳承）</h3><p>目前第 <b>' + (f.gen || 1) + '</b> 代。' + (L ? '下一代將繼承傳承點 <b>' + L.lp + '</b>（新開局自動加成）。' : '達成結局後，成績會化成傳承點，讓下一代的主角起點更高。') + (f.legacyGain ? '　本代成績 +' + f.legacyGain + ' 傳承點。' : '') + '</p>';
-    var bt = f.bounty; h += '<h3 style="margin:8px 0 4px">限時討伐令</h3><p>' + (bt ? '朝廷下令：<b>' + esc(CASTLES[bt.id].n) + '</b>，限 ' + Math.max(0, bt.due - absM(s) + 1) + ' 個月內攻陷（賞金 400 貫、名望 +6；逾期罰 100 貫、名望 −5）。' : '目前沒有討伐令（1、4、7、10 月發布）。') + '　已完成 ' + (f.bountyDone || 0) + ' 件。</p>';
+    var bt = f.bounty; h += '<h3 style="margin:8px 0 4px">限時討伐令</h3><p>' + (bt ? '朝廷下令：<b>' + esc(CASTLES[bt.id].n) + '</b>，限 ' + Math.max(0, bt.due - absM(s) + 1) + ' 個月內攻陷（賞金 400 貫、名望 +6；逾期罰 100 貫、名望 −5）。' + (bt.ok ? '<b>已揭榜</b>' : '<button class="btn-primary" id="oni-bt">揭榜接令</button>') : '目前沒有討伐令（1、4、7、10 月發布）。') + '　已完成 ' + (f.bountyDone || 0) + ' 件。</p>';
     h += '<h3 style="margin:8px 0 4px">交神</h3><div>' + Object.keys(GODS).map(function (k) { var g = GODS[k]; return '<button data-god="' + k + '" title="' + esc(g.d) + '">' + g.n + '（' + (g.st === '武藝' ? '武名' : g.st) + '）神緣 ' + ((f.gods || {})[k] || 0) + '／3　祈願 150 貫</button> '; }).join('') + '</div>';
     h += '<h3 style="margin:8px 0 4px">迷宮探索</h3>';
     var d = f.dun;
@@ -75,6 +75,7 @@
     box.querySelectorAll('button[data-god]').forEach(function (b) { b.onclick = function () { pray(b.dataset.god); }; });
     box.querySelectorAll('button[data-en]').forEach(function (b) { b.onclick = function () { enter(b.dataset.en); }; });
     box.querySelectorAll('button[data-dr]').forEach(function (b) { b.onclick = function () { door(b.dataset.dr); }; });
+    var ab = $('oni-bt'); if (ab) ab.onclick = function () { G.state.flags.bounty.ok = 1; G._pushLog('【討伐令】你揭下了榜文。'); draw(); };
     var lv = $('dn-leave'); if (lv) lv.onclick = leave; var bs = $('dn-boss'); if (bs) bs.onclick = function () { leave(); if (window.V7Town) V7Town.openFac('jisha', 'grid2-card'); };
   }
   function build() {

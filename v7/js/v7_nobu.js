@@ -76,12 +76,12 @@
   function plots(k) { return PLOT[q(k).ter] || 5; }
   function cap(s, k) { var c = ca(s, k); return 2000 + flv(c, 'drill') * 300 + vsum(c) * 60 + pol(s, 'jobi') * 300 + ownE(s, 'cap') + ken(s, 'cap') + V7Rep.fort(s, k) * 200 + V7Hako.cap(s, k); }
   function ken(s, k) { return window.V7Ken ? V7Ken.get(s, k) : 0; } // 技術研發的加成
-  function def(s, k) { var c = ca(s, k); return flv(c, 'tower') * 120 + flv(c, 'gunt') * 180 + c.d.filter(function (d) { return d.o && d.b === 1; }).length * 80 + pol(s, 'wall') * 60 + ownE(s, 'def') + ken(s, 'def') + V7Rep.fort(s, k) * 160 + guardDef(s, k); }
+  function def(s, k) { var c = ca(s, k); return flv(c, 'tower') * 120 + flv(c, 'gunt') * 180 + c.d.filter(function (d) { return d.o && d.b === 1; }).length * 80 + pol(s, 'wall') * 60 + ownE(s, 'def') + ken(s, 'def') + V7Rep.fort(s, k) * 160 + V7Shu.def(s, k) + guardDef(s, k); }
   function income(s, k) { // 城每月多出的收入
     var c = ca(s, k), g = 0, f = 0; c.d.forEach(function (d) { if (!d.o) return; var r = d.l && rk(man(s, d.l) || { rk: 0, mer: 0, id: '' }) >= 1 ? 0.7 : 1; g += (d.v * 7 + (d.b === 2 ? 15 : 0)) * r; f += (d.v * 7 + (d.b === 0 ? 10 : d.b === 3 ? 15 : 0)) * r; if (d.v >= 3) { g += 6; f += 6; } });
     g += flv(c, 'shop') * 25 + flv(c, 'mint') * 120; f += flv(c, 'canal') * 25 + flv(c, 'rice') * 35;
     if (c.up) { var u = upOf(k); g += { port: 40, gold: 60, silver: 50, mart: 45, south: 40 }[u] || 0; f += u === 'rice' ? 50 : 0; }
-    g *= 1 + pol(s, 'raku') * 0.07 + ownE(s, 'gold') + ken(s, 'gold'); f *= 1 + pol(s, 'canal') * 0.08 + ownE(s, 'food') + ken(s, 'food'); return { g: Math.round(g), f: Math.round(f) };
+    if (V7Shu.has(s, k, 'sho')) g *= 1.25; if (V7Shu.has(s, k, 'ter')) f *= 1.2; g *= 1 + pol(s, 'raku') * 0.07 + ownE(s, 'gold') + ken(s, 'gold'); f *= 1 + pol(s, 'canal') * 0.08 + ownE(s, 'food') + ken(s, 'food'); return { g: Math.round(g), f: Math.round(f) };
   }
   function upkeep(s) { var P = nb(s).pol, t = 0; Object.keys(P).forEach(function (p) { if (P[p]) t += POL[p][2][P[p] - 1]; }); return t + Object.keys(nb(s).env).length * 20; }
   function pres(s, f) { if (f != null && f !== -1) return 12 + lands(s, f) * 9; return Math.round(conq(s).length * 9 + ((s.flags.court || {}).r || 0) * 10 + (s.stats.名望 || 0) / 5 + Object.keys(nb(s).vas).length * 8); } // 威信
@@ -116,7 +116,7 @@
     burn: ['燒討', '武力', 140, 1, 45, '夜裡燒掉敵城的糧倉'], wreck: ['破壞', '武力', 140, 1, 45, '派人鑿壞敵城石垣，攻城會輕鬆些'], calm: ['國眾懷柔', '魅力', 80, 1, 30, '帶些禮物去見國眾，先談談交情'], join: ['國眾取込', '魅力', 180, 1, 60, '時機成熟，讓國眾正式歸附']
   };
   function foesNear(s) { var D = dip(s), o = [], me = V7Kuni.myFac(s); K().kuni.forEach(function (x) { if (V7Kuni.owner(s, x.i) !== me && !(s.flags.conq || {})[x.i]) return; V7Kuni.neighbors(x.i).forEach(function (j) { var f = V7Kuni.owner(s, j); if (f !== -1 && f !== me && f != null && !(D.ally || {})[f] && o.indexOf(j) < 0) o.push(j); }); }); return o; }
-  function odds(c, a, t) { return cl((window.V7San && V7San.has('軍師') ? 0.3 : 0.2) + (c[a] || 40) / 135 + (t === 'pull' ? -0.25 : t === 'join' ? 0.1 : 0), 0.15, 0.92); }
+  function odds(c, a, t) { return cl((window.V7San && V7San.has('軍師') ? 0.3 : 0.2) + (c[a] || 40) / 135 + (t === 'pull' ? -0.25 : t === 'join' ? 0.1 : 0) + (V7Shu.any(G.state, 'nin') ? 0.1 : 0), 0.15, 0.92); }
   function makeProp(s, m, not) {
     var c = chr(m.id), near = foesNear(s), kok = []; if (!c) return null; conq(s).forEach(function (k) { ca(s, k).d.forEach(function (d, j) { if (!d.o) kok.push([k, j, d.a]); }); });
     var L = Object.keys(PLOTS).filter(function (t) { return t !== not && (/rumor|riot|burn|wreck|pull/.test(t) ? near.length : /calm|join/.test(t) ? kok.some(function (x) { return t === 'join' ? x[2] >= 60 : x[2] < 100; }) : 1); }), w = L.map(function (t) { return Math.pow((c[PLOTS[t][1]] || 40) / 50, 3) * (t === 'hire' ? 0.6 : 1); }), r = Math.random() * w.reduce(function (a, b) { return a + b; }, 0), i = 0; while (i < L.length - 1 && (r -= w[i]) > 0) i++;

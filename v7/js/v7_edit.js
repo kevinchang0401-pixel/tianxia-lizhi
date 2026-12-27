@@ -28,10 +28,16 @@
   }
   function boot(g) {
     G = g; try { var j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.ed && j.cu) D = j; } catch (e) { }
-    var f = g.getCharacterById; g.getCharacterById = function (id) { return f.call(this, id) || ghost[id] || null; };
+    var f = g.getCharacterById; g.getCharacterById = function (id) { var c = f.call(this, id) || ghost[id]; if (!c && String(id).indexOf('nb_') === 0 && G.state) { sync(G.state); c = ghost[id]; } return c || null; };
     var s = chr('sg_001'); SK = Object.keys((s && s.技藝熟練) || {}); D.cu.forEach(function (u) { try { put(u); } catch (e) { console.error('v7 edit', e); } }); Object.keys(D.ed).forEach(patch);
   }
-  function pic(id) { var u = own(id); return u ? u.pic : null; }
+  function newb() { return (G && G.state && G.state.flags && G.state.flags.newb) || []; }
+  function pic(id) { var u = own(id) || String(id).indexOf('nb_') === 0 && newb().filter(function (x) { return x.id === id; })[0]; return u ? u.pic : null; }
+  /* 只屬於這個存檔的人（一門初陣）：放進名冊；換了存檔就請別的存檔的人離開 */
+  function sync(s) {
+    if (!V7Kuni.K) return; var L = G.data.characters, N = (s.flags && s.flags.newb) || [], on = {}; N.forEach(function (u) { on[u.id] = 1; if (!ghost[u.id] || L.indexOf(ghost[u.id]) < 0) put(u); });
+    Object.keys(ghost).forEach(function (id) { if (id.indexOf('nb_') || on[id]) return; var i = L.indexOf(ghost[id]); if (i >= 0) L.splice(i, 1); if (V7Era.D) delete V7Era.D.life[id]; delete V7Era._dbg.base[id]; delete ghost[id]; });
+  }
 
   /* ================= 畫面 ================= */
   function css() {
@@ -81,5 +87,5 @@
     save(); apply(); draw();
   }
   function apply() { if (G.state) { V7Kuni.apply(); if (V7Axis.open) V7Axis.repage(); else R(); } }
-  window.V7Edit = { boot: boot, pic: pic, open: open, init: function (g, r) { R = r; var b = $('btn-edit'); if (b) b.onclick = open; }, get on() { return !!ov; } };
+  window.V7Edit = { sync: sync, boot: boot, pic: pic, open: open, init: function (g, r) { R = r; var prev = window.V7AfterRender; window.V7AfterRender = function () { try { if (G.state && G.state.hero) sync(G.state); } catch (e) { console.error('v7 edit', e); } if (prev) prev.apply(this, arguments); }; var b = $('btn-edit'); if (b) b.onclick = open; }, get on() { return !!ov; } };
 })();

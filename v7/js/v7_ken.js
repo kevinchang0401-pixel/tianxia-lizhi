@@ -119,7 +119,7 @@
   function idle(s, id) { return id === 'player' ? !jobs(s).some(function (t) { return t.lead === 'player'; }) : !X().busy(s, id); }
   function can(s, S) { return staff(s).filter(function (id) { return idle(s, id) && !fit(s, S, id); }).sort(function (a, b) { return sk(b, S.sk) + ab(b, '智力') - sk(a, S.sk) - ab(a, '智力'); }); }
   function help(s, S, lead) { return staff(s).filter(function (id) { return id !== lead && id !== 'player' && idle(s, id) && (!S.u || own(id, S.id)) && apt(id, S.sk) >= 1; }).slice(0, 2); }
-  function days(s, S, lead) { return Math.max(20, Math.round(S.d * (1.35 - (sk(lead, S.sk) + ab(lead, '智力')) / 300) * (1 - help(s, S, lead).length * 0.1) * (1 - Math.min(0.3, acad(s) * 0.03)))); }
+  function days(s, S, lead) { return Math.max(20, Math.round(S.d * (1.35 - (sk(lead, S.sk) + ab(lead, '智力')) / 300) * (1 - help(s, S, lead).length * 0.1) * (1 - Math.min(0.3, acad(s) * 0.03)) * (V7Shu.any(s, 'ter') ? 0.85 : 1))); }
   function why(s, S) { var J = jobs(s); if (S.got) return '已完成'; if (J.some(function (t) { return t.id === S.id; })) return '研究中'; if (S.pre) return S.pre; if (acad(s) < S.l) return '學舍合計要 ' + S.l + ' 級（現在 ' + acad(s) + '）'; if (!can(s, S).length) return S.u ? '要有' + ownT(S.id) + '出身、' + S.sk + ' ' + aptN(S.k) + ' 的人' : '要有' + (LN[S.ln][3] ? sideT(LN[S.ln][3]) + '出身、' : '') + S.sk + ' ' + aptN(S.k) + ' 的人'; if (J.length >= slots(s)) return '人手都在忙（同時最多 ' + slots(s) + ' 項）'; if (s.gold < S.g) return '錢不夠（' + S.g + ' 貫）'; return ''; }
   function start(s, id, lead) {
     var S = spec(s, -1, id); if (why(s, S)) return; var C = can(s, S); if (C.indexOf(lead) < 0) lead = C[0]; var H = help(s, S, lead), d = days(s, S, lead); s.gold -= S.g;

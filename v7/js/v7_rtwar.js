@@ -44,7 +44,7 @@
   function power(u, how) { return (0.5 + (u.統 + u.武) / 200) * (0.85 + u.lv * 0.06) * (how === 'shot' ? T[u.type].s : T[u.type].a) * terr(u) * (1 + keyN(u.team) * 0.05) * (u.rage > 0 ? 1.4 : 1) * (Q.ord[u.team] === 'atk' ? 1.12 : Q.ord[u.team] === 'def' ? 0.9 : 1) * (Q.o.pow && T[u.type].gun && u.team === 'p' ? 1.15 : 1) * V7Ken.mul(u.team, u.type, how === 'shot' ? 's' : 'a') * V7Jin.mul(u.team, u.type, how === 'shot' ? 's' : 'a'); }
   function guard(d) { return (0.5 + d.統 / 100) * T[d.type].d * (d.cart ? 1.3 : 1) * terr(d) * (d.guard > 0 ? 1.7 : 1) * (d.stun > 0 ? 0.75 : 1) * (Q.town && d.team !== Q.atk ? 1.12 : 1) * (Q.ord[d.team] === 'def' ? 1.15 : Q.ord[d.team] === 'atk' ? 0.93 : 1) * V7Ken.mul(d.team, d.type, 'd') * V7Jin.mul(d.team, d.type, 'd'); }
   function hurt(d, n, a, mor) { if (d.out) return; n = Math.min(d.sol, n); d.sol -= n; d.acc += n; d.mor -= n / d.max * 85 * (Q.back[d.team].cut && !Q.gates ? 1.25 : 1) + (mor || 0); if (a) { a.kill += n; if (d.sol <= 0 || d.mor <= 0) rout(d, a); } else if (d.sol <= 0 || d.mor <= 0) rout(d); }
-  function burst(a, d, m, mor) { var n = Math.round(a.sol * 0.13 * (0.5 + a.mor / 200) * power(a, T[a.type].s > T[a.type].a ? 'shot' : 'hit') / guard(d) * m); hurt(d, n, a, mor); fx(d, '−' + n, '#c0392b'); d.shake = 0.5; }
+  function burst(a, d, m, mor) { var n = Math.round((Q.cm || 1) * a.sol * 0.13 * (0.5 + a.mor / 200) * power(a, T[a.type].s > T[a.type].a ? 'shot' : 'hit') / guard(d) * m); hurt(d, n, a, mor); fx(d, '−' + n, '#c0392b'); d.shake = 0.5; }
   function rout(d, a) { if (d.out) return; d.out = 1; d.sol = Math.max(0, Math.round(d.sol)); say('★ ' + d.n + '隊' + (d.sol <= 0 ? '潰滅！' : '敗走！')); Q.u.forEach(function (v) { if (v.out) return; if (v.team === d.team) v.mor -= d.lead ? 30 : 9; else v.mor = Math.min(v.mor0 + 5, v.mor + 5); }); if (d.lead) Q.leadOut = d.team; if (Q.sel === d) Q.sel = null; }
 
   /* ---------- 移動：格子上找路，走起來是連續的 ---------- */
@@ -60,6 +60,7 @@
   function speed(u) { var c = cell(u.x, u.y); return (13 + T[u.type].mov * 4.2) * V7Jin.spd(u.team) / (T[u.type].ship ? 1 : c === 'X' ? 4 : c === 'h' && Q.town ? 1.6 : c === 'G' && u.type === '忍者' && u.team === Q.atk ? 4 : u.type === '忍者' ? 1 : COST[c] || 1) * (u.cart ? 0.75 : 1) * (u.slow > 0 ? 0.55 : 1) * (0.75 + u.sol / u.max * 0.25); }
 
   function step(dt) {
+    follow1();
     if (V7Jin.E && Q.t > (Q.jt || 12)) { Q.jt = Q.t + 12; var SU = function (k) { return Q.u.filter(function (x) { return x.team === k && live(x); }); }, jt = V7Jin.aiTurn('e', SU('e'), Q.t, 40, 40) || (Q.all || Q.o.own ? V7Jin.aiTurn('p', SU('p'), Q.t, 40, 40) : ''); if (jt) say(jt); }
     Q.t += dt; Q.u.forEach(function (u) { ['stun', 'guard', 'rage', 'slow', 'shake'].forEach(function (k) { u[k] = Math.max(0, u[k] - dt); }); });
     if (Q.o.traitor && !Q.turned && Q.t > 14) Q.u.forEach(function (u) { if (u.cid === Q.o.traitor && live(u) && u.team === 'e' && u.id.charAt(0) === 'e') { u.team = 'p'; u.tg = null; Q.turned = 1; say('★ ' + u.n + '隊臨陣倒戈！'); foes(u).forEach(function (d) { d.mor -= 12; }); } });
@@ -136,7 +137,13 @@
     var best = null, bs = -1e9; F.forEach(function (d) { var s = -dst(u, d) / 3 + (d.eng && d.eng !== u ? 30 : 0) + (1 - d.mor / 120) * 30 + (d.lead ? 14 : 0) + (d.cart ? 24 : 0) + (T[d.type].gun && /騎馬|忍者/.test(u.type) ? 22 : 0) - (d.guard > 0 && /騎馬/.test(u.type) ? 40 : 0); if (s > bs) { bs = s; best = d; } }); if (best && u.tg !== best) hunt(u, best);
   }
   function aim(u, k) { var S = SK[k], R = S[3] === 'e' ? 75 : 210, F = foes(u).filter(function (d) { return dst(u, d) < R; }).sort(function (a, b) { return a.mor - b.mor; }); if (S[3] === 's') return foes(u).some(function (d) { return dst(u, d) < 130; }) ? u : null; if (/volley|shell/.test(k) && wet()) return null; return (u.tg && F.indexOf(u.tg) >= 0 ? u.tg : F[0]) || null; }
-  function cast(u, k, d) { if (u.g < 100 || u.stun > 0 || !live(u)) return; u.g = 0; say('◆ ' + u.n + '隊「' + SK[k][0] + '」'); Q.cut = { u: u, n: SK[k][0], a: 1.1 }; u.glow = 1; SK[k][4](u, d); }
+  function cast(u, k, d) { if (u.g < 100 || u.stun > 0 || !live(u)) return; u.g = 0; say('◆ ' + u.n + '隊「' + SK[k][0] + '」'); Q.cut = { u: u, n: SK[k][0], a: 1.1 }; u.glow = 1; link(u, k, d); SK[k][4](u, d); Q.cm = 1; }
+  /* 戰法連鎖：四秒內同一方接著使出戰法就算連鎖，每接一段傷害 +20%（最多 +60%）；身邊氣勢六成以上的友軍也可能自己跟上 */
+  function link(u, k, d) {
+    var c = Q.ch, n = c && c.team === u.team && Q.t - c.t < 4 && c.u !== u ? Math.min(4, c.n + 1) : 1; Q.ch = { team: u.team, t: Q.t, n: n, u: u }; Q.cm = 1 + (n - 1) * 0.2; if (n > 1) { say('⚡ 連鎖 ' + n + ' 段！威力 +' + (n - 1) * 20 + '%'); fx(u, '連鎖×' + n, '#d9a400'); }
+    if (n > 3 || d === u || !d) return; var P = pals(u).filter(function (p) { return p.g >= 60 && !(p.stun > 0) && !p.cart && dst(p, u) < 190 && Math.random() < 0.3 + (p.統 + p.智) / 600; }).sort(function (a, b) { return b.g - a.g; })[0]; if (P) Q.nx = { u: P, d: d, t: Q.t + 0.9 };
+  }
+  function follow1() { var x = Q.nx; if (!x || Q.t < x.t) return; Q.nx = null; if (Q.over || !live(x.u) || x.u.stun > 0) return; var S = x.u.sk.filter(function (k) { return SK[k][3] !== 's'; }).map(function (k) { var o = x.u.tg; if (live(x.d) && x.d.team !== x.u.team) x.u.tg = x.d; var d = aim(x.u, k); x.u.tg = o; return [k, d]; }).filter(function (y) { return y[1]; }); if (!S.length) return; x.u.g = 100; cast(x.u, S[0][0], S[0][1]); }
 
   /* ================= 畫面 ================= */
   var IM = {};
