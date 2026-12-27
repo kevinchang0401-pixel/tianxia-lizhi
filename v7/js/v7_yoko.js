@@ -47,7 +47,7 @@
       n = a === 'sm' ? r.n : +a.slice(1); if (r.n < n) return ''; var g = Math.round(deal(s, k, -n)), e = Math.round(g - n * r.c); r.n -= n; if (!r.n) r.c = 0; r.q[k] = (r.q[k] || 0) - n; s.gold += g; up(s, '算術', 0.5); var w = V7Hyojo.pathOf(s); if (e > 40 && w && w.id === 'merchant') V7Hyojo.addMerit(s, Math.min(120, Math.round(e / 12)), '米市'); return '賣出 ' + n + ' 俵，收 ' + g + ' 貫，' + (e >= 0 ? '賺了 ' + e : '賠了 ' + -e) + ' 貫。';
     }
     var bx = $('rice-panel'); if (!bx) return; var said = bx.querySelector('.yo-m'), t = said ? said.textContent : '';
-    V7Hot.draw(bx, [{ id: 'kura', ic: 'rice', n: '米倉', sub: r.n + '／' + C + ' 俵', x: 28, y: 68 }, { id: 'price', ic: 'abacus', n: '今日米價', sub: '買 ' + p.toFixed(1) + '　賣 ' + sell.toFixed(1), x: 30, y: 24 }, { id: 'road', ic: 'scroll', n: '行情簿', x: 72, y: 46 }], [{ id: 'kura', title: '米倉　' + r.n + '／' + C + ' 俵', html: h2 }, { id: 'price', title: '今日米價', html: h1 }, { id: 'road', title: '行情簿', html: h3 }], (t ? '<span>' + esc(t) + '</span>' : '<span>點米倉買賣</span>'));
+    V7Hot.draw(bx, [{ id: 'kura', ic: 'rice', n: '米倉', sub: r.n + '／' + C + ' 俵', x: 18, y: 72 }, { id: 'price', ic: 'abacus', n: '今日米價', sub: '買 ' + p.toFixed(1) + '　賣 ' + sell.toFixed(1), x: 18, y: 22 }, { id: 'road', ic: 'scroll', n: '行情簿', x: 18, y: 47 }], [{ id: 'kura', title: '米倉　' + r.n + '／' + C + ' 俵', html: h2 }, { id: 'price', title: '今日米價', html: h1 }, { id: 'road', title: '行情簿', html: h3 }], (t ? '<span>' + esc(t) + '</span>' : '<span>點米倉買賣</span>'));
     [].forEach.call(bx.querySelectorAll('[data-y]'), function (e) { e.onclick = function () { var st = G.state; if (lock(st)) return; var res = riceDo(st, e.dataset.y); if (res != null) { msg['rice-panel'] = esc(res); keep = 1; } R(); }; });
   }
 

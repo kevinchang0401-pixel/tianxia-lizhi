@@ -172,7 +172,7 @@
     var btn = function (a, t, no) { return '<button class="btn-primary" data-h="' + a + '"' + (no || off ? ' disabled' : '') + '>' + t + '</button> '; };
     if (k !== H.k) { spots.push({ id: 'move', ic: 'compass', n: '搬家', sub: '到' + kn(k), x: 50, y: 45 }); sheets.push({ id: 'move', title: '搬到' + kn(k), html: '<p>現在的自宅在' + kn(H.k) + '。搬家 100 貫' + (H.w ? '，工房要重蓋' : '') + '。</p>' + btn('move', '搬過來（100 貫）', s.gold < 100) }); }
     else {
-      spots.push({ id: 'bed', ic: 'cloth', n: '寢具', x: 22, y: 66 }, { id: 'bank', ic: 'gold', n: '金庫', sub: H.bank + ' 貫', x: 70, y: 74 }, { id: 'desk', ic: 'brush', n: '書案', x: 30, y: 36 }, { id: 'yard', ic: H.w ? { dojo: 'sword', tea: 'tea', clinic: 'herb', forge: 'dagger' }[H.w] : 'wood', n: H.w ? WORKS[H.w][0] : '屋後空地', x: 72, y: 26 });
+      spots.push({ id: 'bed', ic: 'cloth', n: '寢具', x: 17, y: 80 }, { id: 'bank', ic: 'gold', n: '金庫', sub: H.bank + ' 貫', x: 17, y: 57 }, { id: 'desk', ic: 'brush', n: '書案', x: 17, y: 34 }, { id: 'yard', ic: H.w ? { dojo: 'sword', tea: 'tea', clinic: 'herb', forge: 'dagger' }[H.w] : 'wood', n: H.w ? WORKS[H.w][0] : '屋後空地', x: 17, y: 11 });
       sheets.push({ id: 'bed', title: '寢具', html: '<p>休養 10 日，體力 +60。</p>' + btn('rest', '躺下休息') });
       sheets.push({ id: 'bank', title: '金庫　' + H.bank + ' 貫', html: '<p>身上的錢會被山賊搶，金庫裡的不會。</p>' + btn('in', '存入一半（' + Math.floor(s.gold / 2) + ' 貫）', s.gold < 2) + btn('out', '全部領出', !H.bank) });
       sheets.push({ id: 'desk', title: '書案', html: '<p>閉門 10 日鍛鍊能力（部將以上）。</p>' + btn('hone', '閉門鍛鍊') });
