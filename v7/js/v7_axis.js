@@ -53,7 +53,9 @@
     return Object.keys(out).map(Number);
   }
   function others(s) { var f = V7Kuni.myFac(s), hk = home(s), land = K().by[hk == null ? here(s) : hk].land, seen = {}; K().kuni.forEach(function (q) { var o = V7Kuni.owner(s, q.i); if (q.land === land && o >= 0 && o !== f && V7Kuni.capital(s, o) != null) seen[o] = 1; }); return Object.keys(seen).map(Number); }
-  function make(s, k) {
+  // v8.42 身分越高，交下來的事功勞越大；不然侍大將要跑八趟才升一次
+  function make(s, k) { var m = makeBase(s, k), rk = car(s).rankLevel || 0; if (m && m.merit && rk > 2) m.merit = Math.round(m.merit * (1 + (rk - 2) * 0.3)); return m; }
+  function makeBase(s, k) {
     var r = Math.max(1, car(s).rankLevel); if (V7Task.has(k)) { var q = V7Task.make(s, k, r); if (q) { q.t0 = absM(s); q.due = absM(s) + 2; } return q; }
     var m = { k: k, prog: 0, t0: absM(s), due: absM(s) + 2, merit: 0, log: [] }, t, f;
     if (k === 'rice') { m.goal = 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }

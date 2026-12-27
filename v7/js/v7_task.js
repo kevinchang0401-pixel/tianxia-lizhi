@@ -112,13 +112,23 @@
   function near(s, k, n, far) { // 從 k 出發，路程由近到遠
     var L = T.K().kuni.filter(function (q) { return q.i !== k && q.land === Q(k).land; }).map(function (q) { return [q.i, V7Map.days(k, q.i) || 99]; }).sort(function (a, b) { return a[1] - b[1]; }); if (far) L = L.filter(function (x) { return x[1] >= far[0] && x[1] <= far[1]; }); return L.slice(0, n);
   }
+  // v8.42 走訪三地要趕得及：挑一圈（含回程）45 天內的，沒有就挑最短的
+  function tour3(h, L) {
+    var ids = L.map(function (x) { return x[0]; }), d = function (a, b) { return V7Map.days(a, b) || 99; }, C = [];
+    for (var i = 0; i < ids.length; i++) for (var j = i + 1; j < ids.length; j++) for (var n = j + 1; n < ids.length; n++) {
+      var a = ids[i], b = ids[j], c = ids[n], t = Math.min.apply(0, [[a, b, c], [a, c, b], [b, a, c]].map(function (o) { return d(h, o[0]) + d(o[0], o[1]) + d(o[1], o[2]) + d(o[2], h); })); C.push([t, [a, b, c]]);
+    }
+    C.sort(function (x, y) { return x[0] - y[0]; }); var ok = C.filter(function (x) { return x[0] <= 45; }); if (ok.length) return ok[rnd(ok.length)][1]; if (C[0][0] <= 55) return C[0][1];
+    // 三處相距太遠（中原各城）就只走兩處
+    var P = []; for (var u = 0; u < ids.length; u++) for (var v = u + 1; v < ids.length; v++) P.push([d(h, ids[u]) + d(ids[u], ids[v]) + d(ids[v], h), [ids[u], ids[v]]]); P.sort(function (x, y) { return x[0] - y[0]; }); return P[0][1];
+  }
   function make(s, k, r) {
     var h = V7Axis.home(s), m = { k: k, prog: 0, goal: 100, merit: 0, log: [], last: null }, t, L;
     if (/^(escort|toll|seadrill)$/.test(k) && s.skills.水軍 == null) s.skills.水軍 = 10 + r * 10;
     if (EXT[k]) { m = EXT[k].make(s, m, r); if (m) m.merit = V7Task2.MER[k] + r * 6; return m; }
     if (W[k]) { m.goal = 90 + r * 20; m.merit = (window.V7Task2 && V7Task2.MER[k] || 50) + r * 6; if (W[k].away) { m.kuni = V7Task2.place(s, W[k].away); if (m.kuni == null) return null; m.text = W[k].n + '：到' + kn(m.kuni) + '，' + W[k].t + '。'; return m; } m.text = W[k].n + '：' + W[k].t + '。'; return m; }
     if (INF[k]) { t = V7Axis.foes(s); if (INF[k].coast) t = t.filter(function (x) { return Q(x).ter === '沿海'; }); if (!t.length) t = near(s, h, INF[k].coast ? 60 : 8, INF[k].coast ? [2, 20] : [3, 12]).filter(function (x) { return !INF[k].coast || Q(x[0]).ter === '沿海'; }).map(function (x) { return x[0]; }); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.st = m.al = 0; infPick(m); m.merit = 80 + r * 9; m.text = '潛入' + kn(m.kuni) + '（' + Q(m.kuni).castle + '），' + INF[k].aim + '。'; return m; }
-    if (k === 'survey' || SV[k]) { L = near(s, h, 6); if (L.length < 3) return null; m.ks = L.sort(function () { return Math.random() - 0.5; }).slice(0, 3).map(function (x) { return x[0]; }); m.done = {}; m.merit = (SV[k] ? V7Task2.MER[k] : 70) + r * 8; m.text = SV[k] ? SV[k].t + '：走訪' + m.ks.map(kn).join('、') + '，' + SV[k].d + '。' : '探聽行情：走訪' + m.ks.map(kn).join('、') + '，把物價抄回來。'; return m; }
+    if (k === 'survey' || SV[k]) { L = near(s, h, 6); if (L.length < 3) return null; m.ks = tour3(h, L); m.done = {}; m.merit = (SV[k] ? V7Task2.MER[k] : 70) + r * 8; m.text = SV[k] ? SV[k].t + '：走訪' + m.ks.map(kn).join('、') + '，' + SV[k].d + '。' : '探聽行情：走訪' + m.ks.map(kn).join('、') + '，把物價抄回來。'; return m; }
     if (k === 'ship') { L = near(s, h, 12, [4, 12]); if (!L.length) return null; m.kuni = L[rnd(L.length)][0]; m.gd = null; m.merit = 85 + r * 9; m.text = '押貨交割：把一批' + (['絹布', '木棉', '漆器', '乾鮑', '紙', '茶葉'][rnd(6)]) + '運到' + kn(m.kuni) + '，賣個好價錢。'; return m; }
     if (k === 'deal') { L = V7Axis.others(s).filter(function (f) { var c = V7Kuni.capital(s, f); return c !== h && (V7Map.days(h, c) || 99) <= 16; }); if (!L.length) return null; m.fac = L[rnd(L.length)]; m.kuni = V7Kuni.capital(s, m.fac); m.merit = 85 + r * 9; m.text = '招攬主顧：到' + kn(m.kuni) + '說動' + T.K().fac[m.fac].n + '，把採買交給我們商號。'; return m; }
     return null;
@@ -167,7 +177,7 @@
 
   function probe(i) { // 探行情
     var s = G.state, m = s.flags.meirei, k = here(s); if (lock(s)) return; var V = SV[m.k], o = (V ? V.o : PROBE)[i], pay = o[1].charAt(0) === '$' ? +o[1].slice(1) : 0; if (pay && s.gold < pay) return; if (pay) s.gold -= pay; var ok = Math.random() < P(s, o); if (ok && !pay) T.up(s, o[2]);
-    m.done[k] = ok ? 2 : 1; var n = 0; Object.keys(m.done).forEach(function (x) { n += m.done[x] === 2 ? 42 : 20; }); m.prog = n; if (n === 126) m.prog = 150; m.last = [ok ? 1 : 0, kn(k) + '：' + o[ok ? 4 : 5] + (V ? '' : '米每石 ' + T.ricePrice(s, k) + ' 貫')]; if (V && V.fx && n >= 100 && !m.fx) { m.fx = 1; m.last[1] += V.fx(s, m); } step(3);
+    m.done[k] = ok ? 2 : 1; var n = 0; var two = m.ks.length < 3, good = 0; Object.keys(m.done).forEach(function (x) { n += m.done[x] === 2 ? (two ? 60 : 42) : (two ? 30 : 20); if (m.done[x] === 2) good++; }); m.prog = n; if (good === m.ks.length) m.prog = 150; m.last = [ok ? 1 : 0, kn(k) + '：' + o[ok ? 4 : 5] + (V ? '' : '米每石 ' + T.ricePrice(s, k) + ' 貫')]; if (V && V.fx && n >= 100 && !m.fx) { m.fx = 1; m.last[1] += V.fx(s, m); } step(3);
   }
   var PROBE = [['在酒場請人喝一輪，聽他們發牢騷', '魅力', '交涉', 55, '哪家囤了貨、哪家缺錢，全聽到了。', '喝醉的是你。'], ['在市集比價，默默記帳', '智力', '算術', 55, '十二樣貨的價錢，一樣不差。', '抄到一半被當成稅吏趕了出來。'], ['塞點錢給問屋的帳房', '$20', '', 0, '帳本攤開讓你看個夠。', '']];
   function guard(n) { var s = G.state, m = s.flags.meirei, c = [0, 40, 90][n]; if (lock(s) || s.gold < c) return; s.gold -= c; m.gd = n; m.d0 = V7Map.days(here(s), m.kuni) || 5; m.last = [1, ['貨裝上了車，你自己押隊。', '四名浪人跟在車旁。', '十二名槍手前後護著，車隊浩浩蕩蕩出發。'][n]]; step(1); }
@@ -199,8 +209,10 @@
     else if (m.k === 'rice' || m.k === 'gun') {
       var ri = m.k === 'rice', st = T.stock(s, k, ri ? 'r' : 'g'), hg = (s.flags.hag || {})[m.k + k + ':' + T.absM(s)], pr = (ri ? T.ricePrice(s, k) : T.gunPrice(s, k)), u = ri ? '石' : '挺', cn = Q(k).land === 'cn' ? 'cn' : 'jp'; if (hg) pr = Math.round(pr * hg * 100) / 100; X.bg = A2 + 'bg/bg_' + (ri ? 'merchant_' : 'smithy_') + cn + '.webp'; X.who = ['../assets/art2/town/folk/' + (ri ? 'brewer_m_elder' : 'swordsmith_m_mid') + '.webp', ri ? '米商' : '鐵砲匠'];
       X.t = st > 0 ? '「' + kn(k) + '現在每' + u + ' <b>' + pr + '</b> 貫，這個月還有 <b>' + st + '</b> ' + u + '。」<br>公款剩 ' + Math.round(m.fund) + ' 貫，自己有 ' + s.gold + ' 貫。' : '「抱歉，這個月賣完了。」換個地方，或等下個月。'; if (done) X.t = '<b>數量已經湊齊。</b>省下的公款也算功勞。<br>' + X.t;
-      if (st > 0) { (ri ? [10, 50, 999] : [1, 5, 99]).forEach(function (n) { X.b.push(btn('買 ' + (n > 98 ? '全部（' + st + '）' : n) + ' ' + u + '<small>約 ' + Math.ceil(pr * Math.min(n, st)) + ' 貫</small>', function () { T.buy(n); })); }); if (!hg) X.b.push(btn('議價（1 天）<small>成功便宜兩成，失敗貴一成</small>', T.haggle)); }
-      V7Kuni.neighbors(k).filter(function (j) { return ri || T.GUNS[j]; }).map(function (j) { return [j, ri ? T.ricePrice(s, j) : T.gunPrice(s, j)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2).forEach(function (x) { if (!done) X.b.push(btn('去' + kn(x[0]) + '買<small>每' + u + '約 ' + x[1] + ' 貫，路程 ' + (V7Map.days(k, x[0]) || '?') + ' 天</small>', function () { travel(x[0]); })); }); if (done && k !== h) X.b.push(btn('運回' + kn(h) + '<small>約 ' + (V7Map.days(k, h) || '?') + ' 天</small>', function () { travel(h); }));
+      if (st > 0) { var nd = Math.min(Math.ceil(m.goal - p), st, Math.floor((m.fund + s.gold) / pr)); if (!done && nd > 0) X.b.push(btn('一次買到足額（' + nd + ' ' + u + '）<small>約 ' + Math.ceil(pr * nd) + ' 貫' + (p + nd >= m.goal ? '，數量就湊齊了' : '，買完還差 ' + Math.ceil(m.goal - p - nd) + ' ' + u) + '</small>', function () { T.buy(nd); })); (ri ? [10, 50, 999] : [1, 5, 99]).forEach(function (n) { X.b.push(btn('買 ' + (n > 98 ? '全部（' + st + '）' : n) + ' ' + u + '<small>約 ' + Math.ceil(pr * Math.min(n, st)) + ' 貫</small>', function () { T.buy(n); })); }); if (!hg) X.b.push(btn('議價（1 天）<small>成功便宜兩成，失敗貴一成</small>', T.haggle)); }
+      var shops = V7Kuni.neighbors(k).filter(function (j) { return ri || T.GUNS[j]; }); if (!ri && !shops.length) shops = Object.keys(T.GUNS).map(Number).filter(function (j) { return j !== k && Q(j).land === Q(k).land && V7Map.days(k, j); }).sort(function (a, b) { return V7Map.days(k, a) - V7Map.days(k, b); }).slice(0, 2);
+      if (st <= 0 && !done) { var wd = 31 - T.day(s); if (T.absM(s) + 1 < m.due || (T.absM(s) + 1 === m.due && wd < 10)) X.b.push(btn('等到下個月再來<small>過 ' + wd + ' 天</small>', function () { hide(); T.spend(wd); R(); open(); })); }
+      shops.map(function (j) { return [j, ri ? T.ricePrice(s, j) : T.gunPrice(s, j)]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2).forEach(function (x) { if (!done) X.b.push(btn('去' + kn(x[0]) + '買<small>每' + u + '約 ' + x[1] + ' 貫，路程 ' + (V7Map.days(k, x[0]) || '?') + ' 天</small>', function () { travel(x[0]); })); }); if (done && k !== h) X.b.unshift(btn('運回' + kn(h) + '<small>約 ' + (V7Map.days(k, h) || '?') + ' 天</small>', function () { travel(h); })); if (done && k === h && !w) X.b.unshift(rest(s, m));
     } else if (m.k === 'sea') { var f = s.flags.sea || { ships: [] }; X.bg = BG + 'pirate.jpg'; X.t = '瞭望的水手喊了起來：外海有敵船！' + (f.ships.length ? '我方有 ' + f.ships.length + ' 艘船可以出戰。' : '你還沒有船，頭領可以先借你兩艘。'); if (!f.ships.length) X.b.push(btn('向頭領借兩艘關船<small>功勳 −10</small>', function () { s.flags.sea = s.flags.sea || { ships: [], win: 0 }; s.flags.sea.ships.push(1, 1); V7Hyojo.addMerit(s, -10, '向頭領借船'); step(1); })); else ['海賊小隊（2 艘）', '海賊船團（3 艘）', '倭寇大艦隊（5 艘）'].forEach(function (t, i) { X.b.push(btn('迎戰' + t + '<small>' + ['勝算較大', '要有像樣的船隊', '拚命的一仗'][i] + '</small>', function () { hide(); V7YokaiSea._dbg.start(i); })); }); }
     else if (m.k === 'siege') { X.bg = BG + 'sanadamaru.jpg'; X.t = '目標是' + kn(m.kuni) + '的' + esc(Q(m.kuni).castle) + '。軍議編成之後就能出陣。'; X.b.push(btn('召開軍議，率軍出陣', function () { hide(); V7Axis.sortie(m.kuni); })); }
     if (!X.draw && DRAW[m.k]) X.draw = DRAW[m.k];
@@ -316,10 +328,18 @@
   }
 
   /* ---------- 主命牌 ---------- */
+  // v8.42 手上沒有主命時，主命牌改指向下一次評定
+  function meetChip(s, e, big) {
+    var h = s.career && s.career.rankLevel >= 1 ? V7Axis.home(s) : null; if (h == null || !big || ov || s.ending || s.pendingEventId || V7Map.busy || V7Axis.open || document.querySelector('.in-fac,#ax-ov,#dlg-ov')) return false; css();
+    if (!e) { e = document.createElement('button'); e.id = 'vt-chip'; document.body.appendChild(e); e._t = ''; }
+    var k = here(s), nx = s.month % 2 ? s.month + 2 : s.month + 1, n = (nx - s.month) * 30 - T.day(s) + 1;
+    e.onclick = function () { var x = $('vt-chip'); if (x) x.remove(); if (here(G.state) !== h) return travel(h); T.spend(n); R(); };
+    e.className = ''; var t = '<b>' + (k === h ? '歇到評定' : '回' + kn(h) + '評定') + '</b>　' + ((nx - 1) % 12 + 1) + ' 月上旬<small>' + (k === h ? '點這裡歇到那天（' + n + ' 天）' : '在' + kn(h) + '，點這裡回去') + '</small>'; if (e._t !== t) { e._t = t; e.innerHTML = t; } return true;
+  }
   function chip() {
-    var s = G.state, m = s && s.flags.meirei, e = $('vt-chip'), big = document.body.classList.contains('mp-full'); if (!m || !big || ov || s.ending || V7Map.busy || document.querySelector('.in-fac')) { if (e) e.remove(); return; } css();
+    var s = G.state, m = s && s.flags.meirei, e = $('vt-chip'), big = document.body.classList.contains('mp-full'); if (!m && s && meetChip(s, e, big)) return; if (e) e.onclick = open; if (!m || !big || ov || s.ending || V7Map.busy || document.querySelector('.in-fac')) { if (e) e.remove(); return; } css();
     if (!e) { e = document.createElement('button'); e.id = 'vt-chip'; e.onclick = open; document.body.appendChild(e); } var go = goal(s, m), p = T.prog(s, m), ok = p >= m.goal; e.className = go == null && !ok ? 'go' : '';
-    var t = '<b>主命・' + esc(T.kname(m.k)) + '</b>　剩 ' + left(s, m) + ' 天<small>' + (ok ? '✓ 已達成' + (go != null ? '，回' + kn(go) + '覆命' : '，等' + V7Hyojo.meetName(s)) : (m.goal > 1 ? '進度 ' + Math.floor(p / m.goal * 100) + '%　' : '') + (go == null ? '點這裡就地辦理' : '要去' + kn(go) + '，點這裡動身')) + '</small>'; if (e._t !== t) { e._t = t; e.innerHTML = t; }
+    var t = '<b>主命・' + esc(T.kname(m.k)) + '</b>　剩 ' + left(s, m) + ' 天<small>' + (ok ? '✓ 已達成' + (go != null ? '，回' + kn(go) + '覆命' : '，點這裡歇到' + V7Hyojo.meetName(s)) : (m.goal > 1 ? '進度 ' + Math.floor(p / m.goal * 100) + '%　' : '') + (go == null ? '點這裡就地辦理' : '要去' + kn(go) + '，點這裡動身')) + '</small>'; if (e._t !== t) { e._t = t; e.innerHTML = t; }
   }
   function after() {
     var s = G && G.state; if (!s) return; if (ov || view) { if (lock(s) || ov && ov._m !== s.flags.meirei || V7Axis.open || V7Grid2.busy || V7Duel.busy || V7War.busy || V7Campaign.busy || $('dlg-ov')) { hide(); if (!s.flags.meirei) view = 0; } else if (ov) draw(); } chip();

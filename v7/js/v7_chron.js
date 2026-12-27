@@ -96,7 +96,7 @@
     var c = st(s), n = absM(s); if (s.year === 1621 && s.month === 12 && !c.end) c.end = 1; if (c.p) { settle(s, get(c.p), false); }
     E.forEach(function (e) {
       if (c.d[e[0]]) return; if (e[11] && !V7Era.on(s)) return; var t = at(e); if (t < n) { c.d[e[0]] = t < (s.flags.y0 || 1560) * 12 + 1 ? 'p' : 'n'; return; }
-      if (t === n + 1 && ok(s, e)) { log('【風聲】' + kn(e[3]) + '有大事將起：' + e[7]); V7Hyojo.toast('風聲：下個月' + kn(e[3]) + '恐有大事'); }
+      if (t === n + 1 && ok(s, e) && K().by[e[3]].land === K().by[s.flags.kuni || 0].land) { log('【風聲】' + kn(e[3]) + '有大事將起：' + e[7]); V7Hyojo.toast('風聲：下個月' + kn(e[3]) + '恐有大事'); }
       if (t === n) { if (!ok(s, e)) { c.d[e[0]] = 'n'; return; } if (c.p) settle(s, e, false); else c.p = e[0]; }
     });
   }
@@ -117,10 +117,12 @@
   async function ask() { if (asking) return; try { await ask0(); } finally { asking = 0; } }
   async function ask0() {
     var s = G.state, c = s && s.flags && s.flags.chr, e = c && c.p && get(c.p); if (c && c.end === 1 && !c.p && !s.pendingEventId && !s.ending && !V7Campaign.busy && !V7War.busy && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return era(s, c); if (!e || !K()) return; if (s.pendingEventId || s.ending || V7War.busy || V7Campaign.busy || V7Axis.open || V7Duel.busy || document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov')) return; asking = 1;
+    if (K().by[e[3]].land !== K().by[s.flags.kuni || 0].land) { settle(s, e, false); return; } // 另一個天下的事，傳不到這裡
     var a = fid(e[4]), b = fid(e[5]), me = V7Kuni.myFac(s), d = (s.flags.kuni || 0) === e[3] ? 0 : V7Map.days(s.flags.kuni || 0, e[3]) || 99, can = d <= 10 && !s.flags.sick, B = [], A = [], hon = e[4] === e[5], o = V7Kuni.owner(s, e[3]);
     if (can && !hon && a != null && b != null) [[a, 'a'], [b, 'b']].forEach(function (x) { if (me != null && me >= 0 && (me === a || me === b) && me !== x[0]) return; B.push((me === x[0] ? '隨' : '投入') + sideN(e[x[1] === 'a' ? 4 : 5]) + '軍出戰' + (d ? '（' + d + ' 日趕到）' : '')); A.push(x[1]); });
     if (can && hon) { B.push((e[0] === 'honnoji' ? '衝進火場救人' : '趕去救家主') + (d ? '（' + d + ' 日趕到）' : '')); A.push('hon'); } B.push(can ? '靜觀其變' : '離得太遠，只能聽消息'); A.push('');
     var face = [a, b].filter(function (f, i, L) { return f != null && L.indexOf(f) === i; }).map(function (f) { var u = V7Axis.face(V7Kuni.lordOf(f)); return u ? '<span style="margin:0 8px">' + V7Pic.face(u, 120) + '</span>' : ''; }).join('');
+    if (!can) { var t0 = settle(s, e, false); await V7SanCamp.card(cg(e) + '<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '（離得太遠，只聽到消息）</p><p>' + face + '</p><p>' + esc(e[7]) + '</p><p>' + esc(t0) + '</p>', ['知道了']); R(); return; }
     var i = await V7SanCamp.card(cg(e) + '<h2>' + esc(e[6]) + '</h2><p style="font-size:16px;opacity:.8">' + year(e) + '　' + kn(e[3]) + '</p><p>' + face + '</p><p>' + esc(e[7]) + '</p>', B), pick = A[i], flip = false, r = null; s = G.state; c = st(s); if (c.p !== e[0]) return;
     if (pick) {
       c.p = null; c.d[e[0]] = 'h'; s.flags.kuni = e[3]; if (d) G.advanceDays(d); if (G.state.ending) return R();
