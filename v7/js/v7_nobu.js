@@ -74,7 +74,7 @@
   function tot(s, t) { return conq(s).reduce(function (n, k) { return n + flv(ca(s, k), t); }, 0); }
   function lord(s, k) { return rets(s).filter(function (m) { return m.kuni === +k; })[0]; }
   function plots(k) { return PLOT[q(k).ter] || 5; }
-  function cap(s, k) { var c = ca(s, k); return 2000 + flv(c, 'drill') * 300 + vsum(c) * 60 + pol(s, 'jobi') * 300 + ownE(s, 'cap') + ken(s, 'cap') + V7Rep.fort(s, k) * 200; }
+  function cap(s, k) { var c = ca(s, k); return 2000 + flv(c, 'drill') * 300 + vsum(c) * 60 + pol(s, 'jobi') * 300 + ownE(s, 'cap') + ken(s, 'cap') + V7Rep.fort(s, k) * 200 + V7Hako.cap(s, k); }
   function ken(s, k) { return window.V7Ken ? V7Ken.get(s, k) : 0; } // 技術研發的加成
   function def(s, k) { var c = ca(s, k); return flv(c, 'tower') * 120 + flv(c, 'gunt') * 180 + c.d.filter(function (d) { return d.o && d.b === 1; }).length * 80 + pol(s, 'wall') * 60 + ownE(s, 'def') + ken(s, 'def') + V7Rep.fort(s, k) * 160 + guardDef(s, k); }
   function income(s, k) { // 城每月多出的收入
@@ -106,7 +106,7 @@
     if (t.t === 'fac') { if (!(s.flags.conq || {})[t.k]) return; c = ca(s, t.k); var x = c.f.filter(function (y) { return y.t === t.f; })[0]; if (x) x.lv++; else c.f.push(x = { t: t.f, lv: 1 }); if (t.who) merit(s, t.who, 20 + x.lv * 5); log('【普請】' + q(t.k).castle + '的' + FAC[t.f][0] + '完工（' + x.lv + ' 級）。'); return; }
     if (t.t === 'pol') { N.pol[t.p] = t.lv; merit(s, t.who, 40 + t.lv * 15); log('【政策】' + W + '頒行「' + polName(t.p) + '」' + t.lv + ' 級。'); toast('政策「' + polName(t.p) + '」開始施行'); return; }
     if (t.t === 'up') { if (!(s.flags.conq || {})[t.k]) return; ca(s, t.k).up = 1; if (t.who) merit(s, t.who, 40); log('【普請】' + q(t.k).n + '建成' + UP[upOf(t.k)][0] + '。'); toast(q(t.k).n + '建成' + UP[upOf(t.k)][0]); return; }
-    if (t.t === 'ken') return V7Ken.done(s, t); if (/^(road|fort|haul)$/.test(t.t)) return V7Rep.done(s, t);
+    if (t.t === 'ken') return V7Ken.done(s, t); if (/^(road|fort|haul)$/.test(t.t)) return V7Rep.done(s, t); if (t.t === 'hako') return V7Hako.done(s, t);
     if (t.t === 'plot') return plotDone(s, t, W);
   }
 
