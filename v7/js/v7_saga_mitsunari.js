@@ -10,7 +10,7 @@
 
   V7Saga.add('sg_027', [
     { id: 'm_tea', t: '第三碗茶', y: [1575, 1, 1577, 12], k: 11, dead: gone(HIDE), bg: 'bg_teahouse_jp', go: async function (a) {
-      await a.say('', '寺裡來了一個滿頭大汗的武士，一進門就喊：茶！你把水燒到剛好不燙手，倒了滿滿一大碗。'); await a.say(HIDE, '（咕嚕咕嚕）啊——！再來一碗！'); await a.say('', '第二碗，你燒熱了一點，倒了半碗。他慢慢喝完，忽然抬頭看你。'); await a.say(HIDE, '有意思。再來。');
+      await a.say('', '寺裡來了一個滿頭大汗的武士，一進門就喊：茶！你把水燒到剛好不燙手，倒了滿滿一大碗。'); await a.say(HIDE, '（咕嚕咕嚕）啊——！再來一碗！'); await a.cg('life_mitsunari_tea', '第二碗，你燒熱了一點，倒了半碗。他慢慢喝完，忽然抬頭看你。'); await a.say(HIDE, '有意思。再來。');
       var i = await a.ask(['第三碗用最小的杯子，燙得剛好能聞到香味', '「您已經不渴了。這一碗，是給您坐著聊天用的。」', '「三碗，本寺收三文錢。」'], '他在等第三碗。'); await a.say(HIDE, ['……小和尚。你看的不是茶，是我啊。', '哈哈哈！那就聊！你叫什麼名字？', '你還跟我算錢？好！我家的帳，就缺一個敢跟我算錢的人！'][i]); await a.say('me', '石田佐吉。'); await a.say(HIDE, '佐吉。跟我回長濱。茶，我請。'); a.aff(HIDE, 30); a.abil(i === 2 ? '政治' : '智力', 5); a.skill('茶道', 8);
     } },
     { id: 'm_tani', t: '算盤與將棋', y: [1577, 1, 1582, 12], k: 11, need: free, dead: gone(TANI), bg: 'bg_teahouse_jp', go: async function (a) {

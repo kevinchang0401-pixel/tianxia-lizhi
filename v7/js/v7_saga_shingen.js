@@ -44,7 +44,7 @@
       flag(a.s, 'kawanaka'); await a.say('', '上杉的兵在妻女山上坐了十天，一動也不動。聽說晚上還有人在彈琵琶。'); await a.say(KANSUKE, '像啄木鳥那樣。派一隊人繞到山後敲一敲，蟲就會自己跑到我們嘴邊來。');
       var i = await a.ask(['「就照你說的。」讓別動隊連夜上山', '「他也在看我們煮飯的煙。」把煙分成三天的量', '「信繁，你怎麼看？」'], '山下的霧，一點一點濃起來了。'); if (i === 2) { await a.say(NOBUSHIGE, '勘助說得對。只是……我想把鎧甲擦亮一點。明天，會有很多人看著。'); a.aff(NOBUSHIGE, 20); }
       await a.cg('sc_kawa', '天亮時霧散了。他們就在你面前，整支大軍，排得整整齊齊。山上，已經沒有人了。'); await a.say(KANSUKE, '……是在下的錯。主公，請坐著別動。在下去把時間買回來。');
-      var w = await a.fight({ n: i === 1 ? 5 : 6, lv: 4, name: '越後的先鋒', mates: mates(a.s, [NOBUSHIGE, MASAKAGE]) }); await a.say('', '陣幕忽然被劈開。一匹白馬衝了進來，馬上的人裹著白頭巾，三尺長的刀直直砍下來。');
+      var w = await a.fight({ n: i === 1 ? 5 : 6, lv: 4, name: '越後的先鋒', mates: mates(a.s, [NOBUSHIGE, MASAKAGE]) }); await a.cg('life_shingen_kawanakajima', '陣幕忽然被劈開。一匹白馬衝了進來，馬上的人裹著白頭巾，三尺長的刀直直砍下來。');
       var j = await a.ask(['坐著不動，用軍配接下來', '拔刀站起來', '「……你長得，跟我想的不一樣。」']), d = false; if (j === 1) { d = await a.duel(KEN); await a.say('', d ? '他的刀飛了出去。他看著你，竟然笑了，掉轉馬頭消失在煙塵裡。' : '你的刀斷了。旗本撲上來，他才勒馬離去。'); } else await a.say(j ? KEN : '', j ? '你也是。我以為你會更老一點。' : '一刀，兩刀，三刀。後來數軍配上的痕跡，有七道。'); a.fame(d ? 18 : 10);
       if (w) await a.say('', '別動隊從山上趕到，越後軍退了。勘助滿身是血，被人扶了回來，正在罵扶他的人走得太慢。'); else { a.dead(NOBUSHIGE); a.dead(KANSUKE); await a.say('', '別動隊終於趕到了。有人把信繁送了回來。他的鎧甲，擦得很亮。勘助沒有回來。'); await a.say('me', '……信繁。今天有很多人，看見你了。'); }
       a.abil(w ? '統御' : '魅力', 5); a.v().kawa = w ? 1 : 2; a.feat(w ? ['sg_k_kawa', '霧中的勝者', '在川中島保住了弟弟與軍師。'] : ['sg_k_kawa2', '八幡原', '與越後之龍打了一整天，誰也沒有贏。']);

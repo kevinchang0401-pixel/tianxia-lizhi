@@ -140,3 +140,4 @@
 - v8.09：`js/v7_dai.js` 大命（flags.dai）與家中評定（家臣的 `job`、flags.daiRep 覆命）；評定席上的銜接在 `v7_axis.js` 的 council／hostCouncil。
 - v8.10：`js/v7_mise.js` 支店・工坊（flags.mise、flags.fad）；貨號＋2000 是上等貨，行情仍由 `v7_roads.js` 計算，流行與改良加成走 `V7Mise.price`。
 - v8.11：`js/v7_takumi.js` 六張卡（窯場、茶席牽線、職人宅、南蠻商館、名醫宅、保鏢）；`flags.pax` 會擋住 `V7Roads` 的出兵，保鏢在 `V7Grid2.brawl` 加入我方。
+- v8.12：`js/v7_en.js`（人脈 `V7En.show(id)`、引薦、牽動、風聞、史書 `shi-card`；狀態 `flags.en`），資料 `data/v7_ties.json` 由 `tools/ties_data.py` 從 Gemini 的 CMD-259/260/261 產生。立繪重畫 90 張（CMD-267，`p/jp/sg_*.webp`、`p/cn/sk_133～135.webp`＋去背＋臉部），場面圖 `bg/life_*.webp`（CMD-268）接在各主角劇情的 `a.cg`。

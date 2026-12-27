@@ -10,7 +10,7 @@
 
   V7Saga.add('sg_107', [
     { id: 'c_hime', t: '姬若子', y: [1560, 1, 1561, 6], k: 41, need: lead, bg: 'bg_council_jp', go: async function (a) {
-      await a.say('', '二十二歲，還沒有上過戰場。你又白又高，不太說話，喜歡待在屋子裡。家臣在背後，叫你「姬若子」。'); await a.say('家臣', '長濱要開戰了。少主，還是在後面看著吧。'); await a.say('me', '……槍，要怎麼用？'); await a.say('家臣', '現在才問？！……眼睛看敵人的眼睛，一直往前刺就對了！'); await a.say('me', '那大將，應該站前面，還是後面？'); await a.say('家臣', '不要先跑，也不要先逃！'); var i = await a.ask(['「知道了。」走到最前面', '「眼睛嗎。」盯著敵人的眼睛', '「我有點怕。所以，我先去。」']);
+      await a.cg('life_motochika_sea', '二十二歲，還沒有上過戰場。你又白又高，不太說話，喜歡待在屋子裡。家臣在背後，叫你「姬若子」。'); await a.say('家臣', '長濱要開戰了。少主，還是在後面看著吧。'); await a.say('me', '……槍，要怎麼用？'); await a.say('家臣', '現在才問？！……眼睛看敵人的眼睛，一直往前刺就對了！'); await a.say('me', '那大將，應該站前面，還是後面？'); await a.say('家臣', '不要先跑，也不要先逃！'); var i = await a.ask(['「知道了。」走到最前面', '「眼睛嗎。」盯著敵人的眼睛', '「我有點怕。所以，我先去。」']);
       var w = await a.fight({ n: 3, lv: 2, name: '本山兵', mates: mates(a.s, [FUKU, KIRA]) }); await a.say('家臣', w ? ['……喂。那是，姬若子？', '他真的，一直看著眼睛，一直刺。沒有停下來。', '怕的人先衝進去了。我們，還站著幹什麼！'][i] : '少主！回來！……可是，他真的沒有先逃。'); await a.say('', '那天以後，他們改叫你「鬼若子」。你還是，不太說話。'); a.abil('武力', 7); a.skill('槍術', 12); a.fame(w ? 12 : 6); a.v().hime = 1; a.feat(['sg_c_hime', '姬若子', '問完槍要怎麼用，就走到了最前面。']);
     } },
     { id: 'c_chichi', t: '不穿喪服', y: [1560, 6, 1562, 6], k: 41, need: lead, bg: 'bg_shrine_jp', go: async function (a) {
@@ -34,7 +34,7 @@
       await a.say(MITSU, '我家的利三，是元親公夫人的哥哥。所以這件事，由我來引見。'); await a.say(NOBU, '元親？聽說過。不過，是無鳥之島的蝙蝠吧。'); await a.say('', '沒有鳥的地方，蝙蝠才能稱王。滿屋子的人，都看著你。'); var i = await a.ask(['「是。蓬萊宮裡，沒有寒冷的冬天。」', '「蝙蝠，是晚上飛的。」', '「我的孩子，請您賜一個字。」']); await a.say(NOBU, ['哦？（笑了）鄉下人，也懂得這種話。', '……（看了你一眼）有意思。那你晚上，小心飛。', '……信。信長的信。拿去。'][i]); await a.say(NOBU, '四國，打下多少，都是你的。'); await a.say(MITSU, '（送到門口，低聲）……這句話，請寫下來留著。'); a.aff(NOBU, 20); a.aff(MITSU, 30); if (alive(a.s, SON)) a.aff(SON, 20); a.abil('外交', 6); a.fame(5); a.v().bat = 1;
     } },
     { id: 'c_futa', t: '水桶的蓋子', y: [1578, 2, 1581, 12], k: 6, need: lead, bg: 'bg_shrine_jp', hint: '阿波的山上，有一座寺。', go: async function (a) {
-      await a.say('', '白地，四國的正中央。站在山上的寺裡，四個國都看得見。'); await a.say(MONK, '您想用土佐的蓋子，蓋住整個四國。那就像拿茶壺的蓋子，去蓋水桶。'); var i = await a.ask(['「我的蓋子，是名匠做的。總有一天蓋得住。」', '「……那，請和尚教我，蓋子怎麼變大？」', '「我只是，想讓他們不用再打仗。」']); await a.say(MONK, ['（嘆氣，倒茶）名匠，也有做壞的時候啊。', '……不會變大。不過，可以借別人的蓋子。', '（看了你很久）那句話，請你到最後都不要忘記。'][i]); var w = await a.fight({ n: 6, lv: 4, name: '三好軍', mates: mates(a.s, [TANI, HISA, KOSO]) }); a.abil(i === 0 ? '統御' : '智力', 5);
+      await a.cg('life_motochika_oko', '白地，四國的正中央。站在山上的寺裡，四個國都看得見。'); await a.say(MONK, '您想用土佐的蓋子，蓋住整個四國。那就像拿茶壺的蓋子，去蓋水桶。'); var i = await a.ask(['「我的蓋子，是名匠做的。總有一天蓋得住。」', '「……那，請和尚教我，蓋子怎麼變大？」', '「我只是，想讓他們不用再打仗。」']); await a.say(MONK, ['（嘆氣，倒茶）名匠，也有做壞的時候啊。', '……不會變大。不過，可以借別人的蓋子。', '（看了你很久）那句話，請你到最後都不要忘記。'][i]); var w = await a.fight({ n: 6, lv: 4, name: '三好軍', mates: mates(a.s, [TANI, HISA, KOSO]) }); a.abil(i === 0 ? '統御' : '智力', 5);
       if (w) { a.take([6]); await a.say(TANI, '阿波，拿下來了。……殿下，您在看什麼？'); await a.say('me', '水桶。'); a.fame(14); a.feat(['sg_c_futa', '水桶的蓋子', '從四國正中央的山上，走下了阿波。']); } else { await a.say(TANI, '三好那邊，還有人。……慢慢來吧。'); a.fame(-2); }
     } },
     { id: 'c_honno', t: '差一天', y: [1582, 7, 1582, 12], k: 41, need: lead, after: ['c_nobu'], bg: 'bg_council_jp', go: async function (a) {
