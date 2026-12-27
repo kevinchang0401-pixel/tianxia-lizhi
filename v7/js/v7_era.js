@@ -134,6 +134,6 @@
     load: load, attach: attach, init: init, on: on, year: yr0, build: build, sync: sync, off: off, affil: affil, due: due, child: child, can: can, rise: rise, rankAt: rankAt, alive: alive, fid: fid, heir: function (id) { return HEIR[id]; },
     span: function (s) { var id = hero(s); return on(s) && D.life[id] ? Math.max(dy(id), D.life[id].b + 55) : null; }, // 主角的大限：史實卒年，但至少活到 55 歲
     bio: bio, about: function (id) { return !!(D && D.life[id] && D.life[id].c); }, // 生卒年還沒對到公開資料
-    age: function (s, id) { return D && D.life[id] ? s.year - D.life[id].b : null; }, orig: function (id, n) { return base[id] ? base[id].n : n; }, get D() { return D; }, _dbg: { serve: serve, month: month, dy: dy, base: base }
+    age: function (s, id) { return D && D.life[id] ? s.year - D.life[id].b : null; }, tag0: function (id) { return base[id] ? base[id].t : ''; }, orig: function (id, n) { return base[id] ? base[id].n : n; }, get D() { return D; }, _dbg: { serve: serve, month: month, dy: dy, base: base }
   };
 })();

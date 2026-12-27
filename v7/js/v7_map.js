@@ -43,7 +43,7 @@
       var u = Q.shift(); if (dist[u] == null || u === b) break;
       K.roads.forEach(function (r) {
         var v = r[0] === u ? r[1] : r[1] === u ? r[0] : -1; if (v < 0 || !K.by[v]) return;
-        var d = dist[u] + r[3] * 4 + 2; if (dist[v] == null || d < dist[v]) { dist[v] = d; prev[v] = u; }
+        var d = dist[u] + Math.max(1, Math.round((r[3] * 4 + 2) * V7Rep.roadF(u, v))); if (dist[v] == null || d < dist[v]) { dist[v] = d; prev[v] = u; }
       });
     }
     if (dist[b] == null) return [null, []];
@@ -116,11 +116,11 @@
     var g = $('mp-layer'); if (!g) return; drawn = vb.slice(); tiles();
     var s = G.getState(), u = px(), far = u > 1.45, near = u < 0.62 && view === 'jp', h = landLayer(G.state, u), cur = curKuni(s), I = [], mx = vb[2] * 0.25 + 60 * u, my = vb[3] * 0.25 + 60 * u, big = Math.max(far ? 34 : 46, Math.min(104, 62 / Math.pow(u, 0.62))) * u;
     function inn(x, y) { return x > vb[0] - mx && x < vb[0] + vb[2] + mx && y > vb[1] - my && y < vb[1] + vb[3] + my; }
-    var rd = '', rs = '', ty = ''; K.roads.forEach(function (r) {
+    var rd = '', rs = '', rg = '', ty = ''; K.roads.forEach(function (r) {
       var a = K.by[r[0]], b = K.by[r[1]]; if (!a || !b) return;
       if (a.land !== b.land) { var pt = a.land === view ? a : b.land === view ? b : null, to = pt === a ? b : a; if (pt) I.push([pt.y - 12 * u, '<g class="mp-pt" data-k="kuni:' + pt.i + '" style="cursor:pointer">' + pic(view === 'cn' ? 'port_cn' : 'port_jp', pt.x + (view === 'cn' ? 58 : -58) * u, pt.y - 34 * u, 52 * u) + plate(pt.x + (view === 'cn' ? 58 : -58) * u, pt.y - 18 * u, u, 12, '往' + esc(to.n), '#3a8fd0') + '</g>']); return; }
-      if (a.land !== view) return; var d = roadD(way(a.i, b.i)); rd += d[0]; rs += d[1]; });
-    h += '<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="' + rd + '" stroke="#3a2410" stroke-opacity=".55" stroke-width="' + 5.4 * u + '"/><path d="' + rd + '" stroke="#f0dca8" stroke-opacity=".95" stroke-width="' + 2.8 * u + '"/><path d="' + rs + '" stroke="#fff" stroke-opacity=".8" stroke-width="' + 2.4 * u + '" stroke-dasharray="' + 2 * u + ' ' + 7 * u + '"/></g>';
+      if (a.land !== view) return; var d = roadD(way(a.i, b.i)); rd += d[0]; rs += d[1]; if (V7Rep.road(a.i, b.i)) rg += d[0]; });
+    h += '<g fill="none" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"><path d="' + rd + '" stroke="#3a2410" stroke-opacity=".55" stroke-width="' + 5.4 * u + '"/><path d="' + rd + '" stroke="#f0dca8" stroke-opacity=".95" stroke-width="' + 2.8 * u + '"/>' + (rg ? '<path d="' + rg + '" stroke="#6b4a1c" stroke-width="' + 7.4 * u + '"/><path d="' + rg + '" stroke="#fff6da" stroke-width="' + 4.4 * u + '"/>' : '') + '<path d="' + rs + '" stroke="#fff" stroke-opacity=".8" stroke-width="' + 2.4 * u + '" stroke-dasharray="' + 2 * u + ' ' + 7 * u + '"/></g>';
     /* 小地點：依重要程度排隊，擠在一起的改成一個小圓點，放大就會展開；地名也一樣，會疊住的先不寫 */
     var spots = [], LB = []; K.kuni.forEach(function (q) { if (q.land === view) spots.push([q.x, q.y, big * 0.5]); }); if (view === 'jp') Object.keys(D.castles).forEach(function (k) { spots.push([D.castles[k][0], D.castles[k][1], big * 0.36]); }); if (near) Object.keys(D.locations).forEach(function (k) { spots.push([D.locations[k][0], D.locations[k][1], big * 0.36]); });
     function lab(x, y, z, txt, col, on, pri, dk) { LB.push([pri, x, y, z, txt, col, on, dk]); }

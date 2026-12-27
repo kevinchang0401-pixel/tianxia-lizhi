@@ -53,7 +53,7 @@
   /* ---------- 傷害 ---------- */
   function terr(u) { if (B.kind !== 'field') return 1; var c = B.map[u.y][u.x]; if (T[u.type].ship) return 1; return u.type === '忍者' && NIN[c] ? NIN[c] : TR[c][2]; }
   function dmg(a, d, how, mult) { // how：hit 直接、shot 射擊
-    var Ta = T[a.type], Td = T[d.type], A = (0.5 + (a.統 + a.武) / 200) * (0.85 + a.lv * 0.06) * (how === 'shot' ? Ta.s : Ta.a) * terr(a) * (a.st.atk ? 1.25 : 1) * (1 + keyN(a.team) * 0.05), D = (0.5 + d.統 / 100) * Td.d * terr(d) * (d.st.def ? 1.35 : 1) * (d.st.fort ? 1.6 : 1);
+    var Ta = T[a.type], Td = T[d.type], A = (0.5 + (a.統 + a.武) / 200) * (0.85 + a.lv * 0.06) * (how === 'shot' ? Ta.s : Ta.a) * terr(a) * (a.st.atk ? 1.25 : 1) * (1 + keyN(a.team) * 0.05) * V7Ken.mul(a.team, a.type, how === 'shot' ? 's' : 'a'), D = (0.5 + d.統 / 100) * Td.d * terr(d) * (d.st.def ? 1.35 : 1) * (d.st.fort ? 1.6 : 1) * V7Ken.mul(d.team, d.type, 'd');
     if (how === 'shot') A *= windF(a, d); if (B.o.pow && Ta.gun && a.team === 'p') A *= 1.15; if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
     return Math.max(1, Math.round(a.sol * 0.15 * (0.5 + a.mor / 200) * A / D * rf(0.9, 1.1) * (mult || 1)));
   }
@@ -114,6 +114,7 @@
   }
   function order() { return units().sort(function (a, b) { return (b.統 + b.武 + T[b.type].mov * 6) - (a.統 + a.武 + T[a.type].mov * 6); }); }
   function battle(o) { // {kind,k,mine,en,role,name,confuse,traitor,wall,…} → Promise
+    V7Ken.begin(o); // 雙方的技術加成
     return new Promise(function (res) {
       B = { kind: o.kind, k: o.k, name: o.name, role: o.role, atk: o.role === 'atk' ? 'p' : 'e', o: o, log: [], u: [], fence: {}, round: 1, wx: o.wx || weather(), wind: rnd(4), traitor: o.traitor, res: res, over: null, turned: 0, cur: null, mode: 'move', npc: !!o.auto, fast: !!o.auto };
       B.u = o.mine.map(function (m, i) { return mk(m, 'p', i); }).concat(o.en.map(function (m, i) { m.type = m.type || o.typeOf(m.cid); return mk(m, 'e', i); })); if (o.confuse) B.u.forEach(function (u) { if (u.team === 'e') u.st.confuse = o.confuse; });

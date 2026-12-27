@@ -20,7 +20,7 @@
   function fame(s, n) { s.stats.名望 = clamp(s.stats.名望 + n, 0, 100); }
   function pay(s, n) { s.gold = Math.max(0, s.gold + n); }
   function rank(s) { return (s.career && s.career.rankLevel) || 0; }
-  function legDays(a, b) { var r = K().roads.find(function (r) { return (r[0] === a && r[1] === b) || (r[0] === b && r[1] === a); }); return r ? r[3] * 4 + 2 : 10; }
+  function legDays(a, b) { var r = K().roads.find(function (r) { return (r[0] === a && r[1] === b) || (r[0] === b && r[1] === a); }); return r ? Math.max(1, Math.round((r[3] * 4 + 2) * V7Rep.roadF(a, b))) : 10; }
   function arms(s) { return s.flags.arm || (s.flags.arm = []); }
   function lands(s, f) { return K().kuni.filter(function (q) { return V7Kuni.owner(s, q.i) === f; }).length; }
   function news(s, t) { var d = s.flags.dipl; if (d && d.log) { d.log.unshift(s.year + '年' + s.month + '月　' + t); if (d.log.length > 12) d.log.length = 12; } }
@@ -69,7 +69,7 @@
         var a = K().by[p[0]], b = K().by[p[1]]; if (!a || !b || a.land !== b.land) return; var f = V7Kuni.owner(s, a.i), o = V7Kuni.owner(s, b.i); if (f === o || f < 0) return;
         if (f === me && o === -1 || (o === -1 || o === me) && (dip.ally[f] || truce(s, f))) return; var w = 1;
         if (o === -1) w = clamp(0.35 - (dip.rel[f] || 0) / 80 + dip.infamy / 60, 0, 1.4); else if (o === me || f === me) w = 0.45; if (o === me && V7Kuni.capital(s, o) === b.i) w = 0.12;
-        P.push([w * Math.sqrt(lands(s, f) + 1), f, a.i, b.i]);
+        P.push([w * V7Rep.warW(s, f, o) * Math.sqrt(lands(s, f) + 1), f, a.i, b.i]);
       });
     });
     while (n-- > 0 && P.length) { var sum = P.reduce(function (t, x) { return t + x[0]; }, 0), t = Math.random() * sum, i = 0; while (i < P.length - 1 && (t -= P[i][0]) > 0) i++; raise(s, P[i][1], P[i][2], P[i][3]); }
