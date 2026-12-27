@@ -95,7 +95,7 @@
     if (m.al >= 3) return caught(s, m); infPick(m); step(2);
   }
   function caught(s, m) {
-    var L = V7Kuni.garrison(s, m.kuni, 4), b = L[rnd(L.length)]; m.al = 1; infPick(m); if (!b) { m.st = 0; m.last = [0, '火把從四面圍上來，你跳進城壕才逃脫。']; if (m.prog < 100) m.prog = 0; step(3); return; }
+    var L = V7Kuni.troops(s, m.kuni, 4), b = L[rnd(L.length)]; m.al = 1; infPick(m); if (!b) { m.st = 0; m.last = [0, '火把從四面圍上來，你跳進城壕才逃脫。']; if (m.prog < 100) m.prog = 0; step(3); return; }
     hide(); V7Grid2.startDuel(G, R, { bId: b.id, done: function (won, flee) {
       var x = G.state.flags.meirei; if (!x) return;
       if (won) x.last = [1, '行跡敗露！' + b.name + '拔刀追來，被你擊退。守軍一時不敢上前。']; else if (flee) { x.st = Math.max(x.st >= 4 ? 4 : 0, x.st - 1); x.last = [0, b.name + '追了三條街，你總算甩掉了他，退回前一處。']; } else { x.st = x.st >= 4 ? 4 : 0; G.state.gold = Math.max(0, G.state.gold - 40); x.last = [0, '你被' + b.name + '拿下，花了 40 貫才贖身，得從頭來過。']; }

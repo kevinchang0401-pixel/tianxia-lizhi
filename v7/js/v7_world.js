@@ -62,6 +62,12 @@
     function near(c) { var h = kuniOf(c), a = affil(c); return a === f ? (h === k ? 0 : 1) : a == null && h === k ? 1 : a === myFac(s) && a !== f ? 9 : 2; }
     return L.map(function (c) { return [near(c), -((c.統御 || 0) + (c.武力 || 0)), c]; }).filter(function (x) { return x[0] < 9; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, n || 5).map(function (x) { return x[2]; });
   }
+  /* 一家能上戰場的人：只有這一家的武將；真的沒人，才找住在當地、沒有主家的人，最後由家主自己帶隊。
+     別家的武將一律不會出現（v8.21：原本人數不夠時會拿別國的名將來補） */
+  function troops(s, k, n, f) {
+    if (!K) return []; if (f == null) f = owner(s, k); var all = garrison(s, k, 999, f), L = all.filter(function (c) { return affil(c) === f; }); if (!L.length) L = all.filter(function (c) { return affil(c) == null && kuniOf(c) === k; });
+    if (!L.length && f >= 0 && K.fac[f]) { var c = chr(lordOf(f)); if (c && !taken(s, c.id)) L = [c]; } return L.slice(0, n || 5);
+  }
   function capital(s, f) { // 本城：家主出身的國若還在手上就用它，否則用第一個領國
     var own = K.kuni.filter(function (q) { return owner(s, q.i) === f; }); if (!own.length) return null;
     var c = chr(lordOf(f)), h = c ? kuniOf(c) : own[0].i; return own.some(function (q) { return q.i === h; }) ? h : own[0].i;
@@ -72,7 +78,7 @@
   window.V7Kuni = {
     syncDead: syncDead, myFac: myFac, lordFac: lordFac, affil: affil,
     bind: function (game) { G = game; V7Era.attach(game); var _g = Object.getPrototypeOf(game).getCharacterById; game.getCharacterById = function (id) { var c = _g.call(this, id) || grave[id]; if (c || !/^lord_/.test(String(id))) return c; var f = +String(id).slice(5), x = K && K.fac0[f]; return x ? { id: id, name: x.lord, tag: x.n + '/家主', 統御: 82, 武力: 78, 智力: 80, 政治: 80, 外交: 76, 魅力: 80, 技藝熟練: { 武藝: 70, 兵法: 70 } } : null; }; },
-    load: load, apply: function () { if (G && G.state) apply(G.state); }, get K() { return K; }, owner: owner, lordOf: lordOf, kuniOf: kuniOf, garrison: garrison, capital: capital, neighbors: neighbors, taken: taken, HOUSES: HOUSES, CASTLE: CASTLE
+    load: load, apply: function () { if (G && G.state) apply(G.state); }, get K() { return K; }, owner: owner, lordOf: lordOf, kuniOf: kuniOf, garrison: garrison, troops: troops, capital: capital, neighbors: neighbors, taken: taken, HOUSES: HOUSES, CASTLE: CASTLE
   };
   function cnSpr(c, lord) { var t = (c.tag || '') + c.name; return lord ? 'npc_cn_lord' : /道士|仙|方士|太平/.test(t) ? 'npc_cn_daoist' : Math.max(c.智力 || 0, c.政治 || 0) > (c.武力 || 0) + 8 ? 'npc_cn_scholar' : /俠|遊俠|刺客/.test(t) ? 'npc_cn_xia' : 'npc_cn_soldier'; }
   window.V7CnSpr = cnSpr;

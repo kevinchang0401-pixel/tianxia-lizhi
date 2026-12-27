@@ -89,7 +89,8 @@
     });
     var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; }).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); });
     var en = [], ne = Math.min(5, n + (diff >= 3 ? 1 : 0));
-    if (MENU.kuni != null && window.V7Kuni && V7Kuni.K) { var gs0 = V7Kuni.garrison(st, MENU.kuni, 5, role === 'def' ? MENU.foe : null).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); }); if (gs0.length) all = gs0.concat(all.filter(function (c) { return gs0.indexOf(c) < 0; })); map = Object.assign({}, map, { name: V7Kuni.K.by[MENU.kuni].castle }); }
+    if (MENU.kuni != null && window.V7Kuni && V7Kuni.K) { var gs0 = V7Kuni.troops(st, MENU.kuni, 5, role === 'def' ? MENU.foe : null).filter(function (c) { return !setup.some(function (s) { return s.cid === c.id; }); }); if (gs0.length) { all = gs0; ne = Math.min(ne, all.length); } map = Object.assign({}, map, { name: V7Kuni.K.by[MENU.kuni].castle }); }
+    else if (window.V7Kuni && V7Kuni.K) { var fs0 = {}; all.forEach(function (c) { var f = V7Kuni.affil(c); if (f != null && f !== V7Kuni.myFac(st)) (fs0[f] = fs0[f] || []).push(c); }); var big = Object.keys(fs0).filter(function (f) { return fs0[f].length >= ne; }); if (big.length) all = fs0[big[Math.floor(Math.random() * big.length)]]; } // 演練：對手出自同一家
     for (i = 0; i < ne; i++) {
       var t2 = charTroop(core, all[i].id, 'e', (role === 'def' ? 0.85 + diff * 0.14 : 0.6 + diff * 0.1)); t2.team = 'e'; t2.id = 'e_' + all[i].id;
       if (role === 'def') { var wsel = ['sw_01_ram', 'sw_04_trebuchet', 'sw_03_siege_tower', 'sw_02_ladder', 'sw_06_fire_cannon'][i]; t2.sw = DATA.sws.filter(function (w) { return w.id === wsel; })[0] || null; if (t2.sw) { t2.mov = t2.sw.move; t2.range = t2.sw.range; t2.sd = t2.sw.structureDmg; t2.swDef = t2.sw.defBonus; } }

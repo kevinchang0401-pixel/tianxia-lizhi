@@ -140,11 +140,11 @@
     hero.lv10 = hl; hero.sig = st.sp && st.sp.武藝 ? '無影一閃' : null;
     units.push(hero);
     var LD = {}; V7Kuni.K.fac.forEach(function (x, f) { LD[V7Kuni.lordOf(f)] = 1; }); if (st.career && st.career.lordId) LD[st.career.lordId] = 1; LD[V7Hero.cid()] = 1; // 各家當主不會陪你打山賊
-    var nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k); return c && sameWorld(c) && !LD[k]; }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
-    var all = (core.data.characters || []).filter(sameWorld).sort(function () { return Math.random() - 0.5; });
-    for (i = 0; i < all.length && pool.length < nA; i++) if (pool.indexOf(all[i].id) < 0 && !LD[all[i].id]) pool.push(all[i].id);
+    var myF = V7Kuni.myFac(st), nA = rankAllies(core), pool = Object.keys(st.affinity || {}).filter(function (k) { var c = core.getCharacterById(k), f = c && V7Kuni.affil(c); return c && sameWorld(c) && !LD[k] && (f == null || f === myF); }).sort(function (a, b) { return st.affinity[b] - st.affinity[a]; });
+    // 同伴只會是自己人：家臣 → 有交情的同僚或自由身 → 主家同僚。不拿別國武將湊數
+    pool = (((st.flags.ret || {}).list) || []).map(function (m) { return m.id; }).filter(function (k) { return core.getCharacterById(k) && !LD[k]; }).concat(pool); if (myF >= 0 && myF != null) V7Kuni.troops(st, V7Kuni.capital(st, myF) || 0, 12, myF).forEach(function (c) { if (!LD[c.id] && sameWorld(c) && V7Kuni.affil(c) === myF) pool.push(c.id); }); pool = pool.filter(function (k, j) { return pool.indexOf(k) === j; });
     pool.slice(0, nA).forEach(function (id) { units.push(charUnit(core, id, 'a')); });
-    var mult = 1 + Math.random(), nE = Math.max(2, Math.min(12, Math.round(units.length * mult)));
+    var C0 = Arena.castles[scen], mult = 1 + Math.random(), nE = Math.max(units.length > 1 || C0 ? 2 : 1, Math.min(12, Math.round(units.length * mult)));
     var C = Arena.castles[scen], gen = [];
     if (C) {
       gen.push({ name: C.boss, kind: 'yokai', wid: 'claw', img: C.bimg, hp: C.hp, atk: Math.round(C.atk * 0.95), boss: 1, lv: 8, def: 6, vkey: C.vkey });
@@ -242,7 +242,7 @@
       if (o.ally) L.push(Object.assign(mkUnit({ id: 'ally', name: o.ally, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 70, atk: 18, def: 0 }), { lv10: 3 }));
       (o.crew || []).forEach(function (n, i) { L.push(Object.assign(mkUnit({ id: 'crew' + i, name: n, side: 'a', wid: 'katana', img: '../assets/art2/troop/troop_ronin.webp', hp: 66, atk: 17, def: 0 }), { lv10: 3 })); });
       var yj = !o.solo && window.V7Takumi && V7Takumi.guard(core.state); if (yj) L.push(Object.assign(mkUnit({ id: 'yoj', name: yj.n, side: 'a', wid: 'katana', img: '../assets/art2/town/folk/' + yj.im + '.webp', hp: 60 + yj.lv * 7, atk: 14 + yj.lv * 2, def: 0 }), { lv10: yj.lv })); // 酒場請來的保鏢
-      (o.mates || []).forEach(function (id) { if (core.getCharacterById(id)) L.push(charUnit(core, id, 'a')); });
+      (o.mates || []).forEach(function (id) { if (core.getCharacterById(id) && !L.some(function (u) { return u.id === id; })) L.push(charUnit(core, id, 'a')); });
       for (i = 0; i < o.n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: o.name + (o.n > 1 ? i + 1 : ''), side: 'e', kind: 'human', wid: ew = o.cls === 'kunai' ? 'wp_shinobi' : wp[(i + rnd(3)) % 4], img: foePic(ew, i), hp: 62 + o.lv * 6 + rnd(12), atk: 15 + o.lv * 2.2, def: 0 }), { lv10: o.lv }));
       b.units = L; b.scen = 'duel'; b.duel = o; return play(core, render, b, o.title, o.scene || 'field', o.auto);
     });

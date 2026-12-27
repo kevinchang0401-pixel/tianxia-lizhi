@@ -33,9 +33,8 @@
   function open(k, role, foe, arm, cut, sub) {
     var s = G.state, C = s.flags.camp; if (C && !C.done) { show(); return; }
     var me = V7Kuni.myFac(s), own = V7Kuni.owner(s, k), ef = role === 'def' ? foe : own, lv = V7Axis.cmdRank(s), lord = (s.career && s.career.rankLevel >= 1);
-    var lent = lord ? 300 + lv * 150 + (role === 'def' ? 200 : 0) : 0, eg = V7Kuni.garrison(s, k, 8, role === 'def' ? foe : null).filter(function (c) { return V7Kuni.affil(c) === ef || V7Kuni.kuniOf(c) === k; });
+    var lent = lord ? 300 + lv * 150 + (role === 'def' ? 200 : 0) : 0, eg = V7Kuni.troops(s, k, 8, ef);
     var n = clamp(2 + Math.floor(lands(ef) / 2) + (V7Kuni.capital(s, ef) === k ? 1 : 0), 2, 5); eg = eg.slice(0, n);
-    if (!eg.length) eg = V7Kuni.garrison(s, k, 2, role === 'def' ? foe : null);
     var tot = 550 + eg.length * 230 + Math.min(900, lands(ef) * 70);
     C = s.flags.camp = { k: k, role: role, foe: ef, own: own, arm: arm || null, st: 'plan', cut: cut ? 1 : 0, sub: sub ? +sub : 0, flank: role === 'atk' && !sub ? V7Land.sub(s, k) : 0, day: 0, lent: lent, men: { own: 0, hire: 0 }, food: Math.ceil(((role === 'atk' ? V7Map.days(s.flags.kuni || 0, k) || 0 : 0) + 20) / 5) * 5, spy: 0, plan: 'none', log: [], cmd: [], n: V7Axis.cmdRank(s) >= 6 ? 5 : V7Axis.cmdRank(s) === 5 ? 4 : 3 , wall: 100, ef: 18 + rnd(20), tried: {},
       en: eg.map(function (c) { return { cid: c.id, w: 200 + (c.統御 || 50) * 4 }; }), taken: [] };
@@ -46,10 +45,10 @@
     note = ''; show();
   }
   function bestType(id) { var m = { 騎馬: '馬術', 鐵砲: '砲術', 忍者: '忍術' }, b = '足輕', v = 1, L = types(id); Object.keys(m).forEach(function (t) { var x = lv(id, m[t]); if (x > v && L.indexOf(t) >= 0) { v = x; b = t; } }); return b; }
-  function pool(C) { // 能帶的人：家臣 → 結義、深交 → 主家同僚
+  function pool(C) { // 能帶的人：家臣 → 結義、深交（自己人或沒有主家的）→ 主家同僚。替別家做事的朋友不會來
     var s = G.state, out = [], me = V7Kuni.myFac(s); function add(id) { if (id && chr(id) && out.indexOf(id) < 0 && !C.en.some(function (e) { return e.cid === id; }) && id !== V7Hero.cid()) out.push(id); }
     (((s.flags.ret || {}).list) || []).forEach(function (m) { add(m.id); });
-    Object.keys(s.affinity || {}).sort(function (a, b) { return s.affinity[b] - s.affinity[a]; }).forEach(function (id) { if (s.affinity[id] >= 45 && chr(id) && V7Kuni.affil(chr(id)) !== C.foe) add(id); });
+    Object.keys(s.affinity || {}).sort(function (a, b) { return s.affinity[b] - s.affinity[a]; }).forEach(function (id) { var c = chr(id); if (s.affinity[id] < 45 || !c) return; var f = V7Kuni.affil(c); if (f == null || f === me) add(id); });
     if (me != null && me >= 0) V7Kuni.garrison(s, V7Kuni.capital(s, me) || 0, 12, me).forEach(function (c) { if (V7Kuni.affil(c) === me && c.id !== V7Kuni.lordOf(me)) add(c.id); });
     if (out.length < C.n - 1) V7Kuni.garrison(s, C.role === 'def' ? C.k : (s.flags.kuni || 0), 12, me === -1 ? -1 : me).forEach(function (c) { if (V7Kuni.affil(c) == null) add(c.id); });
     return out.slice(0, 14);
@@ -232,7 +231,7 @@
   /* 從軍／助守：在別人的軍團裡當備隊大將，只能指揮自己這一隊 */
   async function serve(k, role, f, foe, o) { // o：自己帶的兵、士氣與副將
     o = o || {};
-    var s = G.state, G2 = function (g, n) { return V7Kuni.garrison(s, k, 14, g).filter(function (c) { return V7Kuni.affil(c) === g; }).slice(0, n); }, us = G2(f, 3), th = G2(foe, 3 + rnd(2)); if (!us.length) us = V7Kuni.garrison(s, k, 2, f); if (!th.length) th = V7Kuni.garrison(s, k, 2, foe);
+    var s = G.state, G2 = function (g, n) { return V7Kuni.garrison(s, k, 14, g).filter(function (c) { return V7Kuni.affil(c) === g; }).slice(0, n); }, us = G2(f, 3), th = G2(foe, 3 + rnd(2)); if (!us.length) us = V7Kuni.troops(s, k, 2, f); if (!th.length) th = V7Kuni.troops(s, k, 2, foe);
     us = us.filter(function (c) { return !th.includes(c); }); if (!us.length || !th.length) return null; var field = Math.random() < 0.6, my = o.men || 250 + V7Axis.cmdRank(s) * 90;
 var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle + '　你只指揮自己的備隊，其他隊伍聽軍團長' + us[0].name + '的號令');
     var U = unitsFrom(us, 430); U.splice(1, 0, { cid: 'player', type: bestType('player'), sol: my, max: my, mor: o.mor || 100 });
@@ -241,7 +240,7 @@ var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle 
   }
   /* 運糧：護送荷馱隊穿過圍城軍，送進城就解圍 */
   async function supply(k, f, foe) {
-    var s = G.state, me = V7Hero.cid(), us = V7Kuni.garrison(s, k, 14, f).filter(function (c) { return V7Kuni.affil(c) === f && c.id !== me; }).slice(0, 2), th = V7Kuni.garrison(s, k, 14, foe).filter(function (c) { return V7Kuni.affil(c) === foe; }).slice(0, 3); if (!th.length) th = V7Kuni.garrison(s, k, 2, foe); us = us.filter(function (c) { return !th.includes(c); }); var my = 320 + V7Axis.cmdRank(s) * 90, A = arena('運糧：把兵糧送進' + K().by[k].castle);
+    var s = G.state, me = V7Hero.cid(), us = V7Kuni.garrison(s, k, 14, f).filter(function (c) { return V7Kuni.affil(c) === f && c.id !== me; }).slice(0, 2), th = V7Kuni.garrison(s, k, 14, foe).filter(function (c) { return V7Kuni.affil(c) === foe; }).slice(0, 3); if (!th.length) th = V7Kuni.troops(s, k, 2, foe); us = us.filter(function (c) { return !th.includes(c); }); var my = 320 + V7Axis.cmdRank(s) * 90, A = arena('運糧：把兵糧送進' + K().by[k].castle);
     var U = [{ cid: 'player', type: bestType('player'), sol: my, max: my, mor: 100 }, { cid: 'player', n: '荷馱', cart: 1, type: '足輕', sol: 260, max: 260, mor: 100, ab: { 統: 50, 武: 40, 智: 40 } }].concat(unitsFrom(us, 360));
     var r = await V7War.battle({ kind: 'field', cart: 1, k: k, ter: K().by[k].ter, role: 'atk', foe: foe, name: K().by[k].n + '運糧', box: A.box, mine: U, en: unitsFrom(th, 360), typeOf: bestType, pass: function () {}, aid: function () { return []; }, relief: function () { return []; } }); A.close(); if (window.V7Life) V7Life.tire(G.state, 18); return r;
   }
