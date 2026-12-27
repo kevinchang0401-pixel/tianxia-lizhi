@@ -61,3 +61,10 @@ json.dump({'t': ties, 'n': names, 'e': events}, open(os.path.join(D, 'v7_ties.js
 print('關係', len(ties), '稱號', sum(map(len, names.values())), '大事', len(events), '剔除', len(drop))
 for d in drop:
     print(' ', *d)
+
+# 有女性的手足不寫成「兄弟」
+_F = {('sg_001', 'sg_007'): '兄妹', ('sg_062', 'sg_069'): '姊弟', ('sg_366', 'sg_367'): '姊弟', ('sg_021', 'sg_048'): '姊妹'}
+_p = os.path.join(D, 'v7_ties.json'); _s = open(_p, encoding='utf-8').read()
+for (_a, _b), _t in _F.items():
+    _s = re.sub(r'(\[\s*"(?:%s|%s)",\s*"(?:%s|%s)",\s*)"兄弟"' % (_a, _b, _a, _b), r'\1"%s"' % _t, _s)
+open(_p, 'w', encoding='utf-8').write(_s)
