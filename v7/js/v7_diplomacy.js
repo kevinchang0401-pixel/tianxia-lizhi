@@ -59,7 +59,14 @@
       return { ok: false };
     }, 0);
     lastMsg = res && res.message || '';
-    R();
+    R(); if (res && res.ok) audience(f, lastMsg);
+  }
+  function audience(f, msg) { // v8.37 上門拜見：看得到兩邊的人和結果
+    var old = $('dp-au'); if (old) old.remove(); var lid = V7Kuni.lordOf(f), l = lid && G.getCharacterById(lid), o = document.createElement('div'); o.id = 'dp-au';
+    var fig = function (src, n, side) { return '<figure style="position:absolute;bottom:30%;' + side + ':4%;width:42%;margin:0;text-align:center"><img src="' + esc(V7Pic.cut(src || '../assets/art2/hero/m_samurai_sengoku.webp')) + '" alt="" style="width:100%;height:34vh;object-fit:contain;object-position:bottom"><figcaption style="font-size:17px;color:#f6e7b8">' + esc(n) + '</figcaption></figure>'; };
+    o.style.cssText = 'position:fixed;inset:0;z-index:90;background:linear-gradient(rgba(20,12,6,.35),rgba(20,12,6,.85)),url(../assets/art2/bg/bg_council_jp.webp) center/cover';
+    o.innerHTML = fig(V7Axis.face(V7Hero.cid()), V7Hero.name() + '（使者）', 'left') + fig(lid && V7Axis.face(lid), l && l.name || K.fac[f].n, 'right') + '<div style="position:absolute;left:5%;right:5%;bottom:8%;background:#fff8e6;color:#222;border:3px solid #8a5a2a;border-radius:10px;padding:14px;font-size:17px;text-align:center">' + esc(msg) + '<br><button style="margin-top:8px;padding:8px 28px;font-size:16px">告退</button></div>';
+    o.querySelector('button').onclick = function () { o.remove(); }; document.body.appendChild(o);
   }
   var showFar = false;
   function draw() {

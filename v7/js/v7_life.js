@@ -75,7 +75,18 @@
     b.innerHTML = h; b.querySelectorAll('[data-lc]').forEach(function (e) { e.onclick = function () { var c = all().filter(function (x) { return x.id === e.dataset.lc; })[0]; act('ryu', function (st) { learn(st, c); var T2 = teach(o, k), n = T2.filter(function (x) { return cards(st)[x.id]; }).length, t = '師範傳下「' + c.n + '」。'; if (n >= T2.length * 0.6 && !(st.flags.inka || {})[k]) { st.flags.inka = st.flags.inka || {}; st.flags.inka[k] = 1; fame(st, 5); t += '並授予' + o.n + '印可狀！名望 +5。'; } return { ok: true, message: t }; }, 10); }; });
     b.querySelectorAll('[data-y]').forEach(function (e) { e.onclick = function () { ryAct(e.dataset.y, k, o, m, r); }; });
   }
+  function sparShow(master, then) { // v8.37 稽古：兩人在道場一招一招對練
+    if ($('hm-ov')) return; var o = document.createElement('div'); o.id = 'hm-ov'; homeCss(); o.style.cssText = 'background:linear-gradient(#3a2a18 0 62%,#8a6a3e 62%);overflow:hidden';
+    var P = function (a) { return '../assets/act/sengoku_samurai_' + a + '.webp'; }, fig = function (side, n) { return '<figure style="position:absolute;bottom:26%;' + side + ':6%;width:44%;margin:0;text-align:center;font-size:18px;transition:transform .18s"><img src="' + P('idle') + '" alt="" style="width:100%;' + (side === 'right' ? 'transform:scaleX(-1)' : '') + '"><figcaption>' + esc(n) + '</figcaption></figure>'; };
+    o.innerHTML = '<b style="position:absolute;top:12%"></b>' + fig('left', V7Hero.name()) + fig('right', master); document.body.appendChild(o); var F = o.querySelectorAll('figure'), n = 0;
+    ['attack', 'hit'].forEach(function (a) { new Image().src = P(a); });
+    var t = setInterval(function () { n++; var who = n % 2; [0, 1].forEach(function (i) { var hit = i !== who; F[i].querySelector('img').src = P(hit ? (n % 3 ? 'idle' : 'hit') : 'attack'); F[i].style.transform = hit ? 'none' : 'translateX(' + (i ? -16 : 16) + '%)'; }); o.firstChild.textContent = '稽古　第 ' + Math.ceil(n / 2) + ' 日'; if (n >= 10) { clearInterval(t); setTimeout(function () { o.remove(); then(); }, 300); } }, 360);
+  }
   function ryAct(y, k, o, m, r) {
+    if (y === 'spar' && free() && !G.state.flags.sick && vit(G.state) >= 15) return sparShow(m.name, function () { ryDo(y, k, o, m, r); });
+    ryDo(y, k, o, m, r);
+  }
+  function ryDo(y, k, o, m, r) {
     if (y === 'spar') return act('ryu', function (s) { if (s.flags.sick) return { ok: false, message: '病著呢，師範要你回去躺好。' }; if (vit(s) < 15) return { ok: false, message: '累得抬不起手，先休養。' }; tire(s, 10); var q = ry(s, k), g = 5 + Math.round(ab(s, '魅力') / 20); q.a = cl(q.a + g, 0, 100); up(s, CK[o.cls], 2); if (s.abil && Math.random() < 0.3) s.abil.武力 = cl(s.abil.武力 + 1, 0, 100); return { ok: true, message: '與' + m.name + '對練五日。' + CK[o.cls] + ' +2、交情 +' + g + '、體力 −10。' }; }, 5);
     if (y === 'enter') return act('ryu', function (s) { ry(s, k).in = 1; return { ok: true, message: m.name + '點頭：「從今天起，你是' + o.n + '的弟子。」' }; }, 1);
     if (y === 'shinan') return act('ryu', function (s) { var f = V7Kuni.owner(s, k); if (Math.random() < 0.3 + s.stats.名望 / 200) { s.flags.shinan = f; return { ok: true, message: K().fac[f].n + '聘你為兵法指南役，每月 20 貫。' }; } return { ok: true, message: '對方說要再想想。' }; }, 5);
