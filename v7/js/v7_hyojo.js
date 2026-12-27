@@ -75,7 +75,7 @@
   var TQ = [];
   function toast(t) { if (TQ[TQ.length - 1] !== t) TQ.push(t); if (TQ.length > 12) TQ.splice(0, TQ.length - 12); pump(); }
   function pump() {
-    var box = $('hj-tb'); if (!box) { box = document.createElement('div'); box.id = 'hj-tb'; box.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:8000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:88vw'; document.body.appendChild(box); }
+    var box = $('hj-tb'); if (!box) { box = document.createElement('div'); box.id = 'hj-tb'; box.style.cssText = 'position:fixed;left:50%;' + (innerWidth < 700 ? 'bottom:72px;' : 'top:64px;') + 'transform:translateX(-50%);z-index:8000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:88vw'; document.body.appendChild(box); }
     while (TQ.length && box.children.length < 3) { var d = document.createElement('div'); d.className = 'hj-toast'; d.style.cssText = 'background:#2a1c05f0;color:#ffe9b0;border:1px solid #d9b45a;border-radius:8px;padding:6px 16px;font:700 15px/1.45 "Microsoft JhengHei",sans-serif;white-space:pre-line;text-align:center;transition:opacity .4s'; d.textContent = TQ.shift(); box.appendChild(d); (function (d) { var ms = TQ.length > 2 ? 1500 : 2400; setTimeout(function () { d.style.opacity = 0; }, ms); setTimeout(function () { d.remove(); pump(); }, ms + 420); })(d); }
   }
   function propose() {
