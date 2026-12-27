@@ -267,6 +267,18 @@
     if (a === 'act_bond') h += '<p>拜訪對象：<select id="tw-npc">' + (function (ids) { return ids.length ? ids.map(function (id) { var c = G.getCharacterById(id); return '<option value="' + id + '">' + esc(c ? c.name : id) + '（好感 ' + s.affinity[id] + '）</option>'; }).join('') : '<option value="">（這裡還沒結識的人）</option>'; })(window.V7World.filterIds(Object.keys(s.affinity))) + '</select></p>';
     return h + '<button class="btn-primary" id="tw-do"' + (s.pendingEventId || s.ending ? ' disabled' : '') + '>執行（10 日）</button>';
   }
+  /* v8.36 出門做事十日：看得到人在路上走、日子一天天過 */
+  function outing(a, then) {
+    var s = G.getState(); if (s.pendingEventId || s.ending || $('tw-go')) return then();
+    if (!$('tw-go-css')) { var c = document.createElement('style'); c.id = 'tw-go-css'; c.textContent = '#tw-go{position:fixed;inset:0;z-index:90;overflow:hidden;background:linear-gradient(#cfe0e8 0 52%,#b69a68 52% 62%,#8c734a 62%)}#tw-go h3{position:absolute;top:12%;left:0;right:0;text-align:center;margin:0;font-size:28px;color:#333}#tw-go .d{position:absolute;top:21%;left:15%;width:70%;height:10px;background:#fff8;border-radius:5px;overflow:hidden}#tw-go .d i{display:block;height:100%;width:0;background:#0047AB}#tw-go .pl{position:absolute;top:44%;font-size:17px;background:#fff8e6;border:2px solid #5a4326;border-radius:8px;padding:4px 10px;color:#333}#tw-go .w{position:absolute;bottom:34%;width:128px;height:128px;background-size:500% 100%;animation:twgo .6s steps(5) infinite}#tw-go .g{position:absolute;bottom:33%;display:flex;gap:2px}@keyframes twgo{to{background-position:125% 0}}'; document.head.appendChild(c); }
+    var T = { act_trade: ['買賣十日', '清洲城下', '津島湊', 'npc_merchant', ['rice', 'silk', 'salt']], act_train: ['修行十日', '屋敷', '道場', 'hero_male', []], act_bond: ['登門拜訪', '宿舍', '對方屋敷', 'hero_male', ['jar']] }[a] || ['奔走十日', '町內', '町外', 'hero_male', []];
+    var hn = G.getLocationById(s.locationId), o = document.createElement('div'); o.id = 'tw-go';
+    var spr = 'url(../assets/art2/town/sprites/' + T[3] + '.webp)';
+    o.innerHTML = '<h3></h3><div class="d"><i></i></div><div class="pl" style="left:4%">' + esc(a === 'act_trade' && hn ? hn.name : T[1]) + '</div><div class="pl" style="right:4%">' + T[2] + '</div><div class="g">' + T[4].map(function (k) { return window.V7Ico ? V7Ico.svg(k, 30) : ''; }).join('') + '</div><div class="w" style="background-image:' + spr + '"></div>';
+    document.body.appendChild(o);
+    var n = 0, w = o.querySelector('.w'), g = o.querySelector('.g'), span = Math.max(0, o.clientWidth - 140);
+    var t = setInterval(function () { n++; var back = n > 10, x = (back ? (20 - n) : n) / 10 * span; w.style.left = x + 'px'; w.style.transform = back ? 'scaleX(-1)' : ''; g.style.left = (x + (back ? 120 : -60)) + 'px'; o.firstChild.textContent = T[0] + '　第 ' + Math.ceil(n / 2) + ' 日'; o.querySelector('.d i').style.width = n * 5 + '%'; if (n >= 20) { clearInterval(t); setTimeout(function () { o.remove(); then(); }, 200); } }, 160);
+  }
   function wireAct(body, a) {
     var b = $('tw-do'); if (!b) return;
     b.onclick = function () {
@@ -277,9 +289,10 @@
           if (s.abil) s.abil[k] = Math.min(100, (s.abil[k] || 0) + 1); s.flags.vit = 100; s.flags.sick = 0; return { ok: true, message: '靜養十日，精神煥發。' + k + ' +1。' };
         }, 1);
       } else if (a === 'act_bond' && !($('tw-npc') && $('tw-npc').value)) { r = { ok: false, message: '這裡還沒有結識的人。先到各家店裡找名人搭話，結識後就能拜訪。' };
-      } else { var sel = $('tw-npc'); r = G.performAction(a, sel ? sel.value : null); }
-      if (mm && r) mm.textContent = r.message || r.summary || (r.log && (r.log.message || r.log)) || (r.ok ? '完成。' : ''); R();
+      } else { var sel = $('tw-npc'), who2 = sel ? sel.value : null; outing(a, function () { done(G.performAction(a, who2)); }); return; }
+      done(r);
     };
+    function done(r) { var mm = $('tw-msg'); if (mm && r) mm.textContent = r.message || r.summary || (r.log && (r.log.message || r.log)) || (r.ok ? '完成。' : ''); R(); }
   }
 
   /* ---------- 殼層 ---------- */
