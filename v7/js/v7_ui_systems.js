@@ -94,7 +94,7 @@
       ]);
     });
     var s2 = shelf(box, '武具');
-    cs.listShopEquipment().filter(function (it) { return (st.inventory || []).indexOf(it.id) < 0; })
+    cs.listShopEquipment().filter(function (it) { return (st.inventory || []).indexOf(it.id) < 0 && V7Kit.sold(st, it.id); })
       .sort(function (a, b) { return (a['價格'] || 0) - (b['價格'] || 0); }).filter(function (it) { return (it['價格'] || 0) <= Math.max(st.gold, 200) * 1.5; }).slice(0, 6)
       .forEach(function (it) {
         ware(s2, V7Ico.of(it.name, 64, it['部位']), esc(it.name), esc(it['部位']) + '・' + esc(it.rarity) + (it['基本值'] ? '　+' + it['基本值'] : '') + '<br><b>' + (it['價格'] || 0) + '</b> 貫', [btn('購入', function () { run(function (s) { return cs.buyEquipment(s, it.id); }, 0); })], 'ra-' + it.rarity);

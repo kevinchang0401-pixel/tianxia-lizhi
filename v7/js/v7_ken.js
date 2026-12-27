@@ -65,7 +65,17 @@
     taiping: ['太平符水', '黃巾', 'farm', 1, { men: 70, mor: 6 }, '每月兵力 +70、士氣 +6', '喝下去有沒有用不知道，來的人是真的多。'],
     toko: ['藤甲', '南蠻', 'foot', 1, { foot: { d: .2 } }, '足輕防禦 +20%', '桐油浸過九遍，刀砍上去會彈開。']
   };
-  var NB = { saddle: ['西洋馬具', { horse: { d: .06 } }, '騎馬防禦 +6%', 500], culv: ['紅夷大砲', { cannon: { s: .16 } }, '大筒 +16%', 900], star: ['稜堡', { def: 160 }, '全領防衛力 +160', 800] };
+  /* 南蠻技術：[名, 效果, 說明, 錢, 商館要的交情, 前提線, 前提階, 一句話] */
+  var NB = {
+    saddle: ['西洋馬具', { horse: { d: .06 } }, '騎馬防禦 +6%', 300, 50, '', 0, '鞍上多了一個角，腳下多了一對鐵環。'],
+    lens: ['遠眼鏡', { foot: { s: .06 }, gun: { s: .06 }, mor: 2 }, '放箭與鐵砲 +6%、士氣 +2', 350, 80, '', 0, '對面旗上破了幾個洞，都數得出來。'],
+    press: ['活字印書', { gold: .04 }, '研發日數 −12%、商業 +4%', 400, 100, 'coin', 1, '一天印的字，比三個抄經僧一年寫的還多。'],
+    sail: ['南蠻帆', { ship: { a: .06, s: .06, d: .06 } }, '船隊攻防各 +6%', 450, 120, 'ship', 1, '逆著風，船居然也能往前走。'],
+    star: ['稜堡', { def: 160 }, '全領防衛力 +160', 600, 150, 'wall', 2, '牆角像星星一樣伸出去，沒有一處是死角。'],
+    culv: ['紅夷大砲', { cannon: { s: .16 }, wall: 6 }, '大筒 +16%、攻城敵牆 −6', 700, 200, 'siege', 2, '試放那天，三里外的狗都不叫了。']
+  };
+  /* 南蠻船每季想收的貨：[名, 認哪些特產] */
+  var WANT = [['布帛', /絹|織|綾|錦|繡|紈|絣|布|友禪|木棉|藍|苧|象牙/], ['陶瓷', /燒|瓷|陶/], ['工藝', /刀|漆|塗|象嵌|勾玉|杓|冶|石|紙|墨/], ['金鐵', /金|鐵|砲|馬|皮/], ['茶酒與藥', /茶|酒|藥|參|糖|柑|橘|香|米/]];
   var NEED = [null, { g: 150, d: 60, l: 1, k: 1 }, { g: 320, d: 100, l: 2, k: 2 }, { g: 650, d: 150, l: 4, k: 3 }], UN = { g: 900, d: 200, l: 5, k: 3 };
   var ALIAS = { 織田: '織田家', 豐臣: '豐臣家', 羽柴家: '豐臣家', 德川: '德川家', 松平家: '德川家', 井伊家: '德川家', 真田: '真田家', 長尾家: '上杉家', 足利家: '足利幕府', 幕府: '足利幕府', 九鬼: '九鬼水軍', 大友: '大友家', 立花家: '大友家', 立花: '大友家', 龍造寺: '龍造寺家', 鍋島: '龍造寺家', 大三島: '村上水軍', 前田家: '織田家', 明智: '織田家', 淺井: '淺井家', 黑田家: '豐臣家', 黑田: '豐臣家', 能島: '村上水軍', 吉川家: '毛利家' };
   function norm(n) { return ALIAS[n] || n; }
@@ -119,7 +129,7 @@
   function idle(s, id) { return id === 'player' ? !jobs(s).some(function (t) { return t.lead === 'player'; }) : !X().busy(s, id); }
   function can(s, S) { return staff(s).filter(function (id) { return idle(s, id) && !fit(s, S, id); }).sort(function (a, b) { return sk(b, S.sk) + ab(b, '智力') - sk(a, S.sk) - ab(a, '智力'); }); }
   function help(s, S, lead) { return staff(s).filter(function (id) { return id !== lead && id !== 'player' && idle(s, id) && (!S.u || own(id, S.id)) && apt(id, S.sk) >= 1; }).slice(0, 2); }
-  function days(s, S, lead) { return Math.max(20, Math.round(S.d * (1.35 - (sk(lead, S.sk) + ab(lead, '智力')) / 300) * (1 - help(s, S, lead).length * 0.1) * (1 - Math.min(0.3, acad(s) * 0.03)) * (V7Shu.any(s, 'ter') ? 0.85 : 1))); }
+  function days(s, S, lead) { return Math.max(20, Math.round(S.d * (1.35 - (sk(lead, S.sk) + ab(lead, '智力')) / 300) * (1 - help(s, S, lead).length * 0.1) * (1 - Math.min(0.3, acad(s) * 0.03)) * (V7Shu.any(s, 'ter') ? 0.85 : 1) * (F(s).x.press ? 0.88 : 1))); }
   function why(s, S) { var J = jobs(s); if (S.got) return '已完成'; if (J.some(function (t) { return t.id === S.id; })) return '研究中'; if (S.pre) return S.pre; if (acad(s) < S.l) return '學舍合計要 ' + S.l + ' 級（現在 ' + acad(s) + '）'; if (!can(s, S).length) return S.u ? '要有' + ownT(S.id) + '出身、' + S.sk + ' ' + aptN(S.k) + ' 的人' : '要有' + (LN[S.ln][3] ? sideT(LN[S.ln][3]) + '出身、' : '') + S.sk + ' ' + aptN(S.k) + ' 的人'; if (J.length >= slots(s)) return '人手都在忙（同時最多 ' + slots(s) + ' 項）'; if (s.gold < S.g) return '錢不夠（' + S.g + ' 貫）'; return ''; }
   function start(s, id, lead) {
     var S = spec(s, -1, id); if (why(s, S)) return; var C = can(s, S); if (C.indexOf(lead) < 0) lead = C[0]; var H = help(s, S, lead), d = days(s, S, lead); s.gold -= S.g;
@@ -143,6 +153,19 @@
   function swapL(s, f) { var give = [], take = []; Object.keys(LN).forEach(function (l) { var a = F(s).lv[l] || 0, b = lvOf(s, f, l); if (a > b) give.push(l); else if (b > a) take.push(l); }); return { give: give, take: take }; }
   function swap(s, f, l) { var W = swapL(s, f); if (W.take.indexOf(l) < 0 || !W.give.length || (F(s).sw[f] || 0) > absM(s)) return; F(s).lv[l] = (F(s).lv[l] || 0) + 1; var g = W.give[0], o = L(s, f); o.lv[g] = (o.lv[g] || 0) + 1; F(s).sw[f] = absM(s) + 6; var r = X().dip(s).rel; r[f] = cl((r[f] || 0) + 4, -100, 100); G._pushLog('【研發】與' + fn(f) + '交換技術：得到「' + LN[l][4][F(s).lv[l] - 1] + '」，教給對方「' + LN[g][0] + '」。'); V7Hyojo.toast('得到「' + LN[l][4][F(s).lv[l] - 1] + '」'); }
   function south(s) { return X().conq(s).some(function (k) { return [42, 43, 5, 39, 44].indexOf(k) >= 0; }) || V7Nobu.pol(s, 'nan') > 0; }
+
+  function qt(s) { return s.year * 4 + Math.floor((s.month - 1) / 3); }
+  function wantN(s) { return WANT[hash('nb' + qt(s)) % WANT.length]; }
+  function sail(s) { return V7Era.on(s) && s.year < 1543 ? 0 : 1; }
+  function goods(s, k) { var g = String(K().by[k].sp || '').split('、'), w = wantN(s), hit = g.filter(function (x) { return w[1].test(x); })[0], tl = (s.flags.toku || {})[k] || 0; return { n: hit || g[0], w: !!hit, p: 12 + tl * 6 + (hit ? 10 : 0), g: 45 + tl * 35 + (hit ? 40 : 0) }; }
+  function sold(s, k) { return ((F(s).ns || {})[k] || 0) === qt(s); }
+  function sell(s, k) { if (!south(s) || !sail(s) || sold(s, k) || s.gold < 50 || X().conq(s).indexOf(k) < 0) return 0; var o = goods(s, k), f = F(s); s.gold += o.g - 50; (f.ns = f.ns || {})[k] = qt(s); f.np = (f.np || 0) + o.p; G._pushLog('【南蠻船】' + K().by[k].n + '的' + o.n + '裝上船，進帳 ' + o.g + ' 貫，商館交情 +' + o.p + '。'); return 1; }
+  function nbWhy(s, x) { var n = NB[x]; return n[5] && lvOf(s, -1, n[5]) < n[6] ? '要先有「' + LN[n[5]][4][n[6] - 1] + '」' : (F(s).np || 0) < n[4] ? '商館交情要 ' + n[4] : s.gold < n[3] ? '錢不夠' : ''; }
+  function nbView(s) {
+    if (!sail(s)) return '<p>海的那一頭還沒有南蠻船來。</p>'; if (!south(s)) return '<p>領地裡有南蠻船靠岸的國（豐後、肥前、薩摩、長門、肥後），或施行「南蠻交易」，才做得成南蠻生意。</p>'; var C = X().conq(s), w = wantN(s), L = C.filter(function (k) { return !sold(s, k); });
+    return '<p>商館交情 <b>' + (F(s).np || 0) + '</b>　這一季船長想收 <b>' + w[0] + '</b><br><small>每國每季可以賣一船特產，備貨 50 貫。特產改良過、或正好是船長想要的，交情漲得多。</small></p><p>' + (L.length ? L.slice(0, 8).map(function (k) { var o = goods(s, k); return btn('ship|' + k, K().by[k].n + '的' + o.n + (o.w ? '★' : '') + '（賣 ' + o.g + ' 貫、交情 +' + o.p + '）', s.gold < 50); }).join(' ') + (L.length > 1 ? ' ' + btn('ship|all', '全部裝船（' + L.length + ' 國）', s.gold < 50 * L.length) : '') : '這一季的貨都上船了，下一季再來。') + '</p><div class="nb-g">' +
+      Object.keys(NB).map(function (x) { var n = NB[x], y = nbWhy(s, x); return '<div class="nb-c' + (F(s).x[x] ? ' on' : '') + '"><b>' + n[0] + '</b><br><small>' + n[2] + '</small><br>' + (F(s).x[x] ? '<span class="kn-ok">已學會</span>' : btn('nb|' + x, '請商館傳授（' + n[3] + ' 貫）', y) + (y ? '<br><small class="kn-no">' + y + '</small>' : '')) + '</div>'; }).join('') + '</div>';
+  }
 
   /* ---------- 畫面 ---------- */
   function face(id) { var u = id === 'player' ? V7Hero.img() : V7Axis.face(id); return u ? V7Pic.face(u, 46, 46, { cls: 'nb-pf' }) : '<span class="nb-fc">' + esc(nm(id).slice(0, 1)) + '</span>'; }
@@ -170,7 +193,7 @@
     if (B.length) h += '<details' + (ui.all ? ' open' : '') + '><summary data-ken="all">家中沒有原屬的人（' + B.length + ' 項）</summary><div class="nb-g">' + B.map(function (u) { return cell(s, u, '', -1); }).join('') + '</div></details>';
     if (m) {
       var D = X().dip(s), al = Object.keys(D.ally || {}).map(Number).filter(function (x) { return D.ally[x] && lands(s, x); }); h += '<h3>同盟交換</h3>' + (al.length ? al.map(function (x) { var W = swapL(s, x), t = (F(s).sw[x] || 0) - absM(s); return '<div class="nb-c"><b>' + esc(fn(x)) + '</b>　' + (t > 0 ? '剛交換過，' + t + ' 個月後再談' : !W.take.length ? '對方沒有你缺的技術' : !W.give.length ? '你沒有對方想要的技術' : '想學：' + W.take.map(function (l) { return btn('sw|' + x + '|' + l, LN[l][4][F(s).lv[l] || 0]); }).join(' ')) + '</div>'; }).join('') : '<p>和別家同盟後，可以拿共通技術互換。獨門技術不外傳。</p>');
-      h += '<h3>南蠻傳授</h3>' + (south(s) ? '<div class="nb-g">' + Object.keys(NB).map(function (x) { var n = NB[x]; return '<div class="nb-c' + (F(s).x[x] ? ' on' : '') + '"><b>' + n[0] + '</b><br><small>' + n[2] + '</small><br>' + (F(s).x[x] ? '<span class="kn-ok">已學會</span>' : btn('nb|' + x, '請南蠻人指點（' + n[3] + ' 貫）', s.gold < n[3])) + '</div>'; }).join('') + '</div>' : '<p>領地裡有南蠻船靠岸的國（豐後、肥前、薩摩、長門、肥後），或施行「南蠻交易」，才請得到南蠻工匠。</p>');
+      h += '<h3>南蠻貿易</h3>' + nbView(s);
     }
     return h;
   }
@@ -178,7 +201,8 @@
   function act(a) {
     var s = G.state; a = a.split('|'); if (a[0] === 'all') { ui.all = !ui.all; return; }
     if (a[0] === 'go') start(s, a[1], ui.who[a[1]]); else if (a[0] === 'aid') aid(s, a[1]); else if (a[0] === 'sw') swap(s, +a[1], a[2]);
-    else if (a[0] === 'nb') { var n = NB[a[1]]; if (F(s).x[a[1]] || s.gold < n[3] || !south(s)) return; s.gold -= n[3]; F(s).x[a[1]] = 1; G._pushLog('【研發】南蠻工匠留下圖紙，學會「' + n[0] + '」：' + n[2] + '。'); V7Hyojo.toast('學會「' + n[0] + '」'); } R();
+    else if (a[0] === 'ship') { var g0 = s.gold, p0 = F(s).np || 0, n0 = (a[1] === 'all' ? X().conq(s) : [+a[1]]).reduce(function (t, k) { return t + (sell(s, k) || 0); }, 0); if (n0) V7Hyojo.toast(n0 + ' 船貨出海：' + (s.gold >= g0 ? '+' : '') + (s.gold - g0) + ' 貫、交情 +' + (F(s).np - p0)); }
+    else if (a[0] === 'nb') { var n = NB[a[1]]; if (F(s).x[a[1]] || nbWhy(s, a[1]) || !south(s) || !sail(s)) return; s.gold -= n[3]; F(s).np -= n[4]; F(s).x[a[1]] = 1; setTimeout(function () { V7Roads.tell(n[0], n[7] + '（' + n[2] + '）'); }, 50); G._pushLog('【研發】南蠻工匠留下圖紙，學會「' + n[0] + '」：' + n[2] + '。'); V7Hyojo.toast('學會「' + n[0] + '」'); } R();
   }
   /* 第一次有領地：若主角本來就是當主，家裡原有的底子先算進來 */
   function seed(s) {
@@ -192,5 +216,5 @@
     document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-ken]'); if (b && !b.disabled) act(b.dataset.ken); }); document.addEventListener('change', function (e) { var d = e.target.dataset; if (d && d.kenw) { ui.who[d.kenw] = e.target.value; R(); } });
     var prev = window.V7AfterRender; window.V7AfterRender = function () { try { if (K() && G.state && G.state.hero) seed(G.state); } catch (e) { console.error('v7 ken', e); } if (prev) prev.apply(this, arguments); try { draw(); } catch (e) { console.error('v7 ken', e); } };
   }
-  window.V7Ken = { init: init, begin: begin, mul: mul, get: get, done: done, eff: eff, _dbg: { F: function () { return F(G.state); }, homes: homes, UQ: UQ, LN: LN, spec: spec, why: why, acad: acad, hasU: hasU, lvOf: lvOf, own: own, get E() { return E; } } };
+  window.V7Ken = { init: init, begin: begin, mul: mul, get: get, done: done, eff: eff, homes: homes, facName: facName, _dbg: { F: function () { return F(G.state); }, homes: homes, UQ: UQ, LN: LN, spec: spec, why: why, acad: acad, hasU: hasU, lvOf: lvOf, own: own, get E() { return E; } } };
 })();

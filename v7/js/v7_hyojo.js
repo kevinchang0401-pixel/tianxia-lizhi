@@ -71,10 +71,12 @@
     var pp = pathOf(s); if (pp && !(s.career && s.career.rankLevel >= 1)) { var inc = pp.lv * PATHS[pp.id].inc; s.gold += inc; note(s, '本月收入 +' + inc + ' 貫'); }
     /* v7.40：會議與主命改由 v7_axis.js 進行 */
   }
-  function toast(t) {
-    var sc = $('scene-card') || document.body, d = document.createElement('div');
-    d.className = 'hj-toast'; d.style.cssText = 'position:fixed;left:50%;top:' + (18 + document.querySelectorAll('.hj-toast').length * 11) + '%;transform:translateX(-50%);z-index:8000;background:#2a1c05f0;color:#ffe9b0;border:2px solid #d9b45a;border-radius:10px;padding:10px 20px;font:700 16px "Microsoft JhengHei",sans-serif;white-space:pre-line;text-align:center;max-width:90vw;transition:opacity .6s';
-    d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.style.opacity = 0; }, 2600); setTimeout(function () { d.remove(); }, 3300);
+  /* 通知：最多同時三則，其餘排隊；疊在畫面上方一小欄，不擋按鈕 */
+  var TQ = [];
+  function toast(t) { if (TQ[TQ.length - 1] !== t) TQ.push(t); if (TQ.length > 12) TQ.splice(0, TQ.length - 12); pump(); }
+  function pump() {
+    var box = $('hj-tb'); if (!box) { box = document.createElement('div'); box.id = 'hj-tb'; box.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:8000;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:88vw'; document.body.appendChild(box); }
+    while (TQ.length && box.children.length < 3) { var d = document.createElement('div'); d.className = 'hj-toast'; d.style.cssText = 'background:#2a1c05f0;color:#ffe9b0;border:1px solid #d9b45a;border-radius:8px;padding:6px 16px;font:700 15px/1.45 "Microsoft JhengHei",sans-serif;white-space:pre-line;text-align:center;transition:opacity .4s'; d.textContent = TQ.shift(); box.appendChild(d); (function (d) { var ms = TQ.length > 2 ? 1500 : 2400; setTimeout(function () { d.style.opacity = 0; }, ms); setTimeout(function () { d.remove(); pump(); }, ms + 420); })(d); }
   }
   function propose() {
     var s = G.getState(), c = car(s); if (!c) return; if (s.flags.propM === absM(s)) return;

@@ -105,7 +105,7 @@
   }
   function weaponFromName(n) {
     n = n || '';
-    if (/銃|砲|筒/.test(n)) return 'tepo'; if (/弩/.test(n)) return 'xbow'; if (/弓/.test(n)) return 'bow'; if (/薙/.test(n)) return 'naginata'; if (/戟/.test(n)) return 'halberd'; if (/槍|鑓|矛/.test(n)) return 'yari';
+    if (/銃|砲|筒/.test(n)) return 'tepo'; if (/弩/.test(n)) return 'xbow'; if (/弓/.test(n)) return 'bow'; if (/薙|偃月/.test(n)) return 'naginata'; if (/戟/.test(n)) return 'halberd'; if (/槍|鑓|矛/.test(n)) return 'yari';
     if (/符|札/.test(n)) return 'fuda'; if (/杖|鈴/.test(n)) return 'staff'; if (/扇/.test(n)) return 'fan'; if (/配/.test(n)) return 'gunbai'; if (/太刀|大太刀/.test(n)) return 'tachi'; if (/退魔|祓/.test(n)) return 'exo'; if (/劍/.test(n)) return 'jian';
     return 'katana';
   }

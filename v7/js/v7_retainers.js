@@ -49,7 +49,7 @@
   function syncLord(s) { // 把城主的防衛加成寫進領國（v7_naisei.js 的 power 會讀 d.lb）
     rt(s).list.forEach(function (m) { if (m.kuni != null) ensureDom(s, m.kuni); });
     var dm = s.flags.dom || {}; Object.keys(dm).forEach(function (k) { dm[k].lb = 0; });
-    rt(s).list.forEach(function (m) { if (m.kuni != null && dm[m.kuni]) { var c = chr(m.id); dm[m.kuni].lb = Math.round((c.統御 || 40) * 3 + (c.武力 || 40)); } });
+    rt(s).list.forEach(function (m) { if (m.kuni != null && dm[m.kuni]) { var c = chr(m.id); dm[m.kuni].lb = Math.round((c.統御 || 40) * 3 + (c.武力 || 40)) + (m.fu ? 120 : 0); } });
   }
   function reward(id) {
     var res = G.runSystem(function (s) { var m = rt(s).list.filter(function (x) { return x.id === id; })[0]; if (!m) return { ok: false }; if (s.gold < 100) return { ok: false, message: '賞賜需要 100 貫。' }; s.gold -= 100; m.loy = Math.min(100, m.loy + 15); return { ok: true, message: '賞賜' + chr(id).name + '（−100 貫），忠誠 +15。' }; }, 0);
@@ -78,7 +78,7 @@
     if (!r.list.length) h += '<p style="color:#777">還沒有家臣。從下面的在野名簿登用人才。</p>';
     r.list.forEach(function (m) {
       var c = chr(m.id), opts = '<option value="">（未任命）</option>' + ids.map(function (i) { return '<option value="' + i + '"' + (m.kuni === +i ? ' selected' : '') + '>' + esc(K.by[i].n) + '國城主</option>'; }).join('');
-      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:5px 0;overflow:hidden"><span style="float:left;margin-right:10px">' + V7Pic.face(V7Axis.face(c.id), 58, 66, { ch: esc(c.name[0]) }) + '</span><b>' + esc(c.name) + '</b>　武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 魅' + c.魅力 + ' 統' + c.統御 + '　忠誠 <b>' + m.loy + '</b>' + (m.yo ? '　<span style="color:#0f5a7a">寄騎</span>' : '') + '<br><select data-as="' + m.id + '">' + opts + '</select> <button data-rw="' + m.id + '">賞賜 100 貫</button> <button data-ds="' + m.id + '">放逐</button></div>';
+      h += '<div style="border:1px solid #ccb;border-radius:8px;padding:6px 10px;margin:5px 0;overflow:hidden"><span style="float:left;margin-right:10px">' + V7Pic.face(V7Axis.face(c.id), 58, 66, { ch: esc(c.name[0]) }) + '</span><b>' + esc(c.name) + '</b>　武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 魅' + c.魅力 + ' 統' + c.統御 + '　忠誠 <b>' + m.loy + '</b>' + (m.yo ? '　<span style="color:#0f5a7a">寄騎</span>' : '') + V7Fu.tag(m) + '<br><select data-as="' + m.id + '">' + opts + '</select> <button data-rw="' + m.id + '">賞賜 100 貫</button> <button data-ds="' + m.id + '">放逐</button></div>';
     });
     h += '<h3 style="margin:8px 0 4px">在野名簿（每月刷新' + (inCn(s) ? '，目前在中原：三國人物' : '') + '）</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px">';
     r.pool.forEach(function (id) { var c = chr(id); if (!c) return; h += '<div style="border:1px solid #ddd;border-radius:8px;padding:5px 8px;font-size:14px;display:flex;gap:9px;align-items:center">' + V7Pic.face(V7Axis.face(c.id), 64, 76, { ch: esc(c.name[0]) }) + '<div><b>' + esc(c.name) + '</b>' + (c.初始據點 ? '（' + esc(c.初始據點) + '）' : '') + '<br>武' + c.武力 + ' 智' + c.智力 + ' 政' + c.政治 + ' 外' + c.外交 + ' 魅' + c.魅力 + ' 統' + c.統御 + '<br><button data-rc="' + id + '"' + (r.list.length >= cp ? ' disabled' : '') + '>登用 ' + cost(c) + ' 貫</button></div></div>'; });

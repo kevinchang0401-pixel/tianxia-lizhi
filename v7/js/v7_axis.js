@@ -203,7 +203,7 @@
     var box = $('hyojo-panel'); if (!box || !K()) return; var s = G.state, c = car(s), m = s.flags.meirei, h = '', k = here(s), hk = home(s), nm = V7Hyojo.meetName(s);
     if (indep(s)) { box.innerHTML = '<p>你是一方之主，領有 ' + conqs(s).length + ' 國。奇數月 1～5 日在<b>' + kn(hk) + '</b>時，由你主持評定。</p>'; return; }
     if (!c) { box.innerHTML = '<p>你還沒有身分。到各國的「城」拜謁當地家主求仕官，或到「酒場」加入商人、忍者、海賊。評定與寄合在奇數月 1～5 日，忍者與海賊由頭領不定期召集。</p>'; return; }
-    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）' + (opens(s) ? '<br><small>' + opens(s) + '</small>' : '') + (k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
+    h += '<p><b>' + esc(V7Hyojo.rankShow(s, c.rankName || '')) + '</b>　功勳 <b>' + (c.merit || 0) + '</b>　' + esc(c.lordName || '') + '　' + (hk == null ? '主家眼下沒有居城，' + nm + '暫停' : nm + '地點：<b>' + kn(hk) + '</b>（' + V7Hyojo.meetWhen(s) + '）') + (opens(s) ? '<br><small>' + opens(s) + '</small>' : '') + (hk != null && k !== hk ? '　<span style="color:#a33">你現在在' + kn(k) + '，記得趕回去</span>' : '') + '</p>';
     if (window.V7Dai && V7Dai.line(s)) h += '<p style="border:2px solid #a33;border-radius:8px;padding:7px 10px;background:#fff3e6"><b>' + esc(V7Dai.line(s)) + '</b></p>';
     if (m && m.k && make0(m)) {
       var left = (m.due - absM(s)) * 30 - day(s) + 10, p = prog(s, m), lock = s.pendingEventId || s.ending, r = p / m.goal;
@@ -326,7 +326,7 @@
     } else if (way) { enter(s, way); k = way[1]; } else if (f != null && (!c || pick === 1)) {
       var h = V7Kuni.capital(s, f), E = era ? V7Era.rankAt(s, c, f) : null, lv = c && avg >= 80 ? 3 : 2, l = V7Kuni.lordOf(f); if (!c) h = k; if (E) lv = E.lv; s.affinity[l] = 40; s.stats.名望 = [15, 20, 25, 38, 48, 58, 68][lv]; s.career = { lordId: l, lordName: chr(l).name, fac: f, rankLevel: lv, rankId: rp.getRankInfo(lv).id, rankName: rp.getRankInfo(lv).name, merit: rp.getRankInfo(lv).minMerit, castleName: null }; s.flags.kuni = h; k = h; if (E && E.k != null) { s.flags.conq = {}; s.flags.conq[E.k] = 1; s.flags.seat = s.flags.kuni = k = E.k; s.gold = 900; V7Naisei._dbg.dom(k).t = 500; }
     }
-    s.logs = [s.year + '年1月：' + nm + '（' + age(s) + ' 歲）在' + kn(k) + (way ? '，以' + wayT(way) + '的身分' : '') + '展開了新的人生。']; if (N.tab === 'me') s.flags.joinM = 0; V7Fuda.start(s); N = null; close(); if (window.V7Map && V7Map.hide) V7Map.hide(); R(); V7Town.show(); check();
+    s.logs = [s.year + '年1月：' + nm + '（' + age(s) + ' 歲）在' + kn(k) + (way ? '，以' + wayT(way) + '的身分' : '') + '展開了新的人生。']; if (N.tab === 'me') s.flags.joinM = 0; V7Kit.start(s, c); V7Fuda.start(s); N = null; close(); if (window.V7Map && V7Map.hide) V7Map.hide(); R(); V7Town.show(); check();
   }
 
   /* ================= 掛接 ================= */

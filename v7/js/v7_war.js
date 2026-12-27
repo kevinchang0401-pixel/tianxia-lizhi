@@ -54,7 +54,7 @@
   function terr(u) { if (B.kind !== 'field') return 1; var c = B.map[u.y][u.x]; if (T[u.type].ship) return 1; return u.type === '忍者' && NIN[c] ? NIN[c] : TR[c][2]; }
   function dmg(a, d, how, mult) { // how：hit 直接、shot 射擊
     var Ta = T[a.type], Td = T[d.type], A = (0.5 + (a.統 + a.武) / 200) * (0.85 + a.lv * 0.06) * (how === 'shot' ? Ta.s : Ta.a) * terr(a) * (a.st.atk ? 1.25 : 1) * (1 + keyN(a.team) * 0.05) * V7Ken.mul(a.team, a.type, how === 'shot' ? 's' : 'a') * V7Jin.mul(a.team, a.type, how === 'shot' ? 's' : 'a'), D = (0.5 + d.統 / 100) * Td.d * terr(d) * (d.st.def ? 1.35 : 1) * (d.st.fort ? 1.6 : 1) * V7Ken.mul(d.team, d.type, 'd') * V7Jin.mul(d.team, d.type, 'd');
-    if (how === 'shot') A *= windF(a, d); if (B.o.pow && Ta.gun && a.team === 'p') A *= 1.15; if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
+    if (B.cm > 1 && a.team === B.cmT) A *= B.cm; if (how === 'shot') A *= windF(a, d); if (B.o.pow && Ta.gun && a.team === 'p') A *= 1.15; if (how === 'shot' && Ta.gun && B.kind === 'field') A *= [1.5, 1.5, 1.2, 1, 0.85][dist(a, d)] || 0.8; if (d.st.confuse || d.st.craze) D *= 0.75;
     return Math.max(1, Math.round(a.sol * 0.15 * (0.5 + a.mor / 200) * A / D * rf(0.9, 1.1) * (mult || 1)));
   }
   function hurt(d, n, a, mor) {
@@ -84,7 +84,14 @@
     return foesOf(u).filter(function (d) { if (d.st.hide && dist(u, d) > 1) return false; var q = dist(u, d); return c.t === 'adj' ? q === 1 : c.t === 'near' ? q <= 3 : q <= rngOf(u); });
   }
   function rate(u, d, c) { return !c.chk ? 1 : clamp(0.55 + (u[c.chk] - (c.chk === '武' ? d.武 : d.智)) / 110 - (d.lead ? 0.08 : 0), 0.12, 0.95); }
-  function cast(u, k, d) { var c = C[k]; u.g -= c.g; log('◆ ' + u.n + '隊使出「' + c.n + '」'); B.cut = { u: u, n: c.n, t: now() }; if (c.chk && Math.random() > rate(u, d, c)) { log('　' + d.n + '隊不為所動。'); return; } c.run(u, d); if (d && d.sol != null && !live(d) && !d.gone && !d.dead) hurt(d, 0, u); }
+  function cast(u, k, d) { var c = C[k]; u.g -= c.g; log('◆ ' + u.n + '隊使出「' + c.n + '」'); B.cut = { u: u, n: c.n, t: now() }; if (c.chk && Math.random() > rate(u, d, c)) { log('　' + d.n + '隊不為所動。'); B.lk = null; return; } link(u, c); c.run(u, d); if (d && d.sol != null && !live(d) && !d.gone && !d.dead) hurt(d, 0, u); B.cm = 1; follow(u, d); }
+  /* 戰法連鎖：友軍接連使特技（中間隔不到三隊行動、敵軍沒有插進來），每段威力 +20%，最多 +60%；鄰近的友軍也可能自己跟上 */
+  function chainN(u) { var c = B.lk; return c && c.team === u.team && c.u !== u && B.ac - c.a < 4 ? Math.min(4, c.n + 1) : 1; }
+  function link(u, c) { B.cm = 1; if (c.t === 'self' || c.t === 'all') return; var n = chainN(u); B.lk = { team: u.team, u: u, a: B.ac, n: n }; B.cm = 1 + (n - 1) * 0.2; B.cmT = u.team; if (n > 1) { log('⚡ 連鎖 ' + n + ' 段！威力 +' + (n - 1) * 20 + '%'); B.cut.n = c.n + '・連鎖' + n; } }
+  function follow(u, d) {
+    if (!B.lk || !d || d.sol == null || !live(d) || d.team === u.team || B.lk.n > 3) return; var P = pals(u).filter(function (p) { return !p.cart && !p.st.confuse && !p.st.craze && !p.st.hide && p.g >= 3 && (B.kind !== 'field' || dist(p, u) <= 3) && !(p.team === 'p' && p.cid === 'player') && Math.random() < 0.12 + (p.統 + p.智) / 1000 + p.tac * 0.03; }).sort(function (a, b) { return b.g - a.g; });
+    for (var i = 0; i < P.length; i++) { var p = P[i], S = usable(p).filter(function (k) { var c = C[k]; return c.g <= 3 && /^(adj|near|rng)$/.test(c.t) && !c.again && ready(p, k) && targets(p, k).indexOf(d) >= 0 && (!c.ai || c.ai(p, d)); }); if (S.length) { log('　' + p.n + '隊看準時機，跟了上去！'); return cast(p, S.sort(function (a, b) { return C[b].g - C[a].g; })[0], d); } }
+  }
   function aiCards(u) { return usable(u).filter(function (k) { var c = C[k]; if (!ready(u, k)) return false; if (c.t === 'self' && Math.random() < 0.5) return false; return !c.ai || c.t !== 'self' && c.t !== 'all' ? true : c.ai(u); }); }
   function aiPick(u, k) { var c = C[k], L = targets(u, k).slice().sort(function (a, b) { return (a.mor || 0) - (b.mor || 0); }); return c.t === 'self' || c.t === 'all' || !c.ai ? L[0] : L.filter(function (d) { return c.ai(u, d); })[0]; }
 
@@ -146,7 +153,7 @@
       if (B.kind === 'castle') { await dayStart(); if (check()) break; } else if (B.round > 1 && Math.random() < 0.12) { B.wx = weather(); B.wind = rnd(4); log('天氣轉為' + B.wx + '，風向 ' + WD[B.wind][2] + '。'); }
       var L = order(); if (B.round === 2) L.forEach(function (u) { if (u.turn) { u.turn = 0; u.team = u.team === 'e' ? 'p' : 'e'; B.turned = 1; units('e').forEach(function (d) { d.mor -= 12; }); log('★ ' + u.n + '隊臨陣倒戈！敵軍士氣 −12'); } });
       for (var i = 0; i < L.length; i++) {
-        var u = L[i]; if (!live(u)) continue; if (check()) break; B.cur = u; u.moved = 0; u.acted = 0; u.x0 = u.x; u.y0 = u.y; delete u.st.fort;
+        var u = L[i]; if (!live(u)) continue; if (check()) break; B.cur = u; B.ac = (B.ac || 0) + 1; u.moved = 0; u.acted = 0; u.x0 = u.x; u.y0 = u.y; delete u.st.fort;
         if (u.st.confuse) { log(u.n + '隊還在混亂。'); draw(); await wait(260); }
         else if (u.st.fix && u.team === 'p' && !u.fxs) { u.fxs = 1; log(u.n + '隊被纏住，這幾回合不能移動。'); }
         if (u.st.confuse || !live(u)) ; else if (u.st.craze) { var near = pals(u).filter(function (p) { return B.kind !== 'field' || dist(p, u) === 1; }); if (near.length) { log(u.n + '隊錯亂，攻擊自己人！'); strike(u, near[0], 'hit', 0.6, { nohelp: 1 }); } draw(); await wait(380); }
@@ -170,7 +177,7 @@
       if (B.keys && !back && !by) { B.keys.forEach(function (k) { var q = Math.abs(k.x - c[0]) + Math.abs(k.y - c[1]); if (k.t !== u.team) sc += q === 0 ? 30 : q <= 3 && !pals(u).some(function (p) { return Math.abs(p.x - k.x) + Math.abs(p.y - k.y) < q; }) ? 8 - q * 2 : 0; }); var bk = B.back && B.back[u.team === 'p' ? 'e' : 'p']; if (bk && bk.x === c[0] && bk.y === c[1]) sc += 36; } if (B.o.cart && u.team === 'e') { var cv0 = B.u.filter(function (z) { return z.cart; })[0]; if (cv0 && live(cv0)) sc -= Math.abs(cv0.x - c[0]) * 2 + Math.abs(cv0.y - c[1]) * 2; }
       sc += tv > 0 ? tv : 0; var nd = Math.min.apply(null, F.map(function (d) { return dist(u, d) + (d.lead ? 1 : 0); })); if (back) sc += nd <= 2 ? -90 : nd * 2; else sc -= (by ? dist(u, by) : nd) * 6; if (T[u.type].gun && nd === 1) sc -= 35; u.x = ox; u.y = oy; if (sc > bs) { bs = sc; best = [c, t]; } });
     if (best && (best[0][0] !== u.x || best[0][1] !== u.y)) { step(u, best[0]); u.moved = 1; draw(); await wait(320); if (!live(u) || u.fell) { u.fell = 0; return; } }
-    var ks = aiCards(u); if (ks.length && Math.random() < 0.55) { var k = pick(ks), d0 = aiPick(u, k); if (d0 || C[k].t === 'self' || C[k].t === 'all') { cast(u, k, d0); if (C[k].t !== 'self') delete u.st.hide; u.acted = 1; if (!C[k].again) return; } }
+    var ks = aiCards(u); if (ks.length && Math.random() < (chainN(u) > 1 ? 0.8 : 0.55)) { var k = pick(ks), d0 = aiPick(u, k); if (d0 || C[k].t === 'self' || C[k].t === 'all') { cast(u, k, d0); if (C[k].t !== 'self') delete u.st.hide; u.acted = 1; if (!C[k].again) return; } }
     if (best && best[1] && live(best[1][0])) { strike(u, best[1][0], best[1][1], u.st.hide ? 1.6 : 1); u.acted = 1; }
   }
 
@@ -215,7 +222,7 @@
     if (att && u.team === 'e' && u.lead && (u.mor < 22 || dayLeft('e') <= 0 || sum('e') < sum('p') * 0.35)) { B.quitE = 1; log(u.n + '見大勢已去，下令撤軍。'); return; }
     if (g.hp <= 0) { u.at = attacked(); u.moved = 1; F = foesAt(u.at, u.team); g = B.gates[u.at]; }
     if (!att) { if (u.mor < 32 && !u.lead && u.at !== B.gates.length - 1) { u.at = B.gates.length - 1; u.moved = 1; log(u.n + '隊退回本丸休整。'); return; } if (!F.length) { var a = attacked(); if (foesAt(a, u.team).length && u.at !== a && u.mor > 60 && (!u.lead || B.gates[a].to < 0)) { u.at = a; u.moved = 1; log(u.n + '隊趕往' + B.gates[a].n + '。'); return; } u.mor = Math.min(100, u.mor + 8); return; } }
-    if (ks.length && Math.random() < 0.6) { var k = pick(ks), d1 = aiPick(u, k); if (d1 || C[k].t === 'self' || C[k].t === 'all') { cast(u, k, d1); u.acted = 1; if (!C[k].again) return; } }
+    if (ks.length && Math.random() < (chainN(u) > 1 ? 0.8 : 0.6)) { var k = pick(ks), d1 = aiPick(u, k); if (d1 || C[k].t === 'self' || C[k].t === 'all') { cast(u, k, d1); u.acted = 1; if (!C[k].again) return; } }
     var gun = gwet(u), t = F.slice().sort(function (a, b) { return a.mor - b.mor; })[0]; u.acted = 1;
     if (att) { if (T[u.type].big && !gun) return cannon(u); if (t && F.filter(function (d) { return d.st.fort; }).length >= 2 && T[u.type].s && !gun) return strike(u, t, 'shot', 1, { noback: 1 }); gateHit(u, g, 1); }
     else { if (u.mor > 45 && F.length && !(T[u.type].gun && !gun) && Math.random() < 0.65) { u.st.fort = 1; log(u.n + '隊死守' + g.n + '。'); } else if (T[u.type].s && !gun && t) strike(u, t, 'shot', 0.85, { noback: 1 }); else u.st.fort = 1; }
@@ -335,7 +342,7 @@
     function bt(k, t, dis, on) { return '<button data-k="' + k + '"' + (dis ? ' disabled' : '') + (on ? ' class="on"' : '') + '>' + t + '</button>'; }
     if (B.kind === 'field') { var sh = canShoot(u) && foesOf(u).some(function (d) { return dist(u, d) <= rngOf(u) && !d.st.hide; }), edge = u.x === 0 || u.x === W - 1 || u.y === 0 || u.y === H - 1; h += (u.moved ? bt('undo', '收回移動') : '<small>點藍格移動，點紅格攻擊。</small><br>') + bt('atk', '攻擊', !foesOf(u).some(function (d) { return dist(u, d) === 1; }) && !nearFence(u), B.mode === 'atk') + bt('shot', T[u.type].gun ? '射擊' : '放箭', !sh, B.mode === 'shot') + (B.sea ? '' : bt('fence', '設馬防柵', !fenceSpot(u))) + bt('wait', u.moved ? '待命' : '待命（移動力 +1）') + bt('ai', '委任') + bt('out', '撤退', !edge); }
     else { var F = foesAt(u.at, 'p'), g = B.gates[u.at]; h += (B.atk === 'p' ? bt('storm', '強襲' + g.n, g.hp <= 0) + (T[u.type].big ? bt('can', '砲擊', gwet(u)) : '') : bt('fort', '死守' + g.n)) + bt('csh', T[u.type].gun ? '射擊' : '放箭', !shotAt(u).length || !canShoot(u)) + bt('gmove', '移動', avail(u).length < 2, B.mode === 'gmove') + bt('wait', '待命（回復）') + bt('ai', '委任') + (B.o.own ? '' : bt('cl', '召開軍議')); if (B.mode === 'gmove') h += '<br><small>點地圖上的城門。</small>'; }
-    h += '<div style="margin-top:5px"><b>特技</b><br>' + usable(u).map(function (k) { var c = C[k]; return '<button data-k="card:' + k + '"' + (ready(u, k) ? '' : ' disabled') + (B.card === k && B.mode === 'card' ? ' class="on"' : '') + ' title="' + esc(c.d) + '">' + c.n + ' <small>' + c.g + '</small></button>'; }).join('') + '</div>' + (B.mode === 'card' ? '<small>' + C[B.card].d + '。選擇目標。</small>' + (B.kind === 'castle' ? targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('') : targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('')) : ''); if (B.mode === 'csh') h += '<br>目標：' + shotAt(u).map(function (d, i) { return '<button data-k="sh:' + i + '">' + esc(d.n) + ' ' + d.sol + '</button>'; }).join('');
+    h += '<div style="margin-top:5px"><b>特技</b>' + (chainN(u) > 1 ? '　<b style="color:#ffd046">⚡ 現在使出可連鎖，威力 +' + (chainN(u) - 1) * 20 + '%</b>' : '') + '<br>' + usable(u).map(function (k) { var c = C[k]; return '<button data-k="card:' + k + '"' + (ready(u, k) ? '' : ' disabled') + (B.card === k && B.mode === 'card' ? ' class="on"' : '') + ' title="' + esc(c.d) + '">' + c.n + ' <small>' + c.g + '</small></button>'; }).join('') + '</div>' + (B.mode === 'card' ? '<small>' + C[B.card].d + '。選擇目標。</small>' + (B.kind === 'castle' ? targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('') : targets(u, B.card).map(function (d, i) { return '<button data-k="tg:' + i + '">' + esc(d.n) + pc(u, d) + '</button>'; }).join('')) : ''); if (B.mode === 'csh') h += '<br>目標：' + shotAt(u).map(function (d, i) { return '<button data-k="sh:' + i + '">' + esc(d.n) + ' ' + d.sol + '</button>'; }).join('');
     return h;
   }
   function pc(u, d) { var c = C[B.card]; return c.chk ? '（' + Math.round(rate(u, d, c) * 100) + '%）' : ''; }
