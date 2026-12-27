@@ -156,3 +156,4 @@
 - v8.25：立繪 34、年齡立繪 44（V7Axis.img 依年齡換）、兵種圖 assets/art2/troopfig（V7Troop 染色）、名物圖 assets/art2/mb/<編號>.webp、data/v7_lords.json、tools/meibutsu_hands.py。
 - v8.26：名物圖 assets/art2/mb 補到 0-59（茶器全部有圖）。
 - v8.27：名物價格依名氣加倍；曜變天目分稻葉、藤田、龍光院；忍商海主位與同僚滿 18 歲才出場。
+- v8.28：V7Auto.force() 在軍議開啟與撤回時存檔；V7Axis.T.sk 的水軍與研發頁同算法；自立大名家臣上限 20＋領國×4。

@@ -29,7 +29,8 @@
   function kn(k) { return K().by[k].n + (cn(k) ? '' : '國'); }
   function log(s, t) { G._pushLog(t); }
   function ab(s, k) { return Math.round(((s.abil && s.abil[k]) || 40) * (window.V7Life ? V7Life.sickF(s) : 1)); }
-  function sk(s, k) { return (s.skills && s.skills[k]) || 0; }
+  // 水軍和技術研發頁同一套算法：學過的技藝，或由統御、智力推得的底子，取高的
+  function sk(s, k) { var v = (s.skills && s.skills[k]) || 0, a = s.abil || {}; return k === '水軍' ? Math.max(v, Math.round(((a.統御 || 40) + (a.智力 || 40)) / 2.6)) : v; }
   function up(s, k, n) { if (s.abil && s.abil[k] != null) s.abil[k] = clamp(s.abil[k] + n, 0, 100); }
 
   /* ================= 主命 ================= */

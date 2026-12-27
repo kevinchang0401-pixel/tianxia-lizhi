@@ -1,6 +1,6 @@
 /* v7.34 家臣登用與任命（信長之野望、三國志10 這類的「登用在野武將→任命城主」玩法；規則與文字皆自寫）。
  * 狀態 s.flags.ret = { list:[{id, loy, kuni}], pool:[人物id], poolM:'年:月' }。
- * 登用：每月刷新在野名簿；費用依能力；成功率看你的魅力、名望、對方好感。家臣上限＝(身分/2 取整)×2＋領國數×2。
+ * 登用：每月刷新在野名簿；費用依能力；成功率看你的魅力、名望、對方好感。家臣上限＝(身分/2 取整)×2＋領國數×2；大名是 20＋領國數×4。
  * 任命：把家臣派去當領國城主，每月依政治（農業）、魅力（商業）、統御（兵力）、武力（城防）加成；忠誠度過低會叛離。 */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   function rt(s) { var f = s.flags; if (!f.ret) f.ret = { list: [], pool: [], poolM: '' }; return f.ret; }
   function rank(s) { return (s.career && s.career.rankLevel) || 0; }
   function conqIds(s) { return Object.keys(s.flags.conq || {}); }
-  function cap(s) { return Math.floor(rank(s) / 2) * 2 + conqIds(s).length * 2 + rt(s).list.filter(function (m) { return m.yo; }).length; } // 寄騎不佔名額
+  function cap(s) { var n = conqIds(s).length, yo = rt(s).list.filter(function (m) { return m.yo; }).length; if (n && V7Kuni.myFac(s) === -1) return 20 + n * 4 + yo; return Math.floor(rank(s) / 2) * 2 + n * 2 + yo; } // 寄騎不佔名額；自立的大名廣納家臣
   function inCn(s) { var k = s.flags.kuni; return K && k != null && K.by[k] && K.by[k].land === 'cn'; }
   function cost(c) { return Math.round(((c.武力 || 40) + (c.智力 || 40) + (c.政治 || 40) + (c.統御 || 40) + (c.魅力 || 40) + (c.外交 || 40)) / 6 * 3); }
   function isMine(s, id) { return rt(s).list.some(function (x) { return x.id === id; }); }

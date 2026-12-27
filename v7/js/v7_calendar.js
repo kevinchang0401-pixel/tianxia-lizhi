@@ -11,6 +11,7 @@
   function tick() { var s = G.state, k = s && [s.year, s.month, Math.floor((s.flags.travelDays || 0) / 10), s.flags.hyM].join(); if (k && k !== last && save()) last = k; }
   window.V7Auto = {
     save: save,
+    force: function () { try { localStorage.setItem(KEY, JSON.stringify({ savedAt: new Date().toISOString(), version: 'auto', state: G.state })); return true; } catch (e) { return false; } }, // 出陣前：軍議畫面開著也要存
     boot: function (g) { var a = at(KEY), m = at(window.V7Core.SAVE_KEY); if (!a || m && m.savedAt >= a.savedAt) return g.loadFromStorage(); return g.loadFromStorage({ getItem: function () { return localStorage.getItem(KEY); } }); },
     init: function (g) { G = g; var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { tick(); } catch (e) { console.error('v7 auto', e); } }; window.addEventListener('pagehide', save); document.addEventListener('visibilitychange', function () { if (document.hidden) save(); }); }
   };

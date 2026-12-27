@@ -42,7 +42,7 @@
     var w = C.en.reduce(function (t, x) { return t + x.w; }, 0); C.en.forEach(function (x) { x.sol = x.max = Math.round(tot * x.w / w); x.mor = 100; delete x.w; }); V7Nobu.campaign(s, C);
     C.cmd = [{ cid: 'player', type: bestType('player') }]; pool(C).slice(0, C.n - 1).forEach(function (id) { C.cmd.push({ cid: id, type: bestType(id) }); });
     C.men.own = ownMax(); for (var i = C.cmd.length - 1; i >= 0 && cost(C).gold > s.gold * 0.5; i--) C.cmd[i].type = '足輕'; // 馬和砲買不起，就先當步兵
-    note = ''; show();
+    note = ''; show(); if (window.V7Auto) V7Auto.force();
   }
   function bestType(id) { var m = { 騎馬: '馬術', 鐵砲: '砲術', 忍者: '忍術' }, b = '足輕', v = 1, L = types(id); Object.keys(m).forEach(function (t) { var x = lv(id, m[t]); if (x > v && L.indexOf(t) >= 0) { v = x; b = t; } }); return b; }
   function pool(C) { // 能帶的人：家臣 → 結義、深交（自己人或沒有主家的）→ 主家同僚。替別家做事的朋友不會來
@@ -254,7 +254,7 @@ var A = arena((role === 'atk' ? '從軍' : '助守') + '：' + K().by[k].castle 
     document.querySelectorAll('[data-ar]').forEach(function (e) { e.onclick = function () { var v = e.dataset.ar.split(':'), n = +v[1], g = n * +v[2]; if (G.state.gold < g) return; G.state.gold -= g; arms(G.state)[v[0]] += n; amsg = (n > 0 ? '買進 ' : '賣出 ') + Math.abs(n) + '，' + (n > 0 ? '−' : '+') + Math.abs(g) + ' 貫。'; R(); }; });
   }
   function drop() { G.state.flags.camp = null; }
-  function leave(won, why) { var C = camp(), s = G.state; refund(C); if (C.arm) V7Roads.arms(s).forEach(function (x) { delete x.hold; }); drop(); close(); R(); }
+  function leave(won, why) { var C = camp(), s = G.state; refund(C); if (C.arm) V7Roads.arms(s).forEach(function (x) { delete x.hold; }); drop(); close(); R(); if (window.V7Auto) V7Auto.force(); }
   window.V7Campaign = { supply: supply, best: bestType,
     init: function (game, render) { G = game; R = render; V7War.bind(game); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { shop(); V7Kuni.syncDead(G.state); if (camp() && !ov && !V7Axis.open && !G.state.ending) { var C = camp(); if (C.aft) G.state.flags.camp = null; else show(); } } catch (e) { console.error(e); } }; },
     open: open, serve: serve, arena: arena, arms: arms, ARM: ARM, get busy() { return !!ov; }, _dbg: { camp: camp, act: act, siegeAct: siegeAct, total: total, cost: cost, show: show, PLAN: PLAN, sum: sum }
