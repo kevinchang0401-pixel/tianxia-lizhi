@@ -58,8 +58,8 @@
   function makeBase(s, k) {
     var r = Math.max(1, car(s).rankLevel); if (V7Task.has(k)) { var q = V7Task.make(s, k, r); if (q) { q.t0 = absM(s); q.due = absM(s) + 2; } return q; }
     var m = { k: k, prog: 0, t0: absM(s), due: absM(s) + 2, merit: 0, log: [] }, t, f;
-    if (k === 'rice') { m.goal = 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }
-    else if (k === 'gun') { m.goal = 6 + r * 4; m.fund = m.goal * 11; m.merit = 60 + r * 8; m.text = '採買鐵砲：帶回 ' + m.goal + ' 挺。只有少數大匠聚集之地有貨。'; }
+    if (k === 'rice') { m.goal = r <= 2 ? 90 : 90 + r * 45; m.fund = Math.round(m.goal * 1.15); m.merit = 50 + r * 6; m.text = '採買軍糧：帶回 ' + m.goal + ' 石。各地米價與存量不同，省下的錢也算功勞。'; }
+    else if (k === 'gun') { m.goal = r <= 2 ? 8 : 6 + r * 4; m.fund = m.goal * 11; m.merit = 60 + r * 8; m.text = '採買鐵砲：帶回 ' + m.goal + ' 挺。只有少數大匠聚集之地有貨。'; }
     else if (k === 'spy') { t = foes(s); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.goal = 100; m.merit = 70 + r * 6; m.text = '潛入' + kn(m.kuni) + '（' + K().by[m.kuni].castle + '），摸清城防與兵力。'; }
     else if (k === 'envoy') { f = others(s); if (!f.length) return null; m.fac = f[rnd(f.length)]; m.kuni = V7Kuni.capital(s, m.fac); m.goal = 100; m.merit = 65 + r * 6; m.text = '出使' + K().fac[m.fac].n + '（' + kn(m.kuni) + '），說動對方與我方交好。'; }
     else if (k === 'siege') { t = foes(s); if (!t.length) return null; m.kuni = t[rnd(t.length)]; m.goal = 1; m.merit = 160 + r * 20; m.text = '出兵攻取' + kn(m.kuni) + '（' + K().by[m.kuni].castle + '）。'; }
