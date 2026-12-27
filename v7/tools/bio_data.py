@@ -20,7 +20,7 @@ def house(t):
 
 
 if len(sys.argv) > 1:
-    out = {}
+    out = json.load(open(BIO, encoding='utf-8')) if os.path.exists(BIO) else {}  # 併入現有年表，不整份蓋掉
     for i, x in json.load(open(sys.argv[1], encoding='utf-8')).items():
         o = {'s': x['專長一句']}
         if x.get('父') and len(x['父']) <= 10 and '不詳' not in x['父']:

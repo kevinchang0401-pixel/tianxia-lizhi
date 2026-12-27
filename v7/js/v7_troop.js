@@ -72,7 +72,22 @@
     cn將: function (x, t, p, f) { horse(x, f, COL.white, t, 1, p !== 'idle'); shape(x, 'M-8 -60Q-26 -56 -26 ' + (-24 - (f % 2) * 4) + 'Q-12 -34 -4 -34Z', '#c8202a'); rider(x, t, { c: '#d8b25a', belt: '#7a2a1a' }); helm(x, -67, '#e0bd5c', '#d8302a'); x.save(); x.translate(12, -48); x.rotate(p === 'attack' ? 0 : -1.05); line(x, 'M-22 0H38', '#2a2320', 2.4); shape(x, 'M37 -2Q48 -12 60 -10Q56 0 38 3Z', '#eef3f6', 1.1); x.restore(); arm(x, 4, -57, 10, -50, 13, -48, t[0]); }
   };
   function get(kind, team, pose, fr) {
-    var f = D[kind] || D[kind.replace('cn', '')] || D.足輕, p = pose === 'cast' ? 'idle' : pose, still = p === 'idle', k = kind + team + p + (still ? 0 : fr & 3), g = C[k]; if (g) return g; g = C[k] = mk(); var x = g.getContext('2d'); x.scale(Z, Z); x.translate(OX, OY); f(x, TM[team] || TM.p, p, still ? 0 : fr & 3); return g;
+    var pk = IM[kind] ? kind : IM[kind.replace('cn', '')] && !D[kind] ? kind.replace('cn', '') : null, f = pk ? function (x, t, p, fr) { figure(x, pk, team, p, fr); } : D[kind] || D[kind.replace('cn', '')] || D.足輕, p = pose === 'cast' ? 'idle' : pose, still = p === 'idle', k = kind + team + p + (still ? 0 : fr & 3), g = C[k]; if (g) return g; g = C[k] = mk(); var x = g.getContext('2d'); x.scale(Z, Z); x.translate(OX, OY); f(x, TM[team] || TM.p, p, still ? 0 : fr & 3); return g;
   }
-  window.V7Troop = { get: get, D: D, W: W, H: H, OX: OX, OY: OY, html: function (kind, team, z) { var k = kind + team + 'u', u = C[k] || (C[k] = get(kind, team || 'p', 'idle', 0).toDataURL()); return '<img src="' + u + '" width="' + z + '" height="' + Math.round(z * H / W) + '" alt="' + kind.replace('cn', '') + '" style="object-fit:contain">'; } };
+  /* v8.25 Gemini 畫的兵種圖（CMD-280）：白灰衣甲的地方染成藍軍或紅軍；還沒載到就用上面程式畫的 */
+  var PIC = { 足輕: 'ashigaru', 弓: 'yumi', 鐵砲: 'teppo', 騎馬: 'kiba', 騎馬鐵砲: 'kibateppo', 大筒: 'ozutsu', 忍者: 'ninja', 僧兵: 'sohei', 將: 'taisho', cn足輕: 'cn_buzu', cn鐵砲: 'cn_liannu', cn騎馬: 'cn_qibing', cn騎馬鐵砲: 'cn_gongqi', cn大筒: 'cn_pili', cn忍者: 'cn_chihou', cn將: 'cn_dajiang', 小早: 'ship_kobaya', 關船: 'ship_sekibune', 安宅船: 'ship_atakebune' };
+  var IM = {}, DYED = {};
+  Object.keys(PIC).forEach(function (k) { var i = new Image(); i.onload = function () { IM[k] = i; C = {}; }; i.src = '../assets/art2/troopfig/' + PIC[k] + '.webp'; });
+  function tinted(k, team) {
+    var key = k + team, c = DYED[key]; if (c) return c; var i = IM[k]; c = DYED[key] = document.createElement('canvas'); c.width = i.width; c.height = i.height; var x = c.getContext('2d'); x.drawImage(i, 0, 0);
+    var d = x.getImageData(0, 0, c.width, c.height), p = d.data, col = team === 'e' ? [232, 74, 52] : [56, 122, 235], ship = /船|小早/.test(k), nin = /忍者/.test(k);
+    for (var n = 0; n < p.length; n += 4) { if (!p[n + 3]) continue; var hi = Math.max(p[n], p[n + 1], p[n + 2]), lo = Math.min(p[n], p[n + 1], p[n + 2]), w = 0; if (hi - lo < 34 && hi > (ship ? 185 : 90)) w = ship ? 0.6 : 0.85; else if (nin) w = 0.35; if (!w) continue; var l = nin && hi <= 90 ? 0.7 : (hi + lo) / 430; for (var q = 0; q < 3; q++) p[n + q] = p[n + q] * (1 - w) + Math.min(255, col[q] * l) * w; }
+    x.putImageData(d, 0, 0); return c;
+  }
+  function figure(x, k, team, pose, fr) { // 原點在腳下中央，朝右
+    var i = tinted(k, team), h = /騎馬|將/.test(k) ? 94 : /大筒/.test(k) ? 82 : 74, w = h * i.width / i.height; if (w > 104) { h *= 104 / w; w = 104; }
+    if (pose === 'down') { x.translate(8, -10); x.rotate(-1.35); x.globalAlpha = 0.8; } else if (pose === 'move') { x.translate(0, fr % 2 ? -2.5 : 0); x.rotate([0.03, 0, -0.03, 0][fr]); } else if (pose === 'attack') { x.translate([2, 7, 5, 1][fr], 0); x.rotate([-0.03, 0.08, 0.05, 0][fr]); }
+    x.shadowColor = 'rgba(12,8,4,.9)'; x.shadowBlur = 3; x.drawImage(i, -w / 2, -h, w, h); x.shadowBlur = 0; x.drawImage(i, -w / 2, -h, w, h);
+  }
+  window.V7Troop = { pic: function (k, team) { return IM[k] ? tinted(k, team) : null; }, get: get, D: D, W: W, H: H, OX: OX, OY: OY, html: function (kind, team, z) { var k = kind + team + 'u' + (IM[kind] ? 1 : 0), u = C[k] || (C[k] = get(kind, team || 'p', 'idle', 0).toDataURL()); return '<img src="' + u + '" width="' + z + '" height="' + Math.round(z * H / W) + '" alt="' + kind.replace('cn', '') + '" style="object-fit:contain">'; } };
 })();

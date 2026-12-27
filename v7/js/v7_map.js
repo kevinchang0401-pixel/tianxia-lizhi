@@ -223,6 +223,12 @@
   function dist2(P) { var k = Object.keys(P), a = P[k[0]], b = P[k[1]]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; }
 
   function info() { info0(); var b = $('mp-info'); if (!b || !b.innerHTML || b.querySelector('.mp-x')) return; var x = document.createElement('button'); x.className = 'mp-x'; x.textContent = '✕'; x.onclick = function () { sel = null; drawLayer(); info(); }; b.appendChild(x); }
+  var LORDS = {};
+  fetch('./data/v7_lords.json?v=825').then(function (r) { return r.json(); }).then(function (j) { LORDS = j; }).catch(function () {});
+  function lords(c, y) { // 史書上的歷代城主（CMD-276）；只列到遊戲目前這一年
+    var L = (LORDS[c] || []).filter(function (h) { return h[0] <= y; }); if (!L.length) return '';
+    return '<details style="margin-top:6px"><summary>' + esc(c) + '歷代城主</summary><ol style="margin:4px 0;padding-left:20px">' + L.map(function (h) { return '<li>' + h[0] + '年　' + esc(h[2]) + (h[3] ? '（' + esc(h[3]) + '）' : '') + '・' + esc(h[4]) + '</li>'; }).join('') + '</ol></details>';
+  }
   function info0() {
     var box = $('mp-info'); if (!box) return; var s = G.getState(), cur = curKuni(s), lock = s.pendingEventId || s.ending || busy;
     if (!sel) { box.innerHTML = ''; return; }
@@ -234,7 +240,7 @@
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + V7Yoko.ride(rt[0]) + ' 天' + (V7Yoko.spd() ? '（騎馬）' : '') + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
       if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));
       else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (sl ? '搭船＋' : '') + '沿街道遠行（約 ' + V7Yoko.ride(rt[0]) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, V7Yoko.ride(rt[0]));
-      var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
+      var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; h += lords(q.castle, s.year); V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
       h = '<b>' + esc(loc.name) + '</b>（' + esc(loc.type) + '）　修行×' + loc.bonuses.修行 + '・經商×' + loc.bonuses.經商 + '・結緣×' + loc.bonuses.結緣 + '<br>' + esc(loc.description) + '<br>' +

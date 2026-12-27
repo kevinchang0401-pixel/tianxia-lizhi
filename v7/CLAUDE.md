@@ -153,3 +153,4 @@
 - v8.22：js/v7_war.js 委任改成先選方針（POL／polField），部隊名單可收回（data-k rc:）。
 - v8.23：js/v7_sanduel.js 的 duel 改呼叫 V7Grid2.startDuel（所有武鬥一律進個人戰，不可文字結算）；startDuel 支援 o.foe、o.title。論辯仍看素質。
 - v8.24：js/v7_sancamp.js fight() 改 async，主角的陣前單挑進個人戰；v7_grid2.js rest() 讓 cup／tourney 每場前體力回到開賽時；v7_kit.js 開局配槍要有「槍」標記；v7_duel.js 對手與主角同體型時染色加重。
+- v8.25：立繪 34、年齡立繪 44（V7Axis.img 依年齡換）、兵種圖 assets/art2/troopfig（V7Troop 染色）、名物圖 assets/art2/mb/<編號>.webp、data/v7_lords.json、tools/meibutsu_hands.py。

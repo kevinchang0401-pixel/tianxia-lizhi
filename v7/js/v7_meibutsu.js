@@ -4,7 +4,7 @@
  * 狀態：flags.mb = { h:{編號:月} 這個月已經問過, n 得手件數, got:{編號:1} }。CSS 前綴 mb-。 */
 (function () {
   'use strict';
-  var G, R, D = [], ui = { t: 0, p: 0, m: '' }, PER = 12, TAB = ['茶器', '刀槍', '馬與其他'];
+  var G, R, D = [], ui = { t: 0, p: 0, m: '' }, PER = 12, PIC = 45, TAB = ['茶器', '刀槍', '馬與其他'];
   // 遊戲裡已經有同名裝備或寶物的，名物帳只列資料，不重複發放
   var SAME = { 九十九髮茄子: 1, 古天明平蜘蛛: 1, '曜變天目茶碗': 1, 童子切安綱: 1, 三日月宗近: 1, 大典太光世: 1, 鬼丸國綱: 1, 數珠丸恆次: 1, 蜻蛉切: 1, 日本號: 1, 御手杵: 1, 壓切長谷部: 1, 宗三左文字: 1, 皆朱槍: 1, 歌仙兼定: 1, 千子村正: 1, 長曾禰虎徹: 1 };
   function $(i) { return document.getElementById(i); }
@@ -41,12 +41,12 @@
   function btn(a, t, off) { return '<button data-mb="' + a + '"' + (off ? ' disabled' : '') + '>' + t + '</button>'; }
   function css() {
     if ($('mb-css')) return; var e = document.createElement('style'); e.id = 'mb-css';
-    e.textContent = '.mb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin:8px 0}.mb-c{background:#fff8e6;color:#3a2a1a;border:1px solid #cdb68a;border-radius:8px;padding:9px 11px;font-size:15px;line-height:1.55}.mb-c b{font-size:17px}.mb-c.on{border-color:#b8860b;box-shadow:0 0 0 2px #e8c55a}.mb-c small{opacity:.8}.mb-o{display:flex;gap:8px;align-items:center;margin:4px 0}.mb-c details{margin-top:4px}.mb-c ol{margin:4px 0;padding-left:20px}.mb-t button.on{background:#8a2a1a;color:#fff}.mb-c button{min-height:38px}';
+    e.textContent = '.mb-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin:8px 0}.mb-c{background:#fff8e6;color:#3a2a1a;border:1px solid #cdb68a;border-radius:8px;padding:9px 11px;font-size:15px;line-height:1.55}.mb-c b{font-size:17px}.mb-i{float:right;width:76px;height:76px;margin:0 0 6px 8px;border-radius:6px}.mb-c.on{border-color:#b8860b;box-shadow:0 0 0 2px #e8c55a}.mb-c small{opacity:.8}.mb-o{display:flex;gap:8px;align-items:center;margin:4px 0}.mb-c details{margin-top:4px}.mb-c ol{margin:4px 0;padding-left:20px}.mb-t button.on{background:#8a2a1a;color:#fff}.mb-c button{min-height:38px}';
     document.head.appendChild(e);
   }
   function cardOf(s, i, sale) {
-    var x = D[i], o = owner(s, i), m = mine(s, i), c = o.id && G.getCharacterById(o.id), a = c ? s.affinity[o.id] || 0 : 0, p = price(i), asked = st(s).h[i] === absM(s), h = '<div class="mb-c' + (m ? ' on' : '') + '"><b>' + esc(x[0]) + '</b><br><small>' + esc(x[2]) + '</small><br>' + esc(x[3]) + '。';
-    if (m) h += '<div class="mb-o">' + (m === 1 ? '<b>在你的寶庫裡</b>' : '<b>賞給了家臣</b>') + '</div>';
+    var x = D[i], o = owner(s, i), m = mine(s, i), c = o.id && G.getCharacterById(o.id), a = c ? s.affinity[o.id] || 0 : 0, p = price(i), asked = st(s).h[i] === absM(s), h = '<div class="mb-c' + (m ? ' on' : '') + '">' + (i < PIC ? '<img class="mb-i" loading="lazy" alt="" src="../assets/art2/mb/' + i + '.webp">' : '') + '<b>' + esc(x[0]) + '</b><br><small>' + esc(x[2]) + '</small><br>' + esc(x[3]) + '。';
+    if (m) h += '<div class="mb-o">' + (m === 1 ? '<b>在你的寶庫裡</b>' + btn('s' + i, '賣掉（' + Math.round(p * 0.6) + ' 貫）') : '<b>賞給了家臣</b>') + '</div>';
     else if ((st(s).got || {})[i]) h += '<div class="mb-o">曾經是你的，後來轉手了。</div>';
     else if (sale) h += '<div class="mb-o">' + btn('b' + i, '買下（' + p + ' 貫）', s.gold < p) + '</div>';
     else {
@@ -58,10 +58,11 @@
   }
   function draw() {
     var e = $('mb-panel'), s = G.state; if (!e || !D.length || !s || !V7Kuni.K) return; css();
-    var L = [], S = stall(s), f = st(s), n; D.forEach(function (x, i) { if (x[1] === ui.t && x[6].some(function (h) { return h[0] <= s.year; })) L.push(i); });
+    var L = [], S = stall(s), f = st(s), n, M = D.map(function (x, i) { return i; }).filter(function (i) { return mine(s, i) === 1; }); D.forEach(function (x, i) { if (x[1] === ui.t && x[6].some(function (h) { return h[0] <= s.year; })) L.push(i); });
     L.sort(function (a, b) { return (mine(s, b) > 0) - (mine(s, a) > 0) || !!owner(s, b).id - !!owner(s, a).id || (s.affinity[owner(s, b).id] || 0) - (s.affinity[owner(s, a).id] || 0) || a - b; });
     n = Math.max(1, Math.ceil(L.length / PER)); ui.p = cl(ui.p, 0, n - 1);
     e.innerHTML = '<p>天下名物，各有主人。交情夠了可以開口求讓，靠的是外交、魅力與交涉。你經手過 <b>' + f.n + '</b> 件。</p>' + (ui.m ? '<p style="background:#fff3c4;color:#3a2a1a;padding:8px;border-radius:6px">' + ui.m + '</p>' : '') +
+      (M.length ? '<h3>我的寶庫（' + M.length + ' 件）</h3><div class="mb-g">' + M.map(function (i) { return cardOf(s, i); }).join('') + '</div>' : '') +
       '<h3>這個月茶室收到的</h3>' + (S.length ? '<div class="mb-g">' + S.map(function (i) { return cardOf(s, i, 1); }).join('') + '</div>' : '<p>這個月沒有名物上門。</p>') +
       '<h3>名物帳</h3><div class="mb-t">' + TAB.map(function (t, i) { return '<button data-mb="t' + i + '"' + (ui.t === i ? ' class="on"' : '') + '>' + t + '</button>'; }).join('') + '</div><div class="mb-g">' + L.slice(ui.p * PER, ui.p * PER + PER).map(function (i) { return cardOf(s, i); }).join('') + '</div><p>' + btn('p-', '上一頁', !ui.p) + ' 第 ' + (ui.p + 1) + '／' + n + ' 頁 ' + btn('p+', '下一頁', ui.p >= n - 1) + '</p>';
     e.querySelectorAll('[data-mb]').forEach(function (b) { b.onclick = function () { act(b.dataset.mb); }; });
@@ -70,6 +71,7 @@
     var s = G.state, k = a[0], i = +a.slice(1), o, p; ui.m = '';
     if (k === 't') { ui.t = i; ui.p = 0; return draw(); } if (k === 'p') { ui.p += a[1] === '+' ? 1 : -1; return draw(); }
     if (k === 'b') { p = price(i); if (s.gold < p || stall(s).indexOf(i) < 0) return; s.gold -= p; gain(s, i); ui.m = '你買下「' + esc(D[i][0]) + '」，收進寶庫。'; }
+    if (k === 's') { var h = V7House.hs(s).tre, j = h.indexOf('mb' + i); if (j < 0) return; p = Math.round(price(i) * 0.6); h.splice(j, 1); s.gold += p; ui.m = '「' + esc(D[i][0]) + '」轉手賣掉了（+' + p + ' 貫）。'; G._pushLog('【名物】賣掉「' + D[i][0] + '」。'); }
     if (k === 'a') {
       o = owner(s, i); p = Math.round(price(i) * 0.7); if (!o.id || s.gold < p || st(s).h[i] === absM(s)) return; st(s).h[i] = absM(s); var w = Math.random() < odds(s, i), n = esc(G.getCharacterById(o.id).name);
       if (w) { s.gold -= p; gain(s, i); ui.m = n + '把盒子推了過來：「放在你那裡，我放心。」得到「' + esc(D[i][0]) + '」（−' + p + ' 貫）。'; } else { s.affinity[o.id] = Math.max(0, (s.affinity[o.id] || 0) - 2); ui.m = n + '搖搖頭：「別的都好說，這一件不行。」好感 −2。'; }
@@ -78,7 +80,7 @@
   }
   function init(g, r) {
     G = g; R = r; var x = document.createElement('section'), ref = $('siege-card'); x.className = 'card'; x.id = 'mb-card'; x.style.gridColumn = '1/-1'; x.innerHTML = '<h2>名物帳</h2><div id="mb-panel"></div>'; ref.parentNode.insertBefore(x, ref);
-    fetch('./data/v7_meibutsu.json?v=820').then(function (q) { return q.json(); }).then(function (j) { D = j; draw(); }).catch(function (e) { console.error('v7 meibutsu', e); });
+    fetch('./data/v7_meibutsu.json?v=825').then(function (q) { return q.json(); }).then(function (j) { D = j; draw(); }).catch(function (e) { console.error('v7 meibutsu', e); });
     var prev = window.V7AfterRender, last = 0; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); var s = G.state; if (s && absM(s) !== last) { if (last) ui.m = ''; last = absM(s); } draw(); };
   }
   window.V7Meibutsu = { init: init, tre: tre, _dbg: { owner: owner, stall: stall, act: act, odds: odds, get D() { return D; } } };
