@@ -299,7 +299,7 @@
     mpos = to; lastP = to;
   }
   function ykDays(z) { if (!z) return 0; var c = curKuni(G.getState()), o = [z[2], z[3]].map(function (i) { return i === c ? 0 : route(c, i)[0] || 0; }); return Math.max(2, 2 * V7Yoko.ride(Math.min(o[0], o[1])) + V7Yoko.ride(V7Roads.legDays(z[2], z[3]))); }
-  function goingCss() { if ($('mp-going-css')) return; var c = document.createElement('style'); c.id = 'mp-going-css'; c.textContent = 'body.mp-going #mp-info{display:none!important}'; document.head.appendChild(c); } // 趕路時把地名面板收起來，整張地圖看人走
+  function goingCss() { if ($('mp-going-css')) return; var c = document.createElement('style'); c.id = 'mp-going-css'; c.textContent = 'body.mp-going #mp-info,body.mp-going .mp-top>:not(.mp-at),body.mp-going .mp-rk,body.mp-going #sga-chip,body.mp-going .mp-btn,body.mp-going #mp-q,body.mp-going .mp-help{display:none!important}body.mp-going #mp-stop,body.mp-going .mp-at{display:inline-block!important}'; document.head.appendChild(c); } // 趕路時把地名面板收起來，整張地圖看人走
   async function trip(to) {
     var s = G.getState(), rt = route(curKuni(s), to); if (rt[0] == null || busy) return; var seq = rt[1], sl = seaLeg(seq), st = G.state, tot = 0, at = seq[0]; if (sl) st.gold -= fare(sl);
     var st0 = flagPos(G.getState()); lastP = st0; delete tf(st).pos; busy = true; stopReq = false; info(); goingCss(); document.body.classList.add('mp-going'); var sb = $('mp-stop'); if (sb && seq.length > 2) { sb.style.display = ''; sb.textContent = '在下一國停下'; }

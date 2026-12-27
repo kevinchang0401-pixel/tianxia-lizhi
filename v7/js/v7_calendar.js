@@ -31,7 +31,7 @@
     var s = G.state, d = (s.flags.travelDays || 0) + 1, odd = V7Hyojo.meetNow(s), hy = d <= 5 && odd;
     var sp = document.createElement('span'); sp.id = 'cal-chip'; sp.dataset.k = s.month + ':' + (s.flags.travelDays || 0); sp.style.cssText = 'margin-left:8px;white-space:nowrap';
     sp.innerHTML = '<b>' + s.month + '月' + d + '日</b>（' + xun(d) + (hy ? '・' + V7Hyojo.meetName(s) + '日' : '') + '）<button id="cal-1" style="margin-left:4px">過一日</button><button id="cal-10" style="margin-left:2px">過一旬</button>';
-    hud.parentNode.insertBefore(sp, hud.nextSibling);
+    hud.parentNode.insertBefore(sp, hud.nextSibling); /* HUD 收進選單時跟著進去 */
     $('cal-1').onclick = function () { pass(1); }; $('cal-10').onclick = function () { pass(10); };
   }
   window.V7Calendar = { init: function (game, render) { G = game; R = render; var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { chip(); } catch (e) { console.error(e); } }; chip(); setInterval(function () { try { var s = G.state; if (s && $('sc-hud') && (!$('cal-chip') || $('cal-chip').dataset.k !== s.month + ':' + (s.flags.travelDays || 0))) chip(); } catch (e) { } }, 400); }, _dbg: { pass: pass } };

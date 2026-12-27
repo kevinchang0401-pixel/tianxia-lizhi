@@ -76,7 +76,7 @@
     b.querySelectorAll('[data-y]').forEach(function (e) { e.onclick = function () { ryAct(e.dataset.y, k, o, m, r); }; });
   }
   function sparShow(master, then) { // v8.37 稽古：兩人在道場一招一招對練
-    if ($('hm-ov')) return; var o = document.createElement('div'); o.id = 'hm-ov'; homeCss(); o.style.cssText = 'background:linear-gradient(#3a2a18 0 62%,#8a6a3e 62%);overflow:hidden';
+    if ($('hm-ov')) return; var o = document.createElement('div'); o.id = 'hm-ov'; homeCss(); o.style.cssText = 'background:linear-gradient(#0004,#0008),url(../assets/bg/dojo.jpg) center/cover;overflow:hidden';
     var P = function (a) { return '../assets/act/sengoku_samurai_' + a + '.webp'; }, fig = function (side, n) { return '<figure style="position:absolute;bottom:26%;' + side + ':6%;width:44%;margin:0;text-align:center;font-size:18px;transition:transform .18s"><img src="' + P('idle') + '" alt="" style="width:100%;' + (side === 'right' ? 'transform:scaleX(-1)' : '') + '"><figcaption>' + esc(n) + '</figcaption></figure>'; };
     o.innerHTML = '<b style="position:absolute;top:12%"></b>' + fig('left', V7Hero.name()) + fig('right', master); document.body.appendChild(o); var F = o.querySelectorAll('figure'), n = 0;
     ['attack', 'hit'].forEach(function (a) { new Image().src = P(a); });
@@ -168,11 +168,16 @@
   function obj(k, n, t, attr, off) { return '<button ' + attr + (off ? ' disabled' : '') + '>' + (window.V7Ico ? V7Ico.svg(k, 46) : '') + '<b>' + n + '</b><small>' + t + '</small></button>'; }
   function passDays(title, days, then) { if ($('hm-ov')) return; var o = document.createElement('div'); o.id = 'hm-ov'; o.innerHTML = '<b></b><div class="d"><i></i></div>'; document.body.appendChild(o); var n = 0, t = setInterval(function () { n++; o.style.background = n % 2 ? 'rgba(8,10,30,.93)' : 'rgba(60,48,30,.9)'; o.firstChild.textContent = title + '　第 ' + n + ' 日'; o.querySelector('i').style.width = (n / days * 100) + '%'; if (n >= days) { clearInterval(t); setTimeout(function () { o.remove(); then(); }, 260); } }, 230); }
   function drawHome() {
-    var b = $('home-panel'); if (!b) return; var s = G.state, k = here(s), H = hs(s), dis = free() ? '' : ' disabled', off = !free(), h = '<p>自宅在<b>' + kn(H.k) + '</b>　金庫 <b>' + H.bank + '</b> 貫　體力 <b>' + Math.round(vit(s)) + '</b>' + (s.flags.sick ? '　<b style="color:#a33">生病中</b>' : '') + '</p>'; homeCss();
-    if (k !== H.k) h += '<div class="hm-g">' + obj('compass', '搬家', '搬到' + kn(k) + '　100 貫' + (H.w ? '，工房重蓋' : ''), 'data-h="move"', off) + '</div>';
+    var b = $('home-panel'); if (!b) return; var s = G.state, k = here(s), H = hs(s), dis = free() ? '' : ' disabled', off = !free(), spots = [], sheets = []; homeCss();
+    var btn = function (a, t, no) { return '<button class="btn-primary" data-h="' + a + '"' + (no || off ? ' disabled' : '') + '>' + t + '</button> '; };
+    if (k !== H.k) { spots.push({ id: 'move', ic: 'compass', n: '搬家', sub: '到' + kn(k), x: 50, y: 45 }); sheets.push({ id: 'move', title: '搬到' + kn(k), html: '<p>現在的自宅在' + kn(H.k) + '。搬家 100 貫' + (H.w ? '，工房要重蓋' : '') + '。</p>' + btn('move', '搬過來（100 貫）', s.gold < 100) }); }
     else {
-      h += '<div class="hm-g">' + obj('cloth', '寢具', '休養 10 日　體力+60', 'data-h="rest"', off) + obj('gold', '存金庫', '存一半，山賊搶不走', 'data-h="in"', off) + obj('pouch', '開金庫', '全部領出', 'data-h="out"', off) + obj('brush', '書案', '閉門鍛鍊（部將起）', 'data-h="hone"', off) + '</div>';
-      if (!H.w) h += '<p><b>屋後空地</b>：蓋一間工房</p><div class="hm-g">' + Object.keys(WORKS).map(function (w) { var W = WORKS[w], no = W[3](s) || (s.gold < W[1] ? '錢不夠' : ''); return obj({ dojo: 'sword', tea: 'tea', clinic: 'herb', forge: 'dagger' }[w] || 'wood', W[0], W[1] + ' 貫' + (no ? '<br>' + no : ''), 'data-hw="' + w + '"', !!no || !free()); }).join('') + '</div>';
+      spots.push({ id: 'bed', ic: 'cloth', n: '寢具', x: 22, y: 66 }, { id: 'bank', ic: 'gold', n: '金庫', sub: H.bank + ' 貫', x: 70, y: 74 }, { id: 'desk', ic: 'brush', n: '書案', x: 30, y: 36 }, { id: 'yard', ic: H.w ? { dojo: 'sword', tea: 'tea', clinic: 'herb', forge: 'dagger' }[H.w] : 'wood', n: H.w ? WORKS[H.w][0] : '屋後空地', x: 72, y: 26 });
+      sheets.push({ id: 'bed', title: '寢具', html: '<p>休養 10 日，體力 +60。</p>' + btn('rest', '躺下休息') });
+      sheets.push({ id: 'bank', title: '金庫　' + H.bank + ' 貫', html: '<p>身上的錢會被山賊搶，金庫裡的不會。</p>' + btn('in', '存入一半（' + Math.floor(s.gold / 2) + ' 貫）', s.gold < 2) + btn('out', '全部領出', !H.bank) });
+      sheets.push({ id: 'desk', title: '書案', html: '<p>閉門 10 日鍛鍊能力（部將以上）。</p>' + btn('hone', '閉門鍛鍊') });
+      var h = '';
+      if (!H.w) h = '<div class="hm-g">' + Object.keys(WORKS).map(function (w) { var W = WORKS[w], no = W[3](s) || (s.gold < W[1] ? '錢不夠' : ''); return obj({ dojo: 'sword', tea: 'tea', clinic: 'herb', forge: 'dagger' }[w] || 'wood', W[0], W[1] + ' 貫' + (no ? '<br>' + no : ''), 'data-hw="' + w + '"', !!no || off); }).join('') + '</div>';
       else {
         h += '<p><b>' + WORKS[H.w][0] + '</b>　' + (H.w === 'dojo' ? '門弟 ' + (s.flags.fol || 0) + ' 人，每月束脩 ' + Math.round((s.flags.fol || 0) * 0.1) + ' 貫' : '名聲 ' + Math.floor(H.rep) + '／100') + '</p>';
         if (H.w === 'dojo') h += '<button class="btn-primary" data-h="teach"' + dis + '>親自教劍（10 日）</button>';
@@ -180,8 +185,9 @@
         if (H.w === 'clinic') h += '<p>到町裡的<b>醫館</b>選「看診・出診」，就在自己的診療所替人看病，名聲會累積。</p>';
         if (H.w === 'forge') h += ['細心打一把（10 日，材料 40 貫）', '用上等玉鋼打（15 日，材料 120 貫；有 6 袋砂鐵只要 40 貫，品質更好）'].map(function (t, i) { return '<button class="btn-primary" data-fg="' + i + '"' + dis + '>' + t + '</button> '; }).join('') + '<p>名刀 ' + (H.fine || 0) + ' 把。名將的訂製在町裡的<b>鍛冶屋</b>接，用自家爐子不必付租金。</p>';
       }
+      sheets.push({ id: 'yard', title: H.w ? WORKS[H.w][0] : '蓋一間工房', html: h });
     }
-    b.innerHTML = h + '<p class="lf-m">' + (msg.home || '') + '</p>';
+    V7Hot.draw(b, spots, sheets, '<span>' + kn(H.k) + '自宅</span><span>體力 ' + Math.round(vit(s)) + (s.flags.sick ? '・生病中' : '') + '</span>' + (msg.home ? '<span>' + msg.home + '</span>' : ''));
     b.querySelectorAll('[data-h]').forEach(function (e) { e.onclick = function () { var a = e.dataset.h; if (a === 'rest') passDays('歇息', 10, function () { homeAct(a); }); else if (a === 'hone' && V7Axis.cmdRank(G.state) >= 5 && !G.state.flags.sick && vit(G.state) >= 20) passDays('閉門鍛鍊', 10, function () { homeAct(a); }); else if (a === 'teach') passDays('道場教劍', 10, function () { homeAct(a); }); else homeAct(a); }; }); b.querySelectorAll('[data-hw]').forEach(function (e) { e.onclick = function () { act('home', function (st) { var w = WORKS[e.dataset.hw]; st.gold -= w[1]; H.w = e.dataset.hw; H.rep = 0; if (H.w === 'dojo' && !st.flags.fol) st.flags.fol = 20; return { ok: true, message: '自宅旁蓋起了' + w[0] + '。' }; }, 10); }; });
     b.querySelectorAll('[data-fg]').forEach(function (e) { e.onclick = function () { var i = +e.dataset.fg; act('home', function (st) { var c = [40, 120][i], fe = i && (st.flags.iron || 0) >= 6; if (fe) { st.flags.iron -= 6; c = 40; } if (st.gold < c) return { ok: false, message: '材料錢不夠。' }; st.gold -= c; tire(st, 12); up(st, '鍛冶', 1); var q = Math.round(sk(st, '鍛冶') * 0.6 + Math.random() * 40 + i * 12 + (fe ? 5 : 0)), v = Math.round([40, 120][i] * (0.6 + q / 45)); st.gold += v; H.rep = Math.min(100, H.rep + (q > 60 ? 3 : 1)); var t = '打出一把刀，品質 ' + q + '，賣得 ' + v + ' 貫。'; if (q >= 92) { H.fine = (H.fine || 0) + 1; fame(st, 3); t += '這是能傳世的名刀！名望 +3。'; if (H.fine >= 3) feat('tk_smith', '天下一名匠', '鍛冶', '三把名刀傳世，刀銘上都刻著你的名字。'); } return { ok: true, message: t }; }, i ? 15 : 10); }; });
   }

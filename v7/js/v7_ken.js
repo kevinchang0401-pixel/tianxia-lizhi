@@ -198,7 +198,19 @@
     }
     return h;
   }
-  function draw() { var p = $('ken-panel'); if (p && K() && G.state && G.state.hero) p.innerHTML = view(G.state); }
+  function draw() { var p = $('ken-panel'); if (p && K() && G.state && G.state.hero) { p.innerHTML = view(G.state); var v = $('sc-view'); if (v && v.classList.contains('scn') && v.contains(p)) room(p); } }
+  /* v8.38 學舍：每一門技術是屋裡一件東西，點了才看內容 */
+  function room(p) {
+    V7Hot.css();
+    if (!$('kn-room')) { var c = document.createElement('style'); c.id = 'kn-room'; c.textContent = '.knr{position:absolute;inset:0;display:flex;flex-direction:column}.knr-g{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;align-content:start;justify-items:center;padding-top:8px}.knr-g .hot{position:static;transform:none}.knr-g .hot i{width:62px;height:62px;font-size:32px;font-style:normal}.knr-g .hot b{font-size:14px;white-space:normal}.knr-h{background:#1d140cd9;color:#f4ead6;border-radius:8px;padding:4px 10px;font-size:14px;text-align:center}.knr .hot-sh .nb-c{margin:0}'; document.head.appendChild(c); }
+    var w = document.createElement('div'), g = document.createElement('div'), cells = [].slice.call(p.querySelectorAll('.nb-c.kn')), head = p.querySelector('p'), sheets = []; w.className = 'knr'; g.className = 'knr-g';
+    var h = document.createElement('div'); h.className = 'knr-h'; h.innerHTML = head ? head.innerHTML.split('<br>')[0] : ''; w.appendChild(h); w.appendChild(g);
+    cells.forEach(function (cell, i) { var t = (cell.querySelector('b') || {}).textContent || '', m = t.match(/^(\S+)\s+(.*)$/), ic = m ? m[1] : '★', n = m ? m[2] : t, stars = (cell.querySelector('small') || {}).textContent || '', on = cell.classList.contains('uq'), btn = document.createElement('button'), sh = document.createElement('div');
+      btn.className = 'hot'; btn.innerHTML = '<i>' + (ic === '★' && window.V7Ico ? V7Ico.svg('scroll', 40) : ic) + '</i><b>' + n + '</b>' + (!on && /[●○]/.test(stars) ? '<small>' + stars.trim() + '</small>' : ''); g.appendChild(btn);
+      sh.className = 'hot-sh' + (p.dataset.open === String(i) ? ' on' : ''); sh.innerHTML = '<button class="hot-x" aria-label="關閉">✕</button>'; sh.appendChild(cell); w.appendChild(sh); sheets.push(sh);
+      btn.onclick = function () { p.dataset.open = String(i); sheets.forEach(function (x) { x.classList.toggle('on', x === sh); }); }; sh.querySelector('.hot-x').onclick = function () { p.dataset.open = ''; sh.classList.remove('on'); }; });
+    if (!cells.length) return; p.innerHTML = ''; p.appendChild(w);
+  }
   function act(a) {
     var s = G.state; a = a.split('|'); if (a[0] === 'all') { ui.all = !ui.all; return; }
     if (a[0] === 'go') start(s, a[1], ui.who[a[1]]); else if (a[0] === 'aid') aid(s, a[1]); else if (a[0] === 'sw') swap(s, +a[1], a[2]);

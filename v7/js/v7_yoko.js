@@ -33,15 +33,22 @@
   function cap(s) { var p = V7Hyojo.pathOf(s); return 100 + Math.floor(sk(s, '算術')) * 3 + (p && p.id === 'merchant' ? p.lv * 60 : 0) + (s.flags.horse ? 40 : 0); }
   function drawRice() {
     var s = G.state, k = here(s), r = rice(s), p = quote(s, k), sell = p * 0.94, C = cap(s), room = C - r.n, max = most(s, k, room), A = sk(s, '算術'), nx = price(s, k, 1) / price(s, k), h = '<p>今日' + esc(q(k).castle) + '米價：買 <b>' + p.toFixed(1) + '</b>　賣 <b>' + sell.toFixed(1) + '</b> 貫／俵</p>' + (window.V7Kuwa ? V7Kuwa.riceNote(s, k) : '');
+    var h1 = h; h = '';
     h += '<div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:46px;background:#6b4a2a;border-radius:8px;padding:5px">' + (r.n ? new Array(Math.min(16, Math.ceil(r.n / 20)) + 1).join(V7Ico.svg('rice', 40)) : '<small style="color:#f4ead2;align-self:center">米倉是空的</small>') + '</div><p>你的米 <b>' + r.n + '／' + C + '</b> 俵' + (r.n ? '（每俵成本 ' + r.c.toFixed(1) + ' 貫）' : '') + '</p><p>' + btn('b20', '買 20 俵', max < 20) + btn('b100', '買 100 俵', max < 100) + btn('bm', '能買多少買多少（' + Math.max(0, max) + '）', max < 1) + '</p><p>' + btn('s20', '賣 20 俵', r.n < 20) + btn('sm', '全部賣出', !r.n) + btn('food', '撥 50 俵當兵糧', r.n < 50) + btn('give', '開倉賑濟 50 俵', r.n < 50 || once(s, 'give' + k)) + '</p>';
+    var h2 = h; h = '';
     h += '<div class="yo-g">' + [9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8].map(function (m) { return '<i class="' + (m === s.month ? 'on' : '') + '" style="height:' + Math.round(MF[m] * 52) + 'px"><u>' + m + '</u></i>'; }).join('') + '</div><p>秋收後最便宜，青黃不接的初夏最貴。鄉里收成、鄰近戰事都會推高米價。' + (A >= 40 ? '<br><b>你的推算：</b>下個月這裡大概會' + (nx > 1.05 ? '漲' : nx < 0.95 ? '跌' : '持平') + '。' : '<br>算術 40 以上，就能推算下個月的漲跌。') + '</p>';
     var A2 = V7Kuni.K.kuni.filter(function (x) { return x.i !== k && x.land === q(k).land; }).map(function (x) { return [x, quote(s, x.i), V7Map.days(k, x.i)]; }).filter(function (x) { return x[2] && x[2] <= 40; }).sort(function (a, b) { return b[1] - a[1]; }); if (A >= 60 && A2.length) h += '<p>同行捎來的行情：' + esc(A2[0][0].n) + ' <b>' + A2[0][1].toFixed(1) + '</b> 最高，' + esc(A2[A2.length - 1][0].n) + ' <b>' + A2[A2.length - 1][1].toFixed(1) + '</b> 最低。</p>';
-    put('rice-panel', h, function (s, a) {
+    var h3 = h;
+    put('rice-panel', '', riceDo);
+    function riceDo(s, a) {
       var r = rice(s), k = here(s), n; if (a[0] === 'b') { n = a === 'bm' ? most(s, k, cap(s) - r.n) : +a.slice(1); var c = Math.round(deal(s, k, n)); if (n < 1 || c > s.gold) return '錢不夠。'; s.gold -= c; r.c = (r.c * r.n + c) / (r.n + n); r.n += n; r.q[k] = (r.q[k] || 0) + n; up(s, '算術', 0.5); return '買進 ' + n + ' 俵，花了 ' + c + ' 貫。'; }
       if (a === 'food') { r.n -= 50; s.flags.food = (s.flags.food == null ? 100 : s.flags.food) + 100; return '米送進了軍倉，兵糧 +100。'; }
       if (a === 'give') { r.n -= 50; mark(s, 'give' + k); fame(s, 4); if (window.V7Kuwa) V7Kuwa.relief(s, k, 50); var d = (s.flags.conq || {})[k] && V7Naisei._dbg.dom(k); if (d) d.o = Math.min(100, d.o + 12); return '一整天都有人捧著碗來。有個老人對你磕頭，你趕緊把他扶起來。名望 +4' + (d ? '，治安 +12' : '') + '。'; }
       n = a === 'sm' ? r.n : +a.slice(1); if (r.n < n) return ''; var g = Math.round(deal(s, k, -n)), e = Math.round(g - n * r.c); r.n -= n; if (!r.n) r.c = 0; r.q[k] = (r.q[k] || 0) - n; s.gold += g; up(s, '算術', 0.5); var w = V7Hyojo.pathOf(s); if (e > 40 && w && w.id === 'merchant') V7Hyojo.addMerit(s, Math.min(120, Math.round(e / 12)), '米市'); return '賣出 ' + n + ' 俵，收 ' + g + ' 貫，' + (e >= 0 ? '賺了 ' + e : '賠了 ' + -e) + ' 貫。';
-    });
+    }
+    var bx = $('rice-panel'); if (!bx) return; var said = bx.querySelector('.yo-m'), t = said ? said.textContent : '';
+    V7Hot.draw(bx, [{ id: 'kura', ic: 'rice', n: '米倉', sub: r.n + '／' + C + ' 俵', x: 28, y: 68 }, { id: 'price', ic: 'abacus', n: '今日米價', sub: '買 ' + p.toFixed(1) + '　賣 ' + sell.toFixed(1), x: 30, y: 24 }, { id: 'road', ic: 'scroll', n: '行情簿', x: 72, y: 46 }], [{ id: 'kura', title: '米倉　' + r.n + '／' + C + ' 俵', html: h2 }, { id: 'price', title: '今日米價', html: h1 }, { id: 'road', title: '行情簿', html: h3 }], (t ? '<span>' + esc(t) + '</span>' : '<span>點米倉買賣</span>'));
+    [].forEach.call(bx.querySelectorAll('[data-y]'), function (e) { e.onclick = function () { var st = G.state; if (lock(st)) return; var res = riceDo(st, e.dataset.y); if (res != null) { msg['rice-panel'] = esc(res); keep = 1; } R(); }; });
   }
 
   /* ================= 馬屋 ================= */
