@@ -192,10 +192,11 @@
     var cls = clsOf(u.w), sk = hero ? st.skills : c ? c['技藝熟練'] : null, name = '';
     if (c && cls === 'blade' && /忍|伊賀|甲賀|根來/.test((c.tag || '') + c.name)) cls = c.id.charCodeAt(c.id.length - 1) % 2 ? 'chain' : 'kunai';
     var d = { id: u.id, name: u.name, side: u.side, kind: u.kind, cls: cls, img: u.img, hp: u.hp, maxhp: u.maxhp, atk: u.atk, def: u.def, pH: u.pH, pY: u.pY, boss: u.boss, famous: !!c,
-      str: hero ? (st.abil || {}).武力 || 40 : c ? c['武力'] : u.boss ? Math.min(95, 45 + u.atk * 1.4) : u.kind === 'yokai' ? 52 : 40 + u.lv10 * 3, lv: sk ? skLv(sk, cls) : Math.min(4, Math.round(u.lv10 / 2)) };
+      str: u.str0 ? u.str0 : hero ? (st.abil || {}).武力 || 40 : c ? c['武力'] : u.boss ? Math.min(95, 45 + u.atk * 1.4) : u.kind === 'yokai' ? 52 : 40 + u.lv10 * 3, lv: sk ? skLv(sk, cls) : Math.min(4, Math.round(u.lv10 / 2)) };
     if (sk) { d.tac = lv5(sk.兵法); d.med = lv5(sk.醫術); d.calc = lv5(sk.算術); d.nego = lv5(sk.交涉); d.nin = cls === 'kunai' || cls === 'chain' ? d.lv : lv5(sk.忍術); }
     var t = c ? (c.tag || '') + c.name : ''; d.spr = hero ? (st.gender === 'f' ? 'hero_female' : 'hero_male') : /僧|法主|寺|上人|道士|仙/.test(t) ? 'npc_monk' : /姬|正室|賢母|女|夫人|御前/.test(t) ? 'npc_miko' : !c || /劍豪|浪人|忍|傭兵/.test(t) ? 'npc_ronin' : 'npc_samurai';
     if (/shutendoji|boss_eclipse|boss_oni/.test(u.img || '')) d.anim = 'demonlord';
+    var bn = window.V7SanDuel && V7San.mine ? V7SanDuel.bonus(hero ? V7San.mine() : u.sk0 || (c ? V7San.skillsOf(c) : [])) : 0; if (bn) { d.hp += bn * 2; d.maxhp += bn * 2; u.atk = d.atk = d.atk * (1 + bn * 0.012); } // 武藝類特技
     if (hero) {
       if (window.V7Life) { d.known = V7Life.cards(st); var ill = !!st.flags.sick; d.hp = Math.max(1, Math.round(d.maxhp * (0.35 + 0.65 * V7Life.vit(st) / 100))); if (ill) { d.str = Math.round(d.str / 2); d.atk *= 0.6; } }
       var it = core.data.items || [], own = (st.inventory || []).slice(), eq = st.equipped && st.equipped['武器']; if (eq && own.indexOf(eq) < 0) own.unshift(eq);
@@ -210,7 +211,7 @@
     if (window.V7Duel.busy) return Promise.resolve();
     var A = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), E = b.units.filter(function (u) { return u.side === 'e'; }).slice(0, 6), U = A.concat(E).map(function (u) { return toDuel(core, u); }); if (b.duel && b.duel.vip) U.forEach(function (u) { if (u.id === 'ally') { u.vip = 1; u.hp = u.maxhp = Math.round(u.maxhp * 1.3); } });
     var hp0 = U[0].hp / U[0].maxhp, mine = U[0].id === 'player';
-    B = b; return V7Duel.fight({ units: U, title: title, scene: scene, month: core.state.month, cn: !!(window.V7Map && V7Map.kuni && (V7Map.kuni() || {}).land === 'cn'), flee: b.scen !== 'cup', auto: auto, weapons: U[0].weapons, pay: function (n) { core.state.gold = Math.max(0, core.state.gold - n); } }).then(function (r) { if (mine && window.V7Life) V7Life.tire(core.state, Math.max(3, (hp0 - Math.max(0, U[0].hp) / U[0].maxhp) * 45)); B.over = r; finish(core, render); return r; });
+    B = b; return V7Duel.fight({ units: U, title: title, scene: scene, month: core.state.month, cn: !!(window.V7Map && V7Map.kuni && (V7Map.kuni() || {}).land === 'cn'), flee: b.scen !== 'cup', say: b.duel && b.duel.say, auto: auto, weapons: U[0].weapons, pay: function (n) { core.state.gold = Math.max(0, core.state.gold - n); } }).then(function (r) { if (mine && window.V7Life) V7Life.tire(core.state, Math.max(3, (hp0 - Math.max(0, U[0].hp) / U[0].maxhp) * 45)); B.over = r; if (b.duel) b.duel.hp = Math.max(0, U[0].hp) / U[0].maxhp / Math.max(0.01, hp0); finish(core, render); return r; });
   }
   function start(core, render, scen) {
     if (B) return; if (scen === 'arena') return cup(core, render); loadData().then(function () { var C = Arena.castles[scen]; return play(core, render, build(core, scen, null), C ? C.name : scen === 'arena' ? '武道大會' : '討伐山賊', C ? 'castle' : scen === 'arena' ? 'dojo' : 'field'); });
@@ -260,8 +261,9 @@
     return loadData().then(function () {
       var b = build(core, 'arena', null), a = b.units[0];
       if (o.aId && o.aId !== 'player') a = charUnit(core, o.aId, 'a');
-      var e = charUnit(core, o.bId, 'e'); b.units = [a, e]; b.scen = 'duel'; b.duel = o;
-      return play(core, render, b, a.name + ' 對 ' + e.name, o.scene || 'field', o.auto);
+      var e; if (o.foe) { var z = o.foe, zw = /槍/.test(z.n) ? 'yari' : /刀|劍/.test(z.n) ? 'katana' : ['katana', 'yari', 'tachi'][z.n.length % 3]; e = mkUnit({ id: 'x_foe', name: z.n, side: 'e', kind: 'human', wid: zw, img: z.img || foePic(zw, 0), hp: Math.round(60 + z.武 * 0.5), atk: Math.round(10 + z.武 * 0.34) }); e.lv10 = Math.max(1, Math.min(10, Math.round((z.武 - 30) / 7))); e.str0 = z.武; e.sk0 = z.sk; }
+      else e = charUnit(core, o.bId, 'e'); b.units = [a, e]; b.scen = 'duel'; b.duel = o;
+      return play(core, render, b, o.title || a.name + ' 對 ' + e.name, o.scene || 'field', o.auto);
     });
   }
   /* ---------- 結算 ---------- */

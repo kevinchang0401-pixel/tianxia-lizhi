@@ -73,7 +73,7 @@
     if (window.V7En && a >= 40 && V7En.cand(p.id).length) o.push(['請人引薦', '備禮 30 貫，請他寫信介紹親友', function () { V7En.intro(p.id); return '好說。紙筆拿來。'; }]);
     if (p.lord) o.push([p.role === '主公' ? '拜謁' : '求見', '仕官、晉升、領俸祿', function () { T.goto('shiro', '仕官・晉升'); }]);
     o.push(['送禮', '50 貫的土產，好感上升', sys('gift', 50)]); if (a >= 30) o.push(['送名物', '150 貫的好東西，好感大增', sys('gift', 150)]);
-    if (V7San.free()) { o.push([/cha|jisha|gaku/.test(fid) ? '請喝茶' : '請喝酒', '50 貫，邊喝邊聊', function () { V7San.feast(p.id); MSG = V7San.msg; return MSG.indexOf('酒錢') >= 0 ? '改天吧，看你今天手頭緊。' : '好，再添一杯。'; }]); o.push(['比試', '比武力，勝算 ' + Math.round(V7SanDuel.odds('duel', p.id) * 100) + '%', function () { V7San.spar('d', p.id); }]); o.push(['論辯', '比智力與魅力，勝算 ' + Math.round(V7SanDuel.odds('deb', p.id) * 100) + '%', function () { V7San.spar('t', p.id); }]); }
+    if (V7San.free()) { o.push([/cha|jisha|gaku/.test(fid) ? '請喝茶' : '請喝酒', '50 貫，邊喝邊聊', function () { V7San.feast(p.id); MSG = V7San.msg; return MSG.indexOf('酒錢') >= 0 ? '改天吧，看你今天手頭緊。' : '好，再添一杯。'; }]); o.push(['比試', '進入個人戰，對方武力 ' + ((G.getCharacterById(p.id) || {}).武力 || 40), function () { V7San.spar('d', p.id); }]); o.push(['論辯', '比智力與魅力，勝算 ' + Math.round(V7SanDuel.odds('deb', p.id) * 100) + '%', function () { V7San.spar('t', p.id); }]); }
     if (sk) o.push(['請教' + sk, '跟著學十日', sys('train', sk), 1]);
     if (p.k === '商' && T.has('shou')) o.push(['看看貨', '到店裡看特產與武具', function () { T.goto('shou', '店舖買賣'); }]);
     if (a >= 60 && (rel.bondedIds || []).indexOf(p.id) < 0 && !sp) o.push(['結為知己', '情同手足，名望上升', sys('bond')]); if (a >= 85 && !rel.spouseId) o.push(['求婚', '名望 40、聘禮 200 貫', sys('marry')]);

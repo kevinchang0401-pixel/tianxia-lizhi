@@ -1,4 +1,5 @@
-/* v8.19 比試與論辯：勝負只看雙方素質（kevin 2026-12-27：小遊戲取消，看人物素質）。取代 v7.50 的三招對決與手牌舌戰。
+/* v8.23 起「比試」一律進個人戰（V7Grid2.startDuel → V7Duel，有場景、走位、出招），這裡只留論辯用素質結算；特技的「個人戰實力」由 bonus() 換成體力與攻擊。
+ * v8.19 比試與論辯：勝負只看雙方素質（kevin 2026-12-27：小遊戲取消，看人物素質）。取代 v7.50 的三招對決與手牌舌戰。
  * 比試看武力、武藝與武藝類特技；論辯看智力、魅力外交與辯舌類特技。先算勝算，再演三段過程，玩家不必操作。
  * V7SanDuel.duel({b, done, title, bg}) → done(won, flee)；V7SanDuel.debate({b, title, hard, done, bg}) → done(won)。b＝人物 id 或 {n, img, 武, 智, 魅, sk:[]}。
  * V7SanDuel.odds('duel'|'deb', b, hard) → 0.05～0.95，列表上先給玩家看。 */
@@ -39,7 +40,15 @@
     await wait(500); if (B !== B0) return; B.over = 1; V7San.after(B.t, B.won, false, B.clean); if (FAST) return close(); draw();
   }
   function close() { var o = B.o, w = B.won; ov.remove(); ov = null; B = null; if (o.done) o.done(w, false); }
-  function side(u, L, k) { return '<div class="sd-f' + (B.hit === k ? ' sh' : '') + '">' + (u.img ? V7Pic.face(u.img, innerWidth < 520 ? 132 : 180, innerWidth < 520 ? 154 : 210, { ch: esc(u.n[0]) }) : '<span>' + esc(u.n[0]) + '</span>') + '<b>' + esc(u.n) + '</b><div class="sd-n"><strong>' + sum(L) + '</strong><small>' + L.map(function (x) { return x[0] + ' ' + (x[1] < 0 ? '−' + -x[1] : x[1]); }).join('　') + '</small></div></div>'; }
+  /* 比試：真的上場打。o.b 是人物 id 或臨時對手 {n, img, 武, sk} */
+  function fight(o) {
+    if (B || !window.V7Grid2 || V7Grid2.busy) return; var P = { grid: 1 }; B = P;
+    var d = { title: typeof o.b === 'object' ? V7Hero.name() + ' 對 ' + o.b.n : null, say: o.title, scene: /dojo/.test(o.bg || '') ? 'dojo' : 'field', auto: !!FAST, done: function (won, flee) { B = null; V7San.after('duel', won, flee, won && d.hp >= 1); if (o.done) o.done(won, !!flee); } };
+    if (typeof o.b === 'object') d.foe = who(o.b); else d.bId = o.b; Promise.resolve(V7Grid2.startDuel(G, function () { }, d)).catch(function (e) { if (B === P) B = null; console.error(e); });
+  }
+  function bonus(L) { return (L || []).reduce(function (n, k) { return n + (PW.duel[k] || 0); }, 0); }
+  function fw() { return innerWidth < 520 ? Math.max(90, Math.min(132, Math.floor((innerWidth - 80) / 2 - 20))) : 180; } // 小螢幕依實際寬度縮，不超出邊框
+  function side(u, L, k) { return '<div class="sd-f' + (B.hit === k ? ' sh' : '') + '">' + (u.img ? V7Pic.face(u.img, fw(), Math.round(fw() * 1.167), { ch: esc(u.n[0]) }) : '<span>' + esc(u.n[0]) + '</span>') + '<b>' + esc(u.n) + '</b><div class="sd-n"><strong>' + sum(L) + '</strong><small>' + L.map(function (x) { return x[0] + ' ' + (x[1] < 0 ? '−' + -x[1] : x[1]); }).join('　') + '</small></div></div>'; }
   function draw() {
     if (FAST || !ov) return; var T = B.t === 'duel' ? '比試' : '論辯', h = '<div class="sd-top"><b>' + T + '</b><span>雙方素質決定勝負　勝算 <b>' + Math.round(B.p * 100) + '%</b>' + (B.o.hard > 0 ? '　<small>要求難度 −' + Math.round(B.o.hard * 0.5) + '</small>' : '') + '</span></div><div class="sd-v">' + side(B.a, B.L[0], 'a') + '<div class="sd-vs">對</div>' + side(B.b, B.L[1], 'b') + '</div><div class="sd-psy"><i style="width:' + B.v + '%"></i></div><div class="sd-l">' + B.log.map(esc).join('<br>') + '</div>';
     if (B.over) h += '<div class="sd-end"><b class="' + (B.won ? 'w' : 'l') + '">' + (B.won ? '勝' : '敗') + '</b><button id="sd-ok">繼續</button></div>'; $('sd-in').innerHTML = h; if (B.over) $('sd-ok').onclick = close;
@@ -47,8 +56,8 @@
   function css() {
     if ($('sd-css')) return; var s = document.createElement('style'); s.id = 'sd-css';
     s.textContent = '#sd-ov{position:fixed;inset:0;z-index:9500;background:#1a120c center/cover;overflow:auto;color:#ffefd6}#sd-in{max-width:860px;margin:0 auto;padding:14px;box-sizing:border-box;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px}.sd-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:17px}.sd-top>b{font-size:26px;color:#ffe27a}.sd-top span b{color:#ffe27a;font-size:22px}' +
-      '.sd-v{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center}.sd-vs{font:900 34px serif;color:#ffe27a}.sd-f{text-align:center;background:rgba(20,12,6,.78);border:2px solid #8a6d3b;border-radius:10px;padding:10px;min-width:0}.sd-f>span{display:inline-block;max-width:100%}.sd-f>b{display:block;font-size:19px;margin-top:4px}.sd-n strong{font-size:28px;color:#ffe27a;display:block;line-height:1.2}.sd-n small{font-size:14px;color:#e8d6b0}.sd-f.sh{animation:sdsh .35s}@keyframes sdsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}' +
+      '.sd-v{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}.sd-vs{font:900 34px serif;color:#ffe27a}.sd-f{text-align:center;background:rgba(20,12,6,.78);border:2px solid #8a6d3b;border-radius:10px;padding:10px;min-width:0}.sd-f>span{display:inline-block;max-width:100%}.sd-f>b{display:block;font-size:19px;margin-top:4px}.sd-n strong{font-size:28px;color:#ffe27a;display:block;line-height:1.2}.sd-n small{font-size:14px;color:#e8d6b0}.sd-f.sh{animation:sdsh .35s}@keyframes sdsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}' +
       '.sd-psy{height:18px;background:#a83226;border-radius:9px;overflow:hidden;border:2px solid #f0dcae}.sd-psy i{display:block;height:100%;background:#2a68b0;transition:width .6s}.sd-l{background:rgba(20,12,6,.8);border-radius:8px;padding:10px 14px;min-height:108px;font-size:17px;line-height:1.7}.sd-end{display:flex;align-items:center;justify-content:center;gap:20px}.sd-end b{font:900 52px serif;color:#ffe27a}.sd-end b.l{color:#b9c4d0}#sd-ok{padding:11px 44px;border-radius:8px;border:1px solid #c9ae7a;background:#8a2a1a;color:#fff;font-size:18px;cursor:pointer}@media(max-width:640px){.sd-v{gap:6px}.sd-f{padding:6px}.sd-vs{font-size:22px}.sd-l{font-size:16px}}'; document.head.appendChild(s);
   }
-  window.V7SanDuel = { bind: function (g) { G = g; }, duel: function (o) { clash('duel', o); }, debate: function (o) { clash('deb', o); }, odds: odds, get busy() { return !!B; }, _dbg: { get B() { return B; }, fast: function (v) { FAST = v; }, chance: chance, parts: parts } };
+  window.V7SanDuel = { bind: function (g) { G = g; }, duel: fight, bonus: bonus, debate: function (o) { clash('deb', o); }, odds: odds, get busy() { return !!B; }, _dbg: { get B() { return B; }, fast: function (v) { FAST = v; }, chance: chance, parts: parts } };
 })();

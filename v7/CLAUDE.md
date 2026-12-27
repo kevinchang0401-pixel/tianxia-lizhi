@@ -151,3 +151,4 @@
 - v8.20：js/v7_meibutsu.js 名物帳（資料由 tools/meibutsu_data.py 產生，寶物 id 為 mb＋編號，走 V7House 寶庫）；人脈更正在 tools/ties_fix.py，重跑 ties_data.py 後要再跑；V7Hero.img 一律依人物 id 取圖。
 - v8.21：js/v7_rtwar.js 攻城卡住修正（inX 站位、路徑容許誤差、行進中少互推）、指揮方針 POL／thinkP／idle、叫陣單挑 dare；js/v7_war.js duel；V7Kuni.troops() 只回傳該家的人，作戰用途一律用它，不要用 garrison()；js/v7_duel.js 點敵人就走過去打、速度三段（localStorage duSpd）、碰不到人的一起走。
 - v8.22：js/v7_war.js 委任改成先選方針（POL／polField），部隊名單可收回（data-k rc:）。
+- v8.23：js/v7_sanduel.js 的 duel 改呼叫 V7Grid2.startDuel（所有武鬥一律進個人戰，不可文字結算）；startDuel 支援 o.foe、o.title。論辯仍看素質。
