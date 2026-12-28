@@ -1,0 +1,23 @@
+"""Gemini 的三國生平（CMD-275）、大事與關係（CMD-277）、傳說與天候（CMD-278）→ data/v7_sg.json。用法：python3 -I tools/sg_data.py <放原始 JSON 的資料夾>"""
+import json, glob, sys, os
+C = {c['name']: c['id'] for c in json.load(open('data/characters.json'))['characters'] if c['id'].startswith('sk_')}
+bio, rel, ev, folk, clim = {}, [], [], {}, []
+for f in sorted(glob.glob(os.path.join(sys.argv[1], '*.json'))):
+    d = json.load(open(f))
+    L = d if isinstance(d, list) else d.get('records') or next(v for v in d.values() if isinstance(v, list))
+    x0 = L[0]
+    for x in L:
+        if '姓名' in x0:
+            bio[x['id']] = {'f': x.get('父') or '', 'm': x.get('母') or '', 's': x.get('配偶') or '', 'b': x.get('生年'), 'd': x.get('卒年'), 't': x['一句簡介'], 'x': x['可信度'],
+                            'r': [[h['起始年'], h['勢力'], h['身分'], h['據點']] for h in x['所屬變動']]}
+        elif '人物A' in x0:
+            if x['人物A'] in C and x['人物B'] in C: rel.append([C[x['人物A']], C[x['人物B']], x['關係'], x['一句說明']])
+        elif '事件' in x0:
+            ev.append([x['西元年'], x['事件'], x['國'], x['結果'], x['可信度']])
+        elif '傳說名' in x0:
+            folk.setdefault(x['國'], []).append([x['傳說名'], x['內容']])
+        else:
+            clim.append([x['年'], x['月'], x['國'], x['類別'], x['影響']])
+ev.sort(key=lambda e: e[0]); clim.sort(key=lambda e: (e[0], e[1]))
+json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(bio), len(rel), len(ev), sum(map(len, folk.values())), len(clim))

@@ -65,9 +65,11 @@
   /* 能對這個人做的事：[名稱, 說明, 做法, 是否花日子]；做法回傳字串＝對方說的話 */
   function cmds(p, fid, T) {
     var s = s0(), o = []; o.push(['閒聊', p.t === 'c' ? '聽聽近況，每月一次好感會上升' : '聊兩句', function () { p.c = (p.c || 0) + 1; MSG = ''; if (p.t === 'c') { var t = s.flags.pt || (s.flags.pt = {}); if (t[p.id] !== absM(s)) { t[p.id] = absM(s); s.affinity[p.id] = Math.min(100, (s.affinity[p.id] || 0) + 1); MSG = '好感 +1'; R(); } } return hello(p); }]);
+    var tl = p.t === 'f' && window.V7Sg && V7Sg.tale(); if (tl) o.push([tl.n, tl.d, function () { MSG = tl.f(); return ['您想聽這個？好，坐下說。', '這話老人家傳下來的。', '聽過就算，別太當真。'][hash(p.id + MSG) % 3]; }]);
     if (p.t === 'f') { o.push(['打聽消息', '誰在哪裡、附近的情況', function () { MSG = ''; return rumor(T.name); }]); if (p.shop && T.has('shou')) o.push(['看看貨', '到店裡看特產與武具', function () { T.goto('shou', '店舖買賣'); }]); return o; }
     var c = chr(p.id), a = aff(p.id) || 0, rel = s.relationships || {}, sk = best(c), sp = rel.spouseId === p.id;
     function sys(k, x) { return function () { var r = V7Systems.meet(k, p.id, x); MSG = r && (r.message || r.reason) || ''; return r && r.ok === false ? '心意我領了，這回就先算了吧。' : { gift: ['特地帶來的？那我就不客氣了。', '這東西難找，虧你還記得。', '下回空著手來也行。'][hash(p.id + MSG) % 3], train: '今天就到這裡，回去把剛才那一手再走一百遍。', bond: '從今天起，你的事就是我的事。', marry: '……往後，請多指教。' }[k]; }; }
+    var sb = c.world === '三國' && window.V7Sg && V7Sg.bio(p.id); if (sb) o.push(['問來歷', '出身、經歷與親友', function () { MSG = sb; return a >= 45 ? '你我之間還問這個？好，從頭說給你聽。' : '說來話長，揀要緊的講吧。'; }]);
     var bo = c.world !== '三國' && window.V7Era && V7Era.bio(p.id, V7Era.on(s) ? s.year : 9999); if (bo && (bo.L.length || bo.f)) o.push(['問來歷', '出身、跟過哪些人家', function () { MSG = (bo.f ? '父 ' + bo.f + '\n' : '') + bo.L.slice(-6).join('\n'); return a >= 45 ? '你我之間還問這個？好，從頭說給你聽。' : ['說來話長，揀要緊的講吧。', '走過的地方多了，自己都快記不清。', '問這個做什麼？……也罷，不是什麼祕密。'][hash(p.id) % 3]; }]);
     if (window.V7En && V7En.known(p.id)) o.push(['人脈', '親友、主從與宿敵，後世的稱號', function () { V7En.show(p.id); return '我認識的人？說起來還真不少。'; }]);
     if (window.V7En && a >= 40 && V7En.cand(p.id).length) o.push(['請人引薦', '備禮 30 貫，請他寫信介紹親友', function () { V7En.intro(p.id); return '好說。紙筆拿來。'; }]);
