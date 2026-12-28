@@ -39,6 +39,8 @@
     document.head.appendChild(e);
   }
   function img(id) { return id === 'me' ? V7Hero.img() : V7Axis.face(id); }
+  /* v8.45 Gemini 的人生場面圖（CMD-274）：這幾幕開場先亮一張整幅的圖 */
+  var LIFE = { n_kicho: 'nobunaga_utsuke', n_okeh: 'nobunaga_atsumori', n_azuchi: 'nobunaga_azuchi', zori: 'hideyoshi_zori', takamatsu: 'hideyoshi_mizuzeme', daigo: 'hideyoshi_hanami', i_hito: 'ieyasu_hitojichi', i_mikata: 'ieyasu_shikami', i_edo: 'ieyasu_edo', m_hon: 'mitsuhide_renga mitsuhide_oinosaka', k_tei: 'shingen_tsutsumi', k_yu: 'shingen_onsen', e_hashi: 'kenshin_sake', e_kyo: 'kenshin_kyoto', d_fune: 'masamune_ship', d_uma: 'masamune_kitchen', y_kudo: 'yukimura_kudo', y_ten: 'yukimura_tenno', m_oshi: 'mitsunari_dike', m_kaki: 'mitsunari_kaki', q_taka: 'kanbei_takamatsu', q_josui: 'kanbei_josui', t_mori: 'toshiie_inabayama', t_sue: 'toshiie_matsu', j_mizu: 'keiji_bath', j_hase: 'keiji_hasedo', n_yone: 'kanetsugu_yonezawa', z_neko: 'yoshihiro_cats', z_kizaki: 'yoshihiro_kizaki', t_ame: 'muneshige_beggar', c_ato: 'motochika_tomb', n_byo: 'motonari_mori', u_kizu: 'ujiyasu_scar', h_mon: 'hanzo_gate', y_iemi: 'munenori_shuriken' };
   function stage(p) {
     css(); var o = document.createElement('div'); o.className = 'sga-ov'; o.id = 'dlg-ov'; o.innerHTML = '<div class="sga-t">' + esc(p.t) + '</div><button class="sga-k">略過 ≫</button><div class="sga-b"><span class="sga-n"></span><div class="sga-x"></div><div class="sga-c"></div><span class="sga-g">▼</span></div>'; document.body.appendChild(o);
     var q = function (c) { return o.querySelector(c); }, who = { l: null, r: null }, A = { el: o };
@@ -94,7 +96,7 @@
   }
   function idle(s) { return !busy && !s.pendingEventId && !s.ending && !V7War.busy && !V7Campaign.busy && !V7Axis.open && !V7Duel.busy && !(s.flags.era && s.flags.era.ask) && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov,.in-fac,#g2-ov,.v7g2'); }
   async function play(p) {
-    busy = true; p._end = null; var a = api(p), r = 1; try { r = await p.go(a); } catch (e) { console.error('v7 saga', e); } a.close(); var s = G.state, S = sg(s); busy = false; delete S.x[p.id]; if (r === 'wait') { S.t = absD(s) + (p.gap || 8); R(); return; }
+    busy = true; p._end = null; var a = api(p), r = 1; try { var cgs = (LIFE[p.id] || '').split(' '); for (var ci = 0; ci < cgs.length; ci++) if (cgs[ci]) await a.cg('life_' + cgs[ci], '— ' + p.t + ' —'); r = await p.go(a); } catch (e) { console.error('v7 saga', e); } a.close(); var s = G.state, S = sg(s); busy = false; delete S.x[p.id]; if (r === 'wait') { S.t = absD(s) + (p.gap || 8); R(); return; }
     S.d[p.id] = r == null ? 1 : r === 0 ? 'a' : r; S.t = absD(s) + 1; G._pushLog('【人生】' + p.t + (a.got.length ? '：' + a.got.join('、') : '')); busy = true; await V7SanCamp.card('<h2>' + esc(p.t) + '</h2><p style="font-size:18px;line-height:1.9">' + (a.got.length ? a.got.map(esc).join('<br>') : '這一天，你會記得很久。') + '</p>', ['繼續']); busy = false; if (p._end && !G.state.ending) { var e = p._end; p._end = null; G.state.ending = { own: 1, id: e[0], name: e[1], path: '一生', summary: e[2] }; G.state.flags.edWhy = 'end_fell'; delete G.state.flags.featNew; } R();
   }
   function hintOf(s, p) { var w = p.need && p.need(s); return w || p.k != null && s.flags.kuni !== p.k && '前往' + V7Kuni.K.by[p.k].n + '。' + (p.hint || '') || p.hint || ''; }
