@@ -322,9 +322,9 @@
     DRAW.boat = fleet('我方出船', 1); DRAW.coast = fleet('靠岸', 0); DRAW.harbor = fleet('港口巡防', 1);
   })();
 
-  /* v8.45 Gemini 的主命底圖（CMD-281）：各種差事換上自己的現場；圖還沒載到時照舊用程式畫的 */
+  /* v8.45 Gemini 的主命底圖（CMD-281，中原版 CMD-283）：各種差事換上自己的現場；圖還沒載到時照舊用程式畫的 */
   var WB = null, WORKBG = { till: 'field', wall: 'castle', extend: 'castle', fort: 'fort', shipyard: 'shipyard', bigship: 'shipyard', iron: 'shipyard', trade: 'street', ad: 'street', shop: 'street', rumor: 'street', talent: 'street', trend: 'street', treasure: 'street', debt: 'street', loan: 'street', invest: 'street', conscript: 'village', drill: 'village', escort: 'sea', toll: 'sea', seadrill: 'sea', block: 'sea', boat: 'sea', coast: 'sea', harbor: 'sea', mine: 'mine', horse: 'ranch', court: 'court', patrol: 'highway', guard: 'highway', route: 'highway', raid: 'highway', snatch: 'highway', genin: 'night', nuke: 'night', kill: 'night', spy: 'night', steal: 'night', burn: 'night' };
-  Object.keys(WORKBG).forEach(function (k) { var f = DRAW[k]; if (!f) return; DRAW[k] = function (c, w, h, p, t) { WB = im(A2 + 'bg/work_' + WORKBG[k] + '.webp'); if (WB) cover(c, WB, w, h, 0.4); try { f(c, w, h, p, t); } finally { WB = null; } }; });
+  Object.keys(WORKBG).forEach(function (k) { var f = DRAW[k]; if (!f) return; DRAW[k] = function (c, w, h, p, t) { WB = im(A2 + 'bg/work_' + (Q(here(G.state)).land === 'cn' ? 'cn_' : '') + WORKBG[k] + '.webp'); if (WB) cover(c, WB, w, h, 0.4); try { f(c, w, h, p, t); } finally { WB = null; } }; });
 
   function loop() {
     tick = 0; if (!ov) return; var cv = $('vt-cv'), w = ov.clientWidth, h = ov.clientHeight, d = Math.min(2, window.devicePixelRatio || 1), X = ov._x, t = performance.now(); if (!w) return; if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); ov._k = ''; }

@@ -58,7 +58,8 @@
   function rumor(nameOf) {
     var s = s0(), L = []; Object.keys(A).forEach(function (i) { A[i].forEach(function (p) { if (p.t === 'c') L.push('找' + p.n + '嗎？這幾天常待在' + nameOf(i) + '。'); }); });
     var k = s.flags.kuni || 0, f = V7Kuni.owner(s, k), q = V7Kuni.neighbors(k), j = q[hash(when(s) + 'n') % (q.length || 1)]; if (f >= 0) L.push(V7Kuni.K.by[k].n + '現在歸' + V7Kuni.K.fac[f].n + '管，城裡的事問評定奉行最快。'); if (j != null) { var g = V7Kuni.owner(s, j); L.push('隔壁' + V7Kuni.K.by[j].n + '是' + (g === -1 ? '您自己的地盤' : V7Kuni.K.fac[g].n + '的地盤') + '，過路最好先打聽清楚。'); }
-    rumor.i = (rumor.i || 0) + 1; return L[(hash(KEY) + rumor.i) % L.length];
+    rumor.i = (rumor.i || 0) + 1; var gs = window.V7Sg && V7Sg.gossip(s.flags.gs = (s.flags.gs || 0) + 1); if (gs && rumor.i % 3) return gs;
+    return L[(hash(KEY) + rumor.i) % L.length];
   }
   function meet(p) { var s = s0(); if (p.t !== 'c') return; if (!s.affinity) s.affinity = {}; if (s.affinity[p.id] == null) { s.affinity[p.id] = 5; MSG = '結識了' + p.n + '。'; try { G._pushLog('結識了' + p.n + '。'); } catch (e) { } setTimeout(R, 0); } }
   function best(c) { var m = c['技藝熟練'] || {}, k = Object.keys(m).sort(function (a, b) { return m[b] - m[a]; })[0]; return k && m[k] >= 50 ? k : null; }

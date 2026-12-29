@@ -298,13 +298,16 @@
   /* 戰場底圖：用自家的戰術背景，上層再加光影。位置的邏輯座標（y 150～560）投影到畫面 Y() */
   function bgSrc() {
     var sc = B.o.scene || 'field', s = window.V7Hero && V7Hero.G ? V7Hero.G() : null, cn = !!B.o.cn, M = B.o.month || 5; if (B.o.bg) return B.o.bg;
-    if (sc === 'dojo') return cn ? '../assets/art2/bg/budo_luoyang.webp' : /武道大會|御前/.test(B.o.title || '') ? '../assets/art2/bg/' + (M === 12 || M < 3 ? 'budo_owari' : 'budo_yamashiro') + '.webp' : '../assets/art2/bg/bg_dojo_jp.webp';
-    if (sc === 'castle') return '../assets/bg/' + (/偷學|忍/.test(B.o.title || '') ? 'tac_town' : 'tac_shrine') + '.jpg'; if ((M === 12 || M < 3) && !/海|賊船/.test(B.o.title || '')) return '../assets/bg/tac_snow.jpg';
-    var L = ['tac_bamboo', 'tac_mountain', 'tac_coast'], h = 0, n = B.o.title || ''; if (/海|船|港|賊船/.test(n)) return '../assets/bg/tac_coast.jpg'; if (/討債|用心棒|酒/.test(n)) return '../assets/bg/tac_town.jpg'; for (var i = 0; i < n.length; i++) h += n.charCodeAt(i); return '../assets/bg/' + L[(h + M) % 2] + '.jpg';
+    /* v8.47 Gemini 的個人戰背景（CMD-284，戰國日本）；中原只借沒有和風建築的幾張 */
+    var D = '../assets/art2/bg/duel_', n = B.o.title || '', snow = (M === 12 || M < 3) && !/海|賊船/.test(n);
+    if (sc === 'dojo') return cn ? '../assets/art2/bg/budo_luoyang.webp' : /武道大會|御前/.test(n) ? '../assets/art2/bg/' + (M === 12 || M < 3 ? 'budo_owari' : 'budo_yamashiro') + '.webp' : D + 'dojo.webp';
+    if (sc === 'castle') return cn ? '../assets/art2/bg/work_cn_castle.webp' : D + (/偷學|忍/.test(n) ? 'street_night' : /城/.test(n) ? 'gate' : 'yard') + '.webp';
+    if (snow) return D + 'snow.webp'; if (/海|船|港|賊船/.test(n)) return D + 'coast.webp'; if (!cn && /討債|用心棒|酒/.test(n)) return D + 'street_night.webp'; if (!cn && /陣|戰役|合戰/.test(n)) return D + 'camp.webp';
+    var L = cn ? ['field', 'bamboo', 'mountain'] : ['field', 'bamboo', 'mountain', 'bridge', 'shrine'], h = 0; for (var i = 0; i < n.length; i++) h += n.charCodeAt(i); return D + L[(h + M) % L.length] + '.webp';
   }
   function paintBg() {
     var g = document.createElement('canvas'), S = B.rs, src = bgSrc(), wall = $('.du-l');  if (wall && !B.sm) wall.style.setProperty('--bg', 'url(' + new URL(src, location.href).href + ')'); var i = im(src), c, q; g.width = WW * S; g.height = DH * S; c = g.getContext('2d'); c.scale(S, S); c.fillStyle = '#2c2a22'; c.fillRect(0, 0, WW, DH); if (!i) return g; g.ok = 1;
-    if (/\/tac_/.test(src)) c.drawImage(i, 0, -52, WW, 750); else { var k = /dojo/.test(src) ? 0.6 : 0.52, iw = i.width, ih = i.height; c.drawImage(i, 0, 0, iw, ih * k, 0, -110, WW, 350); c.drawImage(i, 0, ih * k, iw, ih * (1 - k), 0, 240, WW, DH - 240); }
+    if (/\/tac_/.test(src)) c.drawImage(i, 0, -52, WW, 750); else if (/\/(duel_|work_)/.test(src)) { var iw0 = i.width, ih0 = i.height; c.drawImage(i, 0, ih0 * 0.1, iw0, ih0 * 0.36, 0, -110, WW, 350); c.drawImage(i, 0, ih0 * 0.46, iw0, ih0 * 0.54, 0, 240, WW, DH - 240); } else { var k = /dojo/.test(src) ? 0.6 : 0.52, iw = i.width, ih = i.height; c.drawImage(i, 0, 0, iw, ih * k, 0, -110, WW, 350); c.drawImage(i, 0, ih * k, iw, ih * (1 - k), 0, 240, WW, DH - 240); }
     q = c.createRadialGradient(500, 420, 180, 500, 400, 640); q.addColorStop(0, 'rgba(255,236,190,.13)'); q.addColorStop(0.55, 'rgba(0,0,0,0)'); q.addColorStop(1, 'rgba(8,5,12,.62)'); c.fillStyle = q; c.fillRect(0, 0, WW, DH); return g;
   }
   function sheet(u) { var m = /([a-z_]+)\.webp$/.exec(u.img || ''), n = u.anim || (m && m[1]); if (n && ANIM.indexOf(n) >= 0) return n; return null; }

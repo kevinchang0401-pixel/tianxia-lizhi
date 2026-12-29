@@ -175,3 +175,4 @@
 - v8.44：戰場「全軍委任」；趕路「快轉」；出使與潛入挑 20 天內的目標（沒有就最近的），來回超過 50 天給四個月；忍者海賊可從主命現場歇到召集月；趕路時主命牌收起。
 - v8.45：直式町全景改用 assets/art2/bg/town_*.webp（landscape 仍用程式畫）；主命現場底圖 work_*.webp（v7_task.js WORKBG）；人生劇情開場圖 36 張（v7_saga.js LIFE）；名物圖到序 150。
 - v8.46：data/v7_sg.json（tools/sg_data.py 產生）＋js/v7_sg.js：三國人物「問來歷」、中原町民「聽說書」、日本町民「聽傳說」、走到該年月寫天候紀錄。
+- v8.47：三國 8 位主角人生劇情各 12 幕（v7_sg.js sagas）；町民閒話（gossip，中原以 1560＝184 年）；中原主命底圖 work_cn_*；個人戰背景 duel_*（v7_duel.js bgSrc）；秋冬町景 town_*_autumn/winter。

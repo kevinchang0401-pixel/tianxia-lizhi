@@ -166,7 +166,8 @@
     /* v8.45 手機直式改用 Gemini 的町全景底圖（CMD-282）；富士、京都、火山等特殊遠景再淡淡疊在天邊 */
     var cnT = /^cn_|palace|loess|karst/.test(ST.bg) || (ak && ak.land === 'cn') || (V7Kuni.K.by[G.state.flags.kuni || 0] || {}).land === 'cn';
     var pano = !nar ? '' : cnT ? (/coast|karst/.test(ST.bg) ? 'cn_river' : 'cn_plain') : /coast|fujisea|ura/.test(ST.bg) ? 'jp_coast' : /mount|take/.test(ST.bg) ? 'jp_mount' : /snow/.test(ST.bg) ? 'jp_snow' : 'jp_plain', far = !pano || /^(fuji|fujisea|volcano|miyako|palace)$/.test(ST.bg);
-    if (pano) h += '<img class="tb-pano" src="../assets/art2/bg/town_' + pano + '.webp" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none' + (ni ? ';filter:brightness(.5) saturate(.8)' : '') + '">';
+    var sea_ = /^(jp_plain|jp_mount|jp_coast|cn_plain)$/.test(pano) && { 秋: '_autumn', 冬: '_winter' }[se] || '';
+    if (pano) h += '<img class="tb-pano" src="../assets/art2/bg/town_' + pano + sea_ + '.webp" alt="" draggable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none' + (ni ? ';filter:brightness(.5) saturate(.8)' : '') + '">';
     if (far) h += '<div class="tb-bg" style="' + (pano ? '-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent);' : '') + 'height:' + hor + 'px;background-image:url(' + D + 'bg_' + ST.bg + '.webp);background-size:' + (nar ? 'auto ' + hor * 1.12 : W + 'px ' + hor * 1.12) + 'px"></div>';
     if (!pano) h += scenery(W, H, nar, (G.state.flags.kuni || 0) * 7 + 3);
     layout(W, H, nar).forEach(function (o) {
