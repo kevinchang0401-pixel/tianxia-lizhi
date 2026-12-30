@@ -298,12 +298,12 @@
   /* 戰場底圖：用自家的戰術背景，上層再加光影。位置的邏輯座標（y 150～560）投影到畫面 Y() */
   function bgSrc() {
     var sc = B.o.scene || 'field', s = window.V7Hero && V7Hero.G ? V7Hero.G() : null, cn = !!B.o.cn, M = B.o.month || 5; if (B.o.bg) return B.o.bg;
-    /* v8.47 Gemini 的個人戰背景（CMD-284，戰國日本）；中原只借沒有和風建築的幾張 */
-    var D = '../assets/art2/bg/duel_', n = B.o.title || '', snow = (M === 12 || M < 3) && !/海|賊船/.test(n);
-    if (sc === 'dojo') return cn ? '../assets/art2/bg/budo_luoyang.webp' : /武道大會|御前/.test(n) ? '../assets/art2/bg/' + (M === 12 || M < 3 ? 'budo_owari' : 'budo_yamashiro') + '.webp' : D + 'dojo.webp';
-    if (sc === 'castle') return cn ? '../assets/art2/bg/work_cn_castle.webp' : D + (/偷學|忍/.test(n) ? 'street_night' : /城/.test(n) ? 'gate' : 'yard') + '.webp';
-    if (snow) return D + 'snow.webp'; if (/海|船|港|賊船/.test(n)) return D + 'coast.webp'; if (!cn && /討債|用心棒|酒/.test(n)) return D + 'street_night.webp'; if (!cn && /陣|戰役|合戰/.test(n)) return D + 'camp.webp';
-    var L = cn ? ['field', 'bamboo', 'mountain'] : ['field', 'bamboo', 'mountain', 'bridge', 'shrine'], h = 0; for (var i = 0; i < n.length; i++) h += n.charCodeAt(i); return D + L[(h + M) % L.length] + '.webp';
+    /* v8.47 Gemini 的個人戰背景（CMD-284 戰國日本、CMD-290 中原 duel_cn_*） */
+    var D = '../assets/art2/bg/duel_' + (cn ? 'cn_' : ''), n = B.o.title || '', snow = (M === 12 || M < 3) && !/海|賊船/.test(n);
+    if (sc === 'dojo') return !cn && /武道大會|御前/.test(n) ? '../assets/art2/bg/' + (M === 12 || M < 3 ? 'budo_owari' : 'budo_yamashiro') + '.webp' : cn && /武道大會|御前/.test(n) ? '../assets/art2/bg/budo_luoyang.webp' : D + 'dojo.webp';
+    if (sc === 'castle') return D + (/偷學|忍/.test(n) ? 'street_night' : /城/.test(n) ? 'gate' : 'yard') + '.webp';
+    if (snow) return D + 'snow.webp'; if (/海|船|港|賊船/.test(n)) return D + 'coast.webp'; if (/討債|用心棒|酒/.test(n)) return D + 'street_night.webp'; if (/陣|戰役|合戰/.test(n)) return D + 'camp.webp';
+    var L = ['field', 'bamboo', 'mountain', 'bridge', 'shrine'], h = 0; for (var i = 0; i < n.length; i++) h += n.charCodeAt(i); return D + L[(h + M) % L.length] + '.webp';
   }
   function paintBg() {
     var g = document.createElement('canvas'), S = B.rs, src = bgSrc(), wall = $('.du-l');  if (wall && !B.sm) wall.style.setProperty('--bg', 'url(' + new URL(src, location.href).href + ')'); var i = im(src), c, q; g.width = WW * S; g.height = DH * S; c = g.getContext('2d'); c.scale(S, S); c.fillStyle = '#2c2a22'; c.fillRect(0, 0, WW, DH); if (!i) return g; g.ok = 1;

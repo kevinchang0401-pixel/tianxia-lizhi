@@ -1,8 +1,8 @@
-/* v8.46 三國生平、人物關係、說書、人生劇情，各國傳說、町民閒話與歷史天候。資料由 tools/sg_data.py 產生（data/v7_sg.json）。 */
+/* v8.46 三國生平、人物關係、說書、人生劇情，各國傳說、町民閒話、町突發事件與歷史天候。資料由 tools/sg_data.py 產生（data/v7_sg.json）。 */
 (function () {
   'use strict';
   var D = null, G, R;
-  fetch('./data/v7_sg.json?v=847').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
+  fetch('./data/v7_sg.json?v=848').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
   /* 三國八位主角的一生（CMD-286）：原年代的間隔照搬到遊戲年上，從 1560 年起算 */
   function bgOf(t) { return /夜/.test(t) ? 'work_cn_night' : /江|水|舟|赤壁|津/.test(t) ? 'work_cn_sea' : /朝|帝|王|詔|拜|相/.test(t) ? 'work_cn_court' : /戰|破|攻|圍|伐|征/.test(t) ? 'work_cn_fort' : /城|都/.test(t) ? 'work_cn_street' : 'work_cn_village'; }
   function sagas() {
@@ -12,7 +12,7 @@
       V7Saga.add(id, L.map(function (x, i) {
         var y = 1560 + x[0] - first;
         return { id: id + '_' + i, t: x[1], y: [y, 1, y + 8, 12], k: null, bg: bgOf(x[1]), go: async function (a) {
-          await a.say('', x[2] + '。' + x[3]); var c = await a.ask(x[4]); await a.say('', x[5][c]); a.fame(3); return c === 0 ? 'a' : c;
+          if (x[6]) await a.cg(x[6], '— ' + x[1] + ' —'); await a.say('', x[2] + '。' + x[3]); var c = await a.ask(x[4]); await a.say('', x[5][c]); a.fame(3); return c === 0 ? 'a' : c;
         } };
       }));
     });
@@ -26,6 +26,32 @@
     var here = now.filter(function (g) { return g[2].indexOf(q.n) >= 0 || (z && g[2].indexOf(z) === 0); });
     var L = here.concat(now.filter(function (g) { return g[2] === '全國' || g[2] === '天下'; })); if (!L.length) L = now;
     return L.length ? L[n % L.length][3] : null;
+  }
+  /* 町突發事件（CMD-293、294）：在町裡走動時偶爾遇上，兩個選擇影響金錢與名望。最快兩個月一件，同一件不重來 */
+  var teBusy = false;
+  function inTown() { var w = document.getElementById('tw-world'); if (!w || !w.offsetParent) return false; var r = w.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && w.contains(e)); }
+  function idle(s) { return s && !s.pendingEventId && !s.ending && !teBusy && !(window.V7Saga && V7Saga.busy) && !(window.V7Axis && V7Axis.open) && !(window.V7Map && V7Map.busy) && !(s.flags.era && s.flags.era.ask) && !document.querySelector('#ax-ov,#sc-ov,#dlg-ov,#cp-ov,#zy-ov,#du-ov,#vt-ov,#g2-ov,.v7g2,.in-fac') && inTown(); }
+  function pick(s) {
+    var q = kuni(); if (!D || !q) return -1; var cn = q.land === 'cn', yr = cn ? 184 + s.year - 1560 : s.year, z = cn ? ZHOU[q.n] : null, L = cn ? D.tec : D.tej, used = s.flags.teu || (s.flags.teu = {}), key = cn ? 'c' : 'j';
+    function ok(e, i) { return !used[key + i] && yr >= e[2] - 1 && yr <= e[3] + 1; }
+    var A = [], B = []; L.forEach(function (e, i) { if (!ok(e, i)) return; if (e[1].indexOf(q.n) >= 0 || (z && e[1].indexOf(z) === 0)) A.push(i); else if (e[1] === '全國' || e[1] === '天下') B.push(i); });
+    var P = A.concat(B); return P.length ? P[(s.year * 12 + s.month) % P.length] : -1;
+  }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function happen(force) {
+    var s = G && G.state; if (!D || !window.V7SanCamp || !idle(s)) return false;
+    var m = s.year * 12 + s.month; if (s.flags.tem == null || m < s.flags.tem) { s.flags.tem = m; if (!force) return false; }
+    if (!force && m - s.flags.tem < 2) return false;
+    var i = pick(s); if (i < 0) return false; var cn = kuni().land === 'cn', e = (cn ? D.tec : D.tej)[i];
+    teBusy = true; s.flags.tem = m; s.flags.teu[(cn ? 'c' : 'j') + i] = 1;
+    function sign(n) { return (n > 0 ? '+' : '') + n; }
+    V7SanCamp.card('<h2>' + esc(e[0]) + '</h2><p style="font-size:18px;line-height:1.9">' + esc(e[5]) + '</p>', e[6]).then(function (c) {
+      var g = Math.max(e[8][c][0], -s.gold), f = e[8][c][1], st = s.stats || (s.stats = {}); s.gold += g; st.名望 = Math.max(0, Math.min(100, (st.名望 || 0) + f));
+      var got = [g ? '金錢 ' + sign(g) + ' 貫' : '', f ? '名望 ' + sign(f) : ''].filter(Boolean).join('　');
+      G._pushLog('【町事】' + e[0] + (got ? '：' + got : ''));
+      return V7SanCamp.card('<h2>' + esc(e[0]) + '</h2><p style="font-size:18px;line-height:1.9">' + esc(e[7][c]) + '</p><p>' + got + '</p>', ['繼續']);
+    }).then(function () { teBusy = false; R(); }, function (x) { teBusy = false; console.error('v7 sg', x); });
+    return true;
   }
   function name(id) { return (G.getCharacterById(id) || {}).name || id; }
   function bio(id) {
@@ -51,5 +77,5 @@
       G._pushLog('【天候】' + c[0] + ' 年 ' + c[1] + ' 月，' + c[2] + '：' + c[4]);
     });
   }
-  window.V7Sg = { bio: bio, tale: tale, gossip: gossip, get data() { return D; }, init: function (game, render) { G = game; R = render; if (D) sagas(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { weather(); } catch (e) { console.error('v7 sg', e); } }; } };
+  window.V7Sg = { happen: happen, bio: bio, tale: tale, gossip: gossip, get data() { return D; }, init: function (game, render) { G = game; R = render; if (D) sagas(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { weather(); setTimeout(function () { try { happen(); } catch (e) { console.error('v7 sg', e); } }, 1200); } catch (e) { console.error('v7 sg', e); } }; } };
 })();

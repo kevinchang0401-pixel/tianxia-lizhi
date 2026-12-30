@@ -1,14 +1,18 @@
-"""Gemini 的三國生平（CMD-275）、大事與關係（CMD-277）、傳說與天候（CMD-278）→ data/v7_sg.json。用法：python3 -I tools/sg_data.py <放原始 JSON 的資料夾…>；CMD-286～288 的劇情大綱與町民閒話也在這裡併入"""
+"""Gemini 的三國生平（CMD-275）、大事與關係（CMD-277）、傳說與天候（CMD-278）→ data/v7_sg.json。用法：python3 -I tools/sg_data.py <放原始 JSON 的資料夾…>；CMD-286～288、292～294 的劇情大綱、町民閒話與町突發事件也在這裡併入"""
 import json, glob, sys, os
 C = {c['name']: c['id'] for c in json.load(open('data/characters.json'))['characters'] if c['id'].startswith('sk_')}
 bio, rel, ev, folk, clim, gj, gc, story = {}, [], [], {}, [], [], [], {}
+tej, tec = [], []
 for f in sorted(f for d0 in sys.argv[1:] for f in glob.glob(os.path.join(d0, '*.json'))):
     d = json.load(open(f))
     L = d if isinstance(d, list) else d.get('records') or next(v for v in d.values() if isinstance(v, list))
     x0 = L[0]
     for x in L:
-        if '情境' in x0:
-            story.setdefault(C[x['主角']], []).append([x['年'], x['幕名'], x['地點'], x['情境'], x['三個選項'], x['各選項結果']])
+        if '主角' in x0:
+            cid = C[x['主角']]; img = 'life_%s_%02d' % (cid, x['序'])
+            story.setdefault(cid, []).append([x['年'], x['幕名'], x['地點'], x['情境'], x['三個選項'], x['各選項結果'], img if os.path.exists('../assets/art2/bg/' + img + '.webp') else ''])
+        elif '事件名' in x0:
+            (tej if x['年起'] > 1000 else tec).append([x['事件名'], x['地區'], x['年起'], x['年迄'], x['出場身分'], x['情境'], x['兩個選項'], x['各選項結果'], [[e['金錢'], e['名望']] for e in x['各選項影響']]])
         elif '年起' in x0:
             (gj if x['年起'] > 1000 else gc).append([x['年起'], x['年迄'], x['地區'], x['text']])
         elif '姓名' in x0:
@@ -23,5 +27,5 @@ for f in sorted(f for d0 in sys.argv[1:] for f in glob.glob(os.path.join(d0, '*.
         else:
             clim.append([x['年'], x['月'], x['國'], x['類別'], x['影響']])
 ev.sort(key=lambda e: e[0]); clim.sort(key=lambda e: (e[0], e[1]))
-json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim, 'gj': gj, 'gc': gc, 'story': story}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(bio), len(rel), len(ev), sum(map(len, folk.values())), len(clim), len(gj), len(gc), sum(map(len, story.values())))
+json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim, 'gj': gj, 'gc': gc, 'story': story, 'tej': tej, 'tec': tec}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(bio), len(rel), len(ev), sum(map(len, folk.values())), len(clim), len(gj), len(gc), sum(map(len, story.values())), len(tej), len(tec), sum(1 for v in story.values() for a in v if a[6]))
