@@ -40,6 +40,12 @@ for f in sorted(f for d0 in sys.argv[1:] for f in glob.glob(os.path.join(d0, '*.
             folk.setdefault(x['國'], []).append([x['傳說名'], x['內容']])
         else:
             clim.append([x['年'], x['月'], x['國'], x['類別'], x['影響']])
+# CMD-306 史實查核（story_audit_01）：只有年份與幕名會顯示在遊戲裡；出場人物、史料依據沒有收
+def fix(name, title, col, val):
+    for a in story.get(C[name], []):
+        if a[1] == title: a[col] = val
+fix('劉備', '夷陵敗歸白帝託孤', 0, 223)
+fix('孫權', '借荊合縱抗北魏', 1, '借荊合縱抗曹操')
 ev.sort(key=lambda e: e[0]); clim.sort(key=lambda e: (e[0], e[1]))
 json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim, 'gj': gj, 'gc': gc, 'story': story, 'tej': tej, 'tec': tec, 'talk': talk, 'jstory': jstory}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(bio), len(rel), len(ev), sum(map(len, folk.values())), len(clim), len(gj), len(gc), sum(map(len, story.values())), len(tej), len(tec), sum(1 for v in story.values() for a in v if a[6]))

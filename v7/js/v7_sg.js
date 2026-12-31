@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var D = null, G, R;
-  fetch('./data/v7_sg.json?v=849').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
+  fetch('./data/v7_sg.json?v=850').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
   /* 三國八位主角的一生（CMD-286）：原年代的間隔照搬到遊戲年上，從 1560 年起算 */
   function bgOf(t) { return /夜/.test(t) ? 'work_cn_night' : /江|水|舟|赤壁|津/.test(t) ? 'work_cn_sea' : /朝|帝|王|詔|拜|相/.test(t) ? 'work_cn_court' : /戰|破|攻|圍|伐|征/.test(t) ? 'work_cn_fort' : /城|都/.test(t) ? 'work_cn_street' : 'work_cn_village'; }
   function sagas() {
