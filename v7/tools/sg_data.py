@@ -3,12 +3,26 @@ import json, glob, sys, os
 C = {c['name']: c['id'] for c in json.load(open('data/characters.json'))['characters'] if c['id'].startswith('sk_')}
 bio, rel, ev, folk, clim, gj, gc, story = {}, [], [], {}, [], [], [], {}
 tej, tec = [], []
+# CMD-298/299 人物三階段台詞、CMD-300 戰國 8 人劇情（島左近、藤堂高虎目前沒有人物資料，先不收）
+ALL = {}
+for c in json.load(open('data/characters.json'))['characters']: ALL.setdefault(c['name'].split('（')[0], c['id'])
+ALL['雜賀孫一'] = ALL.get('雜賀孫市')
+CODE = {'本多忠勝': 'honda', '井伊直政': 'ii', '阿市': 'oichi', '竹中半兵衛': 'hanbei', '雜賀孫一': 'magoichi', '寧寧': 'nene'}
+talk, jstory, miss = {}, {}, set()
 for f in sorted(f for d0 in sys.argv[1:] for f in glob.glob(os.path.join(d0, '*.json'))):
     d = json.load(open(f))
-    L = d if isinstance(d, list) else d.get('records') or next(v for v in d.values() if isinstance(v, list))
+    L = d if isinstance(d, list) else d.get('台詞') or d.get('records') or next(v for v in d.values() if isinstance(v, list))
     x0 = L[0]
     for x in L:
-        if '主角' in x0:
+        if '階段' in x0:
+            cid = ALL.get(x['姓名'].split('（')[0])
+            if cid: talk.setdefault(cid, [[], [], []])[['初識', '熟識', '莫逆'].index(x['階段'])].append(x['text'])
+            else: miss.add(x['姓名'])
+        elif '主角' in x0 and x['主角'] not in C:
+            if x['主角'] not in CODE: miss.add(x['主角']); continue
+            img = 'life_jp_%s_%02d' % (CODE[x['主角']], x['序'])
+            jstory.setdefault(ALL[x['主角']], []).append([x['年'], x['幕名'], x['地點'], x['情境'], x['三個選項'], x['各選項結果'], img if os.path.exists('../assets/art2/bg/' + img + '.webp') else ''])
+        elif '主角' in x0:
             cid = C[x['主角']]; img = 'life_%s_%02d' % (cid, x['序'])
             story.setdefault(cid, []).append([x['年'], x['幕名'], x['地點'], x['情境'], x['三個選項'], x['各選項結果'], img if os.path.exists('../assets/art2/bg/' + img + '.webp') else ''])
         elif '事件名' in x0:
@@ -27,5 +41,6 @@ for f in sorted(f for d0 in sys.argv[1:] for f in glob.glob(os.path.join(d0, '*.
         else:
             clim.append([x['年'], x['月'], x['國'], x['類別'], x['影響']])
 ev.sort(key=lambda e: e[0]); clim.sort(key=lambda e: (e[0], e[1]))
-json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim, 'gj': gj, 'gc': gc, 'story': story, 'tej': tej, 'tec': tec}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'bio': bio, 'rel': rel, 'ev': ev, 'folk': folk, 'clim': clim, 'gj': gj, 'gc': gc, 'story': story, 'tej': tej, 'tec': tec, 'talk': talk, 'jstory': jstory}, open('data/v7_sg.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(bio), len(rel), len(ev), sum(map(len, folk.values())), len(clim), len(gj), len(gc), sum(map(len, story.values())), len(tej), len(tec), sum(1 for v in story.values() for a in v if a[6]))
+print('台詞', len(talk), sum(len(a) for v in talk.values() for a in v), '戰國', len(jstory), sum(map(len, jstory.values())), sum(1 for v in jstory.values() for a in v if a[6]), '未收', miss)

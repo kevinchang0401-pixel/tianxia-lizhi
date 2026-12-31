@@ -177,3 +177,4 @@
 - v8.46：data/v7_sg.json（tools/sg_data.py 產生）＋js/v7_sg.js：三國人物「問來歷」、中原町民「聽說書」、日本町民「聽傳說」、走到該年月寫天候紀錄。
 - v8.47：三國 8 位主角人生劇情各 12 幕（v7_sg.js sagas）；町民閒話（gossip，中原以 1560＝184 年）；中原主命底圖 work_cn_*；個人戰背景 duel_*（v7_duel.js bgSrc）；秋冬町景 town_*_autumn/winter。
 - v8.48：町突發事件（v7_sg.js happen，在町裡最快兩個月一件）；三國劇情共 16 人 192 幕，有圖的幕用 assets/art2/bg/life_sk_{id}_{序}.webp（sg_data.py 產生時判斷）；個人戰中原用 duel_cn_*。
+- v8.49：戰國 6 人劇情（data/v7_sg.json 的 jstory，v7_sg.js sagasJp；島左近、藤堂高虎沒有人物資料未收）；閒聊台詞依好感分三階段（talk）；町事卡依地點配 assets/art2/bg/ev_{jp,cn}_*.webp。場面圖新批次到貨後重跑 tools/sg_data.py 就接上。

@@ -53,7 +53,7 @@
     武: ['馬要先餵，人再吃飯，這是規矩。', '下雨天野戰最磨人，泥會把草鞋吸走。', '城牆修得再高，也擋不住守城的人想回家。', '改天到營裡來，讓你看看我的槍。']
   }, OLD = ['你來啦，坐，位子給你留著。', '正想找人說話，偏偏就是你。', '上回說到一半的事，我後來想通了。', '有難處就直說，跟我不必繞彎。'], LORD = ['家裡的事，樣樣都要有人扛。你能扛哪一件？', '鄰國最近太安靜了，我反而睡不好。', '抬起頭來說話。', '功勞我都記著，不必急。'];
   function aff(id) { return (s0().affinity || {})[id]; }
-  function hello(p) { var s = s0(), a = p.t === 'c' && aff(p.id), c = p.t === 'c' && chr(p.id), L = p.t === 'f' ? [p.line] : p.lord ? LORD : a >= 45 ? OLD : c.台詞 || c.line ? [c.台詞 || c.line].concat(SAY[p.k]) : SAY[p.k]; return L[hash(p.id + when(s) + (p.c || 0)) % L.length]; }
+  function hello(p) { var s = s0(), a = p.t === 'c' && aff(p.id), c = p.t === 'c' && chr(p.id), T = p.t === 'c' && window.V7Sg && V7Sg.talk(p.id), L = p.t === 'f' ? [p.line] : T && T[a >= 45 ? 2 : a >= 20 ? 1 : 0].length ? T[a >= 45 ? 2 : a >= 20 ? 1 : 0] : p.lord ? LORD : a >= 45 ? OLD : c.台詞 || c.line ? [c.台詞 || c.line].concat(SAY[p.k]) : SAY[p.k]; return L[hash(p.id + when(s) + (p.c || 0)) % L.length]; }
   /* 打聽：町裡誰在哪間店、這國歸誰管、當季的事 */
   function rumor(nameOf) {
     var s = s0(), L = []; Object.keys(A).forEach(function (i) { A[i].forEach(function (p) { if (p.t === 'c') L.push('找' + p.n + '嗎？這幾天常待在' + nameOf(i) + '。'); }); });

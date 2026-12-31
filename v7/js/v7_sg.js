@@ -2,16 +2,29 @@
 (function () {
   'use strict';
   var D = null, G, R;
-  fetch('./data/v7_sg.json?v=848').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
+  fetch('./data/v7_sg.json?v=849').then(function (r) { return r.json(); }).then(function (j) { D = j; sagas(); }).catch(function (e) { console.warn('v7 sg', e); });
   /* 三國八位主角的一生（CMD-286）：原年代的間隔照搬到遊戲年上，從 1560 年起算 */
   function bgOf(t) { return /夜/.test(t) ? 'work_cn_night' : /江|水|舟|赤壁|津/.test(t) ? 'work_cn_sea' : /朝|帝|王|詔|拜|相/.test(t) ? 'work_cn_court' : /戰|破|攻|圍|伐|征/.test(t) ? 'work_cn_fort' : /城|都/.test(t) ? 'work_cn_street' : 'work_cn_village'; }
   function sagas() {
     if (!window.V7Saga) return;
+    sagasJp();
     Object.keys(D.story || {}).forEach(function (id) {
       var L = D.story[id].slice().sort(function (a, b) { return a[0] - b[0]; }), first = L[0][0];
       V7Saga.add(id, L.map(function (x, i) {
         var y = 1560 + x[0] - first;
         return { id: id + '_' + i, t: x[1], y: [y, 1, y + 8, 12], k: null, bg: bgOf(x[1]), go: async function (a) {
+          if (x[6]) await a.cg(x[6], '— ' + x[1] + ' —'); await a.say('', x[2] + '。' + x[3]); var c = await a.ask(x[4]); await a.say('', x[5][c]); a.fame(3); return c === 0 ? 'a' : c;
+        } };
+      }));
+    });
+  }
+  /* v8.49 戰國主角的一生（CMD-300）：用史實年份；底圖用日本的室內與港口 */
+  function bgJp(t) { return /寺|僧|神/.test(t) ? 'bg_shrine_jp' : /海|港|川|舟|水/.test(t) ? 'bg_port_jp' : /茶|歌/.test(t) ? 'bg_teahouse_jp' : /劍|槍|銃|陣|戰|攻|破/.test(t) ? 'bg_dojo_jp' : 'bg_council_jp'; }
+  function sagasJp() {
+    Object.keys(D.jstory || {}).forEach(function (id) {
+      if (V7Saga._dbg.BOOK[id]) return;
+      V7Saga.add(id, D.jstory[id].slice().sort(function (a, b) { return a[0] - b[0]; }).map(function (x, i) {
+        return { id: id + '_j' + i, t: x[1], y: [x[0], 1, x[0] + 8, 12], k: null, bg: bgJp(x[1]), go: async function (a) {
           if (x[6]) await a.cg(x[6], '— ' + x[1] + ' —'); await a.say('', x[2] + '。' + x[3]); var c = await a.ask(x[4]); await a.say('', x[5][c]); a.fame(3); return c === 0 ? 'a' : c;
         } };
       }));
@@ -38,6 +51,9 @@
     var P = A.concat(B); return P.length ? P[(s.year * 12 + s.month) % P.length] : -1;
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* v8.49 町事插圖（CMD-296）：看事情發生在哪種地方 */
+  var EVK = [['school', /塾|書院|學|讀書|儒|講經/], ['temple', /寺|僧|神社|廟|祈|道觀|佛/], ['port', /港|船|舟|津|渡口|海上|海邊|海岸|漁/], ['farm', /田|農|稻|麥|收成|堤|渠|旱|蝗/], ['workshop', /匠|鍛|鐵|爐|工坊|窯/], ['night', /夜|盜|賊|宵|火災|失火/], ['teahouse', /茶|酒|客棧|旅籠|店家/], ['market', /./]];
+  function evPic(e, cn) { var t = e[0], k = EVK.filter(function (q) { return q[1].test(t); })[0]; if (k[0] === 'market') k = EVK.filter(function (q) { return q[1].test(e[5]); })[0]; return '<img src="../assets/art2/bg/ev_' + (cn ? 'cn' : 'jp') + '_' + k[0] + '.webp" alt="" style="display:block;width:100%;max-height:34vh;object-fit:cover;border-radius:8px;margin:6px 0">'; }
   function happen(force) {
     var s = G && G.state; if (!D || !window.V7SanCamp || !idle(s)) return false;
     var m = s.year * 12 + s.month; if (s.flags.tem == null || m < s.flags.tem) { s.flags.tem = m; if (!force) return false; }
@@ -45,7 +61,7 @@
     var i = pick(s); if (i < 0) return false; var cn = kuni().land === 'cn', e = (cn ? D.tec : D.tej)[i];
     teBusy = true; s.flags.tem = m; s.flags.teu[(cn ? 'c' : 'j') + i] = 1;
     function sign(n) { return (n > 0 ? '+' : '') + n; }
-    V7SanCamp.card('<h2>' + esc(e[0]) + '</h2><p style="font-size:18px;line-height:1.9">' + esc(e[5]) + '</p>', e[6]).then(function (c) {
+    V7SanCamp.card('<h2>' + esc(e[0]) + '</h2>' + evPic(e, cn) + '<p style="font-size:18px;line-height:1.9">' + esc(e[5]) + '</p>', e[6]).then(function (c) {
       var g = Math.max(e[8][c][0], -s.gold), f = e[8][c][1], st = s.stats || (s.stats = {}); s.gold += g; st.名望 = Math.max(0, Math.min(100, (st.名望 || 0) + f));
       var got = [g ? '金錢 ' + sign(g) + ' 貫' : '', f ? '名望 ' + sign(f) : ''].filter(Boolean).join('　');
       G._pushLog('【町事】' + e[0] + (got ? '：' + got : ''));
@@ -77,5 +93,6 @@
       G._pushLog('【天候】' + c[0] + ' 年 ' + c[1] + ' 月，' + c[2] + '：' + c[4]);
     });
   }
-  window.V7Sg = { happen: happen, bio: bio, tale: tale, gossip: gossip, get data() { return D; }, init: function (game, render) { G = game; R = render; if (D) sagas(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { weather(); setTimeout(function () { try { happen(); } catch (e) { console.error('v7 sg', e); } }, 1200); } catch (e) { console.error('v7 sg', e); } }; } };
+  function talk(id) { return D && D.talk && D.talk[id] || null; }
+  window.V7Sg = { talk: talk, happen: happen, bio: bio, tale: tale, gossip: gossip, get data() { return D; }, init: function (game, render) { G = game; R = render; if (D) sagas(); var prev = window.V7AfterRender; window.V7AfterRender = function () { if (prev) prev.apply(this, arguments); try { weather(); setTimeout(function () { try { happen(); } catch (e) { console.error('v7 sg', e); } }, 1200); } catch (e) { console.error('v7 sg', e); } }; } };
 })();
