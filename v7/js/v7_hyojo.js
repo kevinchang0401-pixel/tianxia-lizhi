@@ -63,7 +63,7 @@
   }
   function judge(s) {
     var m = s.flags.meirei; if (!m) return; var k = kindOf(m.k);
-    if (k.ok(s, m)) { addMerit(s, m.merit, '完成主命「' + m.text.split('：')[0] + '」'); s.flags.meireiDone = (s.flags.meireiDone || 0) + 1; s.flags.meirei = null; toast('主命完成！功勳 +' + m.merit); }
+    if (k.ok(s, m)) { if (window.V7Rissin) V7Rissin.note(s, 'mission'); if (window.V7Jinya) V7Jinya.give(s, 1, '主命達成'); addMerit(s, m.merit, '完成主命「' + m.text.split('：')[0] + '」'); s.flags.meireiDone = (s.flags.meireiDone || 0) + 1; s.flags.meirei = null; toast('主命完成！功勳 +' + m.merit); }
     else if (absM(s) > m.due) { var c = car(s); addMerit(s, -15, '主命逾期「' + m.text.split('：')[0] + '」'); if (c.lordId && s.affinity) s.affinity[c.lordId] = Math.max(0, (s.affinity[c.lordId] || 0) - 3); s.flags.meirei = null; toast('主命逾期：功勳 −15、主君好感 −3'); }
   }
   function monthTick(core) {

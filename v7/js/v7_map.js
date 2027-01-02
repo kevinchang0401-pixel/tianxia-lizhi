@@ -107,13 +107,8 @@
   function armyLayer(s, u) {
     return V7Roads.arms(s).filter(function (x) { return landOf(x.b) === view; }).map(function (x) {
       var p = V7Roads.pos(x), c = (K.fac[x.f] || {}).c || '#777', q = K.by[x.b], on = x.d >= x.n, me = V7Kuni.myFac(s), hot = V7Kuni.owner(s, x.b) === -1 || V7Kuni.owner(s, x.b) === me;
-      return '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q.x + '" y2="' + q.y + '" stroke="' + (hot ? '#e8402a' : c) + '" stroke-width="' + 4 * u + '" stroke-opacity=".8" stroke-dasharray="' + 3 * u + ' ' + 5 * u + '" pointer-events="none"/>' + (on ? '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 22 * u + '" fill="none" stroke="#e8402a" stroke-width="' + 4 * u + '" pointer-events="none"><animate attributeName="r" values="' + 18 * u + ';' + 27 * u + ';' + 18 * u + '" dur="1.4s" repeatCount="indefinite"/></circle>' : '') +
-        '<g class="mp-pt" data-k="army:' + x.id + '" style="cursor:pointer" transform="translate(' + p[0] + ' ' + (p[1] - 16 * u) + ') scale(' + u + ')"><rect x="-22" y="-34" width="44" height="46" fill="transparent"/><line x1="-12" y1="8" x2="-12" y2="-32" stroke="#2a1a10" stroke-width="2.5"/><path d="M-12 -32 h22 v20 h-22 Z" fill="' + c + '" stroke="#fff" stroke-width="1.5"/><text x="-1" y="-17" font-size="13" text-anchor="middle" fill="#fff" font-weight="bold">' + esc(((K.fac[x.f] || {}).n || '軍').charAt(0)) + '</text><path d="M-16 8 q4 -8 8 0 M-6 8 q4 -8 8 0 M4 8 q4 -8 8 0" fill="none" stroke="#2a1a10" stroke-width="3"/></g>';
+      return '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q.x + '" y2="' + q.y + '" stroke="' + (hot ? '#e8402a' : c) + '" stroke-width="' + 4 * u + '" stroke-opacity=".8" stroke-dasharray="' + 3 * u + ' ' + 5 * u + '" pointer-events="none"/>' + (on ? '<circle cx="' + q.x + '" cy="' + q.y + '" r="' + 22 * u + '" fill="none" stroke="#e8402a" stroke-width="' + 4 * u + '" pointer-events="none"><animate attributeName="r" values="' + 18 * u + ';' + 27 * u + ';' + 18 * u + '" dur="1.4s" repeatCount="indefinite"/></circle>' : '');
     }).join('') + (window.V7Host ? V7Host.marks(s, view, u) : '');
-  }
-  function hero(s, u) { // 主角：走路的小人，帶一面姓名旗
-    var p = flagPos(s), z = 62, off = !mpos && !tf(s).pos ? 1 : 0, fr = mpos ? Math.floor(performance.now() / 110) % 5 : 0, me = G.getCharacterById && G.getCharacterById(s.playerId) || {}, fe = s.gender === 'f' || /女/.test(me.gender || ''), n = esc(window.V7Hero && V7Hero.name() || me.name || '主角');
-    return '<g id="mp-flag" transform="translate(' + (p[0] - off * 34 * u) + ' ' + (p[1] + off * 12 * u) + ') scale(' + u + ')" pointer-events="none"><ellipse cx="0" cy="2" rx="19" ry="8" fill="none" stroke="#ffd84a" stroke-width="3"><animate attributeName="rx" values="16;24;16" dur="1.6s" repeatCount="indefinite"/><animate attributeName="ry" values="7;10;7" dur="1.6s" repeatCount="indefinite"/></ellipse><ellipse cx="0" cy="2" rx="13" ry="5" fill="#000" opacity=".4"/><svg x="' + -z / 2 + '" y="' + -z * 0.95 + '" width="' + z + '" height="' + z + '" viewBox="' + fr * 256 + ' 0 256 256"><image id="mp-hero" href="../assets/art2/town/sprites/' + V7Hero.spr() + '.webp" width="1280" height="256"/></svg>' + plate(off ? -8 - n.length * 6 : 0, -z - 24 + off * 26, 1, 13, n, '#ffd23a', 1) + '</g>';
   }
   function drawLayer() {
     var g = $('mp-layer'); if (!g) return; drawn = vb.slice(); tiles();
@@ -137,10 +132,11 @@
     if (u <= 0.98) V7Hako.spots(G.state, view).forEach(function (p) { if (!inn(p.x, p.y)) return; var w = big * 0.5; spots.push([p.x, p.y, w * 0.36]); I.push([p.y, '<g class="mp-pt" data-k="kuni:' + p.k + '" style="cursor:pointer">' + pic(view === 'cn' ? 'cn_branch' : 'jp_fort', p.x, p.y, w) + '<path d="M' + (p.x + w * 0.3) + ' ' + (p.y - w * 0.1) + 'v' + -w * 0.55 + 'h' + w * 0.3 + 'v' + w * 0.24 + 'h' + -w * 0.3 + '" fill="#ffc81e" stroke="#fff" stroke-width="' + u + '"/></g>']); if (u < 0.8) lab(p.x, p.y + w * 0.24, 12, esc(p.n), '#ffc81e', 0, 5, null); });
     if (view === 'jp') { var cl = (s.flags && s.flags.clearedCastles) || []; Object.keys(D.castles).forEach(function (k) { var p = D.castles[k], done = cl.indexOf(k) >= 0; if (!inn(p[0], p[1])) return; I.push([p[1] - 1, '<g class="mp-pt" data-k="castle:' + k + '" style="cursor:pointer"><circle cx="' + p[0] + '" cy="' + (p[1] - 4 * u) + '" r="' + big * 0.42 + '" fill="' + (done ? '#d8c8f0' : '#7a2fb0') + '" opacity=".42">' + (done ? '' : '<animate attributeName="opacity" values=".25;.6;.25" dur="2.2s" repeatCount="indefinite"/>') + '</circle>' + pic('poi_hj', p[0], p[1], big * 0.62) + '</g>']); if (!far) lab(p[0], p[1] + big * 0.15, 12, (done ? '✓' : '') + CAST[k][0], '#a04fe0', 0, 2, 'castle:' + k); });
       (yokai || []).forEach(function (y, i) { I.push([y[1] + 1, '<g class="mp-pt" data-k="yokai:' + i + '" style="cursor:pointer" transform="translate(' + y[0] + ' ' + y[1] + ') scale(' + u + ')"><circle r="19" fill="transparent"/><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -5;0 0" dur="1.8s" repeatCount="indefinite"/><path d="M0 -20 C13 -9 14 3 8 10 C3 15 -5 15 -9 9 C-14 2 -7 -4 -6 -10 C-2 -8 0 -13 0 -20Z" fill="#8a3fe0" stroke="#f0dcff" stroke-width="1.8"/><circle cx="-3" cy="3" r="2" fill="#fff"/><circle cx="4" cy="3" r="2" fill="#fff"/></g></g>']); }); }
+    var LN = {}; K.kuni.forEach(function (q) { var o = V7Kuni.owner(G.state, q.i); LN[o] = (LN[o] || 0) + 1; }); function rankZ(i) { var o = V7Kuni.owner(G.state, i); return V7Kuni.capital(G.state, o) !== i ? 0.8 : LN[o] >= 4 ? 1.3 : LN[o] >= 2 ? 1.12 : 0.96; } // 大勢力的本城畫大一點
     K.kuni.forEach(function (q) {
       if (q.land !== view || !inn(q.x, q.y) || near && q.i === 0) return; // 放大到尾張時改顯示 5 據點
       var c = owner(s, q).c || '#777', here = q.i === cur, m = !!conq(s)[q.i];
-      I.push([q.y, '<g class="mp-pt" data-k="kuni:' + q.i + '" style="cursor:pointer">' + (sel === 'kuni:' + q.i ? '<ellipse cx="' + q.x + '" cy="' + (q.y + big * 0.08) + '" rx="' + big * 0.6 + '" ry="' + big * 0.3 + '" fill="#ffd84a" fill-opacity=".25" stroke="#ffd84a" stroke-width="' + 2.5 * u + '"/>' : '') + pic(view + '_main', q.x, q.y, big) +
+      I.push([q.y, '<g class="mp-pt" data-k="kuni:' + q.i + '" style="cursor:pointer">' + (sel === 'kuni:' + q.i ? '<ellipse cx="' + q.x + '" cy="' + (q.y + big * 0.08) + '" rx="' + big * 0.6 + '" ry="' + big * 0.3 + '" fill="#ffd84a" fill-opacity=".25" stroke="#ffd84a" stroke-width="' + 2.5 * u + '"/>' : '') + pic(view + '_main', q.x, q.y, big * rankZ(q.i)) +
         '<g transform="translate(' + q.x + ' ' + (q.y - big * 0.56) + ') scale(' + u * (far ? 0.2 : 0.27) + ') translate(-50 -50)">' + V7Mon.badge(owner(s, q)) + '</g>' + (window.V7Kuwa && V7Kuwa.sick(G.state, q.i) ? '<g transform="translate(' + (q.x - big * 0.36) + ' ' + (q.y - big * 0.2) + ') scale(' + u * (far ? 0.8 : 1) + ')"><circle r="12" fill="#5a2d73" stroke="#f0dcff" stroke-width="1.8"/><text y="5" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">疫</text></g>' : '') + '</g>']);
       if (u <= 2.1 || here || m) lab(q.x, q.y + big * 0.26, far ? 12 : 14, (m ? '★' : '') + esc(q.n) + (u < 1 ? '・' + esc(q.castle) : ''), c, here, here ? 0 : 1, 'kuni:' + q.i);
     });
@@ -152,7 +148,7 @@
     }); h += ty;
     var RG = view === 'cn' ? K.regionsCn : K.regions; if (far) Object.keys(RG).forEach(function (n) { var p = RG[n]; h += '<text x="' + p[0] + '" y="' + (p[1] - 30 * u) + '" font-size="' + 21 * u + '" letter-spacing="' + 5 * u + '" text-anchor="middle" fill="#fff7dc" stroke="#2a1a08" stroke-width="' + 4 * u + '" paint-order="stroke" opacity=".82" font-weight="bold" pointer-events="none">' + esc(n) + '</text>'; });
     h += armyLayer(G.state, u); if (sel && sel.indexOf('free:') === 0) { var fp = sel.slice(5).split(','); h += '<g transform="translate(' + fp[0] + ' ' + fp[1] + ') scale(' + u + ')" pointer-events="none"><ellipse rx="14" ry="7" fill="none" stroke="#fff" stroke-width="3"/><path d="M0 0V-26M0 -26L16 -20L0 -14" stroke="#fff" stroke-width="2.4" fill="#e8402a"/></g>'; }
-    if (landOf(cur) === view) h += hero(s, u); g.innerHTML = h;
+    g.innerHTML = h; // 主角、武將、軍隊由 v7_walk.js 另畫一層
   }
   function tiles() { // 放大時補上兩倍解析度的圖磚，載過的留著
     var g = $('mp-tiles'); if (!g || px() * (window.devicePixelRatio > 1 ? 0.75 : 1) > 0.95) return; for (var y = 0; y < 3; y++) for (var x = 0; x < 4; x++) { var X = x * 512, Y = y * 512, id = 'mp-t' + x + y; if ($(id) || X > vb[0] + vb[2] || X + 512 < vb[0] || Y > vb[1] + vb[3] || Y + 512 < vb[1]) continue; var i = document.createElementNS(NS, 'image'); i.id = id; i.setAttribute('href', '../assets/wm3/' + view + '_' + x + y + '.webp'); i.setAttribute('x', X); i.setAttribute('y', Y); i.setAttribute('width', 512.6); i.setAttribute('height', 512.6); g.appendChild(i); }
@@ -172,6 +168,7 @@
     return '<div class="mp-rk">' + L.map(function (o) { var f = +o === -1 ? ME : K.fac[o]; return '<span' + (+o === me || +o === -1 ? ' class="me"' : '') + '><i style="background:' + f.c + '"></i>' + esc(f.n) + ' ' + c[o] + '</span>'; }).join('') +
       w.map(function (x) { return '<button data-arm="' + esc(x.id) + '">⚔ ' + esc((K.fac[x.f] || {}).n) + '→' + esc(K.by[x.b].n) + (x.d < x.n ? '（' + (x.n - x.d) + ' 日後到）' : '（圍城中）') + '</button>'; }).join('') + '</div>';
   }
+  function fitTop() { var t = host && host.querySelector('.mp-top'); if (t) document.body.style.setProperty('--mpt', Math.round(t.getBoundingClientRect().bottom + 8) + 'px'); } // 勢力與出兵通知換行時，左側的主命牌、人生牌跟著往下讓
   function css() {
     if ($('mp-css')) return; var e = document.createElement('style'); e.id = 'mp-css'; e.textContent = 'body.scene-mode.mp-full{overflow:hidden}body.scene-mode.mp-full #scene-card{position:fixed!important;inset:0;z-index:60;margin:0;padding:0;border:0;border-radius:0;display:flex;flex-direction:column;background:#14304a;max-width:none}' +
       'body.mp-full #scene-card .sc-top{margin:0;padding:6px 10px;background:linear-gradient(#3a2c1c,#221910);border-bottom:2px solid #8d6d34;color:#f4ead6;gap:6px 8px}body.mp-full #scene-card .sc-top button{font:15px "Microsoft JhengHei",sans-serif;background:linear-gradient(#54432e,#33281b);color:#f8eed8;border:1px solid #a9843f;border-radius:5px;padding:6px 11px;cursor:pointer}body.mp-full #scene-card .sc-top button.on{background:linear-gradient(#d6a43c,#9a6a1c);color:#201303}body.mp-full #scene-card .sc-hud,body.mp-full #cal-chip,body.mp-full #cal-chip *{color:#f4ead6}body.mp-full #sc-classic{display:none}body.mp-full #sc-view{flex:1;min-height:0;position:relative}' +
@@ -195,7 +192,7 @@
       '<div class="mp-top"><span class="mp-at" id="mp-at">' + atLine() + '</span>' + rankBar(s) + '<div class="mp-help" id="mp-help" hidden>點城看這一國的資訊、沿街道遠行；點空地可以離開街道自由走。放大可看到支城、町、名所、忍里、海賊砦。港口可搭船往' + (view === 'cn' ? '日本' : '中原') + '。★＝你的領地，紫色光圈＝妖魔城，紫火＝遊蕩妖魔' + (rankLv() >= 4 ? '；點相鄰敵國可出兵' : '') + '。滾輪或雙指縮放、拖曳移動。</div></div>' +
       '<div class="mp-btn"><button id="mp-zi" title="放大">＋</button><button id="mp-zo" title="縮小">－</button><button id="mp-me" title="回到主角">主角</button>' + (view === 'jp' ? '<button id="mp-home" title="回到尾張">尾張</button><button id="mp-kinai" title="畿內・東海">近畿</button><button id="mp-all" title="天下全圖">天下</button><button id="mp-cn" title="看中原地圖">中原</button>' : '<button id="mp-all" title="中原全圖">全圖</button><button id="mp-jp" title="看日本地圖">日本</button>') + '<button id="mp-land" title="勢力版圖：淡色、濃色、不顯示">版圖</button><button id="mp-q" title="說明">？</button></div><button id="mp-stop" class="btn-primary" style="display:none">在下一國停下</button><button id="mp-fast" class="btn-primary" style="display:none">快轉 ▶▶</button><div id="mp-info"></div></div>';
     vb = clampVb(vb); $('mp-svg').setAttribute('viewBox', vb.join(' ')); $('mp-q').onclick = function () { $('mp-help').hidden = !$('mp-help').hidden; }; $('mp-me').onclick = function () { if (landOf(curKuni(G.state)) !== view) { view = null; vb = null; return render(); } var p = flagPos(G.getState()); setVb(around(p[0], p[1], Math.min(vb[2], fitW(620)))); };
-    drawLayer(); bind(); info(); $('mp-land').onclick = function () { if (!showLand) { showLand = true; strong = false; } else if (!strong) strong = true; else showLand = false; drawLayer(); }; $('mp-fast').onclick = function () { fast = !fast; this.textContent = fast ? '一般速度' : '快轉 ▶▶'; }; if (fast) $('mp-fast').textContent = '一般速度'; $('mp-stop').onclick = function () { stopReq = true; this.textContent = '到下一國就停'; };
+    fitTop(); drawLayer(); bind(); info(); $('mp-land').onclick = function () { if (!showLand) { showLand = true; strong = false; } else if (!strong) strong = true; else showLand = false; drawLayer(); }; $('mp-fast').onclick = function () { fast = !fast; this.textContent = fast ? '一般速度' : '快轉 ▶▶'; }; if (fast) $('mp-fast').textContent = '一般速度'; $('mp-stop').onclick = function () { stopReq = true; this.textContent = '到下一國就停'; };
   }
   function bind() {
     host.querySelectorAll('[data-arm]').forEach(function (e) { e.onclick = function () { sel = 'army:' + e.dataset.arm; info(); }; });
@@ -241,9 +238,9 @@
       h = '<b>' + esc(q.n) + '國</b>（' + esc(q.reg) + '）　本城：' + esc(q.castle) + '　支城：' + esc(q.sub) + '、' + esc(V7Land.subName(q.i, 2)) + '<br>地形：' + esc(q.ter) + '　特產：' + esc(q.sp) + (window.V7Kuwa && V7Kuwa.sick(s, q.i) ? '<br><b style="color:#a33">時疫' + V7Kuwa.LV[V7Kuwa.sick(s, q.i)] + '：停留容易染病</b>' : '') +
         '<br>勢力：' + V7Mon.html(f, 30) + ' ' + esc(f.n || '無主') + (f === ME ? domLine(s, q.i) : f.lord ? '（家主 ' + esc((G.getCharacterById(V7Kuni.lordOf(V7Kuni.owner(s, q.i))) || { name: f.lord }).name) + '，' + esc(V7Diplomacy.word(s, V7Kuni.owner(s, q.i), f.dip)) + '）' : '') + (sl ? '<br>途中要搭船（' + esc(sl[2]) + '），船費 ' + fare(sl) + ' 貫' : '') +
         (q.i === cur ? (tf(s).pos ? '<br>你在' + esc(V7Land.place(G.state)) + '。' : '<br><b>你目前在這裡。</b>') : '<br>從' + esc(K.by[cur].n) + '出發：約 ' + V7Yoko.ride(rt[0]) + ' 天' + (V7Yoko.spd() ? '（騎馬）' : '') + (via.length ? '，經 ' + esc(via.join('、')) : '') + (rt[1].length > 1 ? '（走' + esc(roadName(rt[1][0], rt[1][1])) + '）' : '')) + '<br>';
-      if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (tf(s).pos ? '' : V7Roads.market(G.state));
+      if (q.i === cur) h += (q.i === 0 ? '<button class="btn-primary" id="mp-zoomowari">看尾張 5 據點</button> ' : '') + '<button class="btn-primary" id="mp-enter">' + (tf(s).pos ? '走回城下町' : '進入城下町') + '</button>' + (window.V7Gun && !tf(s).pos && V7Axis.home(G.state) === q.i && V7Axis.cmdRank(G.state) >= 1 ? ' <button class="btn-primary" id="mp-gun"' + (V7Gun.can(G.state).ok && !lock ? '' : ' disabled title="' + esc(V7Gun.can(G.state).why) + '"') + '>評定領兵</button>' : '') + (tf(s).pos ? '' : V7Roads.market(G.state));
       else h += '<button class="btn-primary" id="mp-trip"' + (lock || rt[0] == null || s.gold < fare(sl) ? ' disabled' : '') + '>' + (rt[2] ? '搭自家的船前往（約 ' : (sl ? '搭船＋' : '') + '沿街道遠行（約 ') + (rt[2] ? rt[0] : V7Yoko.ride(rt[0])) + ' 天' + (sl ? '，船費 ' + fare(sl) + ' 貫' : '') + '）</button>' + (sl && s.gold < fare(sl) ? '　<small style="color:#a33">盤纏不足</small>' : '') + tripWarn(s, rt[2] ? rt[0] : V7Yoko.ride(rt[0]));
-      var si = V7Axis.sortieInfo(s, q.i); if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; h += lords(q.castle, s.year); V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
+      var si = V7Axis.sortieInfo(s, q.i); if (window.V7Gun && V7Gun.lead(G.state) && V7Gun.canAtk(G.state, q.i)) h += ' <button class="btn-primary" id="mp-gatk"' + (lock ? ' disabled' : '') + '>率軍團攻打' + esc(q.castle) + '</button>'; else if (si.ok) h += ' <button class="btn-primary" id="mp-war"' + (lock ? ' disabled' : '') + '>出兵攻打' + esc(q.castle) + '</button>'; else if (si.why) h += '<br><small style="color:#777">出兵：' + esc(si.why) + '</small>'; h += lords(q.castle, s.year); V7Roads.arms(G.state).forEach(function (x) { if (x.b === q.i) h += '<div style="margin-top:8px;padding:8px;border:1px solid #c0392b;border-radius:8px;background:#fdf1ed">' + V7Roads.info(G.state, x.id) + '</div>'; });
     } else if (t === 'loc') {
       var loc = G.getLocationById(k), here = cur === 0 && s.locationId === k, back = cur === 0 ? 0 : route(cur, 0)[0], n = back + pxDays(D.locations[cur === 0 ? s.locationId : 'loc_kiyosu'] || D.locations.loc_kiyosu, D.locations[k]);
       h = '<b>' + esc(loc.name) + '</b>（' + esc(loc.type) + '）　修行×' + loc.bonuses.修行 + '・經商×' + loc.bonuses.經商 + '・結緣×' + loc.bonuses.結緣 + '<br>' + esc(loc.description) + '<br>' +
@@ -254,27 +251,33 @@
     } else if (t === 'siege') {
       var sk = D.siegeKuni && K.by[D.siegeKuni[k]]; h = '<b>' + esc(mapName(k)) + '</b>（攻城目標' + (sk ? '・' + esc(sk.n) + '國' : '') + '）' + (sk ? '<br>攻城（我軍攻方）獲勝後，' + esc(sk.n) + '國會成為你的領地，每月收年貢，也會發生領地事件。' : '') + '<br><button class="btn-primary" id="mp-atk">到城（評定間）準備攻城</button> <button id="mp-def">改為守城演練</button>';
     } else if (t === 'army') { h = V7Roads.info(G.state, k) || '這支軍隊已經散去。';
+    } else if (t === 'npc') { h = V7Walk.info(G.state, k);
+    } else if (t === 'hito' && window.V7Hito) { h = V7Hito.info(G.state, k);
+    } else if (t === 'corps') { h = window.V7Gun ? V7Gun.info(G.state, k) : '';
     } else if (t === 'sp' || t === 'free') { h = V7Land.info(sel, lock);
     } else if (t === 'yokai') {
       h = '<b>遊蕩妖魔</b><br>街道上有妖氣聚集，放著不管會擾民。<br><button class="btn-primary" id="mp-yk"' + (lock ? ' disabled' : '') + '>出城討伐（來回約 ' + ykDays(yokai[+k]) + ' 天）</button>';
     }
-    box.innerHTML = h; if (t === 'kuni' && q.land === 'cn' || t !== 'kuni' && view === 'cn') V7Term.fix(box, 1); if (t === 'sp' || t === 'free') V7Land.bind(box, sel);
+    if (window.V7Intel && (t === 'kuni' || t === 'yokai' || t === 'sp')) h += V7Intel.html(s, sel);
+    box.innerHTML = h; if (window.V7Intel && (t === 'kuni' || t === 'yokai' || t === 'sp')) V7Intel.bind(box, sel); if (t === 'kuni' && q.land === 'cn' || t !== 'kuni' && view === 'cn') V7Term.fix(box, 1); if (t === 'sp' || t === 'free') V7Land.bind(box, sel); if (t === 'npc') V7Walk.bind(box, k); if (t === 'hito' && window.V7Hito) V7Hito.bind(box, k); if (t === 'corps' && window.V7Gun) V7Gun.bind(box, k);
     box.querySelectorAll('[data-war]').forEach(function (e) { e.onclick = function () { var v = e.dataset.war.split('|'); V7Roads.joinWar(v[0], v[1]); }; if (lock) e.disabled = true; });
     box.querySelectorAll('[data-buy],[data-sell]').forEach(function (e) { e.onclick = function () { V7Roads.trade(G.state, e.dataset.buy ? 'buy' : 'sell', e.dataset.buy || e.dataset.sell); }; if (lock) e.disabled = true; });
     var b;
     if ((b = $('mp-enter'))) b.onclick = function () { window.V7Town.show(); };
+    if ((b = $('mp-gun'))) b.onclick = function () { V7Gun.marshal(); };
+    if ((b = $('mp-gatk'))) b.onclick = async function () { var L = V7Gun.lead(G.state), c = curKuni(G.state), r = road(c, +k)[1] || []; if (!L) return; if (c !== +k && r.length > 2) { await trip(r[r.length - 2]); if (curKuni(G.state) !== r[r.length - 2]) return; } V7Gun.order(G.state, L.id, +k); };
     if ((b = $('mp-war'))) b.onclick = function () { V7Axis.sortie(+k); };
     if ((b = $('mp-zoomowari'))) b.onclick = function () { setVb(around(1205, 1010, fitW(300))); };
     if ((b = $('mp-go'))) b.onclick = function () { travelLoc(k); };
     if ((b = $('mp-trip'))) b.onclick = function () { trip(+k); };
     if ((b = $('mp-castle'))) b.onclick = function () { window.V7Town.openFac('jisha', 'grid2-card'); };
-    if ((b = $('mp-yk'))) b.onclick = function () { var z = yokai[+k], n = ykDays(z); if (busy || !z) return; yokai.splice(+k, 1); sel = null; hunt().then(function (x) { G.advanceDays(n + x); R(); window.V7Map.show(host, G, R, true); }); };
+    if ((b = $('mp-yk'))) b.onclick = function () { var z = yokai[+k], n = ykDays(z); if (busy || !z) return; yokai.splice(+k, 1); sel = null; hunt(z).then(function (x) { G.advanceDays(n + x); R(); window.V7Map.show(host, G, R, true); }); };
     if ((b = $('mp-atk'))) b.onclick = function () { if (window.V7Siege) window.V7Siege.preset(k, 'atk'); window.V7Town.openFac('shiro', 'siege-card'); };
     if ((b = $('mp-def'))) b.onclick = function () { if (window.V7Siege) window.V7Siege.preset(k, 'def'); window.V7Town.openFac('shiro', 'siege-card'); };
   }
   function walk(points, done) { // 旗幟沿路徑一段段走
     var i = 0; busy = true; info();
-    (function step() { var fl = $('mp-flag'); if (i >= points.length || !fl) { busy = false; done(); return; } fl.style.transform = 'translate(' + points[i][0] + 'px,' + points[i][1] + 'px)'; i++; setTimeout(step, 480); })();
+    (function step() { if (i >= points.length) { mpos = null; busy = false; done(); return; } mpos = points[i++]; setTimeout(step, 480); })();
   }
   function spend(n, msg) {
     G.advanceDays(n); G._pushLog(msg); var ev = !G.state.pendingEventId && G._checkEventTrigger(); if (ev) G.state.pendingEventId = ev.id;
@@ -282,11 +285,11 @@
   /* 遠行：一天一天走，路上會遇到人、關所、妖魔與行軍；抵達下一國時可以停 */
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   var lastP = null, fast = false; // 趕路快轉
-  function hunt() { // 討伐妖魔，打完才往下走
+  function hunt(z) { // 討伐妖魔，打完才往下走
     return new Promise(function (ok) { V7Grid2.hunt(G, R, function (won, flee) {
       var s = G.state; if (won) { s.gold += 60; s.stats.名望 = Math.min(100, s.stats.名望 + 3); G._pushLog('在街道上討伐了妖魔，沿路村子送來謝禮 60 貫。名望 +3。'); } else if (!flee) { var l = Math.min(s.gold, 50); s.gold -= l; G._pushLog('討伐妖魔失利，丟了 ' + l + ' 貫，養傷 3 日。'); }
       V7Hyojo.toast(won ? '討伐成功！貫 +60、名望 +3' : flee ? '甩開了妖魔' : '討伐失利，養傷 3 日'); ok(won ? 0 : flee ? 1 : 3);
-    }); });
+    }, z && window.V7Intel ? V7Intel.kind(z) : null); });;
   }
   function tripWarn(s, n) { // 出遠門前提醒主命期限與評定
     var m = s.flags.meirei, d = (s.flags.travelDays || 0) + 1, a = s.year * 12 + s.month, o = [], c = s.career && s.career.rankLevel >= 1;
@@ -295,7 +298,7 @@
     return o.length ? '<br><small style="color:#b03a1a;font-weight:700">' + o.join('；') + '。</small>' : '';
   }
   async function glide() { // 主角從上一天的位置走到今天的位置；快走出畫面時鏡頭跟上
-    var to = mpos, fr = lastP && Math.hypot(lastP[0] - to[0], lastP[1] - to[1]) < 90 ? lastP : to, n = fast ? 1 : 8; for (var i = 1; i <= n; i++) { mpos = [fr[0] + (to[0] - fr[0]) * i / n, fr[1] + (to[1] - fr[1]) * i / n]; var h = $('mp-flag'); if (!h || i === n) drawLayer(); else { h.setAttribute('transform', 'translate(' + mpos[0] + ' ' + mpos[1] + ') scale(' + px() + ')'); var sv = h.querySelector('svg'); if (sv) sv.setAttribute('viewBox', (Math.floor(performance.now() / 90) % 5) * 256 + ' 0 256 256'); } if (host && vb && $('mp-svg')) { var dx = mpos[0] - vb[0] - vb[2] / 2, dy = mpos[1] - vb[1] - vb[3] / 2; if (Math.abs(dx) > vb[2] * 0.22 || Math.abs(dy) > vb[3] * 0.2) setVb([vb[0] + dx * 0.16, vb[1] + dy * 0.16, vb[2]]); } await wait(fast ? 12 : 26); }
+    var to = mpos, fr = lastP && Math.hypot(lastP[0] - to[0], lastP[1] - to[1]) < 90 ? lastP : to, n = fast ? 1 : 8; for (var i = 1; i <= n; i++) { mpos = [fr[0] + (to[0] - fr[0]) * i / n, fr[1] + (to[1] - fr[1]) * i / n]; if (i === n) drawLayer(); if (host && vb && $('mp-svg')) { var dx = mpos[0] - vb[0] - vb[2] / 2, dy = mpos[1] - vb[1] - vb[3] / 2; if (Math.abs(dx) > vb[2] * 0.22 || Math.abs(dy) > vb[3] * 0.2) setVb([vb[0] + dx * 0.16, vb[1] + dy * 0.16, vb[2]]); } await wait(fast ? 12 : 26); }
     mpos = to; lastP = to;
   }
   function ykDays(z) { if (!z) return 0; var c = curKuni(G.getState()), o = [z[2], z[3]].map(function (i) { return i === c ? 0 : route(c, i)[0] || 0; }); return Math.max(2, 2 * V7Yoko.ride(Math.min(o[0], o[1])) + V7Yoko.ride(V7Roads.legDays(z[2], z[3]))); }
@@ -381,13 +384,13 @@
     });
   });
   window.V7Map = {
-    get busy() { return busy; },
+    get busy() { return busy; }, get land() { return view; }, get yokai() { return yokai; }, px: function () { return vb && $('mp-svg') ? px() : 1; }, trip: trip, route: function (a, b) { var r = road(a, b); return r[0] == null ? [] : r[1]; },
     view: function (l) { return l === 'cn' ? [200, 150, 1650, 1290] : [300, 520, 1420, 940]; }, bg: bg, along: function (a, b, t) { return along(way(a, b), t); }, zoom: function (v) { setVb(v); },
     show: function (container, game, renderFn, keepView) { G = game; R = renderFn; host = container; if (!keepView) { sel = null; vb = null; view = null; } load().then(function () { if (host) { host.innerHTML = ''; render(); } }); },
     hide: function () { host = null; }, css: css, flag: function () { return flagPos(G.getState()); }, loc: function (id) { return D.locations[id]; },
     open: function (k) { sel = k; if (host && $('mp-svg')) { drawLayer(); info(); } },
     walk: async function (f) { if (busy) return; busy = true; lastP = flagPos(G.getState()); info(); try { await f(async function (p) { mpos = p; if (host) await glide(); else await wait(90); }); } finally { mpos = null; busy = false; } }, // 逐日移動旗子
-    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } var rk = host.querySelector('.mp-rk'), rb = rankBar(G.state); if (rk && rk._h !== rb) { rk.outerHTML = rb; host.querySelector('.mp-rk')._h = rb; } drawLayer(); info(); } },
+    refresh: function () { if (host && document.body.contains(host) && $('mp-svg') && vb && !busy) { var e = $('mp-at'), t = atLine(); if (e && e._t !== t) { e._t = t; e.innerHTML = t; } var rk = host.querySelector('.mp-rk'), rb = rankBar(G.state); if (rk && rk._h !== rb) { rk.outerHTML = rb; host.querySelector('.mp-rk')._h = rb; } fitTop(); drawLayer(); info(); } },
     bind: function (game) { G = game; return load(); }, days: function (a, b) { var r = route(a, b), n = r[0]; return n && !r[2] ? V7Yoko.ride(n) : n; }, _dbg: { trip: function (k) { trip(k); } },
     state: function () { return G && G.state; },
     kuni: function () { var s = G && G.getState(); return s && K ? K.by[curKuni(s)] : null; }

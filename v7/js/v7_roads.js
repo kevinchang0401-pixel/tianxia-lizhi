@@ -40,7 +40,7 @@
     var o = V7Kuni.owner(s, x.b), p;
     if (o === -1) p = 0.5 + (700 + lands(s, x.f) * 60 - V7Naisei.power(s, x.b)) / 900; // 領地內政的兵力、城防、治安在這裡見真章
     else p = 0.5 + clamp((lands(s, x.f) - lands(s, o)) * 0.025, -0.15, 0.15);
-    return clamp(p + (x.help || 0) - (window.V7Host ? V7Host.guard(s, x.b) : 0), 0.08, 0.92);
+    return clamp(p + (x.help || 0) - (window.V7Host ? V7Host.guard(s, x.b) : 0) - (window.V7Walk ? V7Walk.def(s, x.b) : 0), 0.08, 0.92);
   }
   function drop(s, x) { s.flags.arm = arms(s).filter(function (y) { return y !== x && y.id !== x.id; }); }
   function fall(s, x) { // 城破
@@ -156,7 +156,7 @@
     var k = here(s), c = s.flags.cargo || (s.flags.cargo = {});
     var va = String(v).split(':'); if (va[0] === 'open') { var g0 = +va[1]; if (s.gold < 120) return; s.gold -= 120; (s.flags.routes = s.flags.routes || []).push({ g: g0, to: k, lv: 1 }); G._pushLog('【販路】開通「' + goods(g0) + '」' + kn(gk(g0)) + '到' + kn(k) + '的商路。'); toast('販路開通！每月自動進帳'); return R(); } if (va[0] === 'up') { var r0 = s.flags.routes[+va[1]], c0 = routeCost({ lv: r0.lv + 1 }); if (s.gold < c0 || r0.lv >= 3) return; s.gold -= c0; r0.lv++; return R(); }
     if (kind === 'buy') { if (va.length > 1) { k = +va[0]; v = va[1]; } var p = buyP(s, k), n = Math.min(+v, cap(s) - load(s), Math.floor(s.gold / p)); if (n <= 0) return; s.gold -= n * p; var o = c[k] || { n: 0, p: 0 }; c[k] = { n: o.n + n, p: (o.n * o.p + n * p) / (o.n + n) }; }
-    else { var g = c[v]; if (!g) return; var q = sellP(s, +v, k), tot = q * g.n, m = s.year * 12 + s.month, key = k + ':' + v + ':' + m; s.gold += tot; var old = s.flags.sold || {}, keep = {}; Object.keys(old).forEach(function (x) { if (+x.split(':')[2] === m) keep[x] = old[x]; }); keep[key] = (keep[key] || 0) + g.n; s.flags.sold = keep; if (tot > g.n * g.p) { if (g.n >= 5 && +v < 2000) { var ky = v + '>' + k; (s.flags.rtry = s.flags.rtry || {})[ky] = Math.min(3, (s.flags.rtry[ky] || 0) + 1); } s.stats.商才 = clamp(s.stats.商才 + (Math.random() < 0.6 ? 1 : 0), 0, 100); } G._pushLog('在' + kn(k) + '賣出「' + goods(+v) + '」' + g.n + ' 擔，得 ' + tot + ' 貫（' + (tot >= g.n * g.p ? '賺 ' : '賠 ') + Math.abs(Math.round(tot - g.n * g.p)) + '）。'); delete c[v]; }
+    else { var g = c[v]; if (!g) return; var q = sellP(s, +v, k), tot = Math.round(q * g.n * (1 + (window.V7Rissin ? V7Rissin.fx(s).sell : 0))), m = s.year * 12 + s.month, key = k + ':' + v + ':' + m; s.gold += tot; var old = s.flags.sold || {}, keep = {}; Object.keys(old).forEach(function (x) { if (+x.split(':')[2] === m) keep[x] = old[x]; }); keep[key] = (keep[key] || 0) + g.n; s.flags.sold = keep; if (tot > g.n * g.p) { if (window.V7Rissin) V7Rissin.note(s, 'trade', Math.round(tot - g.n * g.p)); if (g.n >= 5 && +v < 2000) { var ky = v + '>' + k; (s.flags.rtry = s.flags.rtry || {})[ky] = Math.min(3, (s.flags.rtry[ky] || 0) + 1); } s.stats.商才 = clamp(s.stats.商才 + (Math.random() < 0.6 ? 1 : 0), 0, 100); } G._pushLog('在' + kn(k) + '賣出「' + goods(+v) + '」' + g.n + ' 擔，得 ' + tot + ' 貫（' + (tot >= g.n * g.p ? '賺 ' : '賠 ') + Math.abs(Math.round(tot - g.n * g.p)) + '）。'); delete c[v]; }
     R();
   }
 

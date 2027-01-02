@@ -253,9 +253,9 @@
   }
   /* 街道上的妖魔：帶同伴就地討伐，done(勝, 逃) */
   var HUNT = [['野狐', 'fox'], ['小鬼', 'oni'], ['怨靈', 'wraith'], ['竹精', 'bamboo'], ['天狗', 'tengu']];
-  function hunt(core, render, done) {
+  function hunt(core, render, done, kind) {
     return loadData().then(function () {
-      if (B) return; var b = build(core, null, null), L = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), y = HUNT[rnd(HUNT.length)], n = Math.min(4, L.length + 1), i, img = '../assets/art/unit_' + y[1] + '.jpg';
+      if (B) return; var b = build(core, null, null), L = b.units.filter(function (u) { return u.side === 'a'; }).slice(0, 4), y = HUNT[kind != null ? kind % HUNT.length : rnd(HUNT.length)], n = Math.min(4, L.length + 1), i, img = '../assets/art/unit_' + y[1] + '.jpg';
       for (i = 0; i < n; i++) L.push(Object.assign(mkUnit({ id: 'e' + i, name: y[0] + (n > 1 ? i + 1 : ''), side: 'e', kind: 'yokai', wid: 'claw', img: img, hp: 72 + rnd(16), atk: 17 + rnd(4), def: 1 }), { lv10: 2 + rnd(3) }));
       b.units = L; b.scen = 'duel'; b.duel = { done: done }; return play(core, render, b, '街道討伐：' + y[0], 'field');
     });
@@ -265,7 +265,7 @@
       var b = build(core, 'arena', null), a = b.units[0];
       if (o.aId && o.aId !== 'player') a = charUnit(core, o.aId, 'a');
       var e; if (o.foe) { var z = o.foe, zw = /槍/.test(z.n) ? 'yari' : /刀|劍/.test(z.n) ? 'katana' : ['katana', 'yari', 'tachi'][z.n.length % 3]; e = mkUnit({ id: 'x_foe', name: z.n, side: 'e', kind: 'human', wid: zw, img: z.img || foePic(zw, 0), hp: Math.round(60 + z.武 * 0.5), atk: Math.round(10 + z.武 * 0.34) }); e.lv10 = Math.max(1, Math.min(10, Math.round((z.武 - 30) / 7))); e.str0 = z.武; e.sk0 = z.sk; }
-      else e = charUnit(core, o.bId, 'e'); b.units = [a, e]; b.scen = 'duel'; b.duel = o;
+      else e = charUnit(core, o.bId, 'e'); b.units = [a, e]; b.scen = 'duel'; b.duel = o; b.solo = a.id === 'player' ? 1 : 0;
       return play(core, render, b, o.title || a.name + ' 對 ' + e.name, o.scene || 'field', o.auto);
     });
   }
@@ -273,7 +273,7 @@
   function finish(core, render) {
     var won = B.over === 'win', flee = B.over === 'flee', msg, scen = B.scen, C = Arena.castles[scen];
     if (scen === 'cup') { B = null; return; }
-    if (scen === 'duel') { var dn = B.duel.done; Arena.msg = won ? '單挑獲勝！' : flee ? '逃離單挑，平手。' : '單挑落敗…'; B = null; render(); if (dn) dn(won, flee); return; }
+    if (scen === 'duel') { var dn = B.duel.done; if (won && B.solo && window.V7Rissin) V7Rissin.note(core.state, 'duel'); Arena.msg = won ? '單挑獲勝！' : flee ? '逃離單挑，平手。' : '單挑落敗…'; B = null; render(); if (dn) dn(won, flee); return; }
     core.runSystem(function (s) {
       if (won && C) {
         s.gold += C.gold; s.stats.名望 = Math.min(100, s.stats.名望 + C.fame);
